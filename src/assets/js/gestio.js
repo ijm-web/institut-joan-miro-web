@@ -3870,6 +3870,8 @@
     var R = S.he.r;
     if (tipus === 'docent') {
       var amb = {}; R.sessions.forEach(function (s) { s.docents.forEach(function (d) { amb[d] = 1; }); });
+      // PAS 96: al mòdul Horaris (consulta), cada docent només veu el seu horari
+      if (S.he.mod === 'horaris_consulta') return R.docents.filter(function (d) { return d.id === R.jo && amb[d.id]; }).map(function (d) { return { id: d.id, nom: d.nom }; });
       return R.docents.filter(function (d) { return amb[d.id]; }).map(function (d) { return { id: d.id, nom: d.nom }; });
     }
     if (tipus === 'espai') return R.sessions.map(function (s) { return s.aula; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(function (a, b) { return a.localeCompare(b, 'ca', { numeric: true }); }).map(function (a) { return { id: a, nom: a }; });
@@ -3930,7 +3932,7 @@
         (edHE() ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="desfes"' + (S.he.desfer.length ? ' title="Desfés: ' + esc(S.he.desfer[S.he.desfer.length - 1].t) + '"' : ' disabled') + '>↶ Desfés</button>' +
           '<button type="button" class="prog-btn' + (S.he.canvis ? '' : ' prog-btn--ghost') + '" data-he="desa"' + (S.he.canvis ? '' : ' disabled') + '>Desa els canvis' + (S.he.canvis ? ' (' + S.he.canvis + ')' : '') + '</button>' : '') +
         '<span class="gs-espai"></span>' + '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades (p. ex. si algú altre les ha canviat)">Actualitza</button>' + '<button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tots" title="Un full per a cada element del tipus de la primera graella">PDF de tots</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tutories" title="Mapa de tutories (grup-classe i tutor/a) i reunions de nivell, per dies i franges">Tutories i reunions (PDF)</button>' +
-        (S.he.mod === 'horaris_consulta' ? '' : '<button type="button" class="prog-btn prog-btn--ghost" data-he="fulls-guardia" title="Un full per dia: què fa cada docent a cada franja i la taula de les absències">Fulls de guàrdia (PDF)</button>') +
+        (S.he.mod === 'horaris_consulta' ? (R.jo && itemsHE('docent').length ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="xls-meu" title="El vostre horari en un full de càlcul (Excel)">El meu horari (XLS)</button>' : '') : '<button type="button" class="prog-btn prog-btn--ghost" data-he="fulls-guardia" title="Un full per dia: què fa cada docent a cada franja i la taula de les absències">Fulls de guàrdia (PDF)</button>') +
         (nivellIdx(R.nivell) >= 2 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="declaracio" title="Declaració horària de cada docent per a l’administració (dades, horari i quadre resum)">Declaració horària (PDF)</button>' : '') : '<span class="gs-espai"></span>') +
       (ed ? '<button type="button" class="prog-btn" data-he="importa">Importa horari</button><input type="file" id="gsHeFitxer" accept=".json,application/json" hidden>' : '') +
       '<p class="gs-ajuda gs-cal__ajuda">' + (meta && S.he.mod === 'horaris_consulta' ? 'Horari del curs <b>' + esc(meta.curs || '') + '</b>' + (meta.editat ? ', actualitzat el ' + esc(dataHoraHE(meta.editat)) : '') + '. Trieu el tipus de graella (el vostre horari o el de qualsevol docent, grup-classe, espai, guàrdies, reunions o espais lliures) i l’element; <b>+ Graella</b> en posa fins a tres alhora. Un clic a una sessió ressalta totes les hores de la matèria.' :
@@ -4143,42 +4145,55 @@
     }
     return k;
   }
-  // PAS 95: A3 vertical; cada dia ocupa dos fulls: 1) l'horari del professorat del dia, 2) la graella de les absències
-  // (signatures). Les mides es calculen perquè cada part ocupi exactament un full.
+  // PAS 95/96: A3 vertical; cada dia ocupa dos fulls. L'horari del professorat del dia omple el primer full i una tercera part
+  // del segon (la graella continua al segon full, amb la capçalera); els dos terços restants del segon full són per a la
+  // graella de les absències (signatures). Les files tenen l'alçada justa; la lletra s'ajusta perquè tot hi càpiga.
+  function escalaPaginesHE(format, orient, max, dibuixa) {
+    var k = 1;
+    for (var t = 0; t < 24; t++) {
+      var prova = new window.jspdf.jsPDF({ orientation: orient, unit: 'mm', format: format });
+      var bo = true; try { bo = dibuixa(prova, k) !== false; } catch (e) { /* res */ }
+      if (bo && prova.getNumberOfPages() <= max) return k;
+      k *= 0.95;
+    }
+    return k;
+  }
   function pdfGuardiaHE(dies, dataTxt) {
     var R = S.he.r, M = R.marc_horari, fr = M.franges, docs = itemsHE('docent').map(function (d) { return { id: d.id, nom: nomCurtHE(d.id) }; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'ca'); });
     var crida = logoPdf().then(function (logo) {
-      var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a3' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M2 = 10, CAPH = 9;
+      var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a3' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M2 = 10, CAPH = 9, BAIX = 6;
       var hs = { fillColor: [28, 12, 188], textColor: 255, fontStyle: 'bold', halign: 'center' };
       var st = function (f) { return { font: 'helvetica', fontSize: f, cellPadding: 0.6, valign: 'middle', halign: 'center', lineColor: [170, 176, 196], lineWidth: 0.15, overflow: 'linebreak' }; };
       var cap = function (dd, d) { capPdf(dd, logo, 'Full de guàrdia · ' + d.toUpperCase() + ' · DATA: ' + (dataTxt || '____________'), 'Curs ' + ((R.meta || {}).curs || '') + ' · horari ' + (R.meta && R.meta.editat ? 'editat el ' + dataHoraHE(R.meta.editat) : 'del ' + dataHoraHE((R.meta || {}).generat)), M2, W); };
-      var util = H - Y_TAULA - 8 - CAPH;
+      var util = H - Y_TAULA - BAIX - CAPH;   // alçada de les files en un full (sense la capçalera de la taula)
+      var colsG = (function () { var o = { 0: { cellWidth: 40, halign: 'left', fontStyle: 'bold' } }, t = fr.reduce(function (m, f) { return m + (f.esbarjo ? 0.6 : 1); }, 0);
+        fr.forEach(function (f, j) { o[j + 1] = { cellWidth: (W - 2 * M2 - 40) * (f.esbarjo ? 0.6 : 1) / t }; }); return o; })();
       dies.forEach(function (d, i) {
-        var per = {}; R.sessions.forEach(function (s) { if (s.dia !== d) return; s.docents.forEach(function (x) { var k = x + '|' + s.franja; (per[k] = per[k] || []); var t = textGuardiaHE(s); if (per[k].indexOf(t) < 0) per[k].push(t); }); });
-        // 1) Horari del professorat del dia
-        var alt = util / Math.max(1, docs.length), font0 = Math.max(3.6, Math.min(9, (alt - 1) / 2 / 0.42));
-        var graella = function (dd, k) {
-          cap(dd, d);
-          dd.autoTable({ theme: 'grid', head: [['Professorat'].concat(fr.map(function (f) { return f.inici + '-' + f.fi; }))], body: docs.map(function (x) { return [x.nom].concat(fr.map(function (f) { return (per[x.id + '|' + f.id] || []).join(' / '); })); }),
-            startY: Y_TAULA, margin: { left: M2, right: M2, top: Y_TAULA, bottom: 6 }, styles: Object.assign(st(font0 * k), { minCellHeight: alt * k }), headStyles: Object.assign({}, hs, { fontSize: Math.min(9, font0 + 1), minCellHeight: CAPH * 0.8 }), rowPageBreak: 'avoid',
-            columnStyles: (function () { var o = { 0: { cellWidth: 40, halign: 'left', fontStyle: 'bold' } }, t = fr.reduce(function (m, f) { return m + (f.esbarjo ? 0.6 : 1); }, 0);
-              fr.forEach(function (f, j) { o[j + 1] = { cellWidth: (W - 2 * M2 - 40) * (f.esbarjo ? 0.6 : 1) / t }; }); return o; })(),
-            didParseCell: function (c) { if (c.section !== 'body' || !c.column.index) return; var t = String(c.cell.raw || '');
-              if (/^G(uàrdia|\. )/.test(t)) c.cell.styles.fillColor = [255, 241, 222]; else if (/^Red\./.test(t)) c.cell.styles.fillColor = [229, 245, 236]; else if (fr[c.column.index - 1].esbarjo) c.cell.styles.fillColor = [246, 247, 252]; } });
-        };
-        if (i) doc.addPage();
-        graella(doc, escalaUnFullHE('a3', 'portrait', graella));
-        // 2) Graella de les absències (signatures): 7 files per franja lectiva i 4 per a l'esbarjo, amb el professorat de guàrdia
+        var per = {}; R.sessions.forEach(function (s) { if (s.dia !== d) return; s.docents.forEach(function (x) { var q = x + '|' + s.franja; (per[q] = per[q] || []); var t = textGuardiaHE(s); if (per[q].indexOf(t) < 0) per[q].push(t); }); });
         var gu = {}; R.sessions.forEach(function (s) { if (s.dia === d && /^guardia/.test(s.tipus)) s.docents.forEach(function (x) { var l = gu[s.franja] = gu[s.franja] || []; var n = nomCurtHE(x) + (s.tipus === 'guardia_p' ? ' (pati)' : s.tipus === 'guardia_b' ? ' (bibl.)' : ''); if (l.indexOf(n) < 0) l.push(n); }); });
         var body = []; fr.forEach(function (f) { var n = f.esbarjo ? 4 : 7; for (var j = 0; j < n; j++) body.push(j ? ['', '', '', ''] : [{ content: f.inici + '-' + f.fi + ((gu[f.id] || []).length ? '\nDe guàrdia: ' + gu[f.id].join(', ') : ''), rowSpan: n, styles: { valign: 'top', fontStyle: 'bold', halign: 'left' } }, '', '', '']); });
-        var alt2 = Math.min(12, util / body.length);
-        var absencies = function (dd, k) {
+        // Alçada de cada fila del professorat: un full sencer + un terç del segon
+        var alt = (util + (util - CAPH) / 3) / Math.max(1, docs.length), font0 = Math.max(3.4, Math.min(9, (alt - 1) / 2 / 0.42));
+        var dia = function (dd, k) {
+          var p0 = dd.getNumberOfPages();
           cap(dd, d);
-          dd.autoTable({ theme: 'grid', head: [['Hora', 'Professorat absent', 'Professorat substitut', 'Observacions']], body: body, startY: Y_TAULA, margin: { left: M2, right: M2, bottom: 6 },
-            styles: Object.assign(st(8 * Math.min(1, k + 0.1)), { minCellHeight: alt2 * k }), headStyles: Object.assign({}, hs, { fontSize: 9, minCellHeight: CAPH * 0.8 }), columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 72 }, 2: { cellWidth: 72 } } });
+          dd.autoTable({ theme: 'grid', head: [['Professorat'].concat(fr.map(function (f) { return f.inici + '-' + f.fi; }))], body: docs.map(function (x) { return [x.nom].concat(fr.map(function (f) { return (per[x.id + '|' + f.id] || []).join(' / '); })); }),
+            startY: Y_TAULA, margin: { left: M2, right: M2, top: Y_TAULA, bottom: BAIX }, styles: Object.assign(st(font0 * k), { minCellHeight: alt }), headStyles: Object.assign({}, hs, { fontSize: Math.min(9, font0 + 1), minCellHeight: CAPH * 0.8 }), rowPageBreak: 'avoid', showHead: 'everyPage',
+            columnStyles: colsG,
+            didParseCell: function (c) { if (c.section !== 'body' || !c.column.index) return; var t = String(c.cell.raw || '');
+              if (/^G(uàrdia|\. )/.test(t)) c.cell.styles.fillColor = [255, 241, 222]; else if (/^Red\./.test(t)) c.cell.styles.fillColor = [229, 245, 236]; else if (fr[c.column.index - 1].esbarjo) c.cell.styles.fillColor = [246, 247, 252]; },
+            didDrawPage: function (q) { if (q.pageNumber > 1) cap(dd, d); } });
+          var y = dd.lastAutoTable.finalY + 6, terc = y <= Y_TAULA + CAPH + (util - CAPH) / 3 + 10;   // la graella no passa del primer terç del segon full
+          if (dd.getNumberOfPages() === p0) { dd.addPage(); cap(dd, d); y = Y_TAULA; }   // (no hauria de passar: la graella sempre arriba al segon full)
+          dd.setFont('helvetica', 'bold'); dd.setFontSize(10); dd.setTextColor(28, 12, 188); dd.text('Absències i substitucions', M2, y - 1.5);
+          var alt2 = Math.max(3.2, (H - y - BAIX - CAPH) / body.length);
+          dd.autoTable({ theme: 'grid', head: [['Hora', 'Professorat absent', 'Professorat substitut', 'Observacions']], body: body, startY: y, margin: { left: M2, right: M2, bottom: BAIX },
+            styles: Object.assign(st(Math.min(8, Math.max(5, alt2 * 1.4)) * Math.min(1, k + 0.1)), { minCellHeight: alt2 * Math.min(1, k + 0.05) }), headStyles: Object.assign({}, hs, { fontSize: 9, minCellHeight: CAPH * 0.8 }), columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 72 }, 2: { cellWidth: 72 } },
+            didDrawPage: function (q) { if (q.pageNumber > 1) cap(dd, d); } });
+          return terc;
         };
-        doc.addPage();
-        absencies(doc, escalaUnFullHE('a3', 'portrait', absencies));
+        if (i) doc.addPage();
+        dia(doc, escalaPaginesHE('a3', 'portrait', 2, dia));
       });
       doc.save('fulls-guardia' + (dies.length === 1 ? '-' + dies[0] : '') + '.pdf');
     });
@@ -4224,14 +4239,16 @@
       var st = function (f) { return { font: 'helvetica', fontSize: f, cellPadding: 0.9, valign: 'middle', lineColor: [120, 120, 120], lineWidth: 0.15, textColor: [20, 20, 20], overflow: 'linebreak' }; };
       var full = function (doc, id, d, k) {
         // Capçalera: logo del Departament (esquerra), logo de l'institut (centre) i dades anuals (dreta)
-        var hL = 13 * Math.max(0.8, k);
-        if (logoDept) { try { var pr = doc.getImageProperties(logoDept); doc.addImage(logoDept, 'PNG', M2, 6, hL * pr.width / pr.height, hL); } catch (e) { logoDept = ''; } }
-        if (!logoDept) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(20, 20, 20); doc.text(['Generalitat de Catalunya', 'Departament d’Educació'], M2, 10); }
-        if (logo) { try { doc.addImage(logo, 'PNG', (W - AMPLE_LOGO * 1.25) / 2, 6.5, AMPLE_LOGO * 1.25, ALT_LOGO * 1.25); } catch (e) { /* sense logo */ } }
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20, 20, 20); doc.text(['DADES ANUALS DEL CENTRE', 'CURS ' + (C.curs || '')], W - M2, 10, { align: 'right' });
-        var y = 6 + hL + 3, sep = 3 * k;
+        // PAS 96: marge superior més gran (Y0) i logo del Departament més petit
+        var Y0 = 13, hL = 9.5 * Math.max(0.85, k);
+        if (logoDept) { try { var pr = doc.getImageProperties(logoDept); doc.addImage(logoDept, 'PNG', M2, Y0, hL * pr.width / pr.height, hL); } catch (e) { logoDept = ''; } }
+        if (!logoDept) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(20, 20, 20); doc.text(['Generalitat de Catalunya', 'Departament d’Educació'], M2, Y0 + 4); }
+        if (logo) { try { doc.addImage(logo, 'PNG', (W - AMPLE_LOGO * 1.2) / 2, Y0, AMPLE_LOGO * 1.2, ALT_LOGO * 1.2); } catch (e) { /* sense logo */ } }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20, 20, 20); doc.text(['DADES ANUALS DEL CENTRE', 'CURS ' + (C.curs || '')], W - M2, Y0 + 4, { align: 'right' });
+        var y = Y0 + Math.max(hL, ALT_LOGO * 1.2) + 4, sep = 3 * k;
         doc.autoTable({ theme: 'grid', body: [[{ content: 'Codi: ' + (C.codi || '________') }, { content: 'Centre: ' + (C.centre || '') }, { content: 'Municipi: ' + (C.municipi || '') }]], startY: y, margin: { left: M2, right: M2 }, styles: st(8 * k) });
-        y = doc.lastAutoTable.finalY + sep; doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5 * k); doc.text('Horari professor/a', M2, y + 3 * k); y += 4.5 * k;
+        y = doc.lastAutoTable.finalY + sep + 5 * k;   // PAS 96: una línia en blanc abans de «Horari professor/a»
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5 * k); doc.text('Horari professor/a', M2, y + 3 * k); y += 4.5 * k;
         doc.autoTable({ theme: 'grid', body: [[{ content: 'Cognoms i nom', styles: { fontStyle: 'bold' } }, d.nom, { content: 'NIF', styles: { fontStyle: 'bold' } }, d.nif || ''], [{ content: 'Càrrec que desenvolupa', styles: { fontStyle: 'bold' } }, { content: d.carrec || '', colSpan: 3 }]],
           startY: y, margin: { left: M2, right: M2 }, styles: st(7.5 * k), columnStyles: { 0: { cellWidth: 38 }, 2: { cellWidth: 14 }, 3: { cellWidth: 32 } } });
         y = doc.lastAutoTable.finalY + sep; doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5 * k);
@@ -4299,6 +4316,21 @@
     if (s.tipus === 'classe') return nota(s.materia) + '\n' + (s.grup || (s.grups_classe || []).join(', '));
     if (s.tipus === 'reunio') return nota(s.materia || 'Reunió');
     return { guardia: 'Guàrdia', guardia_p: 'G. pati', guardia_b: 'G. biblioteca', reduccio_lectiva: nota(s.materia || 'Reducció lectiva'), reduccio_guardia: nota(s.materia || 'Reducció de guàrdia') }[s.tipus] || s.tipus;
+  }
+  // PAS 96 · Mòdul Horaris: el vostre horari en Excel (franges × dies; a cada casella, la matèria, el grup i l'aula)
+  function xlsMeuHE() {
+    var R = S.he.r, M = R.marc_horari, id = R.jo; if (!id) return;
+    var G = graellaHE('docent', id), nom = S.he.noms[id] || id;
+    var cel = function (d, f) { return (G.per[d + ' ' + f.id] || []).map(function (s) { var x = partsTextHE('docent', s); return x.t + (x.sub ? ' · ' + x.sub : ''); }).join(' / '); };
+    var files = [['Horari · ' + nom + ' · curs ' + ((R.meta || {}).curs || '')], [], ['Hora'].concat(M.dies.map(majHE))].concat(M.franges.map(function (f) {
+      return [f.inici + '–' + f.fi].concat(M.dies.map(function (d) { return f.esbarjo && !cel(d, f) ? 'Esbarjo' : cel(d, f); })); }));
+    carregaScript(LIBS.xlsx).then(function () {
+      var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(files);
+      ws['!cols'] = [{ wch: 13 }].concat(M.dies.map(function () { return { wch: 30 }; }));
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: M.dies.length } }];
+      XLSX.utils.book_append_sheet(wb, ws, 'Horari');
+      XLSX.writeFile(wb, 'horari-' + String(nomCurtHE(id)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-') + '.xlsx');
+    }, function () { toast('No s’ha pogut carregar la llibreria d’Excel.', true); });
   }
   function importaHE(f) {
     var lector = new FileReader();
@@ -4702,6 +4734,7 @@
       else if (a === 'pdf') pdfHE(S.he.panells.filter(function (q) { return q.sel; }).map(function (q) { return { tipus: q.tipus, id: q.sel }; }));
       else if (a === 'pdf-tutories') pdfTutoriesHE();   // PAS 85
       else if (a === 'fulls-guardia') fullsGuardiaHE();   // PAS 94
+      else if (a === 'xls-meu') xlsMeuHE();   // PAS 96
       else if (a === 'declaracio') declaracioHE();   // PAS 94
       else if (a === 'pdf-tots') { var p0 = S.he.panells[0]; pdfHE(itemsHE(p0.tipus).map(function (x) { return { tipus: p0.tipus, id: x.id }; })); }
       else if (a === 'importa') $('gsHeFitxer').click();
@@ -4776,13 +4809,13 @@
   }
   function htmlQuotesTr() {
     var R = S.tr.r, E = R.estat, vp = !!E.quotes_vistiplau, ed = edTr() && !vp, tq = 0, tc = 0, tp = 0, ta = 0;
-    var files = R.quotes.map(function (q) { var v = S.tr.q[q.especialitat] != null ? S.tr.q[q.especialitat] : q.quota; tq += Number(v) || 0; tp += q.professorat; ta += q.assignats; tc += Number(q.calcul) || 0;
-      return '<tr><td>' + esc(q.especialitat) + (q.especialitat === 'Orientació' ? ' <small class="gs-gris">(psicologia)</small>' : '') + '</td><td class="gs-num">' + q.professorat + '</td><td class="gs-num">' + (q.calcul == null ? '—' : String(q.calcul).replace('.', ',')) + '</td>' +
+    var files = R.quotes.map(function (q) { var v = S.tr.q[q.especialitat] != null ? S.tr.q[q.especialitat] : q.quota; tq += Number(v) || 0; tp += q.equivalent == null ? q.professorat : q.equivalent; ta += q.assignats; tc += Number(q.calcul) || 0;
+      return '<tr><td>' + esc(q.especialitat) + (q.especialitat === 'Orientació' ? ' <small class="gs-gris">(psicologia)</small>' : '') + '</td><td class="gs-num">' + q.professorat + (q.equivalent != null && q.equivalent !== q.professorat ? ' <small class="gs-gris">(' + String(q.equivalent).replace('.', ',') + ')</small>' : '') + '</td><td class="gs-num">' + (q.calcul == null ? '—' : String(q.calcul).replace('.', ',')) + '</td>' +
         '<td class="gs-num">' + (ed ? '<input type="number" min="0" max="200" data-trq="' + esc(q.especialitat) + '" value="' + v + '" style="width:64px">' : v) + '</td><td class="gs-num">' + q.assignats + '</td></tr>'; }).join('');
     return '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Quotes de treballs de recerca per especialitat</h3>' +
-      '<p class="gs-ajuda">Càlcul: alumnat de 1r de batxillerat (' + R.total_alumnes + ') ÷ professorat actiu' + (E.calcul ? ' (' + E.calcul.professorat + ') = <b>' + String(E.calcul.ratio).replace('.', ',') + '</b>' : '') + ' treballs per docent; la quota de cada especialitat és aquest valor × el seu professorat. Les fraccions s’arrodoneixen cap amunt primer a les especialitats amb més professorat, fins que la suma és el total d’alumnat. Les quotes es poden ajustar a mà abans del vist-i-plau.</p>' +
+      '<p class="gs-ajuda">El professorat compta segons la jornada: sencera 1, ⅔ de jornada 0,67 i mitja jornada 0,5 (entre parèntesis, l’equivalent quan no coincideix amb el nombre de docents). Càlcul: alumnat de 1r de batxillerat (' + R.total_alumnes + ') ÷ professorat actiu' + (E.calcul ? ' (' + E.calcul.professorat + ') = <b>' + String(E.calcul.ratio).replace('.', ',') + '</b>' : '') + ' treballs per docent; la quota de cada especialitat és aquest valor × el seu professorat. Les fraccions s’arrodoneixen cap amunt primer a les especialitats amb més professorat, fins que la suma és el total d’alumnat. Les quotes es poden ajustar a mà abans del vist-i-plau.</p>' +
       '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Especialitat</th><th>Professorat</th><th>Càlcul</th><th>Quota</th><th>Assignats</th></tr></thead><tbody>' + files +
-      '<tr class="gs-tr__total"><td>Total</td><td class="gs-num">' + tp + '</td><td class="gs-num">' + (Math.round(tc * 100) / 100 || '—') + '</td><td class="gs-num' + (tq !== R.total_alumnes ? ' gs-tr__mal' : '') + '">' + tq + '</td><td class="gs-num">' + ta + '</td></tr></tbody></table>' +
+      '<tr class="gs-tr__total"><td>Total</td><td class="gs-num">' + String(Math.round(tp * 100) / 100).replace('.', ',') + '</td><td class="gs-num">' + (Math.round(tc * 100) / 100 || '—') + '</td><td class="gs-num' + (tq !== R.total_alumnes ? ' gs-tr__mal' : '') + '">' + tq + '</td><td class="gs-num">' + ta + '</td></tr></tbody></table>' +
       (tq !== R.total_alumnes ? '<p class="prog-avis">La suma de les quotes (' + tq + ') no és l’alumnat total (' + R.total_alumnes + ').</p>' : '') +
       '<p class="gs-tr__accions">' + (ed ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="quotes_calcula">' + (R.quotes.some(function (q) { return q.quota; }) ? 'Torna a calcular' : 'Calcula') + '</button><button type="button" class="prog-btn' + (Object.keys(S.tr.q).length ? '' : ' prog-btn--ghost') + '" data-tr="quotes_desa"' + (Object.keys(S.tr.q).length ? '' : ' disabled') + '>Desa les quotes</button>' : '') +
         (vp ? '<span class="gs-tr__ok">✓ Vist-i-plau el ' + esc(dataTr(E.quotes_vistiplau)) + '</span>' + (edTr() && !E.publicada ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="quotes_treu_vistiplau">Treu el vist-i-plau</button>' : '')

@@ -700,6 +700,14 @@ self.addEventListener('activate', function (e) {
 
 - **Horaris · editor (i Horaris) donaven HTTP 504**: `horariEditorDades_` cridava `jornadaDe_()` una vegada per docent i cada crida tornava a llegir el full del professorat (≈100 lectures de full per obrir l'editor; amb el full real, més de 10 s → la funció de Netlify talla amb 504). Ara la jornada surt de la mateixa lectura del professorat (3–9 lectures). Auditoria de la resta d'accions de lectura (`proves/t96b.mjs`): cap no creix amb el nombre de docents.
 
+## PAS 96
+
+- **Fulls de guàrdia**: l'horari del professorat omple el primer full i un terç del segon; els dos terços restants, la graella d'absències (`escalaPaginesHE`: màxim 2 fulls i la graella no passa del terç).
+- **Declaració horària**: marge superior més ample, una línia en blanc abans de «Horari professor/a» i logo del Departament més petit.
+- **Mòdul Horaris**: cada docent només veu el seu horari (al tipus Docent només hi ha el seu; el servidor ja no envia les reduccions ni les franges fixes/prohibides dels altres). **El meu horari (XLS)**.
+- **Treball de recerca**: les quotes compten el professorat segons la jornada (sencera 1, ⅔ 0,67, mitja 0,5). Els caps només necessiten Consulta.
+- **Projecte Rebuts** (repositori a part, versió 7): editar un rebut des de Consulta / Informes (patch `rebuts-v7-edita-rebut.patch`).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

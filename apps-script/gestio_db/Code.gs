@@ -1,4 +1,4 @@
-// PAS 95c · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 96 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1532,19 +1532,22 @@ function escriuTr_(ll, email) {
 // Professorat actiu per especialitat (Psicologia = Orientació)
 function professoratTr_() {
   const per = {}; actiusPlanificacio_().forEach((p) => { const e = String(p.especialitat || ''); if (ESPECIALITATS.indexOf(e) < 0) return;
-    (per[e] = per[e] || []).push({ id: p.id_professor, nom: [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom, especialitat: e, email: String(p.email || '').toLowerCase() }); });
+    (per[e] = per[e] || []).push({ id: p.id_professor, nom: [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom, especialitat: e, email: String(p.email || '').toLowerCase(),
+      factor: FACTOR_JORNADA[String(p.jornada || '').trim()] || (/^(1\/2|½|mitja)/i.test(String(p.jornada || '')) ? 0.5 : /^(2\/3|⅔)/.test(String(p.jornada || '')) ? 2 / 3 : 1) }); });   // PAS 96: jornada
   Object.keys(per).forEach((e) => per[e].sort((a, b) => normNom_(a.nom).localeCompare(normNom_(b.nom), 'ca')));
   return per;
 }
 // Quotes: alumnat / professorat actiu × professorat de l'especialitat; les fraccions s'arrodoneixen cap amunt primer a les
 // especialitats amb més professorat (a igualtat, la fracció més gran) fins que la suma és l'alumnat total
+// PAS 96: el professorat compta segons la jornada (sencera 1, ⅔ de jornada 0,67, mitja jornada 0,5)
+const eqTr_ = (ll) => ll.reduce((t, p) => t + (p.factor == null ? 1 : p.factor), 0);
 function calculaQuotesTr_(N, prof) {
-  const esps = Object.keys(prof), P = esps.reduce((t, e) => t + prof[e].length, 0), o = {};
+  const esps = Object.keys(prof), P = esps.reduce((t, e) => t + eqTr_(prof[e]), 0), o = {};
   if (!P) return { quotes: o, ratio: 0, professorat: 0 };
   const r = N / P, ex = {}; let suma = 0;
-  esps.forEach((e) => { ex[e] = r * prof[e].length; o[e] = Math.floor(ex[e]); suma += o[e]; });
-  esps.slice().sort((a, b) => prof[b].length - prof[a].length || (ex[b] - o[b]) - (ex[a] - o[a]) || a.localeCompare(b, 'ca')).slice(0, Math.max(0, N - suma)).forEach((e) => { o[e]++; });
-  return { quotes: o, ratio: Math.round(r * 1000) / 1000, professorat: P, exactes: Object.keys(ex).reduce((m, e) => { m[e] = Math.round(ex[e] * 100) / 100; return m; }, {}) };
+  esps.forEach((e) => { ex[e] = r * eqTr_(prof[e]); o[e] = Math.floor(ex[e]); suma += o[e]; });
+  esps.slice().sort((a, b) => eqTr_(prof[b]) - eqTr_(prof[a]) || (ex[b] - o[b]) - (ex[a] - o[a]) || a.localeCompare(b, 'ca')).slice(0, Math.max(0, N - suma)).forEach((e) => { o[e]++; });
+  return { quotes: o, ratio: Math.round(r * 1000) / 1000, professorat: Math.round(P * 100) / 100, exactes: Object.keys(ex).reduce((m, e) => { m[e] = Math.round(ex[e] * 100) / 100; return m; }, {}) };
 }
 // Assignació automàtica: per ordre de nota (sense nota, al final), la primera preferència amb places; les manuals es mantenen
 function assignaTr_(ll, quotes) {
@@ -1603,7 +1606,7 @@ function treballRecercaDades_(ctx) {
   const estatDep = (id) => Object.assign({ estat: E.publicada ? 'obert' : 'pendent', bloquejat: false, vistiplau: null, tancat: null }, E.deps[id] || {});
   const ass = {}; ll.forEach((a) => { if (a.especialitat) ass[a.especialitat] = (ass[a.especialitat] || 0) + 1; });
   const esps = Object.keys(PR).concat(Object.keys(E.quotes || {})).filter((e, i, a) => a.indexOf(e) === i).sort((a, b) => a.localeCompare(b, 'ca'));
-  const quotes = esps.map((e) => ({ especialitat: e, professorat: (PR[e] || []).length, calcul: E.calcul && E.calcul.exactes ? E.calcul.exactes[e] || 0 : null, quota: Number((E.quotes || {})[e] || 0), assignats: ass[e] || 0, departament: espDep[e] || '' }));
+  const quotes = esps.map((e) => ({ especialitat: e, professorat: (PR[e] || []).length, equivalent: Math.round(eqTr_(PR[e] || []) * 100) / 100, calcul: E.calcul && E.calcul.exactes ? E.calcul.exactes[e] || 0 : null, quota: Number((E.quotes || {})[e] || 0), assignats: ass[e] || 0, departament: espDep[e] || '' }));
   const visible = (a) => {
     if (gestor) return true;
     const d = espDep[a.especialitat]; if (!a.especialitat || !d) return false;
@@ -6237,6 +6240,10 @@ function horariConsultaDades_(ctx) {
   const r = horariEditorDades_(ctx, true);
   if (!r.ok) return r;
   r.nivell = 'consulta'; r.obert = false; r.jo = ctx.persona && /^PRO-/.test(String(ctx.persona.id)) ? String(ctx.persona.id) : '';
+  // PAS 96: cada docent només veu el seu horari. Les reduccions (lectives i de guàrdia) només surten a l'horari de cada
+  // docent: les dels altres no s'envien. Les classes, guàrdies i reunions sí (graelles de grups, espais, guàrdies i reunions).
+  r.sessions = r.sessions.filter((x) => !/^reduccio/.test(String(x.tipus)) || x.docents.indexOf(r.jo) >= 0);
+  r.docents = r.docents.map((d) => ({ id: d.id, nom: d.nom, curt: d.curt, prohibides: [], fixes: [], jornada: d.id === r.jo ? d.jornada : '' }));
   if (r.meta) { delete r.meta.resultat; delete r.meta.posicions; }
   return r;
 }
