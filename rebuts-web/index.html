@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rebuts · Gestió — Institut Joan Miró</title>
+  <link rel="preload" href="/gestio-rebuts/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/gestio-rebuts/css/style.css">
+</head>
+<body class="app">
+  <header class="top">
+    <div class="top__inner">
+      <a class="top__brand" href="/gestio-rebuts/">
+        <img src="/gestio-rebuts/img/logo-joan-miro.png" alt="Institut Joan Miró" width="600" height="236">
+        <span class="top__app">Rebuts</span>
+      </a>
+      <div class="top__user" id="usuari" hidden>
+        <span class="top__who"><strong id="qui"></strong><span class="top__rol" id="rol"></span></span>
+        <a class="top__ajuda" href="/gestio-rebuts/ajuda.html" title="Manual d'ús">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.3h.01"/></svg>
+          <span>Ajuda</span>
+        </a>
+        <button class="btn btn--secondary" id="sortir" type="button">Surt</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap wrap--app">
+      <p class="msg" id="carregant" role="status">Carregant…</p>
+
+      <div id="app" hidden>
+        <p class="kicker">Institut Joan Miró · Secretaria</p>
+        <h1>Gestió dels rebuts</h1>
+
+        <nav class="tabs" role="tablist" aria-label="Seccions">
+          <button class="tab" role="tab" id="tab-administracio" aria-controls="sec-administracio" data-seccio="administracio" data-rols="admin secretaria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11h5M19.5 8.5v5"/></svg>
+            Administració
+          </button>
+          <button class="tab" role="tab" id="tab-generacio" aria-controls="sec-generacio" data-seccio="generacio" data-rols="admin secretaria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>
+            Nou rebut
+          </button>
+          <button class="tab" role="tab" id="tab-consulta" aria-controls="sec-consulta" data-seccio="consulta" data-rols="admin secretaria consulta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            Consulta / Informes
+          </button>
+        </nav>
+
+        <section class="seccio" id="sec-administracio" role="tabpanel" aria-labelledby="tab-administracio" hidden>
+          <div class="adm-cap">
+            <div>
+              <h2>Administració</h2>
+              <p>Alta, baixa, modificació i consulta de l'alumnat i dels conceptes.</p>
+            </div>
+            <div class="seg" role="group" aria-label="Què vols gestionar">
+              <button class="seg__b is-active" type="button" data-adm="alumnat" aria-pressed="true">Alumnat</button>
+              <button class="seg__b" type="button" data-adm="conceptes" aria-pressed="false">Conceptes</button>
+              <button class="seg__b" type="button" data-adm="curs" aria-pressed="false" id="segCurs" hidden>Curs nou</button>
+            </div>
+          </div>
+
+          <p class="avis" id="admAvis" role="status" aria-live="polite" hidden></p>
+          <div id="admLlista">
+          <div class="adm-bar">
+            <label class="adm-f adm-f--cerca"><span>Cerca</span>
+              <input class="inp" id="admCerca" type="search" autocomplete="off" placeholder="Nom, número o observacions">
+            </label>
+            <label class="adm-f" id="admNivellF"><span>Nivell</span>
+              <select class="inp" id="admNivell"><option value="">Tots els nivells</option></select>
+            </label>
+            <label class="adm-f"><span>Estat</span>
+              <select class="inp" id="admEstat">
+                <option value="actius">Actius</option>
+                <option value="baixa">De baixa</option>
+                <option value="tots">Tots</option>
+              </select>
+            </label>
+            <button class="btn btn--accio" id="admNou" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="admNouT">Nou alumne</span>
+            </button>
+          </div>
+
+          <p class="adm-compte" id="admCompte" role="status" aria-live="polite"></p>
+
+          <div class="taula-wrap">
+            <table class="taula" id="admTaula">
+              <thead><tr id="admCap"></tr></thead>
+              <tbody id="admCos"></tbody>
+            </table>
+          </div>
+          <p class="adm-mes" id="admMesP" hidden><button class="btn btn--secondary" id="admMes" type="button">Mostra'n més</button></p>
+          </div>
+
+          <!-- Curs nou (només admins) -->
+          <div id="admCurs" class="curs" hidden>
+            <p class="curs__actual">Curs escolar actual: <b id="cursActual">—</b></p>
+            <div class="curs__grid">
+              <div class="curs__card">
+                <h3>1. Prepara el curs nou</h3>
+                <p>Canvia el curs escolar i fa passar l'alumnat <strong>actiu</strong> al nivell següent. Els de <strong>2n BAT</strong> es donen de baixa.
+                  Es fa una sola vegada per curs, a l'estiu. Els repetidors s'han de corregir després (o amb la importació del pas 2).</p>
+                <label class="adm-f"><span>Curs nou</span><input class="inp" id="cursNou" autocomplete="off" placeholder="2027-2028"></label>
+                <fieldset class="curs__quart">
+                  <legend>L'alumnat de 4t ESO…</legend>
+                  <label><input type="radio" name="quart" value="bat" checked> passa a 1r BAT</label>
+                  <label><input type="radio" name="quart" value="baixa"> es dona de baixa</label>
+                </fieldset>
+                <table class="taula taula--resum" id="cursPrevia"></table>
+                <p class="msg msg--error" id="cursMsg" role="alert"></p>
+                <button class="btn btn--accio" type="button" id="cursPrepara">Prepara el curs nou</button>
+              </div>
+
+              <div class="curs__card">
+                <h3>2. Importa l'alumnat (Clickedu)</h3>
+                <p>Exporta de Clickedu la llista de l'alumnat en <strong>Excel (.xlsx)</strong> o <strong>CSV</strong>, amb el nom, els cognoms i el curs.
+                  Qui ja hi és s'actualitza; qui no hi és es dona d'alta.</p>
+                <label class="adm-f"><span>Fitxer</span><input class="inp" id="impFitxer" type="file" accept=".xlsx,.xls,.csv"></label>
+                <div id="impMapa" hidden>
+                  <p class="curs__ajuda">Indica quina columna del fitxer correspon a cada dada:</p>
+                  <div class="curs__mapa">
+                    <label class="adm-f"><span>El nom ve…</span>
+                      <select class="inp" id="impMode">
+                        <option value="parts">en columnes separades (nom, cognoms)</option>
+                        <option value="complet">en una sola columna «Cognoms, Nom»</option>
+                      </select></label>
+                    <label class="adm-f" data-mode="complet" hidden><span>Nom complet</span><select class="inp" id="impComplet"></select></label>
+                    <label class="adm-f" data-mode="parts"><span>Nom</span><select class="inp" id="impNom"></select></label>
+                    <label class="adm-f" data-mode="parts"><span>1r cognom</span><select class="inp" id="impCognom1"></select></label>
+                    <label class="adm-f" data-mode="parts"><span>2n cognom</span><select class="inp" id="impCognom2"></select></label>
+                    <label class="adm-f"><span>Curs / nivell</span><select class="inp" id="impNivell"></select></label>
+                  </div>
+                  <label class="curs__check"><input type="checkbox" id="impBaixa"><span>Dona de baixa els alumnes actius que <strong>no</strong> surten al fitxer</span></label>
+                  <div class="curs__previa" id="impPrevia" aria-live="polite"></div>
+                  <button class="btn btn--accio" type="button" id="impImporta" disabled>Importa</button>
+                </div>
+                <p class="msg msg--error" id="impMsg" role="alert"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Formulari d'alta / modificació -->
+        <dialog class="dlg" id="admDlg" aria-labelledby="dlgTitol">
+          <form id="admForm" novalidate>
+            <div class="dlg__cap">
+              <h3 id="dlgTitol">Nou alumne</h3>
+              <span class="dlg__id" id="dlgId"></span>
+              <button class="dlg__x" type="button" id="dlgTanca" aria-label="Tanca">×</button>
+            </div>
+
+            <div class="dlg__cos">
+              <p class="dlg__estat" id="dlgEstat" hidden>De baixa</p>
+
+              <div data-camps="alumnat">
+                <p class="dlg__avis" id="fNomAvis" hidden>Aquest nom no tenia el format «Cognoms, Nom». Revisa que el nom i els cognoms siguin a la casella correcta.</p>
+                <div class="dlg__fila3">
+                  <div><label for="fNom">Nom <em>*</em></label>
+                    <input class="inp" id="fNom" maxlength="50" autocomplete="off" placeholder="Laia"></div>
+                  <div><label for="fCognom1">1r cognom <em>*</em></label>
+                    <input class="inp" id="fCognom1" maxlength="50" autocomplete="off" placeholder="Garcia"></div>
+                  <div><label for="fCognom2">2n cognom</label>
+                    <input class="inp" id="fCognom2" maxlength="50" autocomplete="off" placeholder="Puig"></div>
+                </div>
+                <p class="dlg__previa">Es desarà com: <b id="fNomPrevia">—</b></p>
+                <label for="fNivell">Nivell</label>
+                <select class="inp" id="fNivell" name="nivell"><option value="">— Sense nivell —</option></select>
+              </div>
+
+              <div data-camps="conceptes" hidden>
+                <label for="fConcepte">Concepte</label>
+                <input class="inp" id="fConcepte" name="concepte" maxlength="80" autocomplete="off" placeholder="Quota centre">
+                <label for="fImport">Import habitual (€) <em>— opcional</em></label>
+                <input class="inp inp--num" id="fImport" name="import_habitual" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                <label class="dlg__check"><input type="checkbox" id="fDevolucio"><span>Concepte <strong>només de devolució</strong> (p. ex. «Dev. sortida»): només surt als rebuts de tipus Devolució</span></label>
+              </div>
+
+              <label for="fObs">Observacions <em>— opcional</em></label>
+              <textarea class="inp" id="fObs" name="observacions" maxlength="300" rows="2"></textarea>
+
+              <p class="msg msg--error" id="dlgMsg" role="alert"></p>
+            </div>
+
+            <div class="dlg__peu" id="dlgPeu">
+              <button class="btn btn--secondary" type="button" id="dlgReactiva" hidden>Reactiva</button>
+              <span class="dlg__espai"></span>
+              <button class="btn btn--secondary" type="button" id="dlgCancela">Cancel·la</button>
+              <button class="btn btn--accio" type="submit" id="dlgDesa">Desa</button>
+            </div>
+
+            <div class="dlg__peu dlg__confirma" id="dlgConfirma" hidden>
+              <p id="dlgConfirmaT"></p>
+              <span class="dlg__espai"></span>
+              <button class="btn btn--secondary" type="button" id="dlgNo">No</button>
+              <button class="btn btn--perill" type="button" id="dlgSi">Sí</button>
+            </div>
+          </form>
+        </dialog>
+
+        <section class="seccio" id="sec-generacio" role="tabpanel" aria-labelledby="tab-generacio" hidden>
+          <div class="gen">
+            <form class="gen-form" id="genForm" novalidate>
+              <div class="gen-cap">
+                <h2>Nou rebut</h2>
+                <span class="gen-num" title="Número que tindrà aquest rebut si no se'n fa cap altre abans">Núm. <b id="genNum">—</b></span>
+              </div>
+              <p class="msg" id="genCarregant">Carregant…</p>
+
+              <div id="genCamps" hidden>
+                <div class="gen-fila">
+                  <label class="gen-f gen-f--data"><span>Data</span>
+                    <input class="inp" id="genData" type="date" required>
+                  </label>
+                  <div class="gen-f"><span id="genMitjaT">Mitjà de pagament</span>
+                    <div class="pills" id="genMitjans" role="radiogroup" aria-labelledby="genMitjaT"></div>
+                  </div>
+                  <div class="gen-f"><span id="genTipusT">Tipus</span>
+                    <div class="pills" id="genTipus" role="radiogroup" aria-labelledby="genTipusT">
+                      <label class="pill"><input type="radio" name="tipus" value="ordinari" checked><span>Ordinari</span></label>
+                      <label class="pill pill--dev"><input type="radio" name="tipus" value="devolució"><span>Devolució</span></label>
+                    </div>
+                  </div>
+                </div>
+                <p class="gen-dev-avis" id="genDevAvis" hidden>Rebut de <strong>devolució</strong>: es retornen diners a la família. Escriu els imports en positiu: es desaran en negatiu i el rebut imprès dirà «Rebut de devolució».</p>
+
+                <div class="gen-f">
+                  <label for="genAlumne"><span>Alumne</span></label>
+                  <div class="ac" id="genAc">
+                    <input class="inp" id="genAlumne" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                      aria-controls="genLlista" autocomplete="off" spellcheck="false" placeholder="Escriu el nom o els cognoms…">
+                    <ul class="ac__llista" id="genLlista" role="listbox" hidden></ul>
+                  </div>
+                  <div class="ac__triat" id="genTriat" hidden>
+                    <span class="ac__nom" id="genTriatNom"></span>
+                    <span class="chip chip--ok" id="genTriatNivell"></span>
+                    <button class="lnk" type="button" id="genCanvia">Canvia</button>
+                  </div>
+                </div>
+
+                <div class="gen-f" id="genOriginalF" hidden>
+                  <label for="genOriginal"><span>Rebut que es retorna <small>(opcional)</small></span></label>
+                  <select class="inp" id="genOriginal"><option value="">— Cap: no està lligada a cap rebut concret —</option></select>
+                  <small class="gen-ajuda" id="genOriginalInfo"></small>
+                </div>
+
+                <div class="gen-f">
+                  <span>Conceptes</span>
+                  <div class="gl" id="genLinies"></div>
+                  <button class="btn btn--secondary gen-afegeix" type="button" id="genAfegeix">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Afegeix un concepte
+                  </button>
+                </div>
+
+                <div class="gen-total">
+                  <span id="genTotalT">Total</span>
+                  <b id="genTotal">0,00 €</b>
+                  <small id="genLletres"></small>
+                </div>
+
+                <p class="msg msg--error" id="genMsg" role="alert"></p>
+                <p class="avis" id="genAvis" role="status" aria-live="polite" hidden></p>
+
+                <div class="gen-peu">
+                  <button class="btn btn--secondary" type="button" id="genNeteja">Neteja</button>
+                  <button class="btn btn--secondary btn--desa" type="button" id="genNomesDesa">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                    Desa
+                  </button>
+                  <button class="btn btn--accio" type="submit" id="genDesa">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+                    Desa i imprimeix
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <aside class="gen-recents" aria-labelledby="genRecentsT">
+              <h3 id="genRecentsT">Darrers rebuts</h3>
+              <ol class="rec" id="genRecents"></ol>
+            </aside>
+          </div>
+        </section>
+
+        <section class="seccio" id="sec-consulta" role="tabpanel" aria-labelledby="tab-consulta" hidden>
+          <div class="adm-cap">
+            <div>
+              <h2>Consulta / Informes</h2>
+              <p>Filtra els rebuts per qualsevol dada (es poden combinar), i descarrega l'informe en PDF o les dades en full de càlcul.</p>
+            </div>
+            <div class="cons-exp">
+              <button class="btn btn--secondary" type="button" id="consPdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>
+                Informe PDF
+              </button>
+              <button class="btn btn--secondary" type="button" id="consXlsx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                Descarrega xlsx
+              </button>
+            </div>
+          </div>
+
+          <p class="msg" id="consCarregant">Carregant…</p>
+
+          <div id="consCos" hidden>
+            <form class="filtres" id="consFiltres" novalidate>
+              <div class="filtres__rapids" role="group" aria-label="Períodes ràpids">
+                <span>Període:</span>
+                <button class="chipbtn" type="button" data-periode="avui">Avui</button>
+                <button class="chipbtn" type="button" data-periode="setmana">Aquesta setmana</button>
+                <button class="chipbtn" type="button" data-periode="mes">Aquest mes</button>
+                <button class="chipbtn" type="button" data-periode="mesant">Mes anterior</button>
+                <button class="chipbtn" type="button" data-periode="tot">Tot</button>
+              </div>
+              <div class="filtres__grid">
+                <label class="adm-f"><span>Des de</span><input class="inp" type="date" name="des"></label>
+                <label class="adm-f"><span>Fins a</span><input class="inp" type="date" name="fins"></label>
+                <label class="adm-f filtres__ample"><span>Alumne</span><input class="inp" type="search" name="alumne" autocomplete="off" placeholder="Nom o cognoms"></label>
+                <label class="adm-f"><span>Nivell</span><select class="inp" name="nivell"><option value="">Tots</option></select></label>
+                <label class="adm-f"><span>Mitjà de pagament</span><select class="inp" name="mitja"><option value="">Tots</option></select></label>
+                <label class="adm-f filtres__ample"><span>Concepte</span><select class="inp" name="concepte"><option value="">Tots</option></select></label>
+                <label class="adm-f"><span>Descripció</span><select class="inp" name="descripcio"><option value="">Totes</option></select></label>
+                <label class="adm-f"><span>Import mínim (€)</span><input class="inp" name="min" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+                <label class="adm-f"><span>Import màxim (€)</span><input class="inp" name="max" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+                <label class="adm-f"><span>Núm. de rebut</span><input class="inp" name="num" autocomplete="off" placeholder="Un número o un interval"></label>
+                <label class="adm-f"><span>Tipus</span><select class="inp" name="tipus"><option value="">Tots</option><option value="ordinari">Ordinari</option><option value="devolució">Devolució</option></select></label>
+                <label class="adm-f"><span>Estat</span><select class="inp" name="estat"><option value="">Tots</option></select></label>
+                <label class="adm-f"><span>Fet per</span><select class="inp" name="usuari"><option value="">Tothom</option></select></label>
+                <label class="adm-f"><span>Curs escolar</span><select class="inp" name="curs"><option value="">Tots</option></select></label>
+              </div>
+              <div class="filtres__peu">
+                <span class="filtres__actius" id="consActius"></span>
+                <button class="btn btn--secondary" type="reset" id="consNeteja">Treu els filtres</button>
+              </div>
+            </form>
+
+            <div class="cons-resum" id="consResum" aria-live="polite"></div>
+
+            <div class="cons-vista">
+              <div class="seg" role="group" aria-label="Vista">
+                <button class="seg__b is-active" type="button" data-vista="rebuts" aria-pressed="true">Rebuts</button>
+                <button class="seg__b" type="button" data-vista="linies" aria-pressed="false">Detall per concepte</button>
+                <button class="seg__b" type="button" data-vista="resum" aria-pressed="false">Resums</button>
+              </div>
+              <span class="adm-compte" id="consCompte"></span>
+            </div>
+
+            <div class="taula-wrap" id="consTaulaW">
+              <table class="taula taula--cons" id="consTaula">
+                <thead><tr id="consCap"></tr></thead>
+                <tbody id="consFiles"></tbody>
+              </table>
+            </div>
+            <div class="resums" id="consResums" hidden></div>
+            <p class="adm-mes" id="consMesP" hidden><button class="btn btn--secondary" id="consMes" type="button">Mostra'n més</button></p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Confirmació genèrica (window.Rebuts.confirma) -->
+  <dialog class="dlg dlg--petit" id="confDlg" aria-labelledby="confTitol">
+    <div class="dlg__cap"><h3 id="confTitol">Confirmació</h3></div>
+    <div class="dlg__cos">
+      <p class="conf__text" id="confText"></p>
+      <p class="conf__detall" id="confDetall"></p>
+    </div>
+    <div class="dlg__peu">
+      <span class="dlg__espai"></span>
+      <button class="btn btn--secondary" type="button" id="confNo">Cancel·la</button>
+      <button class="btn btn--accio" type="button" id="confSi">D'acord</button>
+    </div>
+  </dialog>
+
+  <!-- Anul·lació d'un rebut (només admins) -->
+  <dialog class="dlg dlg--petit" id="anulDlg" aria-labelledby="anulTitol">
+    <form id="anulForm" novalidate>
+      <div class="dlg__cap"><h3 id="anulTitol">Anul·lar el rebut</h3><span class="dlg__id" id="anulNum"></span></div>
+      <div class="dlg__cos">
+        <p class="conf__text" id="anulText"></p>
+        <p class="conf__detall">El rebut no s'esborra: queda marcat com a <strong>anul·lat</strong>, amb el motiu, i deixa de comptar als totals. No es pot desfer.</p>
+        <label for="anulMotiu">Motiu <em>(obligatori)</em></label>
+        <textarea class="inp" id="anulMotiu" rows="2" maxlength="200" placeholder="P. ex.: concepte equivocat, es refà amb el rebut núm. …"></textarea>
+        <p class="msg msg--error" id="anulMsg" role="alert"></p>
+      </div>
+      <div class="dlg__peu">
+        <span class="dlg__espai"></span>
+        <button class="btn btn--secondary" type="button" id="anulNo">Cancel·la</button>
+        <button class="btn btn--perill btn--perill-ple" type="submit" id="anulSi">Anul·la el rebut</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Versió 7: editar un rebut (admin i secretaria) -->
+  <dialog class="dlg" id="editDlg" aria-labelledby="editTitol">
+    <form id="editForm" novalidate>
+      <div class="dlg__cap"><h3 id="editTitol">Edita el rebut</h3><span class="dlg__id" id="editNum"></span></div>
+      <div class="dlg__cos">
+        <p class="conf__text" id="editText"></p>
+        <div class="edit__fila">
+          <label class="adm-f"><span>Data</span><input class="inp" id="editData" type="date"></label>
+          <label class="adm-f"><span>Nivell</span><select class="inp" id="editNivell"></select></label>
+          <label class="adm-f"><span>Mitjà de pagament</span><select class="inp" id="editMitja"></select></label>
+        </div>
+        <table class="edit__linies">
+          <thead><tr><th>Concepte</th><th>Descripció</th><th class="c-import">Import (€)</th><th><span class="sr">Treu</span></th></tr></thead>
+          <tbody id="editLinies"></tbody>
+        </table>
+        <p class="edit__peu"><button class="btn btn--secondary" type="button" id="editAfegeix">+ Afegeix una línia</button> <b id="editTotal"></b></p>
+        <p class="conf__detall">Només es poden canviar la data, el nivell, el mitjà de pagament i els conceptes amb els seus imports. L'alumne, el número i el tipus del rebut no canvien. El canvi queda al registre.</p>
+        <p class="msg msg--error" id="editMsg" role="alert"></p>
+      </div>
+      <div class="dlg__peu">
+        <span class="dlg__espai"></span>
+        <button class="btn btn--secondary" type="button" id="editNo">Cancel·la</button>
+        <button class="btn btn--accio" type="submit" id="editSi">Desa els canvis</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Zona d'impressió del rebut (només es veu en imprimir) -->
+  <div id="impressio" aria-hidden="true"></div>
+
+  <footer>
+    <div class="top__inner">© 2026 Institut Joan Miró // rmn</div>
+  </footer>
+
+  <script src="/gestio-rebuts/js/format.js"></script>
+  <script src="/gestio-rebuts/js/admin.js"></script>
+  <script src="/gestio-rebuts/js/rebut.js"></script>
+  <script src="/gestio-rebuts/js/generacio.js"></script>
+  <script src="/gestio-rebuts/js/consulta.js"></script>
+  <script src="/gestio-rebuts/js/app-gestio.js"></script>
+</body>
+</html>

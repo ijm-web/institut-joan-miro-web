@@ -708,6 +708,14 @@ self.addEventListener('activate', function (e) {
 - **Treball de recerca**: les quotes compten el professorat segons la jornada (sencera 1, ⅔ 0,67, mitja 0,5). Els caps només necessiten Consulta.
 - **Projecte Rebuts** (repositori a part, versió 7): editar un rebut des de Consulta / Informes (patch `rebuts-v7-edita-rebut.patch`).
 
+## PAS 97
+
+- **Fulls de guàrdia**: cada casella de la graella en una sola línia (matèria grup · aula) amb lletra de fins a 10 pt; si no hi cap, matèria abreujada (llegenda sota la graella) i, només en últim cas, lletra més petita en aquella casella. La graella d'absències sempre cap als dos terços del segon full (la llista «De guàrdia» ajusta la lletra a les seves files): abans, quan la llista era llarga, el full passava a tres pàgines i `escalaPaginesHE` encongia tota la lletra fins a ~2,7 pt.
+- **Rebuts dins de GESTIO (opció B)**: mòdul `rebuts` (Secretaria). La pàgina és la mateixa de l'aplicació de rebuts (`rebuts-web/` → `/gestio-rebuts/`, dins d'un iframe) amb l'adaptador `js/app-gestio.js`: les crides van a `/api/gestio/api` amb `accio: 'rebuts'` i el servidor (`rebutsGestio_` a Code.gs) fa la mateixa validació que les funcions Netlify antigues i crida el codi de l'aplicació (`Rebuts.gs`, generat amb `python3 lib/gestio/rebuts_gs.py <Code.gs de projecte-rebuts>`). Les dades són les de sempre (`rebuts_db`, configuració `db_rebuts`); no es copien ni es mouen.
+  - Fases (`rebuts_fase`): 1 consulta · 2 nou rebut, editar i anul·lar (a partir d'aquí els rebuts es fan només a GESTIO) · 3 administració i curs nou · 4 retirar el lloc antic. Abans de cada fase: `copiaRebuts()`.
+  - Rols: administració de GESTIO → admin; Edició → secretaria; Consulta → consulta.
+  - Proves: `t97.mjs` (fases, rols i que les files antigues no canvien) i `e2e97r.mjs` (iframe).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

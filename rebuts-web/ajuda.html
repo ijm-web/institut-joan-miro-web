@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rebuts · Manual d'ús — Institut Joan Miró</title>
+  <link rel="preload" href="/gestio-rebuts/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/gestio-rebuts/css/style.css">
+</head>
+<body class="app ajuda-pagina">
+  <header class="top">
+    <div class="top__inner">
+      <a class="top__brand" href="/gestio-rebuts/">
+        <img src="/gestio-rebuts/img/logo-joan-miro.png" alt="Institut Joan Miró" width="600" height="236">
+        <span class="top__app">Rebuts</span>
+      </a>
+      <div class="top__user">
+        <button class="btn btn--secondary" type="button" id="imprimeixAjuda">Imprimeix</button>
+        <a class="btn btn--secondary" href="/gestio-rebuts/">← Torna a l'aplicació</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap wrap--app ajuda">
+      <p class="kicker">Institut Joan Miró · Secretaria</p>
+      <h1>Manual d'ús</h1>
+      <p class="lead">Com es fan, es gestionen i es consulten els rebuts dels pagaments a la finestreta de secretaria.</p>
+
+      <nav class="ajuda__index" aria-label="Índex">
+        <a href="#entrar">1. Entrar i sortir</a>
+        <a href="#nou-rebut">2. Nou rebut</a>
+        <a href="#administracio">3. Administració</a>
+        <a href="#consulta">4. Consulta / Informes</a>
+        <a href="#preguntes">5. Preguntes freqüents</a>
+        <a href="#connexio">6. Si falla la connexió</a>
+        <a href="#admins">7. Per als administradors</a>
+      </nav>
+
+      <section id="entrar">
+        <h2>1. Entrar i sortir</h2>
+        <ul>
+          <li>Entra amb el botó <strong>Inicia la sessió amb Google</strong> i el teu compte <strong>@institutjoanmiro.cat</strong>.</li>
+          <li>Només hi poden entrar les persones autoritzades. Si surt «Aquest compte no té accés…», parla amb l'equip directiu.</li>
+          <li>La sessió dura <strong>8 hores</strong>. També es tanca si tanques la pestanya o prems <strong>Surt</strong> (a dalt a la dreta).
+            Si fas servir un ordinador compartit, prem sempre <strong>Surt</strong> en acabar.</li>
+          <li>Segons el teu perfil (a dalt, al costat del nom) veuràs unes pestanyes o unes altres:
+            <table class="taula ajuda__taula">
+              <thead><tr><th>Perfil</th><th>Què pot fer</th></tr></thead>
+              <tbody>
+                <tr><td>Admin</td><td>Tot.</td></tr>
+                <tr><td>Secretaria</td><td>Nou rebut, Administració i Consulta / Informes.</td></tr>
+                <tr><td>Consulta</td><td>Només Consulta / Informes (no pot fer ni canviar res).</td></tr>
+              </tbody>
+            </table>
+          </li>
+        </ul>
+      </section>
+
+      <section id="nou-rebut">
+        <h2>2. Nou rebut</h2>
+        <p>Quan una família paga a la finestreta:</p>
+        <ol class="passos">
+          <li><strong>Data</strong>: per defecte, avui. No pot ser una data futura.</li>
+          <li><strong>Mitjà de pagament</strong>: <em>Targeta</em> o <em>Efectiu</em>.</li>
+          <li><strong>Alumne</strong>: escriu una part del nom o dels cognoms (no cal posar accents) i tria'l de la llista
+            amb el ratolí o amb les fletxes ↑ ↓ i la tecla Retorn. Per canviar-lo, prem <strong>Canvia</strong>.</li>
+          <li><strong>Conceptes</strong>: tria el concepte; si té un import habitual, es posa sol (el pots canviar).
+            Tria la <strong>descripció</strong> (Totalitat, 1r pagament…) i revisa l'<strong>import</strong> (amb coma: <code>23,50</code>).
+            Amb <strong>Afegeix un concepte</strong> pots posar-ne fins a 10 al mateix rebut. La paperera treu una línia.
+            Cada import ha de ser més gran que 0 i com a màxim 9.999,99 €.</li>
+          <li>Comprova el <strong>total</strong> (també surt en lletres).</li>
+          <li>Prem un dels botons:
+            <ul>
+              <li><strong>Desa i imprimeix</strong>: desa el rebut i obre la impressió.</li>
+              <li><strong>Desa</strong>: només el desa (es pot imprimir després).</li>
+              <li><strong>Neteja</strong>: esborra el formulari sense desar res.</li>
+            </ul>
+            Abans de desar, surt un resum per confirmar-ho.
+          </li>
+        </ol>
+        <div class="ajuda__nota">
+          <strong>El rebut imprès</strong> és un full A4 amb dues còpies iguals: <em>Còpia per a la família</em> (a dalt) i
+          <em>Còpia per al centre</em> (a baix). Retalla per la línia de punts, signa i segella les dues, i dona la de dalt a la família.
+          Per desar-lo en PDF, a la finestra d'impressió tria la impressora <em>Desa com a PDF</em>.
+        </div>
+        <ul>
+          <li>El <strong>número</strong> del rebut el posa l'aplicació automàticament (el que surt a dalt a la dreta és el que tindrà el proper rebut).
+            Encara que dues persones facin rebuts alhora, mai no tindran el mateix número.</li>
+          <li>Si per error prems dues vegades el botó, el rebut <strong>no es duplica</strong>.</li>
+          <li><strong>Darrers rebuts</strong> (a la dreta): els 15 últims. La icona de la impressora el torna a imprimir.</li>
+          <li>Si surt un missatge en vermell, el rebut <strong>no</strong> s'ha desat: corregeix el que diu i torna-ho a provar.</li>
+          <li>Si la data és de fa més de 30 dies, en confirmar surt un avís per si és un error.</li>
+        </ul>
+        <h3>Devolucions (tipus de rebut)</h3>
+        <p>Cada rebut és d'un <strong>tipus</strong>: <strong>Ordinari</strong> (es cobren diners; és el que surt per defecte) o
+          <strong>Devolució</strong> (es retornen diners a la família, p. ex. una sortida que no s'ha fet).</p>
+        <ol>
+          <li>A <strong>Tipus</strong>, tria <strong>Devolució</strong>. El formulari es marca en vermell i el total passa a dir <em>Total a retornar</em>.</li>
+          <li>Tria l'alumne. A <strong>Rebut que es retorna</strong> surten els seus rebuts ordinaris: si la devolució correspon a un d'aquests, tria'l
+            (és opcional, però recomanat). L'aplicació no deixa retornar més del que es va cobrar en aquell rebut, comptant les devolucions anteriors.</li>
+          <li>Tria els conceptes (qualsevol concepte, o un concepte de devolució com <em>Dev. Skiada</em>) i escriu els imports <strong>en positiu</strong>:
+            es desen en negatiu.</li>
+          <li>Tria el mitjà amb què es retornen els diners (efectiu, targeta…) i desa.</li>
+        </ol>
+        <ul>
+          <li>El rebut imprès diu «<strong>Rebut de devolució</strong>», «Hem retornat a…» i, si n'hi ha, el número del rebut que es retorna.</li>
+          <li>Un rebut és tot ordinari o tot devolució: no es poden barrejar cobraments i devolucions en el mateix rebut.</li>
+          <li>Els conceptes marcats com a «només de devolució» no surten en els rebuts ordinaris.</li>
+          <li>Després de desar, el formulari torna al tipus Ordinari.</li>
+          <li>Una devolució feta per error s'anul·la com qualsevol rebut (només administradors).</li>
+        </ul>
+      </section>
+
+      <section id="administracio">
+        <h2>3. Administració</h2>
+        <p>Per mantenir al dia les llistes d'<strong>Alumnat</strong> i de <strong>Conceptes</strong> (botons a dalt a la dreta).</p>
+        <ul>
+          <li><strong>Cercar</strong>: per nom, número o observacions. Filtres per <strong>nivell</strong> (1r ESO … 2n BAT) i per <strong>estat</strong> (actius, de baixa, tots).</li>
+          <li><strong>Donar d'alta</strong>: botó <strong>Nou alumne</strong> / <strong>Nou concepte</strong>. El número es posa sol.
+            <ul>
+              <li>Alumne: <strong>Nom</strong> i <strong>1r cognom</strong> (obligatoris), <strong>2n cognom</strong> (opcional) i nivell.
+                L'aplicació el desa com a <em>Cognom1 Cognom2, Nom</em>, amb majúscules inicials (les partícules <em>de, la, i…</em> en minúscula);
+                ho veus a «Es desarà com». Només s'admeten lletres, espais, guionets i apòstrofs.</li>
+              <li>Concepte: nom i, si en té, l'import habitual (el que es proposarà en fer un rebut). Marca <strong>Concepte només de devolució</strong>
+                si només serveix per retornar diners (p. ex. <em>Dev. sortida</em>): només sortirà als rebuts de tipus Devolució.
+                Per retornar un concepte normal (p. ex. una sortida), no cal cap concepte especial: fes un rebut de tipus Devolució amb aquell concepte.</li>
+            </ul>
+          </li>
+          <li>Els noms antics que no tenen el format «Cognoms, Nom» surten amb l'etiqueta <em>revisa el format</em>.
+            Obre'ls, comprova que el nom i els cognoms són a la casella correcta i desa: queden corregits.</li>
+          <li><strong>Modificar</strong>: clic al nom → canvia les dades → <strong>Desa</strong>.</li>
+          <li><strong>Donar de baixa</strong>: icona de la <strong>paperera</strong> a la dreta de la fila → confirma.
+            No s'esborra res: deixa de sortir a «Nou rebut», però els rebuts antics es conserven.</li>
+          <li><strong>Reactivar</strong>: posa l'estat «De baixa» i prem la icona de la <strong>fletxa circular</strong>.</li>
+          <li>Si el nom ja existeix, l'aplicació t'ho diu i et pregunta si el vols desar igualment (per exemple, dos germans amb el mateix nom).</li>
+          <li>Canviar el nom o el nivell d'un alumne <strong>no</strong> canvia els rebuts ja fets: cada rebut guarda les dades del moment.</li>
+        </ul>
+        <h3>Curs nou (només administradors)</h3>
+        <p>Botó <strong>Curs nou</strong> (a dalt a la dreta d'Administració). Es fa a l'estiu, abans del primer rebut del curs:</p>
+        <ol class="passos">
+          <li><strong>Prepara el curs nou</strong>: escriu el curs (p. ex. <code>2027-2028</code>) i tria què passa amb 4t ESO.
+            La taula mostra quants alumnes passaran de cada nivell al següent; els de 2n BAT es donen de baixa. Només es pot fer una vegada per curs.</li>
+          <li><strong>Importa l'alumnat</strong>: exporta de Clickedu la llista (Excel o CSV) amb el nom, els cognoms i el curs. Tria el fitxer,
+            comprova quina columna és cada dada i mira el resum (altes, canvis de nivell, files descartades). Si marques
+            <em>Dona de baixa els alumnes actius que no surten al fitxer</em>, els que hagin marxat es donaran de baixa. Així també es corregeixen els repetidors.</li>
+        </ol>
+
+      <section id="consulta">
+        <h2>4. Consulta / Informes</h2>
+        <ul>
+          <li><strong>Filtres</strong>: es poden combinar tots. Les xifres de sota (nombre de rebuts, total i total per mitjà de pagament)
+            s'actualitzen soles. <strong>Treu els filtres</strong> torna a mostrar-ho tot.
+            <ul>
+              <li>Període ràpid: <em>Avui</em>, <em>Aquesta setmana</em>, <em>Aquest mes</em>, <em>Mes anterior</em>, <em>Tot</em>; o bé les dates <em>Des de</em> / <em>Fins a</em>.</li>
+              <li>Alumne (una part del nom), nivell, mitjà de pagament, concepte, descripció, import mínim i màxim.</li>
+              <li>Número de rebut: un sol número o un interval, per exemple <code>21222900-21222950</code>.</li>
+              <li><strong>Tipus</strong> (ordinari o devolució), estat, qui ha fet el rebut i curs escolar.</li>
+            </ul>
+          </li>
+          <li><strong>Vistes</strong>:
+            <ul>
+              <li><strong>Rebuts</strong>: un rebut per fila, amb tots els seus conceptes. La icona de la impressora el torna a imprimir (sempre sencer).</li>
+              <li><strong>Detall per concepte</strong>: una fila per cada concepte de cada rebut.</li>
+              <li><strong>Resums</strong>: totals per tipus, per concepte, per mitjà de pagament, per nivell, per mes i per descripció.</li>
+            </ul>
+            Clic al títol d'una columna per ordenar (un altre clic, ordre invers).
+          </li>
+          <li><strong>Informe PDF</strong>: descarrega la vista que tens a la pantalla, amb els filtres escrits a dalt i els totals.</li>
+          <li><strong>Descarrega xlsx</strong>: full de càlcul (Excel / Google Sheets) amb les pestanyes Rebuts, Detall, els resums i els filtres.</li>
+          <li><strong>Curs escolar</strong>: per defecte es veuen els rebuts del curs actual (va més ràpid). Per veure'n d'altres, tria el curs o <em>Tots els cursos</em>.</li>
+          <li>Si un filtre no té sentit (p. ex. «Des de» posterior a «Fins a»), surt un avís en vermell i la casella marcada.</li>
+          <li><strong>Editar un rebut</strong> (administradors i secretaria): icona del <strong>llapis</strong> a la dreta del rebut → es poden canviar la <strong>data</strong>, el <strong>nivell</strong>, el <strong>mitjà de pagament</strong> i els <strong>conceptes</strong> amb la descripció i l'<strong>import</strong> (també afegir o treure línies) → <strong>Desa els canvis</strong>.
+            L'alumne, el número i el tipus del rebut no canvien; els anul·lats no es poden editar. Cada canvi queda al registre (abans → després) i a les columnes «modificat_per» i «modificat_el».</li>
+          <li><strong>Anul·lar un rebut</strong> (només administradors): icona del cercle ratllat a la dreta del rebut → escriu el motiu → <strong>Anul·la el rebut</strong>.
+            El rebut no s'esborra: continua a la llista ratllat i amb l'etiqueta <em>anul·lat</em> (el motiu surt en passar-hi el ratolí),
+            però <strong>no compta</strong> als totals ni als resums. Si es torna a imprimir, surt amb la marca «ANUL·LAT». No es pot desfer.</li>
+          <li>Si filtres per <strong>concepte</strong> o per <strong>import</strong>, els totals sumen només els conceptes que compleixen el filtre.</li>
+          <li><strong>Devolucions</strong>: a la llista porten l'etiqueta <em>devolució</em> (en passar-hi el ratolí, el rebut que es retorna) i l'import en negatiu.
+            Si n'hi ha, a dalt surten <em>cobrat</em>, <em>retornat</em> i l'<em>import net</em> (cobrat menys retornat). Per veure només les devolucions, filtra per Tipus.
+            Als filtres d'import, l'import de les devolucions és negatiu (p. ex. per trobar les de més de 20 €, posa Import màxim −20).</li>
+        </ul>
+        <div class="ajuda__nota">
+          <strong>Tancament de caixa del dia</strong>: Consulta › <em>Avui</em> › Mitjà <em>Efectiu</em> → l'import net (el cobrat menys les devolucions en efectiu) és el que hi ha d'haver a la caixa.
+          Amb <strong>Informe PDF</strong> en tens el llistat per arxivar-lo.
+        </div>
+      </section>
+
+      <section id="preguntes">
+        <h2>5. Preguntes freqüents</h2>
+        <dl class="ajuda__faq">
+          <dt>L'alumne no surt a «Nou rebut».</dt>
+          <dd>Potser està de baixa o encara no s'ha donat d'alta. Mira-ho a Administració › Alumnat (estat «Tots»).</dd>
+          <dt>El concepte no surt a la llista.</dt>
+          <dd>Està de baixa o no existeix: Administració › Conceptes.</dd>
+          <dt>M'he equivocat en un rebut ja desat.</dt>
+          <dd>Des de la versió 7, un rebut desat es pot <strong>editar</strong> (llapis a Consulta / Informes): data, nivell, mitjà, conceptes i imports. Si cal canviar l'alumne, fes-ne un de nou, correcte, i demana a un administrador que anul·li l'equivocat
+            (indicant-li el número i el motiu, p. ex. «es refà amb el rebut núm. …»). Recull la còpia equivocada de la família, si la té.</dd>
+          <dt>He de retornar diners d'un rebut.</dt>
+          <dd>Fes un rebut nou de tipus <strong>Devolució</strong> i tria a «Rebut que es retorna» el rebut original. No anul·lis el rebut original:
+            el cobrament es va fer i la devolució el compensa (així queden les dues operacions registrades).</dd>
+          <dt>No s'ha imprès el rebut (paper encallat, impressora apagada…).</dt>
+          <dd>Ja està desat. Torna'l a imprimir des de «Darrers rebuts» o des de Consulta (icona de la impressora). No el tornis a fer.</dd>
+          <dt>Surt «Sessió no vàlida» o torna a la pàgina d'entrada.</dt>
+          <dd>Han passat 8 hores o s'ha tancat la pestanya. Torna a entrar amb Google.</dd>
+          <dt>No es descarrega el PDF o l'xlsx.</dt>
+          <dd>Cal connexió a internet la primera vegada. Torna-ho a provar d'aquí a uns segons.</dd>
+        </dl>
+      </section>
+
+      <section id="connexio">
+        <h2>6. Si falla la connexió</h2>
+        <p>Com es nota: surt un missatge com <em>«No hi ha connexió»</em>, <em>«No s'ha pogut connectar»</em>,
+          <em>«No s'han pogut carregar les dades»</em> o <em>«error_servidor»</em>, o la pàgina es queda a <em>«Carregant…»</em>.</p>
+        <ol class="passos">
+          <li><strong>Comprova internet</strong>: obre una altra pàgina (per exemple, el web del centre). Si tampoc funciona, el problema és la xarxa de l'ordinador.</li>
+          <li><strong>Recarrega la pàgina</strong> (tecla <kbd>F5</kbd>). Si et torna a la pàgina d'entrada, la sessió havia caducat: torna a entrar amb Google.</li>
+          <li><strong>Espera un o dos minuts</strong> i torna-ho a provar. De vegades Google o el servidor tarden a respondre o tenen una aturada curta.</li>
+          <li>Si continua, prova una <strong>finestra privada</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>N</kbd>) o un altre navegador.</li>
+        </ol>
+        <div class="ajuda__nota">
+          <strong>Si ha fallat mentre desaves un rebut</strong>: el missatge en vermell vol dir que <strong>no</strong> s'ha desat.
+          Però abans de tornar-lo a fer, recarrega la pàgina i mira <em>Darrers rebuts</em> (o Consulta › <em>Avui</em>):
+          si hi surt, ja està desat i només cal imprimir-lo amb la icona de la impressora. Així no es fan rebuts duplicats.
+        </div>
+        <p><strong>Si la família està esperant i no funciona</strong>:</p>
+        <ul>
+          <li>Fes un <strong>rebut provisional a mà</strong> amb la data, el nom de l'alumne, el concepte, l'import i si ha pagat amb targeta o en efectiu,
+            signat i segellat. Dona'n una còpia a la família i guarda l'altra.</li>
+          <li>Quan torni a funcionar, entra'l a <em>Nou rebut</em> <strong>amb la mateixa data</strong>, i grapa el rebut provisional a la còpia del centre.
+            Si la família ho vol, se li pot donar el rebut imprès definitiu.</li>
+        </ul>
+        <p><strong>Si el problema dura més de 15 minuts</strong>, avisa l'administrador i explica-li: l'hora, què estaves fent,
+          el missatge exacte que surt (millor amb una captura de pantalla: tecla <kbd>Windows</kbd>+<kbd>Maj</kbd>+<kbd>S</kbd>).</p>
+        <h3>Per als administradors: diagnòstic</h3>
+        <ul>
+          <li>Obre <code>/api/estat</code> al final de l'adreça de l'aplicació (p. ex. <code>…netlify.app/api/estat</code>). Ha de dir <code>"full":"connectat"</code>.
+            <ul>
+              <li>Alguna variable a <code>false</code> → falta a Netlify (Environment variables) → crea-la i torna a desplegar.</li>
+              <li><code>"full":"no_autoritzat"</code> → el secret de Netlify i el <code>BRIDGE_SECRET</code> de l'Apps Script no coincideixen.</li>
+              <li><code>"Resposta inesperada…"</code> → l'Apps Script no està desplegat bé (cal «Qualsevol usuari») o falten permisos: obre l'editor,
+                executa <code>comprova</code> i accepta els permisos que demani.</li>
+            </ul>
+          </li>
+          <li>Si <code>/api/estat</code> tampoc respon, el problema és de Netlify: mira l'estat del projecte a app.netlify.com (Deploys) i si queden crèdits.</li>
+          <li>Si el full respon però alguna acció dona <code>error_full</code>, a l'editor de l'Apps Script › <strong>Execucions</strong> hi ha el detall de l'error.</li>
+        </ul>
+      </section>
+
+      <section id="admins">
+        <h2>7. Per als administradors</h2>
+        <p>Les dades són al full de càlcul <strong>rebuts_db</strong> (no l'has de compartir amb ningú). A la pestanya <code>config</code>:</p>
+        <table class="taula ajuda__taula">
+          <thead><tr><th>clau</th><th>valor</th><th>detall</th></tr></thead>
+          <tbody>
+            <tr><td><code>usuari</code></td><td>correu de la persona (una fila per persona)</td><td><code>admin</code>, <code>secretaria</code> o <code>consulta</code></td></tr>
+            <tr><td><code>mitja_pagament</code></td><td>Targeta, Efectiu… (una fila per mitjà)</td><td></td></tr>
+            <tr><td><code>descripcio</code></td><td>Totalitat, 1r pagament… (una fila per descripció)</td><td></td></tr>
+            <tr><td><code>seguent_num_rebut</code></td><td>número del proper rebut (el canvia l'aplicació)</td><td></td></tr>
+            <tr><td><code>centre</code>, <code>poblacio</code></td><td>el que surt a la capçalera i al peu del rebut</td><td></td></tr>
+            <tr><td><code>curs_escolar</code></td><td>curs que es desa a cada rebut (p. ex. 2026-2027)</td><td></td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>Per donar o treure accés, afegeix o esborra una fila <code>usuari</code>. Compta a partir del proper inici de sessió.</li>
+          <li>La pestanya <code>registre</code> anota cada entrada, intent denegat, alta, modificació, baixa i rebut, amb el correu de qui ho ha fet.</li>
+          <li>No canviïs a mà els noms de les columnes ni l'ordre de les pestanyes. Si cal corregir un rebut, fes-ho al full
+            (columna <code>estat</code>: <code>vàlid</code>, <code>revisar</code> o <code>anul·lat</code>).</li>
+          <li>Columnes <code>tipus</code> (<code>ordinari</code> o <code>devolució</code>) i <code>rebut_original</code> de la pestanya <code>rebuts</code>:
+            les omple l'aplicació. En una devolució, tots els imports són negatius.</li>
+          <li><strong>Còpies de seguretat</strong>: cada nit (entre les 2 i les 3) es fa una còpia del full a la carpeta de Drive
+            <em>rebuts_db · còpies de seguretat</em> (al costat del full) i es conserven les 30 darreres. Cada còpia queda anotada al <code>registre</code>.
+            A més, Google Sheets guarda l'historial de versions (Fitxer › Historial de versions).</li>
+          <li>La clau <code>darrera_promocio</code> de <code>config</code> la posa l'aplicació en preparar un curs nou: no la canviïs.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="top__inner">© 2026 Institut Joan Miró // rmn</div>
+  </footer>
+  <script src="/gestio-rebuts/js/ajuda.js"></script>
+</body>
+</html>

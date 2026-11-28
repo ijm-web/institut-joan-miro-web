@@ -470,6 +470,8 @@
     if (m.id === 'notificacions') return carregaNotificacions();   // PAS 81
     if (m.id === 'llibres') return carregaLlibres();   // PAS 88
     if (m.id === 'treball_recerca') return carregaTr();   // PAS 95
+    // PAS 97 · Rebuts: la pàgina de rebuts (la de l'aplicació antiga) dins de GESTIO, amb la mateixa sessió i els permisos del mòdul
+    if (m.id === 'rebuts') { $('gsTaula').className = 'gs-rebuts'; $('gsTaula').innerHTML = '<iframe class="gs-rebuts__marc" src="/gestio-rebuts/" title="Rebuts"></iframe>'; S.d = { files: [], camps: [], nivell: m.nivell, obert: true }; return; }
     if (m.id === 'desiderata') return carregaDesiderata();
     // PAS 72: el planificador, l'ocupació i l'editor reutilitzen les dades ja llegides si cap altre mòdul n'ha desat
     // res des d'aleshores («Actualitza» les torna a llegir)
@@ -4119,6 +4121,13 @@
     if (s.tipus === 'reunio') return s.materia || 'Reunió';
     return { guardia: 'Guàrdia', guardia_p: 'G. pati', guardia_b: 'G. biblioteca', reduccio_lectiva: s.materia || 'Red. lectiva', reduccio_guardia: s.materia || 'Red. guàrdia' }[s.tipus] || NOM_TIPUS_HE[s.tipus] || s.tipus;
   }
+  // PAS 97 · Fulls de guàrdia: el text de cada casella en una sola línia (matèria grup · aula) perquè la lletra pugui ser gran;
+  // si no hi cap, primer s'abreuja la matèria (amb llegenda al peu) i, només si cal, es redueix la lletra d'aquella casella
+  function liniaGuardiaHE(s, abr) {
+    if (s.tipus !== 'classe') return textGuardiaHE(s).replace(/\n/g, ' ');
+    var m = abr && String(s.materia).length > 10 ? abreviaHE(s.materia) : s.materia;
+    return m + ' ' + (s.grup || (s.grups_classe || []).join(', ')) + (s.aula ? ' · ' + s.aula : '');
+  }
   function fullsGuardiaHE() {
     var M = S.he.r.marc_horari;
     pregunta('Fulls de guàrdia diaris', '<p>Un full per dia amb el que fa cada docent a cada franja i la taula de les absències (absent, substitut, observacions).</p>' +
@@ -4169,26 +4178,45 @@
       var colsG = (function () { var o = { 0: { cellWidth: 40, halign: 'left', fontStyle: 'bold' } }, t = fr.reduce(function (m, f) { return m + (f.esbarjo ? 0.6 : 1); }, 0);
         fr.forEach(function (f, j) { o[j + 1] = { cellWidth: (W - 2 * M2 - 40) * (f.esbarjo ? 0.6 : 1) / t }; }); return o; })();
       dies.forEach(function (d, i) {
-        var per = {}; R.sessions.forEach(function (s) { if (s.dia !== d) return; s.docents.forEach(function (x) { var q = x + '|' + s.franja; (per[q] = per[q] || []); var t = textGuardiaHE(s); if (per[q].indexOf(t) < 0) per[q].push(t); }); });
+        // PAS 97: per casella, el text sencer i l'abreujat (una sola línia cadascun)
+        var per = {}, curt = {}, llegenda = {}; R.sessions.forEach(function (s) { if (s.dia !== d) return; s.docents.forEach(function (x) { var q = x + '|' + s.franja; (per[q] = per[q] || []); (curt[q] = curt[q] || []);
+          var t = liniaGuardiaHE(s, false); if (per[q].indexOf(t) < 0) { per[q].push(t); curt[q].push(liniaGuardiaHE(s, true)); } }); });
         var gu = {}; R.sessions.forEach(function (s) { if (s.dia === d && /^guardia/.test(s.tipus)) s.docents.forEach(function (x) { var l = gu[s.franja] = gu[s.franja] || []; var n = nomCurtHE(x) + (s.tipus === 'guardia_p' ? ' (pati)' : s.tipus === 'guardia_b' ? ' (bibl.)' : ''); if (l.indexOf(n) < 0) l.push(n); }); });
         var body = []; fr.forEach(function (f) { var n = f.esbarjo ? 4 : 7; for (var j = 0; j < n; j++) body.push(j ? ['', '', '', ''] : [{ content: f.inici + '-' + f.fi + ((gu[f.id] || []).length ? '\nDe guàrdia: ' + gu[f.id].join(', ') : ''), rowSpan: n, styles: { valign: 'top', fontStyle: 'bold', halign: 'left' } }, '', '', '']); });
-        // Alçada de cada fila del professorat: un full sencer + un terç del segon
-        var alt = (util + (util - CAPH) / 3) / Math.max(1, docs.length), font0 = Math.max(3.4, Math.min(9, (alt - 1) / 2 / 0.42));
+        // Alçada de cada fila del professorat: un full sencer + un terç del segon. La lletra és la que cap en una línia d'aquesta
+        // alçada (fins a 10 pt); abans (PAS 96) era la meitat perquè cada casella tenia dues línies.
+        var alt = (util + (util - CAPH) / 3 - 4) / Math.max(1, docs.length), font0 = Math.max(5, Math.min(10, (alt - 1.2) / (0.3528 * 1.15)));
+        var ampleText = function (dd, t, fs, negreta) { dd.setFont('helvetica', negreta ? 'bold' : 'normal'); return dd.getStringUnitWidth(t) * fs / dd.internal.scaleFactor; };
         var dia = function (dd, k) {
-          var p0 = dd.getNumberOfPages();
+          var p0 = dd.getNumberOfPages(), fs = font0 * k; llegenda = {};
           cap(dd, d);
-          dd.autoTable({ theme: 'grid', head: [['Professorat'].concat(fr.map(function (f) { return f.inici + '-' + f.fi; }))], body: docs.map(function (x) { return [x.nom].concat(fr.map(function (f) { return (per[x.id + '|' + f.id] || []).join(' / '); })); }),
-            startY: Y_TAULA, margin: { left: M2, right: M2, top: Y_TAULA, bottom: BAIX }, styles: Object.assign(st(font0 * k), { minCellHeight: alt }), headStyles: Object.assign({}, hs, { fontSize: Math.min(9, font0 + 1), minCellHeight: CAPH * 0.8 }), rowPageBreak: 'avoid', showHead: 'everyPage',
+          dd.autoTable({ theme: 'grid', head: [['Professorat'].concat(fr.map(function (f) { return f.inici + (f.esbarjo ? '\n' : '-') + f.fi; }))], body: docs.map(function (x) { return [x.nom].concat(fr.map(function (f) { return (per[x.id + '|' + f.id] || []).join(' / '); })); }),
+            startY: Y_TAULA, margin: { left: M2, right: M2, top: Y_TAULA, bottom: BAIX }, styles: Object.assign(st(fs), { minCellHeight: alt }), headStyles: Object.assign({}, hs, { fontSize: 10, minCellHeight: CAPH * 0.8 }), rowPageBreak: 'avoid', showHead: 'everyPage',
             columnStyles: colsG,
-            didParseCell: function (c) { if (c.section !== 'body' || !c.column.index) return; var t = String(c.cell.raw || '');
-              if (/^G(uàrdia|\. )/.test(t)) c.cell.styles.fillColor = [255, 241, 222]; else if (/^Red\./.test(t)) c.cell.styles.fillColor = [229, 245, 236]; else if (fr[c.column.index - 1].esbarjo) c.cell.styles.fillColor = [246, 247, 252]; },
+            didParseCell: function (c) { if (c.section !== 'body') return; var t = String(c.cell.raw || ''), j = c.column.index, lliure = colsG[j].cellWidth - 1.4;
+              if (t && ampleText(dd, t, fs, !j) > lliure && j) {   // no hi cap: matèria abreujada
+                var x = docs[c.row.index], q = x.id + '|' + fr[j - 1].id, t2 = (curt[q] || []).join(' / ');
+                if (t2 !== t) { (per[q] || []).forEach(function (u, n) { if (u !== curt[q][n]) { var s0 = R.sessions.filter(function (s) { return s.dia === d && s.franja === fr[j - 1].id && s.docents.indexOf(x.id) >= 0 && s.tipus === 'classe' && String(s.materia).length > 10; }); s0.forEach(function (s) { llegenda[abreviaHE(s.materia)] = s.materia; }); } }); t = t2; c.cell.text = [t]; }
+              }
+              if (t && ampleText(dd, t, fs, !j) > lliure) c.cell.styles.fontSize = Math.max(fs * 0.62, fs * lliure / ampleText(dd, t, fs, !j));   // només aquesta casella, més petita
+              if (!j) return;
+              if (/^G(uàrdia|\. )/.test(t)) c.cell.styles.fillColor = [255, 241, 222]; else if (/^Red\./.test(t)) c.cell.styles.fillColor = [229, 245, 236]; else if (fr[j - 1].esbarjo) c.cell.styles.fillColor = [246, 247, 252]; },
             didDrawPage: function (q) { if (q.pageNumber > 1) cap(dd, d); } });
           var y = dd.lastAutoTable.finalY + 6, terc = y <= Y_TAULA + CAPH + (util - CAPH) / 3 + 10;   // la graella no passa del primer terç del segon full
           if (dd.getNumberOfPages() === p0) { dd.addPage(); cap(dd, d); y = Y_TAULA; }   // (no hauria de passar: la graella sempre arriba al segon full)
+          var claus = Object.keys(llegenda).sort();
+          if (claus.length) { dd.setFont('helvetica', 'normal'); dd.setFontSize(7.5); dd.setTextColor(70, 76, 100); var ll = dd.splitTextToSize('Abreviatures: ' + claus.map(function (a) { return a + ' = ' + llegenda[a]; }).join(' · '), W - 2 * M2); dd.text(ll, M2, y - 2); y += ll.length * 3.2 + 2; dd.setTextColor(20, 20, 20); }
           dd.setFont('helvetica', 'bold'); dd.setFontSize(10); dd.setTextColor(28, 12, 188); dd.text('Absències i substitucions', M2, y - 1.5);
-          var alt2 = Math.max(3.2, (H - y - BAIX - CAPH) / body.length);
-          dd.autoTable({ theme: 'grid', head: [['Hora', 'Professorat absent', 'Professorat substitut', 'Observacions']], body: body, startY: y, margin: { left: M2, right: M2, bottom: BAIX },
-            styles: Object.assign(st(Math.min(8, Math.max(5, alt2 * 1.4)) * Math.min(1, k + 0.1)), { minCellHeight: alt2 * Math.min(1, k + 0.05) }), headStyles: Object.assign({}, hs, { fontSize: 9, minCellHeight: CAPH * 0.8 }), columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 72 }, 2: { cellWidth: 72 } },
+          // PAS 97: la graella de les absències sempre cap als dos terços restants (abans, la llista llarga de «De guàrdia» la
+          // feia créixer fins a un tercer full i, per encabir-ho, s'encongia tota la lletra del full). La casella de l'hora ajusta
+          // la seva lletra a l'alçada de les seves files; la resta de la taula no depèn de l'escala k.
+          var alt2 = Math.max(3.2, (H - y - BAIX - CAPH * 0.8 - 1) / body.length);
+          var bodyA = body.map(function (fila) { if (typeof fila[0] !== 'object') return fila;
+            var c0 = fila[0], n = c0.rowSpan, f2 = 8, ll; dd.setFont('helvetica', 'bold');
+            for (; f2 > 4; f2 -= 0.25) { dd.setFontSize(f2); ll = dd.splitTextToSize(c0.content, 62 - 1.4); if (ll.length * f2 * 0.3528 * 1.15 + 1.4 <= n * alt2) break; }
+            return [Object.assign({}, c0, { styles: Object.assign({}, c0.styles, { fontSize: f2 }) })].concat(fila.slice(1)); });
+          dd.autoTable({ theme: 'grid', head: [['Hora', 'Professorat absent', 'Professorat substitut', 'Observacions']], body: bodyA, startY: y, margin: { left: M2, right: M2, bottom: BAIX },
+            styles: Object.assign(st(8), { minCellHeight: alt2 }), headStyles: Object.assign({}, hs, { fontSize: 10, minCellHeight: CAPH * 0.8 }), columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 72 }, 2: { cellWidth: 72 } },
             didDrawPage: function (q) { if (q.pageNumber > 1) cap(dd, d); } });
           return terc;
         };

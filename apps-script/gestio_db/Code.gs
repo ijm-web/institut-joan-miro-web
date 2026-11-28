@@ -1,4 +1,4 @@
-// PAS 96 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 97 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -125,6 +125,9 @@ const CONFIG_PER_DEFECTE = [
   ['declaracio_carrec_direccio', 'La directora', 'Declaració horària: com signa la direcció («La directora» o «El director»). El nom és el de matricula_direccio.'],
   ['declaracio_tarda', '', 'Declaració horària: franges fixes de tarda de tot el professorat, separades per «;» (p. ex. «dimecres 15:30-16:30 RDC; dimecres 16:30-17:30 RD»). Codis: RD, RDC o RA.'],
   // PAS 95 · Informes setmanals d'amonestacions per correu (des de no-reply@, amb la funció programada de Netlify)
+  // PAS 97 · Rebuts dins de GESTIO
+  ['db_rebuts', '', 'Rebuts: ID (o URL) del full rebuts_db. El compte que executa GESTIO hi ha de tenir permís d\'edició.'],
+  ['rebuts_fase', '1', 'Rebuts: fase de la integració a GESTIO. 1 = només Consulta / Informes; 2 = + Nou rebut, editar i anul·lar; 3 = + Administració (alumnat, conceptes, curs nou).'],
   ['tr_estat', '', 'Treball de recerca › estat de la fase 1 (JSON: quotes, vist-i-plau, data límit i estat de cada departament/àmbit). El canvia el web; sense dades de l\'alumnat.'],
   ['amonestacions_informes', '', 'Amonestacions › Informes setmanals (JSON: tutor, coord, direccio, dia, hora). Es canvia des del web (Informes setmanals).'],
   ['amonestacions_informes_darrer', '', 'Amonestacions › setmana (dilluns, AAAA-MM-DD) del darrer informe setmanal posat a la cua. La posa GESTIO.'],
@@ -137,6 +140,7 @@ const MODULS_PER_DEFECTE = [
   ['batxillerat', 'Alumnat Batxillerat', 'Dades acadèmiques de l\'alumnat de batxillerat: grups, itinerari, matèries, pendents i autoritzacions.', 4, 'si', 'Alumnat'],
   ['nou_alumne', 'Nou alumne/a', 'Formulari d\'alta d\'un alumne/a: nom, cognoms, nivell, estat i autoritzacions. La resta de dades les completa l\'equip directiu.', 6, 'si', 'Secretaria'],
   ['matricula', 'Matrícula', 'Matrícula de l\'alumnat (Secretaria). De moment: importació de l\'exportació del Departament amb l\'alumnat assignat al centre.', 7, 'si', 'Secretaria'],
+  ['rebuts', 'Rebuts', 'Rebuts de secretaria (cobraments i devolucions): nou rebut, consulta i informes, administració de l\'alumnat i dels conceptes. Dades a rebuts_db.', 8, 'si', 'Secretaria'],   // PAS 97
   ['nou_professor', 'Nou professor/a', 'Formulari d\'alta d\'un docent nou (secretaria): dades, validació i PDF per signar.', 5, 'si', 'Secretaria'],
   ['control_entrada', 'Control d\'entrada', 'Registre de les entrades amb retard de l\'alumnat (ESO i batxillerat) i anàlisi per alumne.', 6, 'si', 'Alumnat'],
   ['amonestacions', 'Amonestacions', 'Amonestacions lleus (NOFC 5.3): les redacta el professorat amb accés al mòdul; registre, PDF per a la família, avisos i anàlisi.', 7, 'si', 'Alumnat'],
@@ -713,6 +717,7 @@ function doPost(e) {
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
       case 'horari_consulta_dades': return json_(horariConsultaDades_(ctx));   // PAS 95
       case 'treball_recerca_dades': return json_(treballRecercaDades_(ctx));   // PAS 95
+      case 'rebuts': return json_(rebutsGestio_(ctx, req));   // PAS 97
       case 'treball_recerca_accio': return json_(treballRecercaAccio_(ctx, req));
       case 'horari_editor_importa': return json_(horariEditorImporta_(ctx, req));
       case 'matricula_dades': return json_(matriculaDades_(ctx));   // PAS 70
@@ -1735,6 +1740,105 @@ function missatgeTr_(P) {
   const cos = '<p>La coordinació de batxillerat ha donat el vist-i-plau a l\'assignació dels treballs de recerca (' + escH_(dep.nom) + ', curs ' + escH_(E.curs || '') + '). Teniu assignat aquest alumnat de 1r de batxillerat:</p>' +
     taulaCorreu_(['Alumne/a', 'Grup', 'Especialitat'], ll.map((a) => [a.alumne, a.grup, a.especialitat])) + '<p>També ho podeu consultar a GESTIO › Treball de recerca.</p>';
   return { assumpte: titol, html: htmlCorreu_(titol, cos), text: titol + '\n\n' + ll.map((a) => '- ' + a.alumne + ' (' + a.grup + ', ' + a.especialitat + ')').join('\n') + '\n\nGESTIO › Treball de recerca.' };
+}
+// ---------------------------------------------------------------------------------------------
+// PAS 97 · REBUTS (mòdul «rebuts», categoria Secretaria). La pàgina de rebuts (la mateixa de l'aplicació antiga, a
+// /assets/rebuts/) parla amb GESTIO: cada crida /api/… de l'aplicació arriba aquí com {ruta, metode, cerca, cos} i es
+// resol amb el codi de l'aplicació (Rebuts.gs) sobre rebuts_db. Les comprovacions són les de les funcions de Netlify antigues.
+// Rols: administració del mòdul → admin; edició → secretaria; consulta → consulta.
+// Fases (config › rebuts_fase), perquè no es perdi cap dada mentre conviuen les dues aplicacions:
+//   1 = només Consulta / Informes (lectura); 2 = + Nou rebut, editar i anul·lar; 3 = + Administració (alumnat, conceptes, curs nou).
+const ROL_REBUTS_ = { admin: 'admin', edicio: 'secretaria', consulta: 'consulta' };
+function seccionsRebuts_(rol, fase) {
+  const o = ['consulta'];
+  if (fase >= 2 && rol !== 'consulta') o.push('generacio');
+  if (fase >= 3 && rol !== 'consulta') o.push('administracio');
+  return o;
+}
+function rebutsGestio_(ctx, req) {
+  const rol = ROL_REBUTS_[ctx.nivell('rebuts')];
+  if (!rol) return { ok: false, error: 'sense_permis' };
+  const cfg = ctx.cfg || llegeixConfig_(), fase = Math.max(1, Math.min(3, Number(cfg.rebuts_fase) || 1));
+  const ruta = String(req.ruta || ''), metode = req.metode === 'POST' ? 'POST' : 'GET', q = req.cerca || {}, c = req.cos || {};
+  if (!String(cfg.db_rebuts || '').trim()) return { ok: false, error: 'db_rebuts_no_configurat' };
+  const usuari = ctx.email, R = REBUTS_, admin = rol === 'admin', adm = rol === 'admin' || rol === 'secretaria';
+  const enFase = (n) => fase >= n;
+  if (ruta === '/api/sessio') {
+    const p = ctx.persona;
+    return { ok: true, usuari: usuari, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', rol: rol, fase: fase, seccions: seccionsRebuts_(rol, fase) };
+  }
+  if (ruta === '/api/consulta') {
+    if (metode === 'GET') { const cu = String(q.curs || ''); return R.consulta_(cu === 'tots' || /^\d{4}-\d{4}$/.test(cu) ? cu : ''); }
+    if (!enFase(2)) return { ok: false, error: 'rebuts_fase' };
+    if (c.accio === 'edita') {
+      if (!adm) return { ok: false, error: 'sense_permis' };
+      const num = Number(c.num), reb = c.rebut && typeof c.rebut === 'object' ? c.rebut : null;
+      if (!Number.isInteger(num) || num <= 0) return { ok: false, error: 'num_invalid' };
+      if (!reb || !Array.isArray(reb.linies) || reb.linies.length > 10) return { ok: false, error: 'peticio_invalida' };
+      return R.editaRebut_(num, { data: String(reb.data || ''), nivell: String(reb.nivell || ''), mitja_pagament: String(reb.mitja_pagament || ''),
+        linies: reb.linies.map((l) => ({ id_concepte: Number(l && l.id_concepte), descripcio: String((l && l.descripcio) || '').slice(0, 80), import: String(l && l.import == null ? '' : l.import).slice(0, 12) })) }, usuari, rol);
+    }
+    if (c.accio === 'anula') {
+      if (!admin) return { ok: false, error: 'sense_permis' };
+      const num = Number(c.num), motiu = typeof c.motiu === 'string' ? c.motiu.trim() : '';
+      if (!Number.isInteger(num) || num <= 0) return { ok: false, error: 'num_invalid' };
+      if (motiu.length < 5) return { ok: false, error: 'motiu_obligatori' };
+      if (motiu.length > 200) return { ok: false, error: 'massa_llarg' };
+      return R.anulaRebut_(num, motiu, usuari, rol);
+    }
+    return { ok: false, error: 'peticio_invalida' };
+  }
+  if (ruta === '/api/generacio') {
+    if (!enFase(2)) return { ok: false, error: 'rebuts_fase' };
+    if (!adm) return { ok: false, error: 'sense_permis' };
+    if (metode === 'GET') {
+      if (q.alumne !== undefined && q.alumne !== null) { if (!/^\d{1,9}$/.test(String(q.alumne))) return { ok: false, error: 'peticio_invalida' }; return R.rebutsAlumne_(Number(q.alumne)); }
+      return R.generacio_();
+    }
+    const text = (v, max) => (typeof v === 'string' && v.length <= max ? v.trim() : null);
+    const enter = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
+    const rebut = { data: text(c.data, 10), id_alumne: enter(c.id_alumne), mitja_pagament: text(c.mitja_pagament, 40),
+      tipus: c.tipus === 'devolució' || c.tipus === 'devolucio' ? 'devolució' : (c.tipus === undefined || c.tipus === 'ordinari' ? 'ordinari' : null),
+      rebut_original: c.rebut_original === undefined || c.rebut_original === null || c.rebut_original === '' ? '' : enter(c.rebut_original),
+      linies: Array.isArray(c.linies) ? c.linies.slice(0, 11).map((l) => ({ id_concepte: enter(l && l.id_concepte), descripcio: text((l && l.descripcio) || '', 40),
+        import: typeof (l && l.import) === 'number' || typeof (l && l.import) === 'string' ? String(l.import).slice(0, 12) : null })) : [] };
+    if (!rebut.data || !rebut.id_alumne || !rebut.mitja_pagament || !rebut.linies.length || !rebut.tipus || rebut.rebut_original === null
+      || rebut.linies.some((l) => !l.id_concepte || l.descripcio === null || l.import === null)) return { ok: false, error: 'peticio_invalida' };
+    return R.creaRebut_(rebut, usuari, rol);
+  }
+  if (ruta === '/api/admin') {
+    if (!enFase(3)) return { ok: false, error: 'rebuts_fase' };
+    if (!adm) return { ok: false, error: 'sense_permis' };
+    const TIPUS = ['alumnat', 'conceptes'];
+    if (metode === 'GET') { if (TIPUS.indexOf(q.tipus) < 0) return { ok: false, error: 'tipus_desconegut' }; return R.llista_(q.tipus); }
+    const CAMPS = { alumnat: ['id', 'nom', 'cognom1', 'cognom2', 'nivell', 'observacions'], conceptes: ['id', 'concepte', 'import_habitual', 'observacions', 'devolucio'] };
+    const tipus = c.tipus, accio = c.accio, dades = c.dades || {};
+    if (TIPUS.indexOf(tipus) < 0 || ['alta', 'modifica', 'baixa', 'reactiva'].indexOf(accio) < 0 || typeof dades !== 'object' || Array.isArray(dades)) return { ok: false, error: 'peticio_invalida' };
+    const net = {};
+    for (const k of CAMPS[tipus]) {
+      const v = dades[k]; if (v == null) continue;
+      if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return { ok: false, error: 'peticio_invalida' };
+      if (String(v).length > 300) return { ok: false, error: 'massa_llarg', camp: k };
+      net[k] = v;
+    }
+    if (accio !== 'alta' && !Number.isInteger(Number(net.id))) return { ok: false, error: 'id_invalid' };
+    return R.desa_(tipus, accio, net, usuari, rol, !!c.forca);
+  }
+  if (ruta === '/api/curs') {
+    if (!enFase(3)) return { ok: false, error: 'rebuts_fase' };
+    if (!admin) return { ok: false, error: 'sense_permis' };
+    if (c.accio === 'prepara') {
+      if (!/^\d{4}-\d{4}$/.test(String(c.curs_nou || '')) || ['bat', 'baixa'].indexOf(c.quart) < 0) return { ok: false, error: 'peticio_invalida' };
+      return R.preparaCurs_(c.curs_nou, c.quart, usuari, rol);
+    }
+    if (c.accio === 'importa') {
+      if (!Array.isArray(c.files) || !c.files.length || c.files.length > 3000) return { ok: false, error: 'peticio_invalida' };
+      return R.importaAlumnat_(c.files.map((f) => ({ nom_complet: typeof (f && f.nom_complet) === 'string' ? f.nom_complet.slice(0, 160) : '', nivell: typeof (f && f.nivell) === 'string' ? f.nivell.slice(0, 40) : '' })), c.baixa_absents === true, usuari, rol);
+    }
+    return { ok: false, error: 'peticio_invalida' };
+  }
+  if (ruta === '/api/resum') { if (!admin) return { ok: false, error: 'nomes_admins' }; return R.resum_(); }
+  return { ok: false, error: 'peticio_invalida' };
 }
 // PDF de l'amonestació (HTML → PDF amb l'Apps Script), amb el logo del centre, a la carpeta de config › carpeta_amonestacions
 const escH_ = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

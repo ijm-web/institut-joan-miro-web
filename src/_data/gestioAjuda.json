@@ -1556,6 +1556,7 @@
           "text": [
             "**Fulls de guàrdia (PDF)** → trieu un dia (o **Tots**) i, si voleu, la **data** (amb una data, el dia surt de la data i s'imprimeix a la capçalera).",
             "Format **A3 vertical**: cada dia ocupa **dos fulls**. L'horari del professorat del dia (una fila per docent i una columna per franja: matèria, aula i grup; guàrdia, guàrdia de pati o de biblioteca en taronja; reunió; reducció en verd) omple el primer full i **un terç del segon** (la graella continua al segon full, amb la capçalera). Els **dos terços** restants del segon full són per a la graella de les **absències** (signatures): Hora · Professorat absent · Professorat substitut · Observacions, 7 files per franja i 4 a l'esbarjo, amb el professorat de guàrdia de cada franja.",
+            "Cada casella de la graella va **en una sola línia** (matèria, grup · aula) perquè la lletra sigui gran (fins a 10 punts). Si un text no hi cap, la matèria s'escriu **abreujada** (p. ex. CMCS) i les abreviatures s'expliquen sota la graella; només si encara no hi cap, aquella casella té la lletra una mica més petita. La llista del professorat de guàrdia de cada hora, a la graella de les absències, s'ajusta a les seves files.",
             "La mida de la lletra s'ajusta sola perquè tot hi càpiga."
           ]
         },
@@ -1862,6 +1863,46 @@
           "text": [
             "La pàgina **Llibres de text** del web (ca/es/en) mostra el **curs publicat**, per nivells i matèries, amb les observacions generals i un botó per descarregar-ho en PDF. Cada etapa (ESO, batxillerat) hi enllaça amb el seu filtre.",
             "Per publicar el curs nou: quan els caps hagin acabat, canvieu **Curs publicat** a la configuració."
+          ]
+        }
+      ]
+    },
+    "rebuts": {
+      "titol": "Rebuts",
+      "graella": false,
+      "intro": "Rebuts de Secretaria (quotes, sortides, material…) dins de GESTIO. És la mateixa aplicació de rebuts que hi havia en un lloc web a part, amb les **mateixes dades** (el full de càlcul de rebuts no es mou ni es copia): GESTIO només hi entra amb el vostre usuari. S'activa **per fases** perquè no es perdi cap rebut.",
+      "temes": [
+        {
+          "id": "rb-fases",
+          "titol": "Fases",
+          "claus": "fase activar migració aplicació antiga còpia de seguretat",
+          "text": [
+            "La fase la tria l'administració a **Configuració** (`rebuts_fase`):",
+            "- **Fase 1 · Consulta**: només es poden cercar i veure rebuts (i baixar-ne el PDF). L'aplicació antiga continua sent la de treball.",
+            "- **Fase 2 · Treball diari**: **Nou rebut**, editar i anul·lar rebuts des de GESTIO. A partir d'aquí els rebuts **es fan només a GESTIO** (no a l'aplicació antiga), perquè la numeració no es pot compartir entre dues aplicacions alhora.",
+            "- **Fase 3 · Administració**: alumnat, conceptes, mitjans de pagament, preparació del curs nou i resum.",
+            "- **Fase 4**: es retira el lloc web antic.",
+            "Abans de canviar de fase, l'administració executa **copiaRebuts()** a l'Apps Script de GESTIO: fa una còpia de seguretat completa del full de rebuts."
+          ]
+        },
+        {
+          "id": "rb-permisos",
+          "titol": "Qui hi pot entrar",
+          "claus": "permisos secretaria consulta edició administració anul·lar",
+          "text": [
+            "El mòdul és de la categoria **Secretaria** i el permís es dona a **Equips**, com els altres mòduls:",
+            "- **Administració** de GESTIO: ho pot fer tot (anul·lar rebuts, preparar el curs nou, resum).",
+            "- **Edició**: com la secretaria de l'aplicació antiga (fer i editar rebuts i, a la fase 3, l'administració de dades); no anul·la rebuts ni prepara el curs.",
+            "- **Consulta**: només cerca i veu rebuts.",
+            "El registre de canvis del full de rebuts anota el correu de qui fa cada acció des de GESTIO."
+          ]
+        },
+        {
+          "id": "rb-us",
+          "titol": "Fer servir l'aplicació",
+          "claus": "nou rebut cercar editar anul·lar pdf",
+          "text": [
+            "Les pestanyes són les de sempre (**Consulta**, **Nou rebut**, **Administració**); només surten les que permet la fase i el vostre permís. El funcionament és el mateix que a l'aplicació antiga (vegeu-ne l'ajuda dins la mateixa pàgina)."
           ]
         }
       ]

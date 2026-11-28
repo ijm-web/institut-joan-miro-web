@@ -38,6 +38,13 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+
+[[headers]]
+  for = "/gestio-rebuts/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 [[headers]]
   for = "/programacions/*"
   [headers.values]

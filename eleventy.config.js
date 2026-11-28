@@ -12,6 +12,7 @@ module.exports = async function (eleventyConfig) {
   await ambLimit("departaments", () => require("./lib/departaments-publicat.js").descarrega(), 40000);
 
   eleventyConfig.addPassthroughCopy("src/assets");
+  eleventyConfig.addPassthroughCopy({ "rebuts-web": "gestio-rebuts" });   // PAS 97: pàgina de Rebuts dins de GESTIO (fora de src: no es processa com a plantilla)
   eleventyConfig.addPassthroughCopy({ ".cache/departaments-img": "assets/img/departaments" });   // PAS 75
   eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });   // PAS 31: icona del web (motiu Miró: punt verd i estrella)
   // PAS 72 · PWA: manifest i service worker (a l'arrel, perquè el seu abast sigui tot el web)
