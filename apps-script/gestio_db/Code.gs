@@ -1,4 +1,4 @@
-// PAS 95 · 27/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 95c · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -6250,9 +6250,9 @@ function horariEditorDades_(ctx, consulta) {
   // Noms del professorat: els d'ara (GESTIO) i, si algú ja no hi és, els del fitxer importat
   // PAS 69: també el nom curt (nom + 1r cognom) i les franges prohibides de cada docent (del fitxer del motor)
   const noms = {}, curt = {}, proh = {}, fixes = {}; ((meta && meta.docents) || []).forEach((d) => { noms[d.id] = d.nom; proh[d.id] = d.prohibides || []; fixes[d.id] = d.fixes || []; });
-  professoratHores_().forEach((p) => { noms[p.id] = p.nom; curt[p.id] = p.curt; });
+  const jorn = {}; professoratHores_().forEach((p) => { noms[p.id] = p.nom; curt[p.id] = p.curt; jorn[p.id] = p.jornada || ''; });   // PAS 96: una sola lectura (abans, una per docent → 504)
   return { ok: true, esquema: ESQUEMA, nivell: ctx.nivell('horaris_editor'), obert: obert_(ctx), meta: meta ? Object.assign({}, meta, { docents: undefined }) : null,
-    sessions: sessions, docents: Object.keys(noms).map((id) => ({ id: id, nom: noms[id], curt: curt[id] || '', prohibides: proh[id] || [], fixes: fixes[id] || [], jornada: jornadaDe_()[id] || '' })).sort((a, b) => normNom_(a.nom).localeCompare(normNom_(b.nom), 'ca')),
+    sessions: sessions, docents: Object.keys(noms).map((id) => ({ id: id, nom: noms[id], curt: curt[id] || '', prohibides: proh[id] || [], fixes: fixes[id] || [], jornada: jorn[id] || '' })).sort((a, b) => normNom_(a.nom).localeCompare(normNom_(b.nom), 'ca')),
     grups_classe: meta && meta.grups_classe ? meta.grups_classe : grupsNivell_(ctx.cfg), marc_horari: meta && meta.marc_horari ? meta.marc_horari : marcHorari_(ctx.cfg) };
 }
 // PAS 94 · Declaració horària: dades de cada docent (només l'administració de l'editor d'horaris: hi ha el NIF) i del centre

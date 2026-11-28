@@ -696,6 +696,10 @@ self.addEventListener('activate', function (e) {
 
 - La cua de correus de GESTIO fa servir variables pròpies: **GESTIO_SMTP_USER** i **GESTIO_SMTP_PASS** (compte no-reply@ amb contrasenya d'aplicació). Les SMTP_USER/SMTP_PASS existents són del formulari de contacte antic (`netlify-functions/procesa-contacte.js`, compte personal) i GESTIO no les fa servir mai: sense les GESTIO_SMTP_*, els correus es queden a la cua.
 
+## PAS 95c
+
+- **Horaris · editor (i Horaris) donaven HTTP 504**: `horariEditorDades_` cridava `jornadaDe_()` una vegada per docent i cada crida tornava a llegir el full del professorat (≈100 lectures de full per obrir l'editor; amb el full real, més de 10 s → la funció de Netlify talla amb 504). Ara la jornada surt de la mateixa lectura del professorat (3–9 lectures). Auditoria de la resta d'accions de lectura (`proves/t96b.mjs`): cap no creix amb el nombre de docents.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
