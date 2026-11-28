@@ -712,7 +712,7 @@
           "titol": "Permisos",
           "claus": "permisos matriu nivell consulta edició administració tots els mòduls",
           "text": [
-            "Pestanya **Permisos**: una fila per equip i una columna per mòdul (i «Tots els mòduls»). A cada casella: —, Consulta, Edició o Administració. Si una persona és a diversos equips, val el nivell més alt.",
+            "Pestanya **Permisos**: una fila per equip i una columna per mòdul (i «Tots els mòduls»), agrupades com a la portada de GESTIO (Personal, Alumnat, Secretaria, Organització del curs, Horaris, Administració). A cada casella: —, Consulta, Edició o Administració. Si una persona és a diversos equips, val el nivell més alt.",
             "Les columnes van en l'ordre de la portada: Professorat, PAS, Alumnat ESO, Alumnat Batxillerat…",
             "L'administració global de l'equip directiu no es pot treure des del web.",
             "A la matriu de permisos, la capçalera amb els noms dels mòduls queda fixa en fer scroll.",
@@ -724,7 +724,7 @@
           "titol": "Per persona",
           "claus": "persona docent permisos equips nivell mòdul consulta quins permisos té",
           "text": [
-            "La pestanya **Per persona** respon «a quins equips és aquesta persona i què pot fer a cada mòdul?». Trieu la persona: surten els seus equips (actius o no) i, per a cada mòdul, el **nivell** (el més alt dels seus equips actius), **per quin equip** el té i si està limitat a uns **grups**.",
+            "La pestanya **Per persona** respon «a quins equips és aquesta persona i què pot fer a cada mòdul?». Trieu la persona: surten els seus equips (actius o no) i, per a cada mòdul (agrupats com a la portada), el **nivell** (el més alt dels seus equips actius), **per quin equip** el té i si està limitat a uns **grups**.",
             "Els correus de config › admins (accés d'emergència) no hi surten."
           ]
         },
@@ -990,7 +990,7 @@
           "text": [
             "Pestanya **Quotes** → **Calcula**: alumnat de 1r de batxillerat ÷ professorat actiu = treballs per docent; la quota de cada especialitat és aquest valor × el seu professorat (Psicologia = Orientació). El professorat compta segons la **jornada**: sencera 1, **⅔ de jornada 0,67** i **mitja jornada 0,5** (a la columna Professorat, entre parèntesis, l'equivalent).",
             "Les fraccions s'arrodoneixen cap amunt primer a les especialitats amb **més professorat** (a igualtat, la fracció més gran), fins que la suma és el total d'alumnat.",
-            "Les quotes es poden canviar a mà (**Desa les quotes**). **Dona el vist-i-plau** les fixa: sense vist-i-plau no es pot assignar. Es pot treure mentre l'associació no s'hagi obert als departaments/àmbits."
+            "Les quotes es poden canviar a mà (**Desa les quotes**). **Dona el vist-i-plau a les quotes** les fixa (aquest vist-i-plau no envia cap correu): sense vist-i-plau no es pot assignar. Es pot treure mentre l'associació no s'hagi obert als departaments/àmbits."
           ]
         },
         {
@@ -1020,14 +1020,15 @@
           "text": [
             "El gestor fixa la **data límit** i **Obre als departaments/àmbits** (després ja no es pot tornar a assignar automàticament).",
             "Cada **cap** (pestanya **El meu departament/àmbit**) tria el docent de cada alumne/a: **Desa** tantes vegades com calgui i **Tanca** quan estigui fet. Fins a la data límit, el pot **Reobre** si no està bloquejat.",
-            "Els gestors (pestanya **Departaments/àmbits**) veuen l'estat de cadascun i poden **Bloquejar** (el cap ja no pot desar, tancar ni reobrir). Si està bloquejat, el gestor el pot **Tancar**. Un cop tancat, **Dona el vist-i-plau**."
+            "Els gestors (pestanya **Departaments/àmbits**) veuen l'estat de cadascun i poden **Bloquejar** (el cap ja no pot desar, tancar ni reobrir). Si està bloquejat, el gestor el pot **Tancar**. Un cop tancat, el vist-i-plau es dona a la pestanya **Assignacions**."
           ]
         },
         {
           "id": "tr-vistiplau",
           "titol": "5 · Vist-i-plau, consulta i correus",
-          "claus": "vist-i-plau correu professorat consulta assignacions",
+          "claus": "vist-i-plau correu professorat consulta assignacions botó correu enviar assignacions",
           "text": [
+            "Pestanya **Assignacions** (gestors): a dalt, la taula **Vist-i-plau de cada departament/àmbit** amb l'estat de cadascun. Quan el cap l'ha tancat, surt el botó **Dona el vist-i-plau**. **El correu no s'envia sol**: només es posa a la cua quan es prem aquest botó, i s'envia en uns minuts. **Treu el vist-i-plau** el desfà (no esborra els correus ja enviats).",
             "Amb el **vist-i-plau** d'un departament/àmbit, el professorat veu les seves associacions a la pestanya **Assignacions** (casella **Només el meu alumnat**; **Informe / PDF**) i cada docent rep un **correu** des de no-reply@ amb el seu alumnat.",
             "Les notes i les preferències només les veuen els gestors."
           ]
@@ -1556,7 +1557,7 @@
           "text": [
             "**Fulls de guàrdia (PDF)** → trieu un dia (o **Tots**) i, si voleu, la **data** (amb una data, el dia surt de la data i s'imprimeix a la capçalera).",
             "Format **A3 vertical**: cada dia ocupa **dos fulls**. L'horari del professorat del dia (una fila per docent i una columna per franja: matèria, aula i grup; guàrdia, guàrdia de pati o de biblioteca en taronja; reunió; reducció en verd) omple el primer full i **un terç del segon** (la graella continua al segon full, amb la capçalera). Els **dos terços** restants del segon full són per a la graella de les **absències** (signatures): Hora · Professorat absent · Professorat substitut · Observacions, 7 files per franja i 4 a l'esbarjo, amb el professorat de guàrdia de cada franja.",
-            "Cada casella de la graella va **en una sola línia** (matèria, grup · aula) perquè la lletra sigui gran (fins a 10 punts). Si un text no hi cap, la matèria s'escriu **abreujada** (p. ex. CMCS) i les abreviatures s'expliquen sota la graella; només si encara no hi cap, aquella casella té la lletra una mica més petita. La llista del professorat de guàrdia de cada hora, a la graella de les absències, s'ajusta a les seves files.",
+            "Cada casella té la **lletra més gran amb què el text hi cap sencer** (fins a 8,5 punts; el nom, 9), en una línia o, si cal, en dues, i sempre amb marge als costats: no queda cap text tallat. Si amb el nom sencer de la matèria la lletra quedaria massa petita, la matèria s'escriu **abreujada** (p. ex. CMCS) i les abreviatures s'expliquen sota la graella. La llista del professorat de guàrdia de cada hora, a la graella de les absències, s'ajusta a les seves files.",
             "La mida de la lletra s'ajusta sola perquè tot hi càpiga."
           ]
         },
@@ -1879,10 +1880,11 @@
           "text": [
             "La fase la tria l'administració a **Configuració** (`rebuts_fase`):",
             "- **Fase 1 · Consulta**: només es poden cercar i veure rebuts (i baixar-ne el PDF). L'aplicació antiga continua sent la de treball.",
-            "- **Fase 2 · Treball diari**: **Nou rebut**, editar i anul·lar rebuts des de GESTIO. A partir d'aquí els rebuts **es fan només a GESTIO** (no a l'aplicació antiga), perquè la numeració no es pot compartir entre dues aplicacions alhora.",
-            "- **Fase 3 · Administració**: alumnat, conceptes, mitjans de pagament, preparació del curs nou i resum.",
+            "- **Fase 2 · Treball diari**: **Nou rebut**, editar i anul·lar rebuts des de GESTIO. GESTIO escriu la fase al full de rebuts (`config › gestio_fase`) i l'aplicació antiga (versió 8) **deixa de fer, editar i anul·lar rebuts** (només consulta): així la numeració la porta només GESTIO.",
+            "- **Fase 3 · Administració**: alumnat, conceptes, mitjans de pagament, preparació del curs nou i resum. L'aplicació antiga tampoc pot fer l'administració.",
             "- **Fase 4**: es retira el lloc web antic.",
-            "Abans de canviar de fase, l'administració executa **copiaRebuts()** a l'Apps Script de GESTIO: fa una còpia de seguretat completa del full de rebuts."
+            "Abans de canviar de fase, l'administració executa **copiaRebuts()** a l'Apps Script de GESTIO: fa una còpia de seguretat completa del full de rebuts.",
+            "Passos per canviar de fase: (1) **copiaRebuts()**; (2) la primera vegada, actualitzar l'aplicació antiga a la versió 8; (3) canviar `rebuts_fase` a la pestanya `config` d'ijm_nucli_db; (4) obrir el mòdul Rebuts a GESTIO (en obrir-lo, la fase es copia al full de rebuts). Feu-ho fora de l'horari de la finestreta."
           ]
         },
         {

@@ -363,6 +363,11 @@
   // PAS 49: portada amb els mòduls agrupats (Personal, Alumnat, Organització del curs, Administració…). El grup surt de la
   // pestanya «moduls» (columna grup). Amb més de 4 mòduls, a dalt hi ha pestanyes per veure'n només un grup (es recorda).
   var ORDRE_GRUPS = ['Personal', 'Alumnat', 'Secretaria', 'Organització del curs', 'Horaris', 'Administració', 'Altres'];   // PAS 95: + Horaris
+  // PAS 98 · Mòduls en l'ordre de la portada: primer per grup (ORDRE_GRUPS) i, dins del grup, en l'ordre de la pestanya «moduls»
+  function ordenaModulsGrup(ms) {
+    var ix = function (g) { var i = ORDRE_GRUPS.indexOf(g || 'Altres'); return i < 0 ? 50 : i; };
+    return ms.map(function (m, i) { return { m: m, i: i }; }).sort(function (a, b) { return ix(a.m.grup) - ix(b.m.grup) || String(a.m.grup || '').localeCompare(String(b.m.grup || ''), 'ca') || a.i - b.i; }).map(function (x) { return x.m; });
+  }
   function pintaPortada() {
     var ms = S.sessio.moduls, grups = [];
     ms.forEach(function (m) { var g = m.grup || 'Altres'; if (grups.indexOf(g) < 0) grups.push(g); });
@@ -4128,6 +4133,16 @@
     var m = abr && String(s.materia).length > 10 ? abreviaHE(s.materia) : s.materia;
     return m + ' ' + (s.grup || (s.grups_classe || []).join(', ')) + (s.aula ? ' · ' + s.aula : '');
   }
+  // PAS 98 · Lletra més gran amb què el text cap sencer en una casella d'amplada w i alçada h (mm), en una o dues línies
+  var PAD_GD = 1.1;
+  function ajustaGuardiaHE(dd, t, w, h, fmax, negreta) {
+    dd.setFont('helvetica', negreta ? 'bold' : 'normal');
+    for (var f = fmax; f > 4; f -= 0.25) {
+      dd.setFontSize(f); var ll = dd.splitTextToSize(t, w);
+      if (ll.length <= 2 && ll.length * f * 0.3528 * 1.15 <= h && ll.every(function (l) { return dd.getTextWidth(l) <= w; })) return { fs: f, linies: ll };
+    }
+    dd.setFontSize(4); return { fs: 4, linies: dd.splitTextToSize(t, w) };
+  }
   function fullsGuardiaHE() {
     var M = S.he.r.marc_horari;
     pregunta('Fulls de guàrdia diaris', '<p>Un full per dia amb el que fa cada docent a cada franja i la taula de les absències (absent, substitut, observacions).</p>' +
@@ -4172,7 +4187,7 @@
     var crida = logoPdf().then(function (logo) {
       var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a3' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M2 = 10, CAPH = 9, BAIX = 6;
       var hs = { fillColor: [28, 12, 188], textColor: 255, fontStyle: 'bold', halign: 'center' };
-      var st = function (f) { return { font: 'helvetica', fontSize: f, cellPadding: 0.6, valign: 'middle', halign: 'center', lineColor: [170, 176, 196], lineWidth: 0.15, overflow: 'linebreak' }; };
+      var st = function (f) { return { font: 'helvetica', fontSize: f, cellPadding: { top: 0.4, bottom: 0.4, left: PAD_GD, right: PAD_GD }, valign: 'middle', halign: 'center', lineColor: [170, 176, 196], lineWidth: 0.15, overflow: 'linebreak' }; };
       var cap = function (dd, d) { capPdf(dd, logo, 'Full de guàrdia · ' + d.toUpperCase() + ' · DATA: ' + (dataTxt || '____________'), 'Curs ' + ((R.meta || {}).curs || '') + ' · horari ' + (R.meta && R.meta.editat ? 'editat el ' + dataHoraHE(R.meta.editat) : 'del ' + dataHoraHE((R.meta || {}).generat)), M2, W); };
       var util = H - Y_TAULA - BAIX - CAPH;   // alçada de les files en un full (sense la capçalera de la taula)
       var colsG = (function () { var o = { 0: { cellWidth: 40, halign: 'left', fontStyle: 'bold' } }, t = fr.reduce(function (m, f) { return m + (f.esbarjo ? 0.6 : 1); }, 0);
@@ -4185,20 +4200,22 @@
         var body = []; fr.forEach(function (f) { var n = f.esbarjo ? 4 : 7; for (var j = 0; j < n; j++) body.push(j ? ['', '', '', ''] : [{ content: f.inici + '-' + f.fi + ((gu[f.id] || []).length ? '\nDe guàrdia: ' + gu[f.id].join(', ') : ''), rowSpan: n, styles: { valign: 'top', fontStyle: 'bold', halign: 'left' } }, '', '', '']); });
         // Alçada de cada fila del professorat: un full sencer + un terç del segon. La lletra és la que cap en una línia d'aquesta
         // alçada (fins a 10 pt); abans (PAS 96) era la meitat perquè cada casella tenia dues línies.
-        var alt = (util + (util - CAPH) / 3 - 4) / Math.max(1, docs.length), font0 = Math.max(5, Math.min(10, (alt - 1.2) / (0.3528 * 1.15)));
-        var ampleText = function (dd, t, fs, negreta) { dd.setFont('helvetica', negreta ? 'bold' : 'normal'); return dd.getStringUnitWidth(t) * fs / dd.internal.scaleFactor; };
+        var alt = (util + (util - CAPH) / 3 - 4) / Math.max(1, docs.length), font0 = Math.max(5, Math.min(8.5, (alt - 1.2) / (0.3528 * 1.15)));
         var dia = function (dd, k) {
           var p0 = dd.getNumberOfPages(), fs = font0 * k; llegenda = {};
           cap(dd, d);
           dd.autoTable({ theme: 'grid', head: [['Professorat'].concat(fr.map(function (f) { return f.inici + (f.esbarjo ? '\n' : '-') + f.fi; }))], body: docs.map(function (x) { return [x.nom].concat(fr.map(function (f) { return (per[x.id + '|' + f.id] || []).join(' / '); })); }),
-            startY: Y_TAULA, margin: { left: M2, right: M2, top: Y_TAULA, bottom: BAIX }, styles: Object.assign(st(fs), { minCellHeight: alt }), headStyles: Object.assign({}, hs, { fontSize: 10, minCellHeight: CAPH * 0.8 }), rowPageBreak: 'avoid', showHead: 'everyPage',
+            startY: Y_TAULA, margin: { left: M2, right: M2, top: Y_TAULA, bottom: BAIX }, styles: Object.assign(st(fs), { minCellHeight: alt }), headStyles: Object.assign({}, hs, { fontSize: 9, minCellHeight: CAPH * 0.8 }), rowPageBreak: 'avoid', showHead: 'everyPage',
             columnStyles: colsG,
-            didParseCell: function (c) { if (c.section !== 'body') return; var t = String(c.cell.raw || ''), j = c.column.index, lliure = colsG[j].cellWidth - 1.4;
-              if (t && ampleText(dd, t, fs, !j) > lliure && j) {   // no hi cap: matèria abreujada
-                var x = docs[c.row.index], q = x.id + '|' + fr[j - 1].id, t2 = (curt[q] || []).join(' / ');
-                if (t2 !== t) { (per[q] || []).forEach(function (u, n) { if (u !== curt[q][n]) { var s0 = R.sessions.filter(function (s) { return s.dia === d && s.franja === fr[j - 1].id && s.docents.indexOf(x.id) >= 0 && s.tipus === 'classe' && String(s.materia).length > 10; }); s0.forEach(function (s) { llegenda[abreviaHE(s.materia)] = s.materia; }); } }); t = t2; c.cell.text = [t]; }
-              }
-              if (t && ampleText(dd, t, fs, !j) > lliure) c.cell.styles.fontSize = Math.max(fs * 0.62, fs * lliure / ampleText(dd, t, fs, !j));   // només aquesta casella, més petita
+            didParseCell: function (c) { if (c.section !== 'body') return; var t = String(c.cell.raw || ''), j = c.column.index;
+              // PAS 98: cada casella busca la lletra més gran (fins a 8,5 pt; el nom, 9) amb què el text hi cap sencer, en una o dues
+              // línies i amb marge als costats; si amb la matèria sencera la lletra quedaria petita, s'abreuja (llegenda al peu)
+              if (!t) return;
+              var w = colsG[j].cellWidth - 2 * PAD_GD - 0.8, h = alt - 1.0, fmax = (j ? 8.5 : 9) * k, a1 = ajustaGuardiaHE(dd, t, w, h, fmax, !j);
+              if (j && a1.fs < 7 * k) { var x = docs[c.row.index], q = x.id + '|' + fr[j - 1].id, t2 = (curt[q] || []).join(' / ');
+                if (t2 !== t) { var a2 = ajustaGuardiaHE(dd, t2, w, h, fmax, false);
+                  if (a2.fs > a1.fs) { a1 = a2; t = t2; R.sessions.forEach(function (s) { if (s.dia === d && s.franja === fr[j - 1].id && s.tipus === 'classe' && s.docents.indexOf(x.id) >= 0 && String(s.materia).length > 10) llegenda[abreviaHE(s.materia)] = s.materia; }); } } }
+              c.cell.text = a1.linies; c.cell.styles.fontSize = a1.fs;
               if (!j) return;
               if (/^G(uàrdia|\. )/.test(t)) c.cell.styles.fillColor = [255, 241, 222]; else if (/^Red\./.test(t)) c.cell.styles.fillColor = [229, 245, 236]; else if (fr[j - 1].esbarjo) c.cell.styles.fillColor = [246, 247, 252]; },
             didDrawPage: function (q) { if (q.pageNumber > 1) cap(dd, d); } });
@@ -4846,8 +4863,8 @@
       '<tr class="gs-tr__total"><td>Total</td><td class="gs-num">' + String(Math.round(tp * 100) / 100).replace('.', ',') + '</td><td class="gs-num">' + (Math.round(tc * 100) / 100 || '—') + '</td><td class="gs-num' + (tq !== R.total_alumnes ? ' gs-tr__mal' : '') + '">' + tq + '</td><td class="gs-num">' + ta + '</td></tr></tbody></table>' +
       (tq !== R.total_alumnes ? '<p class="prog-avis">La suma de les quotes (' + tq + ') no és l’alumnat total (' + R.total_alumnes + ').</p>' : '') +
       '<p class="gs-tr__accions">' + (ed ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="quotes_calcula">' + (R.quotes.some(function (q) { return q.quota; }) ? 'Torna a calcular' : 'Calcula') + '</button><button type="button" class="prog-btn' + (Object.keys(S.tr.q).length ? '' : ' prog-btn--ghost') + '" data-tr="quotes_desa"' + (Object.keys(S.tr.q).length ? '' : ' disabled') + '>Desa les quotes</button>' : '') +
-        (vp ? '<span class="gs-tr__ok">✓ Vist-i-plau el ' + esc(dataTr(E.quotes_vistiplau)) + '</span>' + (edTr() && !E.publicada ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="quotes_treu_vistiplau">Treu el vist-i-plau</button>' : '')
-          : edTr() && R.quotes.some(function (q) { return q.quota; }) ? '<button type="button" class="prog-btn" data-tr="quotes_vistiplau"' + (Object.keys(S.tr.q).length ? ' disabled title="Primer deseu les quotes"' : '') + '>Dona el vist-i-plau</button>' : '') + '</p></section>';
+        (vp ? '<span class="gs-tr__ok">✓ Vist-i-plau de les quotes el ' + esc(dataTr(E.quotes_vistiplau)) + '</span>' + (edTr() && !E.publicada ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="quotes_treu_vistiplau">Treu el vist-i-plau</button>' : '')
+          : edTr() && R.quotes.some(function (q) { return q.quota; }) ? '<button type="button" class="prog-btn" data-tr="quotes_vistiplau"' + (Object.keys(S.tr.q).length ? ' disabled title="Primer deseu les quotes"' : '') + '>Dona el vist-i-plau a les quotes</button>' : '') + '</p></section>';
   }
   function htmlAssignacioTr() {
     var R = S.tr.r, E = R.estat, ed = edTr() && !E.publicada, sense = R.alumnes.filter(function (a) { return !(S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat); }).length;
@@ -4881,9 +4898,9 @@
     if (R.gestor) {
       h += '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Estat dels departaments/àmbits</h3><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Departament/àmbit</th><th>Cap</th><th>Alumnat</th><th>Associat</th><th>Estat</th><th></th></tr></thead><tbody>' +
         R.departaments.map(function (d) { var st = d.estat, b = function (op, t, tip) { return '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-tr="' + op + '" data-dep="' + esc(d.id) + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + t + '</button>'; };
-          var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', 'Treu el vist-i-plau') : (st.bloquejat ? b('dep_desbloqueja', 'Desbloqueja') : b('dep_bloqueja', 'Bloqueja', 'El cap ja no pot desar, tancar ni reobrir')) + (st.estat === 'obert' && st.bloquejat ? b('dep_tanca', 'Tanca') : '') + (st.estat === 'tancat' ? b('dep_vistiplau', 'Dona el vist-i-plau', 'El professorat ho veurà i rebrà un correu amb el seu alumnat') : '');
+          var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', 'Treu el vist-i-plau') : (st.bloquejat ? b('dep_desbloqueja', 'Desbloqueja') : b('dep_bloqueja', 'Bloqueja', 'El cap ja no pot desar, tancar ni reobrir')) + (st.estat === 'obert' && st.bloquejat ? b('dep_tanca', 'Tanca') : '') + (st.estat === 'tancat' ? '<span class="gs-gris">vist-i-plau a Assignacions</span>' : '');   // PAS 98: el vist-i-plau és a la pestanya Assignacions
           return '<tr' + (d.id === S.tr.dep ? ' class="is-actiu"' : '') + '><td><button type="button" class="gs-enllac" data-tr="dep-sel" data-dep="' + esc(d.id) + '">' + esc(d.nom) + '</button></td><td>' + esc(d.cap_nom || '—') + '</td><td class="gs-num">' + d.alumnes + '</td><td class="gs-num">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table>' +
-        '<p class="gs-ajuda">Ordre: el cap associa i <b>tanca</b> (pot tornar a obrir fins a la data límit si no està bloquejat). Els gestors poden <b>bloquejar</b> un departament/àmbit; si està bloquejat, el poden tancar ells. Un cop tancat, el <b>vist-i-plau</b> el fa visible al professorat i envia a cada docent un correu amb el seu alumnat.</p></section>';
+        '<p class="gs-ajuda">Ordre: el cap associa i <b>tanca</b> (pot tornar a obrir fins a la data límit si no està bloquejat). Els gestors poden <b>bloquejar</b> un departament/àmbit; si està bloquejat, el poden tancar ells. Un cop tancat, el <b>vist-i-plau</b> es dona a la pestanya <b>Assignacions</b>: el fa visible al professorat i envia a cada docent un correu amb el seu alumnat.</p></section>';
     }
     var deps = depsEditTr(), d = deps.filter(function (x) { return x.id === S.tr.dep; })[0];
     if (!d) return h;
@@ -4907,9 +4924,21 @@
     return R.alumnes.filter(function (a) { var d = deps[a.departament]; return d && d.estat.vistiplau && a.id_professor && (!S.tr.nomesMeus || a.id_professor === R.jo); })
       .sort(function (x, y) { return String(x.professor).localeCompare(String(y.professor), 'ca') || String(x.alumne).localeCompare(String(y.alumne), 'ca'); });
   }
+  // PAS 98 · Vist-i-plau de cada departament/àmbit (gestors), a la pestanya Assignacions: el botó és el que envia els correus
+  function htmlVistiplauTr() {
+    var R = S.tr.r;
+    if (!R.gestor || !R.estat.publicada) return '';
+    var b = function (op, d, t, tip, prim) { return '<button type="button" class="prog-btn prog-btn--sm' + (prim ? '' : ' prog-btn--ghost') + '" data-tr="' + op + '" data-dep="' + esc(d.id) + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + t + '</button>'; };
+    return '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Vist-i-plau de cada departament/àmbit</h3>' +
+      '<p class="gs-ajuda">Quan el cap ha <b>tancat</b> l’associació (pestanya Departaments/àmbits), el <b>vist-i-plau</b> la fa visible al professorat i <b>envia a cada docent un correu</b> amb el seu alumnat (des de no-reply@, en uns minuts). No s’envia res fins que no es prem el botó.</p>' +
+      '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Departament/àmbit</th><th>Alumnat</th><th>Associat</th><th>Estat</th><th></th></tr></thead><tbody>' +
+      R.departaments.map(function (d) { var st = d.estat;
+        var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', d, 'Treu el vist-i-plau') : st.estat === 'tancat' ? b('dep_vistiplau', d, 'Dona el vist-i-plau', 'El professorat ho veurà i rebrà un correu amb el seu alumnat', true) : '<span class="gs-gris">el cap encara no l’ha tancat</span>';
+        return '<tr><td>' + esc(d.nom) + '</td><td class="gs-num">' + d.alumnes + '</td><td class="gs-num">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table></section>';
+  }
   function htmlConsultaTr() {
     var R = S.tr.r, ll = filesConsultaTr();
-    return '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Associacions amb vist-i-plau</h3><p class="gs-tr__accions"><label class="gs-check"><input type="checkbox" data-tr="nomes-meus"' + (S.tr.nomesMeus ? ' checked' : '') + '> Només el meu alumnat</label>' +
+    return htmlVistiplauTr() + '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Associacions amb vist-i-plau</h3><p class="gs-tr__accions"><label class="gs-check"><input type="checkbox" data-tr="nomes-meus"' + (S.tr.nomesMeus ? ' checked' : '') + '> Només el meu alumnat</label>' +
       (ll.length ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="informe">Informe / PDF</button>' : '') + '</p>' +
       (ll.length ? '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Professor/a</th><th>Alumne/a</th><th>Grup</th><th>Especialitat</th></tr></thead><tbody>' + ll.map(function (a) { return '<tr' + (a.id_professor === R.jo ? ' class="is-actiu"' : '') + '><td>' + esc(a.professor) + '</td><td>' + esc(a.alumne) + '</td><td>' + esc(a.grup) + '</td><td>' + esc(a.especialitat) + '</td></tr>'; }).join('') + '</tbody></table>'
         : '<p class="gs-ajuda">Encara no hi ha cap associació amb el vist-i-plau de la coordinació.</p>') + '</section>';
@@ -7289,14 +7318,15 @@
     var eqs = r.equips.filter(function (q) { return (q.membres_ids || []).indexOf(sel) >= 0 || (q.automatic && prof && !p.baixa); });
     var actius = eqs.filter(function (q) { return q.actiu !== 'no' && (!q.automatic || q.automatic.actiu); });
     var global = actius.some(function (q) { return (q.permisos || []).some(function (x) { return x.modul === '*' && x.nivell === 'admin'; }); });
-    var files = r.moduls.map(function (m) {
-      var fonts = [], n = -1;
+    var grupAnt = null;   // PAS 98: mòduls per grups, com a la portada
+    var files = ordenaModulsGrup(r.moduls).map(function (m) {
+      var fonts = [], n = -1, capG = (m.grup || 'Altres') !== grupAnt ? '<tr class="gs-matriu__grup"><th colspan="4">' + esc(grupAnt = (m.grup || 'Altres')) + '</th></tr>' : '';
       actius.forEach(function (q) { (q.permisos || []).forEach(function (x) { if (x.modul === m.id || x.modul === '*') { var k = NIVELLS.indexOf(String(x.nivell).toLowerCase()); if (k > n) n = k; fonts.push({ q: q, k: k }); } }); });
       if (global) n = NIVELLS.length - 1;
       if (m.id === 'equips' && !global) n = -1;
       var nota = '';
       var mx = fonts.filter(function (f) { return f.k === n; }), grups = mx.length && mx.every(function (f) { return (f.q.grups || []).length; }) ? mx.reduce(function (t, f) { return t.concat(f.q.grups); }, []) : [];
-      return '<tr class="' + (n < 0 ? 'gs-gris' : '') + '"><td>' + esc(m.nom) + '</td><td><strong>' + (n < 0 ? '—' : esc(NOM_NIVELL[NIVELLS[n]])) + '</strong></td><td>' +
+      return capG + '<tr class="' + (n < 0 ? 'gs-gris' : '') + '"><td>' + esc(m.nom) + '</td><td><strong>' + (n < 0 ? '—' : esc(NOM_NIVELL[NIVELLS[n]])) + '</strong></td><td>' +
         (global ? 'Administració global' : nota || mx.map(function (f) { return esc(f.q.nom); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + (n === 0 && m.id === 'amonestacions' ? ' (només les pròpies)' : '')) + '</td><td>' + (grups.length ? grups.map(function (g) { return '<span class="gs-pill">' + esc(g) + '</span>'; }).join('') : (n < 0 ? '' : 'tots')) + '</td></tr>';
     }).join('');
     $('gsTaula').innerHTML = '<div class="gs-matriu" style="padding:8px 12px"><h3 class="gs-amon__tit">Equips</h3>' + (eqs.length ? '<ul>' + eqs.map(function (q) { var inactiu = q.actiu === 'no' || (q.automatic && !q.automatic.actiu);
@@ -7307,11 +7337,12 @@
   }
   // Matriu de permisos: una fila per equip actiu, una columna per mòdul (i «Tots els mòduls»)
   function pintaMatriuPermisos(r) {
-    var moduls = [{ id: '*', nom: 'Tots els mòduls' }].concat(r.moduls.filter(function (m) { return m.id !== 'equips'; }));
+    var moduls = [{ id: '*', nom: 'Tots els mòduls', grup: '' }].concat(ordenaModulsGrup(r.moduls.filter(function (m) { return m.id !== 'equips'; })));   // PAS 98: per grups
+    var capGrups = moduls.reduce(function (o, m) { var g = m.id === '*' ? '' : (m.grup || 'Altres'), u = o[o.length - 1]; if (u && u.g === g) u.n++; else o.push({ g: g, n: 1 }); return o; }, []);
     var nivellDe = function (q, mod) { var p = (q.permisos || []).filter(function (x) { return x.modul === mod; })[0]; return p ? String(p.nivell).toLowerCase() : ''; };
     var equips = r.equips.filter(function (q) { return q.actiu !== 'no'; });
     var opcions = function (sel, bloq) { return ['<option value="">—</option>'].concat(NIVELLS.map(function (n) { return '<option value="' + n + '"' + (sel === n ? ' selected' : '') + '>' + NOM_NIVELL[n] + '</option>'; })).join(''); };
-    $('gsTaula').innerHTML = '<div class="gs-matriu"><table class="gs-form-taula"><thead><tr><th>Equip</th>' + moduls.map(function (m) { return '<th>' + esc(m.nom) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    $('gsTaula').innerHTML = '<div class="gs-matriu"><table class="gs-form-taula"><thead><tr class="gs-matriu__grups"><th></th>' + capGrups.map(function (x) { return '<th colspan="' + x.n + '">' + esc(x.g) + '</th>'; }).join('') + '</tr><tr><th>Equip</th>' + moduls.map(function (m) { return '<th>' + esc(m.nom) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       equips.map(function (q) {
         return '<tr><td><strong>' + esc(q.nom) + '</strong><br><small>' + esc(q.id_equip) + ' · ' + (q.tipus === 'docent' ? 'Docent' : 'Gestió') + ' · ' + (q.automatic ? 'tot el professorat' : (q.membres || []).length + ' membres') + '</small></td>' +
           moduls.map(function (m) {

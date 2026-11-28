@@ -1,6 +1,6 @@
 // PAS 97 · REBUTS dins de GESTIO (opció B). Aquest fitxer va al mateix projecte d'Apps Script que Code.gs (GESTIO), com a
 // fitxer a part: Apps Script › Fitxers › + › Script › «Rebuts». No es toca res del full rebuts_db: GESTIO l'obre amb l'ID de
-// config › db_rebuts i hi llegeix i escriu amb el mateix codi que l'aplicació de rebuts (versió 7), copiat tal qual dins d'una
+// config › db_rebuts i hi llegeix i escriu amb el mateix codi que l'aplicació de rebuts (versió 8), copiat tal qual dins d'una
 // funció perquè els noms no xoquin amb els de GESTIO. L'únic canvi: el full actiu → ssRebuts_() (rebuts_db per ID).
 // Si es canvia el codi de l'aplicació de rebuts, s'ha de tornar a generar aquest fitxer (lib/gestio/rebuts_gs.py).
 function idRebuts_() {
@@ -10,10 +10,25 @@ function idRebuts_() {
 }
 let SS_REBUTS_ = null;
 function ssRebuts_() { return SS_REBUTS_ || (SS_REBUTS_ = SpreadsheetApp.openById(idRebuts_())); }
+// PAS 98 · GESTIO escriu la seva fase de Rebuts a rebuts_db › config › gestio_fase. L'aplicació antiga (versió 8) la llegeix:
+// des de la fase 2 ja no fa, edita ni anul·la rebuts, i des de la 3 tampoc l'administració. Només s'escriu si ha canviat.
+function sincronitzaFaseRebuts_(fase) {
+  const sh = ssRebuts_().getSheetByName('config'); if (!sh) return;
+  const v = sh.getDataRange().getValues(), cap = v[0].map((x) => String(x).trim().toLowerCase());
+  const ic = cap.indexOf('clau'), iv = cap.indexOf('valor'), id = cap.indexOf('detall');
+  if (ic < 0 || iv < 0) return;
+  for (let i = 1; i < v.length; i++) if (String(v[i][ic]).trim().toLowerCase() === 'gestio_fase') {
+    if (String(v[i][iv]) !== String(fase)) sh.getRange(i + 1, iv + 1).setValue(String(fase));
+    return;
+  }
+  const fila = cap.map(() => ''); fila[ic] = 'gestio_fase'; fila[iv] = String(fase);
+  if (id >= 0) fila[id] = 'La posa GESTIO (no la toqueu): 2 o més = l\'aplicació antiga ja no fa rebuts; 3 = tampoc l\'administració.';
+  sh.appendRow(fila);
+}
 const REBUTS_ = (function () {
-// ---- Codi de l'aplicació de rebuts (versió 7) ----
+// ---- Codi de l'aplicació de rebuts (versió 8) ----
 /**
- * Projecte Rebuts · pont entre Netlify i el full de càlcul rebuts_db  (versió 7)
+ * Projecte Rebuts · pont entre Netlify i el full de càlcul rebuts_db  (versió 8)
  *
  * On va aquest codi: al full rebuts_db › Extensions › Apps Script (fitxer Code.gs).
  * Aquest fitxer és una còpia de referència: si el canvies aquí, enganxa'l també a l'editor
@@ -90,12 +105,21 @@ const ESQUEMA = {
 };
 
 // ---------------------------------------------------------------------------------------------
+const BLOQ_GESTIO_ = { creaRebut: 2, editaRebut: 2, anulaRebut: 2, desa: 3, preparaCurs: 3, importaAlumnat: 3 };
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'peticio_invalida' }); }
 
   const secret = PropertiesService.getScriptProperties().getProperty('BRIDGE_SECRET');
   if (!secret || req.secret !== secret) return json_({ ok: false, error: 'no_autoritzat' });
+
+  // Versió 8 · Rebuts a GESTIO: quan GESTIO arriba a la fase 2 (config › gestio_fase, la posa GESTIO), aquesta aplicació
+  // ja no fa, edita ni anul·la rebuts; a la fase 3 tampoc l'administració. Així la numeració només la porta una aplicació.
+  const fase = BLOQ_GESTIO_[req.action] ? Number(llegeixConfig_().gestio_fase) || 0 : 0;
+  if (fase && fase >= BLOQ_GESTIO_[req.action]) {
+    registra_(req.usuari || '', 'bloquejat: es fa a GESTIO', req.action);
+    return json_({ ok: false, error: 'fet_a_gestio' });
+  }
 
   try {
     switch (req.action) {
@@ -374,6 +398,7 @@ function generacio_() {
     centre: cfg.centre || 'INS JOAN MIRÓ', poblacio: cfg.poblacio || '',
     curs_escolar: cfg.curs_escolar || '',
     seguent_num_rebut: Number(cfg.seguent_num_rebut) || '',
+    gestio_fase: Number(cfg.gestio_fase) || 0,
     recents: rebutsRecents_(llegeix_(FULL.reb), 15),
   };
 }

@@ -49,7 +49,7 @@
     }
     return carregades[url];
   }
-  window.Rebuts = { api, confirma, carregaScript, rol: null };
+  window.Rebuts = { api, confirma, carregaScript, rol: null, dinsGestio: true };
 
   function surt() { (window.top || window).location.href = '/gestio/'; }
   $('sortir').addEventListener('click', surt);

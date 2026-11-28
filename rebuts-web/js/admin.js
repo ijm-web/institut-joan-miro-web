@@ -38,6 +38,7 @@
     no_trobat: 'No s\'ha trobat el registre. Potser algú l\'ha canviat: recarrega la pàgina.',
     ocupat: 'Ara mateix s\'està desant un altre canvi. Torna-ho a provar d\'aquí a uns segons.',
     sense_permis: 'No tens permís per fer aquest canvi.',
+    fet_a_gestio: 'L\'administració dels rebuts ara es fa a GESTIO (mòdul Rebuts).',
     sense_connexio: 'No hi ha connexió. Comprova la xarxa i torna-ho a provar.',
     curs_invalid: 'El curs ha de tenir el format 2027-2028 (dos anys seguits).',
     curs_no_posterior: 'El curs nou ha de ser posterior a l\'actual.',

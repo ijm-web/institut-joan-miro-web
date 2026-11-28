@@ -716,6 +716,14 @@ self.addEventListener('activate', function (e) {
   - Rols: administració de GESTIO → admin; Edició → secretaria; Consulta → consulta.
   - Proves: `t97.mjs` (fases, rols i que les files antigues no canvien) i `e2e97r.mjs` (iframe).
 
+## PAS 98
+
+- **Fulls de guàrdia**: cada casella busca la lletra més gran amb què el text hi cap sencer (fins a 8,5 pt; nom 9), en una o dues línies i amb marge als costats (`ajustaGuardiaHE`); si quedaria per sota de 7 pt, matèria abreujada (llegenda). Al PAS 97 (fins a 10 pt) el text tocava les vores.
+- **Treball de recerca**: el vist-i-plau de cada departament/àmbit (el que posa els correus a la cua) és a la pestanya **Assignacions** (`htmlVistiplauTr`, gestors). El de les quotes es diu «Dona el vist-i-plau a les quotes» (no envia res).
+- **Rebuts · fase 2**: `sincronitzaFaseRebuts_` (Rebuts.gs) escriu `gestio_fase` a rebuts_db › config en obrir el mòdul i a cada POST. L'aplicació de rebuts **versió 8** (patch `rebuts-v8-fase-gestio.patch`, repositori projecte-rebuts) rebutja a `doPost` crear/editar/anul·lar (fase ≥ 2) i l'administració (fase ≥ 3) amb `fet_a_gestio`. Rebuts.gs regenerat des de la v8.
+- **Equips › Permisos i Per persona**: mòduls agrupats i ordenats com a la portada (`ordenaModulsGrup`; el servidor envia el `grup` de cada mòdul).
+- Proves: `t98.mjs`, `e2e98t.mjs`, `e2e98p.mjs`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

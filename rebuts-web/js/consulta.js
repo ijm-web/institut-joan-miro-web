@@ -442,7 +442,7 @@
     const r = await window.Rebuts.api('/api/consulta', { accio: 'anula', num: anulant, motiu });
     if (!r.ok) {
       $('anulSi').disabled = false; $('anulSi').textContent = 'Anul·la el rebut';
-      $('anulMsg').textContent = { ja_anulat: 'Aquest rebut ja estava anul·lat.', no_trobat: 'No s\'ha trobat el rebut.', sense_permis: 'Només els administradors poden anul·lar rebuts.',
+      $('anulMsg').textContent = { ja_anulat: 'Aquest rebut ja estava anul·lat.', no_trobat: 'No s\'ha trobat el rebut.', fet_a_gestio: 'Els rebuts ara es fan a GESTIO (mòdul Rebuts). Aquesta aplicació només serveix per consultar.', sense_permis: 'Només els administradors poden anul·lar rebuts.',
         motiu_obligatori: 'Escriu el motiu (almenys 5 caràcters).' }[r.error] || 'No s\'ha pogut anul·lar (' + (r.error || 'error') + ').';
       return;
     }
@@ -507,7 +507,7 @@
       $('editMsg').textContent = { data_invalida: 'La data no és vàlida.', data_futura: 'La data no pot ser posterior a avui.', nivell_invalid: 'El nivell no és vàlid.', mitja_invalid: 'El mitjà de pagament no és vàlid.',
         concepte_invalid: 'Hi ha un concepte que no és vàlid.', concepte_devolucio: 'Un concepte de devolució només pot anar en un rebut de devolució.', import_invalid: 'Hi ha un import que no és vàlid (màxim 9.999,99 €).',
         total_zero: 'El total no pot ser zero.', supera_original: 'La devolució supera el que queda per retornar del rebut original' + (r.disponible != null ? ' (' + euros(r.disponible) + ')' : '') + '.',
-        ja_anulat: 'Aquest rebut està anul·lat: no es pot editar.', sense_permis: 'No teniu permís per editar rebuts.', ocupat: 'El full està ocupat: torneu-ho a provar d\'aquí a uns segons.' }[r.error] || 'No s\'ha pogut desar (' + (r.error || 'error') + ').';
+        ja_anulat: 'Aquest rebut està anul·lat: no es pot editar.', fet_a_gestio: 'Els rebuts ara es fan a GESTIO (mòdul Rebuts). Aquesta aplicació només serveix per consultar.', sense_permis: 'No teniu permís per editar rebuts.', ocupat: 'El full està ocupat: torneu-ho a provar d\'aquí a uns segons.' }[r.error] || 'No s\'ha pogut desar (' + (r.error || 'error') + ').';
       return;
     }
     $('editDlg').close();

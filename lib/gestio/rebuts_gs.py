@@ -7,5 +7,5 @@ actual = dest.read_text(encoding='utf-8')
 cap = actual[:actual.index("// ---- Codi de l'aplicació de rebuts")]
 peu = actual[actual.index("\n  return { resum_: resum_"):]
 cos = src.replace('SpreadsheetApp.getActiveSpreadsheet()', 'ssRebuts_()')
-dest.write_text(cap + "// ---- Codi de l'aplicació de rebuts (versió 7) ----\n" + cos + peu, encoding='utf-8')
+dest.write_text(cap + "// ---- Codi de l'aplicació de rebuts (versió 8) ----\n" + cos + peu, encoding='utf-8')
 print('Fet:', dest)

@@ -26,6 +26,7 @@
     data_antiga: 'La data no és vàlida.',
     ocupat: 'Ara mateix s\'està desant un altre rebut. Torna-ho a provar d\'aquí a uns segons.',
     sense_permis: 'No tens permís per fer rebuts.',
+    fet_a_gestio: 'Els rebuts ara es fan a GESTIO (mòdul Rebuts). Aquesta aplicació només serveix per consultar.',
     sense_connexio: 'No hi ha connexió. El rebut NO s\'ha desat. Torna-ho a provar.',
   };
   const error = (e) => ERRORS[e] || 'No s\'ha pogut desar el rebut (' + (e || 'error') + '). Torna-ho a provar.';
@@ -52,6 +53,8 @@
     estat.obsolet = false;
     const r = await window.Rebuts.api('/api/generacio');
     if (!r.ok) { $('genCarregant').textContent = 'No s\'han pogut carregar les dades (' + (r.error || 'error') + ').'; return; }
+    // Versió 8: quan els rebuts ja es fan a GESTIO (fase 2 o més), aquí no se'n poden fer (dins de GESTIO, sí)
+    if (r.gestio_fase >= 2 && !window.Rebuts.dinsGestio) { $('genCarregant').hidden = false; $('genCarregant').textContent = ERRORS.fet_a_gestio; $('genCamps').hidden = true; return; }
     const primer = !estat.dades;
     estat.dades = r;
     r.alumnes.forEach((a) => { a.clau = pla(a.nom); });

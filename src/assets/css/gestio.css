@@ -937,3 +937,7 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 /* PAS 97 · Rebuts dins de GESTIO */
 .gs-rebuts { padding: 0; }
 .gs-rebuts__marc { display: block; width: 100%; height: calc(100vh - 160px); min-height: 640px; border: 1px solid #E1E5EE; border-radius: 10px; background: #fff; }
+
+/* PAS 98 · Permisos i Per persona: mòduls agrupats com a la portada */
+.gs-matriu thead tr.gs-matriu__grups th { position: static; box-shadow: none; background: #eef0fb; color: #1c0cbc; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; text-align: center; border-left: 2px solid #fff; }
+.gs-matriu__grup th { background: #eef0fb; color: #1c0cbc; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; text-align: left; padding: 6px 8px; }

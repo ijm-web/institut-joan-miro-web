@@ -1,4 +1,4 @@
-// PAS 97 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 98 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1763,6 +1763,8 @@ function rebutsGestio_(ctx, req) {
   if (!String(cfg.db_rebuts || '').trim()) return { ok: false, error: 'db_rebuts_no_configurat' };
   const usuari = ctx.email, R = REBUTS_, admin = rol === 'admin', adm = rol === 'admin' || rol === 'secretaria';
   const enFase = (n) => fase >= n;
+  // PAS 98: la fase es copia a rebuts_db (gestio_fase) perquè l'aplicació antiga deixi de fer el que ja es fa aquí
+  if (ruta === '/api/sessio' || metode === 'POST') sincronitzaFaseRebuts_(fase);
   if (ruta === '/api/sessio') {
     const p = ctx.persona;
     return { ok: true, usuari: usuari, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', rol: rol, fase: fase, seccions: seccionsRebuts_(rol, fase) };
@@ -2194,7 +2196,7 @@ function equips_(ctx) {
     automatic: q.id_equip === EQ_CLAUSTRE ? { des_de: String(ctx.cfg.claustre_des_de || ''), actiu: claustreActiu_(ctx.cfg) } : null,
     permisos: perms.filter((p) => p.id_equip === q.id_equip).map((p) => ({ modul: p.id_modul, nivell: p.nivell })) })),
     // PAS 63: mòduls en l'ordre de la portada (Professorat, PAS, Alumnat ESO…)
-    moduls: llegeix_(FULL.mod).map((m, i) => ({ id: m.id_modul, nom: m.nom, o: Number(m.ordre) || 50, i: i })).sort((a, b) => a.o - b.o || a.i - b.i).map((m) => ({ id: m.id, nom: m.nom })), grups: GRUPS_ESO.concat(GRUPS_1BAT, GRUPS_2BAT),
+    moduls: llegeix_(FULL.mod).map((m, i) => ({ id: m.id_modul, nom: m.nom, grup: m.grup || 'Altres', o: Number(m.ordre) || 50, i: i })).sort((a, b) => a.o - b.o || a.i - b.i).map((m) => ({ id: m.id, nom: m.nom, grup: m.grup })), grups: GRUPS_ESO.concat(GRUPS_1BAT, GRUPS_2BAT),
     // Per triar membres: professorat i PAS que no són de baixa (els de baixa que ja hi són també surten)
     persones: pers.filter((x) => !deBaixa_(x.p) || membres.some((m) => m.id_membre === x.id))
       // PAS 32: «Cognoms, Nom», per ordre alfabètic del 1r cognom
