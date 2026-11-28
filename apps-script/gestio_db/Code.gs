@@ -1,4 +1,4 @@
-// PAS 98 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 99 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -127,7 +127,8 @@ const CONFIG_PER_DEFECTE = [
   // PAS 95 · Informes setmanals d'amonestacions per correu (des de no-reply@, amb la funció programada de Netlify)
   // PAS 97 · Rebuts dins de GESTIO
   ['db_rebuts', '', 'Rebuts: ID (o URL) del full rebuts_db. El compte que executa GESTIO hi ha de tenir permís d\'edició.'],
-  ['rebuts_fase', '1', 'Rebuts: fase de la integració a GESTIO. 1 = només Consulta / Informes; 2 = + Nou rebut, editar i anul·lar; 3 = + Administració (alumnat, conceptes, curs nou).'],
+  ['rebuts_fase', '1', 'Rebuts: fase de la integració a GESTIO. 1 = només Consulta / Informes; 2 = + Nou rebut, editar i anul·lar; 3 = + Administració (alumnat, conceptes, curs nou); 4 = a més, l\'aplicació antiga queda desactivada (només mostra on és ara).'],
+  ['rebuts_alumnat', '', 'Rebuts: «gestio» quan l\'alumnat de Rebuts surt de GESTIO (ho posa vinculaAlumnatRebutsAplica). Buit = l\'alumnat propi de rebuts_db.'],
   ['tr_estat', '', 'Treball de recerca › estat de la fase 1 (JSON: quotes, vist-i-plau, data límit i estat de cada departament/àmbit). El canvia el web; sense dades de l\'alumnat.'],
   ['amonestacions_informes', '', 'Amonestacions › Informes setmanals (JSON: tutor, coord, direccio, dia, hora). Es canvia des del web (Informes setmanals).'],
   ['amonestacions_informes_darrer', '', 'Amonestacions › setmana (dilluns, AAAA-MM-DD) del darrer informe setmanal posat a la cua. La posa GESTIO.'],
@@ -1758,16 +1759,18 @@ function seccionsRebuts_(rol, fase) {
 function rebutsGestio_(ctx, req) {
   const rol = ROL_REBUTS_[ctx.nivell('rebuts')];
   if (!rol) return { ok: false, error: 'sense_permis' };
-  const cfg = ctx.cfg || llegeixConfig_(), fase = Math.max(1, Math.min(3, Number(cfg.rebuts_fase) || 1));
+  const cfg = ctx.cfg || llegeixConfig_(), faseCfg = Math.max(1, Math.min(4, Number(cfg.rebuts_fase) || 1)), fase = Math.min(3, faseCfg);   // PAS 99: la 4 retira l'aplicació antiga
+  const alGestio = fase >= 3 && norm_(cfg.rebuts_alumnat) === 'gestio';   // PAS 99: l'alumnat surt de GESTIO
+  let vinc = null; const sincAl = () => { if (alGestio && !vinc) { const lk = LockService.getScriptLock(); lk.waitLock(20000); try { vinc = vinculaAlumnatRebuts_(true); } finally { lk.releaseLock(); } } return vinc; };
   const ruta = String(req.ruta || ''), metode = req.metode === 'POST' ? 'POST' : 'GET', q = req.cerca || {}, c = req.cos || {};
   if (!String(cfg.db_rebuts || '').trim()) return { ok: false, error: 'db_rebuts_no_configurat' };
   const usuari = ctx.email, R = REBUTS_, admin = rol === 'admin', adm = rol === 'admin' || rol === 'secretaria';
   const enFase = (n) => fase >= n;
   // PAS 98: la fase es copia a rebuts_db (gestio_fase) perquè l'aplicació antiga deixi de fer el que ja es fa aquí
-  if (ruta === '/api/sessio' || metode === 'POST') sincronitzaFaseRebuts_(fase);
+  if (ruta === '/api/sessio' || metode === 'POST') sincronitzaFaseRebuts_(faseCfg);
   if (ruta === '/api/sessio') {
     const p = ctx.persona;
-    return { ok: true, usuari: usuari, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', rol: rol, fase: fase, seccions: seccionsRebuts_(rol, fase) };
+    return { ok: true, usuari: usuari, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', rol: rol, fase: fase, alumnat_gestio: alGestio, seccions: seccionsRebuts_(rol, fase) };
   }
   if (ruta === '/api/consulta') {
     if (metode === 'GET') { const cu = String(q.curs || ''); return R.consulta_(cu === 'tots' || /^\d{4}-\d{4}$/.test(cu) ? cu : ''); }
@@ -1795,7 +1798,10 @@ function rebutsGestio_(ctx, req) {
     if (!adm) return { ok: false, error: 'sense_permis' };
     if (metode === 'GET') {
       if (q.alumne !== undefined && q.alumne !== null) { if (!/^\d{1,9}$/.test(String(q.alumne))) return { ok: false, error: 'peticio_invalida' }; return R.rebutsAlumne_(Number(q.alumne)); }
-      return R.generacio_();
+      if (!alGestio) return R.generacio_();
+      const vi = sincAl().vinculats, g = R.generacio_();   // PAS 99: només l'alumnat de GESTIO
+      if (g.ok) g.alumnes = g.alumnes.filter((a) => vi.indexOf(a.id) >= 0);
+      return g;
     }
     const text = (v, max) => (typeof v === 'string' && v.length <= max ? v.trim() : null);
     const enter = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
@@ -1806,13 +1812,17 @@ function rebutsGestio_(ctx, req) {
         import: typeof (l && l.import) === 'number' || typeof (l && l.import) === 'string' ? String(l.import).slice(0, 12) : null })) : [] };
     if (!rebut.data || !rebut.id_alumne || !rebut.mitja_pagament || !rebut.linies.length || !rebut.tipus || rebut.rebut_original === null
       || rebut.linies.some((l) => !l.id_concepte || l.descripcio === null || l.import === null)) return { ok: false, error: 'peticio_invalida' };
+    if (alGestio && sincAl().vinculats.indexOf(rebut.id_alumne) < 0) return { ok: false, error: 'alumne_no_gestio' };
     return R.creaRebut_(rebut, usuari, rol);
   }
   if (ruta === '/api/admin') {
     if (!enFase(3)) return { ok: false, error: 'rebuts_fase' };
     if (!adm) return { ok: false, error: 'sense_permis' };
     const TIPUS = ['alumnat', 'conceptes'];
-    if (metode === 'GET') { if (TIPUS.indexOf(q.tipus) < 0) return { ok: false, error: 'tipus_desconegut' }; return R.llista_(q.tipus); }
+    if (metode === 'GET') { if (TIPUS.indexOf(q.tipus) < 0) return { ok: false, error: 'tipus_desconegut' };
+      if (q.tipus === 'alumnat' && alGestio) { const vi = sincAl(), l = R.llista_('alumnat'); l.gestio = true; l.sense_parella = vi.sense_parella.length; l.files = l.files.filter((f) => vi.vinculats.indexOf(f.id) >= 0); return l; }
+      return R.llista_(q.tipus); }
+    if (alGestio && c.tipus === 'alumnat') return { ok: false, error: 'alumnat_a_gestio' };   // PAS 99: l'alumnat s'edita a GESTIO
     const CAMPS = { alumnat: ['id', 'nom', 'cognom1', 'cognom2', 'nivell', 'observacions'], conceptes: ['id', 'concepte', 'import_habitual', 'observacions', 'devolucio'] };
     const tipus = c.tipus, accio = c.accio, dades = c.dades || {};
     if (TIPUS.indexOf(tipus) < 0 || ['alta', 'modifica', 'baixa', 'reactiva'].indexOf(accio) < 0 || typeof dades !== 'object' || Array.isArray(dades)) return { ok: false, error: 'peticio_invalida' };
@@ -1831,15 +1841,24 @@ function rebutsGestio_(ctx, req) {
     if (!admin) return { ok: false, error: 'sense_permis' };
     if (c.accio === 'prepara') {
       if (!/^\d{4}-\d{4}$/.test(String(c.curs_nou || '')) || ['bat', 'baixa'].indexOf(c.quart) < 0) return { ok: false, error: 'peticio_invalida' };
+      if (alGestio) {   // PAS 99: només canvia el curs; els nivells, les altes i les baixes vénen de GESTIO
+        const rc = R.llegeixConfig_();
+        if (rc.curs_escolar && c.curs_nou <= rc.curs_escolar) return { ok: false, error: 'curs_no_posterior' };
+        const m = c.curs_nou.match(/^(\d{4})-(\d{4})$/); if (Number(m[2]) !== Number(m[1]) + 1) return { ok: false, error: 'curs_invalid' };
+        R.desaConfig_('curs_escolar', c.curs_nou); R.desaConfig_('darrera_promocio', c.curs_nou); sincAl();
+        R.registra_(usuari, 'curs nou', c.curs_nou + ' (alumnat de GESTIO)');
+        return { ok: true, curs_escolar: c.curs_nou, comptes: { promocionats: 0, baixes: 0, sense_nivell: 0 }, alumnat_gestio: true };
+      }
       return R.preparaCurs_(c.curs_nou, c.quart, usuari, rol);
     }
     if (c.accio === 'importa') {
+      if (alGestio) return { ok: false, error: 'alumnat_a_gestio' };
       if (!Array.isArray(c.files) || !c.files.length || c.files.length > 3000) return { ok: false, error: 'peticio_invalida' };
       return R.importaAlumnat_(c.files.map((f) => ({ nom_complet: typeof (f && f.nom_complet) === 'string' ? f.nom_complet.slice(0, 160) : '', nivell: typeof (f && f.nivell) === 'string' ? f.nivell.slice(0, 40) : '' })), c.baixa_absents === true, usuari, rol);
     }
     return { ok: false, error: 'peticio_invalida' };
   }
-  if (ruta === '/api/resum') { if (!admin) return { ok: false, error: 'nomes_admins' }; return R.resum_(); }
+  if (ruta === '/api/resum') { if (!admin) return { ok: false, error: 'nomes_admins' }; sincAl(); return R.resum_(); }
   return { ok: false, error: 'peticio_invalida' };
 }
 // PDF de l'amonestació (HTML → PDF amb l'Apps Script), amb el logo del centre, a la carpeta de config › carpeta_amonestacions

@@ -1871,20 +1871,19 @@
     "rebuts": {
       "titol": "Rebuts",
       "graella": false,
-      "intro": "Rebuts de Secretaria (quotes, sortides, material…) dins de GESTIO. És la mateixa aplicació de rebuts que hi havia en un lloc web a part, amb les **mateixes dades** (el full de càlcul de rebuts no es mou ni es copia): GESTIO només hi entra amb el vostre usuari. S'activa **per fases** perquè no es perdi cap rebut.",
+      "intro": "Rebuts de Secretaria (cobraments i devolucions a la finestreta) dins de GESTIO, amb les **mateixes dades** de sempre (el full rebuts_db no es mou ni es copia). S'activa **per fases** perquè no es perdi cap rebut. Les pestanyes que surten (Nou rebut, Administració, Consulta / Informes) depenen de la fase i del vostre permís.",
       "temes": [
         {
           "id": "rb-fases",
           "titol": "Fases",
-          "claus": "fase activar migració aplicació antiga còpia de seguretat",
+          "claus": "fase activar migració aplicació antiga còpia de seguretat fase 4 desactivar aplicació antiga gestio_fase",
           "text": [
-            "La fase la tria l'administració a **Configuració** (`rebuts_fase`):",
-            "- **Fase 1 · Consulta**: només es poden cercar i veure rebuts (i baixar-ne el PDF). L'aplicació antiga continua sent la de treball.",
-            "- **Fase 2 · Treball diari**: **Nou rebut**, editar i anul·lar rebuts des de GESTIO. GESTIO escriu la fase al full de rebuts (`config › gestio_fase`) i l'aplicació antiga (versió 8) **deixa de fer, editar i anul·lar rebuts** (només consulta): així la numeració la porta només GESTIO.",
-            "- **Fase 3 · Administració**: alumnat, conceptes, mitjans de pagament, preparació del curs nou i resum. L'aplicació antiga tampoc pot fer l'administració.",
-            "- **Fase 4**: es retira el lloc web antic.",
-            "Abans de canviar de fase, l'administració executa **copiaRebuts()** a l'Apps Script de GESTIO: fa una còpia de seguretat completa del full de rebuts.",
-            "Passos per canviar de fase: (1) **copiaRebuts()**; (2) la primera vegada, actualitzar l'aplicació antiga a la versió 8; (3) canviar `rebuts_fase` a la pestanya `config` d'ijm_nucli_db; (4) obrir el mòdul Rebuts a GESTIO (en obrir-lo, la fase es copia al full de rebuts). Feu-ho fora de l'horari de la finestreta."
+            "La fase la tria l'administració a la pestanya `config` d'ijm_nucli_db (`rebuts_fase`). En obrir el mòdul, GESTIO la copia al full de rebuts (`gestio_fase`) perquè l'aplicació antiga sàpiga què pot fer:",
+            "- **Fase 1 · Consulta**: aquí només es consulta. L'aplicació antiga continua sent la de treball.",
+            "- **Fase 2 · Treball diari**: Nou rebut, editar i anul·lar aquí. L'aplicació antiga (versió 8 o més) ja no fa, edita ni anul·la rebuts.",
+            "- **Fase 3 · Administració**: alumnat, conceptes i curs nou aquí. L'aplicació antiga tampoc pot fer l'administració.",
+            "- **Fase 4 · Aplicació antiga desactivada**: l'aplicació antiga (versió 9) no deixa entrar ni consultar; només diu que els rebuts són a GESTIO. Es pot tornar enrere en qualsevol moment posant 3.",
+            "Abans de cada canvi de fase, executeu **copiaRebuts()** (còpia de seguretat completa del full de rebuts). Feu els canvis fora de l'horari de la finestreta i obriu el mòdul just després."
           ]
         },
         {
@@ -1900,11 +1899,82 @@
           ]
         },
         {
-          "id": "rb-us",
-          "titol": "Fer servir l'aplicació",
-          "claus": "nou rebut cercar editar anul·lar pdf",
+          "id": "rb-alumnat",
+          "titol": "L'alumnat ve de GESTIO",
+          "claus": "alumnat gestio vincular enllaç duplicats id_gestio alumnes antics",
           "text": [
-            "Les pestanyes són les de sempre (**Consulta**, **Nou rebut**, **Administració**); només surten les que permet la fase i el vostre permís. El funcionament és el mateix que a l'aplicació antiga (vegeu-ne l'ajuda dins la mateixa pàgina)."
+            "A partir de la fase 3, l'alumnat de Rebuts pot sortir directament de GESTIO (Alumnat ESO i Alumnat Batxillerat), sense mantenir dues llistes:",
+            "- **vinculaAlumnatRebuts()** (Apps Script de GESTIO): simulació. No escriu res; al registre d'execució diu quants alumnes s'enllaçaran pel nom, quins no tenen parella a GESTIO i quins són ambigus (dos noms iguals).",
+            "- **vinculaAlumnatRebutsAplica()**: fa una còpia de seguretat, enllaça cada alumne del full de rebuts amb el seu codi de GESTIO (columna `id_gestio`), hi afegeix l'alumnat de GESTIO que encara no hi era i posa `rebuts_alumnat` = gestio.",
+            "Des d'aleshores, els noms, els nivells, les altes i les baixes es canvien **només a GESTIO**: el mòdul Rebuts els actualitza sol cada vegada que s'obre Nou rebut o l'Administració. A Administració › Alumnat només es consulta, i el **Curs nou** només canvia el curs escolar.",
+            "Els rebuts antics conserven el número d'alumne i el nom que tenien. Els alumnes antics sense parella a GESTIO (els que ja han marxat) no se suprimeixen: els seus rebuts es continuen consultant, però no se'ls en poden fer de nous. Si un alumne actual no s'ha enllaçat pel nom (p. ex. un accent diferent), escriviu el seu codi de GESTIO (ALU-…) a la columna `id_gestio` del full de rebuts."
+          ]
+        },
+        {
+          "id": "rb-nou",
+          "titol": "Nou rebut",
+          "claus": "nou rebut data mitjà alumne concepte import imprimir desar número",
+          "text": [
+            "- **Data** (per defecte, avui; no pot ser futura) i **mitjà de pagament** (Targeta o Efectiu).",
+            "- **Alumne**: escriviu una part del nom o dels cognoms (sense accents també) i trieu-lo de la llista (ratolí o fletxes i Retorn). **Canvia** el treu.",
+            "- **Conceptes**: si el concepte té import habitual, es posa sol. Trieu la descripció (Totalitat, 1r pagament…) i reviseu l'import (amb coma: 23,50). Fins a 10 conceptes per rebut; la paperera en treu un.",
+            "- **Desa i imprimeix**, **Desa** o **Neteja**. Abans de desar surt un resum per confirmar. El rebut imprès és un A4 amb dues còpies (família i centre): retalleu-lo, signeu i segelleu les dues.",
+            "- El **número** el posa el programa (el de dalt a la dreta és el del proper rebut). Encara que dues persones en facin alhora, mai no es repeteix, i si es prem dues vegades el botó, no es duplica.",
+            "- **Darrers rebuts** (a la dreta): els 15 últims, amb la impressora per tornar-los a imprimir. Un missatge en vermell vol dir que **no** s'ha desat."
+          ]
+        },
+        {
+          "id": "rb-devolucio",
+          "titol": "Devolucions",
+          "claus": "devolució retornar diners rebut original negatiu",
+          "text": [
+            "- A **Tipus**, trieu **Devolució** (el formulari es marca en vermell).",
+            "- A **Rebut que es retorna**, trieu el rebut ordinari original de l'alumne (recomanat): no es pot retornar més del que es va cobrar, comptant les devolucions anteriors.",
+            "- Escriviu els imports **en positiu**: es desen en negatiu. Un rebut és tot ordinari o tot devolució.",
+            "- No anul·leu el rebut original: la devolució el compensa i queden les dues operacions registrades."
+          ]
+        },
+        {
+          "id": "rb-consulta",
+          "titol": "Consulta / Informes",
+          "claus": "consulta filtres informe pdf xlsx resums curs escolar caixa",
+          "text": [
+            "- **Filtres** combinables: període (Avui, Aquesta setmana, Aquest mes, Mes anterior, Tot, o dates), alumne, nivell, mitjà, concepte, descripció, imports, número o interval (21222900-21222950), tipus, estat, qui l'ha fet i curs escolar. **Treu els filtres** ho torna a mostrar tot.",
+            "- **Vistes**: Rebuts (un per fila), Detall per concepte i Resums (per tipus, concepte, mitjà, nivell, mes i descripció). Clic al títol d'una columna per ordenar.",
+            "- **Informe PDF** (la vista de la pantalla, amb els filtres i els totals) i **Descarrega xlsx**.",
+            "- **Tancament de caixa del dia**: Avui + Mitjà Efectiu → l'import net és el que hi ha d'haver a la caixa.",
+            "- Si filtreu per concepte o import, els totals sumen només els conceptes que compleixen el filtre. Les devolucions surten en negatiu."
+          ]
+        },
+        {
+          "id": "rb-editar",
+          "titol": "Editar i anul·lar un rebut",
+          "claus": "editar llapis anul·lar motiu registre",
+          "text": [
+            "- **Editar** (administració i edició): **llapis** a la dreta del rebut → data, nivell, mitjà i conceptes (descripció i import; també afegir o treure línies) → **Desa els canvis**. L'alumne, el número i el tipus no canvien; cada canvi queda al registre.",
+            "- **Anul·lar** (només administració): icona del cercle ratllat → motiu → **Anul·la el rebut**. No s'esborra: surt ratllat i no compta als totals. No es pot desfer.",
+            "- Si cal canviar l'alumne, feu un rebut nou correcte i anul·leu l'equivocat (amb el motiu, p. ex. «es refà amb el núm. …»)."
+          ]
+        },
+        {
+          "id": "rb-admin",
+          "titol": "Administració i curs nou",
+          "claus": "administració conceptes alumnat baixa reactivar curs nou",
+          "text": [
+            "- **Conceptes**: alta (nom i import habitual; **només de devolució** si només serveix per retornar), modificar (clic al nom), baixa (paperera; no s'esborra res) i reactivar (fletxa circular).",
+            "- **Alumnat**: amb l'alumnat de GESTIO, només es consulta (vegeu «L'alumnat ve de GESTIO»). Abans de l'enllaç, funciona com a l'aplicació antiga (alta, modificar, baixa, importar de Clickedu).",
+            "- **Curs nou** (només administració, a l'estiu): canvia el curs escolar dels rebuts. Amb l'alumnat de GESTIO no promociona ningú (ho fa el tancament de curs de GESTIO)."
+          ]
+        },
+        {
+          "id": "rb-problemes",
+          "titol": "Preguntes i problemes",
+          "claus": "no surt alumne concepte connexió error provisional",
+          "text": [
+            "- **L'alumne no surt a Nou rebut**: comproveu a GESTIO que hi és i no és de baixa (o, sense l'enllaç, a Administració › Alumnat amb l'estat «Tots»).",
+            "- **No s'ha imprès** (paper encallat…): ja està desat. Torneu-lo a imprimir des de Darrers rebuts o Consulta; no el torneu a fer.",
+            "- **Falla la connexió mentre es desa**: abans de tornar-lo a fer, recarregueu (F5) i mireu Darrers rebuts o Consulta › Avui: si hi és, només cal imprimir-lo.",
+            "- **La família espera i no funciona**: rebut provisional a mà (data, alumne, concepte, import, mitjà), signat i segellat; quan torni a funcionar, entreu-lo amb la mateixa data i grapeu el provisional a la còpia del centre."
           ]
         }
       ]

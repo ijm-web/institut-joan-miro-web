@@ -10,7 +10,7 @@ function idRebuts_() {
 }
 let SS_REBUTS_ = null;
 function ssRebuts_() { return SS_REBUTS_ || (SS_REBUTS_ = SpreadsheetApp.openById(idRebuts_())); }
-// PAS 98 · GESTIO escriu la seva fase de Rebuts a rebuts_db › config › gestio_fase. L'aplicació antiga (versió 8) la llegeix:
+// PAS 98 · GESTIO escriu la seva fase de Rebuts a rebuts_db › config › gestio_fase. L'aplicació antiga (versió 8 o més) la llegeix:
 // des de la fase 2 ja no fa, edita ni anul·la rebuts, i des de la 3 tampoc l'administració. Només s'escriu si ha canviat.
 function sincronitzaFaseRebuts_(fase) {
   const sh = ssRebuts_().getSheetByName('config'); if (!sh) return;
@@ -25,10 +25,88 @@ function sincronitzaFaseRebuts_(fase) {
   if (id >= 0) fila[id] = 'La posa GESTIO (no la toqueu): 2 o més = l\'aplicació antiga ja no fa rebuts; 3 = tampoc l\'administració.';
   sh.appendRow(fila);
 }
+// PAS 99 · L'ALUMNAT DE REBUTS SURT DE GESTIO (sense duplicats). La pestanya «alumnat» de rebuts_db passa a ser la taula
+// d'enllaç entre el número d'alumne dels rebuts (id_alumne, el que porten els rebuts antics) i el codi de GESTIO (id_gestio,
+// columna nova). El nom, el nivell i si és actiu es copien sempre de GESTIO (Alumnat ESO i Batxillerat): no s'editen aquí.
+//  · vinculaAlumnatRebuts()       → simulació (no escriu res): quants s'enllacen pel nom, quins no tenen parella i quins són ambigus.
+//  · vinculaAlumnatRebutsAplica() → còpia de seguretat + enllaç + config › rebuts_alumnat = gestio. Des d'aleshores, cada vegada
+//    que s'obre Nou rebut o l'Administració, GESTIO hi afegeix l'alumnat nou i actualitza els noms i els nivells.
+// Les files de rebuts_db sense parella a GESTIO (antics alumnes) es queden tal qual: els seus rebuts es continuen consultant,
+// però no se'ls poden fer rebuts nous. Si una parella no s'ha trobat pel nom, escriviu el codi de GESTIO (ALU-…) a id_gestio.
+const clauNomRebuts_ = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s,.]+/g, ' ').trim().toLowerCase();
+function alumnatGestioPerRebuts_() {
+  const o = [];
+  ['alumnat', 'batxillerat'].forEach((modul) => {
+    const M = MODULS[modul], sh = M.ss().getSheetByName(M.full);
+    if (!sh) return;
+    llegeixFull_(sh).forEach((r) => {
+      if (!r[M.id]) return;
+      const cog = [r.cognom1, r.cognom2].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
+      o.push({ id: String(r[M.id]).trim(), nom: cog + ', ' + String(r.nom || '').trim(), nivell: r.nivell || nivellDeGrup_(r.grup_actual), baixa: deBaixa_(r) });
+    });
+  });
+  return o;
+}
+function vinculaAlumnatRebuts_(aplica) {
+  const sh = ssRebuts_().getSheetByName('alumnat');
+  if (!sh) throw new Error('rebuts_db no té la pestanya alumnat');
+  const v = sh.getDataRange().getValues(), cap = v[0].map((c) => String(c).trim().toLowerCase()), ample0 = cap.length;
+  const col = (k) => { let i = cap.indexOf(k); if (i < 0) { cap.push(k); i = cap.length - 1; } return i; };
+  const iId = cap.indexOf('id_alumne'), iNom = cap.indexOf('nom_complet'), iN = cap.indexOf('nivell'), iA = cap.indexOf('actiu');
+  if ([iId, iNom, iN, iA].some((x) => x < 0)) throw new Error('Falten columnes a rebuts_db › alumnat');
+  const iG = col('id_gestio'), iAnt = col('nom_abans_gestio');
+  const files = v.slice(1).map((f) => { const g = f.slice(); while (g.length < cap.length) g.push(''); return g; });
+  const totes = files, ambId = (f) => f[iId] !== '' && f[iId] != null;   // es reescriuen totes les files, en el mateix ordre
+  const gest = alumnatGestioPerRebuts_(), perId = {}, perClauG = {}, perClauR = {};
+  gest.forEach((a) => { perId[a.id] = a; const k = clauNomRebuts_(a.nom); (perClauG[k] = perClauG[k] || []).push(a); });
+  files.filter(ambId).forEach((f) => { if (!String(f[iG] || '').trim()) { const k = clauNomRebuts_(f[iNom]); (perClauR[k] = perClauR[k] || []).push(f); } });
+  const enllac = {}, inf = { ja_enllacats: 0, enllacats_ara: 0, nous: 0, actualitzats: 0, sense_parella: [], ambigus: [], codi_desconegut: [] };
+  files.filter(ambId).forEach((f) => { const g = String(f[iG] || '').trim(); if (!g) return; if (perId[g]) { enllac[g] = f; inf.ja_enllacats++; } else inf.codi_desconegut.push(f[iId] + ' · ' + g); });
+  files.filter(ambId).forEach((f) => {
+    if (String(f[iG] || '').trim()) return;
+    const k = clauNomRebuts_(f[iNom]), cands = (perClauG[k] || []).filter((a) => !enllac[a.id]);
+    if (cands.length === 1 && (perClauR[k] || []).length === 1) { f[iG] = cands[0].id; enllac[cands[0].id] = f; inf.enllacats_ara++; }
+    else if (cands.length > 1 || (perClauR[k] || []).length > 1) inf.ambigus.push(String(f[iNom]));
+    else inf.sense_parella.push(String(f[iNom]));
+  });
+  let max = files.reduce((m, f) => Math.max(m, Number(f[iId]) || 0), 0);
+  gest.forEach((a) => { if (enllac[a.id] || a.baixa) return;
+    const f = cap.map(() => ''); f[iId] = ++max; f[iG] = a.id; f[iNom] = a.nom; f[iN] = a.nivell; f[iA] = 'si'; files.push(f); enllac[a.id] = f; inf.nous++; });
+  Object.keys(enllac).forEach((id) => { const a = perId[id], f = enllac[id], act = a.baixa ? 'no' : 'si';
+    if (String(f[iNom]) !== a.nom || String(f[iN]) !== String(a.nivell || f[iN]) || String(f[iA]) !== act) {
+      if (String(f[iNom]) !== a.nom && !String(f[iAnt] || '') && String(f[iNom])) f[iAnt] = f[iNom];
+      f[iNom] = a.nom; if (a.nivell) f[iN] = a.nivell; f[iA] = act; inf.actualitzats++; } });
+  inf.vinculats = Object.keys(enllac).map((id) => Number(enllac[id][iId]));
+  if (aplica && (cap.length !== ample0 || inf.enllacats_ara || inf.nous || inf.actualitzats)) {
+    const tot = [cap].concat(totes);
+    sh.getRange(1, 1, tot.length, cap.length).setValues(tot);
+  }
+  return inf;
+}
+function vinculaAlumnatRebuts() {
+  const r = vinculaAlumnatRebuts_(false);
+  Logger.log('SIMULACIÓ (no s\'ha escrit res): ja enllaçats ' + r.ja_enllacats + ' · s\'enllaçarien pel nom ' + r.enllacats_ara + ' · alumnes nous de GESTIO ' + r.nous +
+    '\nSense parella a GESTIO (' + r.sense_parella.length + '): ' + r.sense_parella.join(' | ') + '\nAmbigus (' + r.ambigus.length + '): ' + r.ambigus.join(' | ') +
+    '\nCodi de GESTIO que no existeix (' + r.codi_desconegut.length + '): ' + r.codi_desconegut.join(' | '));
+  return r;
+}
+function vinculaAlumnatRebutsAplica() {
+  const cfg = llegeixConfig_();
+  if ((Number(cfg.rebuts_fase) || 1) < 3) throw new Error('Primer cal la fase 3 (config › rebuts_fase = 3): l\'aplicació antiga no ha de poder tocar l\'alumnat.');
+  REBUTS_.copiaSeguretat();
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const r = vinculaAlumnatRebuts_(true);
+    posaConfig_('rebuts_alumnat', 'gestio');
+    REBUTS_.registra_(Session.getActiveUser().getEmail() || 'GESTIO', 'alumnat de GESTIO', r.enllacats_ara + ' enllaçats pel nom, ' + r.nous + ' nous, ' + r.sense_parella.length + ' sense parella');
+    Logger.log('FET: enllaçats pel nom ' + r.enllacats_ara + ' · nous ' + r.nous + ' · actualitzats ' + r.actualitzats + '\nSense parella (es queden com a antics): ' + r.sense_parella.join(' | ') + '\nAmbigus (enllaceu-los a mà a id_gestio): ' + r.ambigus.join(' | '));
+    return r;
+  } finally { lock.releaseLock(); }
+}
 const REBUTS_ = (function () {
-// ---- Codi de l'aplicació de rebuts (versió 8) ----
+// ---- Codi de l'aplicació de rebuts (versió 9) ----
 /**
- * Projecte Rebuts · pont entre Netlify i el full de càlcul rebuts_db  (versió 8)
+ * Projecte Rebuts · pont entre Netlify i el full de càlcul rebuts_db  (versió 9)
  *
  * On va aquest codi: al full rebuts_db › Extensions › Apps Script (fitxer Code.gs).
  * Aquest fitxer és una còpia de referència: si el canvies aquí, enganxa'l també a l'editor
@@ -115,8 +193,11 @@ function doPost(e) {
 
   // Versió 8 · Rebuts a GESTIO: quan GESTIO arriba a la fase 2 (config › gestio_fase, la posa GESTIO), aquesta aplicació
   // ja no fa, edita ni anul·la rebuts; a la fase 3 tampoc l'administració. Així la numeració només la porta una aplicació.
-  const fase = BLOQ_GESTIO_[req.action] ? Number(llegeixConfig_().gestio_fase) || 0 : 0;
-  if (fase && fase >= BLOQ_GESTIO_[req.action]) {
+  // Versió 9 · fase 4: l'aplicació queda desactivada (tot torna «traslladat», també l'entrada i la consulta). Es reactiva
+  // tornant GESTIO a la fase 3 o menys (config › rebuts_fase a ijm_nucli_db) i obrint-hi el mòdul Rebuts.
+  const fase = req.action === 'ping' ? 0 : Number(llegeixConfig_().gestio_fase) || 0;
+  if (fase >= 4) return json_({ ok: false, error: 'traslladat', on: 'https://institutjoanmiro.netlify.app/gestio/' });
+  if (BLOQ_GESTIO_[req.action] && fase >= BLOQ_GESTIO_[req.action]) {
     registra_(req.usuari || '', 'bloquejat: es fa a GESTIO', req.action);
     return json_({ ok: false, error: 'fet_a_gestio' });
   }
@@ -1074,7 +1155,7 @@ function provaLogin() {
 
   return { resum_: resum_, llista_: llista_, desa_: desa_, generacio_: generacio_, rebutsAlumne_: rebutsAlumne_, creaRebut_: creaRebut_,
     anulaRebut_: anulaRebut_, editaRebut_: editaRebut_, consulta_: consulta_, preparaCurs_: preparaCurs_, importaAlumnat_: importaAlumnat_,
-    copiaSeguretat: copiaSeguretat, llegeixConfig_: llegeixConfig_ };
+    copiaSeguretat: copiaSeguretat, llegeixConfig_: llegeixConfig_, desaConfig_: desaConfig_, registra_: registra_ };
 })();
 // Executa-la des de l'editor (GESTIO) abans de cada fase: còpia de rebuts_db a la carpeta «rebuts_db · còpies de seguretat»
 function copiaRebuts() { REBUTS_.copiaSeguretat(); }

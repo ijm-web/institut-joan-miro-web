@@ -724,6 +724,13 @@ self.addEventListener('activate', function (e) {
 - **Equips › Permisos i Per persona**: mòduls agrupats i ordenats com a la portada (`ordenaModulsGrup`; el servidor envia el `grup` de cada mòdul).
 - Proves: `t98.mjs`, `e2e98t.mjs`, `e2e98p.mjs`.
 
+## PAS 99
+
+- **Rebuts dins de GESTIO**: sense la franja de dalt (nom, perfil, Ajuda, GESTIO), el títol ni el peu de l'aplicació (CSS `.dins-gestio`). L'ajuda de l'aplicació és ara a la «?» del mòdul (gestioAjuda › rebuts) i al Manual (PDF).
+- **Fase 4** (`rebuts_fase` = 4): GESTIO funciona com a la 3 i escriu `gestio_fase` = 4; l'aplicació de rebuts **versió 9** (patch `rebuts-v9-desactivada.patch`) respon `traslladat` a tot (menys `ping`) i mostra l'enllaç a GESTIO. Reversible posant 3.
+- **Alumnat de GESTIO a Rebuts** (fase ≥ 3): `vinculaAlumnatRebuts()` (simulació) i `vinculaAlumnatRebutsAplica()` (còpia + enllaç + `config › rebuts_alumnat = gestio`). La pestanya `alumnat` de rebuts_db queda com a taula d'enllaç (`id_alumne` ↔ `id_gestio`); nom, nivell i actiu es copien de GESTIO a cada Nou rebut / Administració / resum (`vinculaAlumnatRebuts_(true)`, amb el lock); el nom anterior es guarda a `nom_abans_gestio`. Nou rebut només ofereix l'alumnat enllaçat (`alumne_no_gestio`); l'alumnat no s'edita ni s'importa a Rebuts (`alumnat_a_gestio`); el Curs nou només canvia el curs.
+- Proves: `t99.mjs` (58), `e2e99r.mjs`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

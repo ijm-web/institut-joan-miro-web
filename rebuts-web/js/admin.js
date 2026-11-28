@@ -38,6 +38,7 @@
     no_trobat: 'No s\'ha trobat el registre. Potser algú l\'ha canviat: recarrega la pàgina.',
     ocupat: 'Ara mateix s\'està desant un altre canvi. Torna-ho a provar d\'aquí a uns segons.',
     sense_permis: 'No tens permís per fer aquest canvi.',
+    alumnat_a_gestio: 'L\'alumnat ve de GESTIO: s\'edita als mòduls Alumnat ESO i Alumnat Batxillerat (i Nou alumne/a).',
     fet_a_gestio: 'L\'administració dels rebuts ara es fa a GESTIO (mòdul Rebuts).',
     sense_connexio: 'No hi ha connexió. Comprova la xarxa i torna-ho a provar.',
     curs_invalid: 'El curs ha de tenir el format 2027-2028 (dos anys seguits).',
@@ -122,6 +123,7 @@
     $('admCerca').value = '';
     $('admNivellF').hidden = !DEF[tipus].nivell;
     $('admNouT').textContent = DEF[tipus].nou;
+    modeGestio();
     if (estat.dades[tipus]) pinta(); else carrega(tipus);
   }
 
@@ -133,9 +135,21 @@
     if (!r.ok) { $('admCompte').textContent = 'No s\'han pogut carregar les dades (' + (r.error || 'error') + ').'; return; }
     estat.dades[tipus] = r.files;
     if (r.nivells) posaNivells(r.nivells);
-    if (tipus === 'alumnat') { estat.curs = r.curs_escolar || ''; posaCursActual(); }
+    if (tipus === 'alumnat') { estat.curs = r.curs_escolar || ''; posaCursActual(); estat.alGestio = !!r.gestio; estat.senseParella = r.sense_parella || 0; modeGestio(); }
     if (tipus === estat.tipus) pinta();
     if (estat.tipus === 'curs') { previaPromocio(); recalculaImportacio(); }
+  }
+
+  // PAS 99 (GESTIO): l'alumnat ve de GESTIO → aquí només es consulta; el curs nou només canvia el curs
+  function modeGestio() {
+    const g = !!estat.alGestio, alu = estat.tipus === 'alumnat';
+    $('admNou').hidden = g && alu;
+    if (g && alu) { $('admAvis').hidden = false; $('admAvis').textContent = 'L\'alumnat ve de GESTIO (Alumnat ESO, Alumnat Batxillerat i Nou alumne/a): els noms, els nivells, les altes i les baixes es canvien allà i aquí s\'actualitzen sols.'
+      + (estat.senseParella ? ' Hi ha ' + estat.senseParella + ' alumnes antics de rebuts sense parella a GESTIO: els seus rebuts es poden consultar, però no se\'n poden fer de nous.' : ''); }
+    const imp = $('impFitxer') && $('impFitxer').closest('.curs__card'); if (imp) imp.hidden = g;
+    const q = document.querySelector('#admCurs .curs__quart'); if (q) q.hidden = g;
+    const pv = $('cursPrevia'); if (pv) pv.hidden = g;
+    const t = document.querySelector('#admCurs .curs__card p'); if (t && g) t.textContent = 'Canvia el curs escolar dels rebuts. L\'alumnat (nivells, altes i baixes) ve de GESTIO i no es toca. Es fa una vegada per curs, a l\'estiu.';
   }
 
   function posaNivells(nivells) {
@@ -186,6 +200,7 @@
       if (!f.actiu) tr.className = 'is-baixa';
       d.cols.forEach(([k, , c]) => {
         const td = document.createElement('td'); td.className = c;
+        if (estat.alGestio && estat.tipus === 'alumnat' && (k === d.nom || k === 'accions')) { td.textContent = k === d.nom ? (f[k] || '') : ''; tr.append(td); return; }   // PAS 99
         if (k === d.nom) {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'lnk'; b.dataset.id = f.id; b.textContent = f[k] || '(sense nom)';
@@ -431,7 +446,7 @@
     const quart = document.querySelector('input[name=quart]:checked').value;
     const si = await window.Rebuts.confirma({
       titol: 'Preparar el curs ' + c,
-      text: 'El curs escolar passarà de ' + (estat.curs || '—') + ' a ' + c + ' i l\'alumnat actiu passarà al nivell següent.',
+      text: 'El curs escolar passarà de ' + (estat.curs || '—') + ' a ' + c + (estat.alGestio ? '. L\'alumnat ve de GESTIO: no es toca.' : ' i l\'alumnat actiu passarà al nivell següent.'),
       detall: 'Els de 2n BAT' + (quart === 'baixa' ? ' i els de 4t ESO' : '') + ' es donaran de baixa. Només es pot fer una vegada per curs. '
         + 'Els rebuts nous es desaran amb el curs ' + c + '.',
       boto: 'Prepara el curs', perill: true,

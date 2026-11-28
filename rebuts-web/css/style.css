@@ -589,4 +589,7 @@ textarea.inp{ resize: vertical; min-height: 60px; }
 /* PAS 97 · Dins de GESTIO (iframe): sense la capçalera de l'aplicació (GESTIO ja en té) */
 .dins-gestio .top__brand { display: none; }
 .dins-gestio .top { position: static; }
+/* PAS 99: dins de GESTIO no cal la franja de dalt (nom, perfil, Ajuda, GESTIO) ni el títol: ja hi són a GESTIO; l'ajuda és la «?» */
+.dins-gestio .top, .dins-gestio #app > .kicker, .dins-gestio #app > h1, .dins-gestio body > footer { display: none; }
+.dins-gestio .wrap--app { padding-top: 8px; }
 #avisFase { background: #FFFAEB; border: 1px solid #F5D78A; border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
