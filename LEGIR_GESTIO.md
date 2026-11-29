@@ -738,6 +738,13 @@ self.addEventListener('activate', function (e) {
 - **Franja**: a més del CSS, `app-gestio.js` amaga la capçalera de l'aplicació; els CSS/JS de `/gestio-rebuts/` porten `?v=100`. (La franja de la captura era perquè el PAS 99 encara no s'havia aplicat.)
 - Proves: `t100.mjs`, `e2e100r.mjs` (t97–t99 amb `rebuts_alumnat = propi`).
 
+## PAS 101
+
+- **Velocitat (Apps Script)**: a les accions de només lectura (`ACCIONS_LECTURA_`: inici, dades, desiderata_dades, horaris_dades, ocupacio_dades, horari_editor_dades, horari_consulta_dades, departaments_web_dades, carrecs_dades, calendari_dades, matricula_dades, sancions_dades), `llegeixFull_` recorda cada full llegit durant la petició (`MEMO_FULLS_`, clau = id del llibre + nom del full; es retorna una còpia) i `llegeixConfig_` fa servir la configuració del context. Les accions que escriuen no la fan servir. Exemples (dades de prova): horaris_dades de 8 a 2 lectures, ocupacio_dades de 6 a 1, amonestacions de 6 a 3. horari_declaracio_dades i treball_recerca_dades en queden fora perquè poden escriure.
+- Ja hi havia la memòria cau del context (CacheService, 60 s: configuració, professorat, PAS, equips, membres, permisos).
+- Proves: `t101.mjs` (cada acció: mateix resultat amb i sense memòria i cap escriptura).
+- Generador d'horaris (repositori a part): `generador-horaris-pas101.patch` (aules: codocència i alternatives).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

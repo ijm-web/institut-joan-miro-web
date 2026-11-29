@@ -1,4 +1,4 @@
-// PAS 100 · 29/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 101 · 29/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -650,6 +650,7 @@ function doPost(e) {
     if (/^notificacions_(subscriu|baixa|estat)$/.test(req.action)) return json_(notifPublica_(req));
     if (!email) return json_({ ok: false, error: 'peticio_invalida' });
     if (ACCIONS_CTX_.indexOf(req.action) >= 0) invalidaCtx_();
+    MEMO_FULLS_ = ACCIONS_LECTURA_.indexOf(req.action) >= 0 ? {} : null;   // PAS 101
     const ctx = context_(email);
     switch (req.action) {
       case 'inici':        return json_(inici_(ctx));
@@ -2319,7 +2320,20 @@ function membresDesa_(ctx, req) {
 function desats_(camps) { return camps.filter((c) => c.tipus !== 'calculat').map((c) => c.clau); }
 function norm_(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
 function ara_() { return Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd HH:mm:ss'); }
+// PAS 101 · VELOCITAT: en les accions de només lectura, cada full es llegeix una sola vegada per petició (abans, p. ex.,
+// horaris_dades llegia el Professorat 6 vegades). La memòria dura només la petició; les accions que escriuen no la fan servir.
+const ACCIONS_LECTURA_ = ['inici', 'dades', 'desiderata_dades', 'horaris_dades', 'ocupacio_dades', 'horari_editor_dades', 'horari_consulta_dades',
+  'departaments_web_dades', 'carrecs_dades', 'calendari_dades', 'matricula_dades', 'sancions_dades'];   // (horari_declaracio_dades i treball_recerca_dades poden escriure: sense memòria)
+let MEMO_FULLS_ = null;
+function clauFull_(full) { try { return full.getParent().getId() + '|' + full.getName(); } catch (e) { return ''; } }
 function llegeixFull_(full) {
+  const k = MEMO_FULLS_ && full ? clauFull_(full) : '';
+  if (k && MEMO_FULLS_[k]) return MEMO_FULLS_[k].map((o) => Object.assign({}, o));   // còpia: qui la rep la pot modificar
+  const r = llegeixFullSenseMemo_(full);
+  if (k) MEMO_FULLS_[k] = r.map((o) => Object.assign({}, o));
+  return r;
+}
+function llegeixFullSenseMemo_(full) {
   if (!full || full.getLastRow() < 2) return [];
   const vals = full.getDataRange().getDisplayValues();
   const cap = vals[0].map(norm_);
@@ -2331,6 +2345,7 @@ function llegeixFull_(full) {
 }
 function llegeix_(nom) { return llegeixFull_(SpreadsheetApp.getActive().getSheetByName(nom)); }
 function llegeixConfig_() {
+  if (MEMO_FULLS_ && CTX_CFG_) return Object.assign({}, CTX_CFG_);   // PAS 101: en una lectura, la configuració del context
   const cfg = {};
   CONFIG_PER_DEFECTE.forEach((c) => { cfg[c[0]] = c[1]; });
   llegeix_(FULL.conf).forEach((r) => { if (r.clau) cfg[r.clau] = r.valor; });
