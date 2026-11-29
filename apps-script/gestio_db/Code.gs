@@ -1,4 +1,4 @@
-// PAS 99 · 28/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 100 · 29/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -128,7 +128,7 @@ const CONFIG_PER_DEFECTE = [
   // PAS 97 · Rebuts dins de GESTIO
   ['db_rebuts', '', 'Rebuts: ID (o URL) del full rebuts_db. El compte que executa GESTIO hi ha de tenir permís d\'edició.'],
   ['rebuts_fase', '1', 'Rebuts: fase de la integració a GESTIO. 1 = només Consulta / Informes; 2 = + Nou rebut, editar i anul·lar; 3 = + Administració (alumnat, conceptes, curs nou); 4 = a més, l\'aplicació antiga queda desactivada (només mostra on és ara).'],
-  ['rebuts_alumnat', '', 'Rebuts: «gestio» quan l\'alumnat de Rebuts surt de GESTIO (ho posa vinculaAlumnatRebutsAplica). Buit = l\'alumnat propi de rebuts_db.'],
+  ['rebuts_alumnat', '', 'Rebuts: buit = des de la fase 2, l\'alumnat de Nou rebut és el de GESTIO (actiu), automàticament. «propi» = l\'alumnat propi de rebuts_db (com abans).'],
   ['tr_estat', '', 'Treball de recerca › estat de la fase 1 (JSON: quotes, vist-i-plau, data límit i estat de cada departament/àmbit). El canvia el web; sense dades de l\'alumnat.'],
   ['amonestacions_informes', '', 'Amonestacions › Informes setmanals (JSON: tutor, coord, direccio, dia, hora). Es canvia des del web (Informes setmanals).'],
   ['amonestacions_informes_darrer', '', 'Amonestacions › setmana (dilluns, AAAA-MM-DD) del darrer informe setmanal posat a la cua. La posa GESTIO.'],
@@ -1760,7 +1760,7 @@ function rebutsGestio_(ctx, req) {
   const rol = ROL_REBUTS_[ctx.nivell('rebuts')];
   if (!rol) return { ok: false, error: 'sense_permis' };
   const cfg = ctx.cfg || llegeixConfig_(), faseCfg = Math.max(1, Math.min(4, Number(cfg.rebuts_fase) || 1)), fase = Math.min(3, faseCfg);   // PAS 99: la 4 retira l'aplicació antiga
-  const alGestio = fase >= 3 && norm_(cfg.rebuts_alumnat) === 'gestio';   // PAS 99: l'alumnat surt de GESTIO
+  const alGestio = fase >= 2 && norm_(cfg.rebuts_alumnat) !== 'propi';   // PAS 99/100: l'alumnat surt de GESTIO (automàtic des de la fase 2)
   let vinc = null; const sincAl = () => { if (alGestio && !vinc) { const lk = LockService.getScriptLock(); lk.waitLock(20000); try { vinc = vinculaAlumnatRebuts_(true); } finally { lk.releaseLock(); } } return vinc; };
   const ruta = String(req.ruta || ''), metode = req.metode === 'POST' ? 'POST' : 'GET', q = req.cerca || {}, c = req.cos || {};
   if (!String(cfg.db_rebuts || '').trim()) return { ok: false, error: 'db_rebuts_no_configurat' };

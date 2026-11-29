@@ -731,6 +731,13 @@ self.addEventListener('activate', function (e) {
 - **Alumnat de GESTIO a Rebuts** (fase ≥ 3): `vinculaAlumnatRebuts()` (simulació) i `vinculaAlumnatRebutsAplica()` (còpia + enllaç + `config › rebuts_alumnat = gestio`). La pestanya `alumnat` de rebuts_db queda com a taula d'enllaç (`id_alumne` ↔ `id_gestio`); nom, nivell i actiu es copien de GESTIO a cada Nou rebut / Administració / resum (`vinculaAlumnatRebuts_(true)`, amb el lock); el nom anterior es guarda a `nom_abans_gestio`. Nou rebut només ofereix l'alumnat enllaçat (`alumne_no_gestio`); l'alumnat no s'edita ni s'importa a Rebuts (`alumnat_a_gestio`); el Curs nou només canvia el curs.
 - Proves: `t99.mjs` (58), `e2e99r.mjs`.
 
+## PAS 100
+
+- **Rebuts · alumnat de GESTIO automàtic des de la fase 2**: Nou rebut mostra l'alumnat actiu de GESTIO (ESO i BAT) sense haver d'executar res (`alGestio` = fase ≥ 2 i `rebuts_alumnat` ≠ `propi`). `vinculaAlumnatRebuts_` escriu només les cel·les que canvien (capçalera nova, files canviades de la primera a l'última cel·la, alumnat nou al final); un `id_gestio` repetit: val la primera fila i la resta es posa inactiva. `vinculaAlumnatRebutsAplica()` queda opcional (fase ≥ 2).
+- **Administració › Alumnat** desapareix dins de GESTIO (`window.Rebuts.alumnatGestio`): només Conceptes i Curs nou.
+- **Franja**: a més del CSS, `app-gestio.js` amaga la capçalera de l'aplicació; els CSS/JS de `/gestio-rebuts/` porten `?v=100`. (La franja de la captura era perquè el PAS 99 encara no s'havia aplicat.)
+- Proves: `t100.mjs`, `e2e100r.mjs` (t97–t99 amb `rebuts_alumnat = propi`).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

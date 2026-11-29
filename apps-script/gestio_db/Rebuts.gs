@@ -28,9 +28,11 @@ function sincronitzaFaseRebuts_(fase) {
 // PAS 99 · L'ALUMNAT DE REBUTS SURT DE GESTIO (sense duplicats). La pestanya «alumnat» de rebuts_db passa a ser la taula
 // d'enllaç entre el número d'alumne dels rebuts (id_alumne, el que porten els rebuts antics) i el codi de GESTIO (id_gestio,
 // columna nova). El nom, el nivell i si és actiu es copien sempre de GESTIO (Alumnat ESO i Batxillerat): no s'editen aquí.
+// PAS 100: és automàtic des de la fase 2 (Nou rebut a GESTIO): cada vegada que s'obre Nou rebut (o el resum, o el curs nou),
+// GESTIO enllaça pel nom els que encara no ho estan, hi afegeix l'alumnat nou i actualitza noms, nivells i baixes. Només
+// s'escriuen les cel·les que canvien. config › rebuts_alumnat = propi ho desactiva (l'alumnat propi de rebuts_db, com abans).
 //  · vinculaAlumnatRebuts()       → simulació (no escriu res): quants s'enllacen pel nom, quins no tenen parella i quins són ambigus.
-//  · vinculaAlumnatRebutsAplica() → còpia de seguretat + enllaç + config › rebuts_alumnat = gestio. Des d'aleshores, cada vegada
-//    que s'obre Nou rebut o l'Administració, GESTIO hi afegeix l'alumnat nou i actualitza els noms i els nivells.
+//  · vinculaAlumnatRebutsAplica() → còpia de seguretat + el mateix enllaç ara mateix (opcional).
 // Les files de rebuts_db sense parella a GESTIO (antics alumnes) es queden tal qual: els seus rebuts es continuen consultant,
 // però no se'ls poden fer rebuts nous. Si una parella no s'ha trobat pel nom, escriviu el codi de GESTIO (ALU-…) a id_gestio.
 const clauNomRebuts_ = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s,.]+/g, ' ').trim().toLowerCase();
@@ -56,12 +58,15 @@ function vinculaAlumnatRebuts_(aplica) {
   if ([iId, iNom, iN, iA].some((x) => x < 0)) throw new Error('Falten columnes a rebuts_db › alumnat');
   const iG = col('id_gestio'), iAnt = col('nom_abans_gestio');
   const files = v.slice(1).map((f) => { const g = f.slice(); while (g.length < cap.length) g.push(''); return g; });
-  const totes = files, ambId = (f) => f[iId] !== '' && f[iId] != null;   // es reescriuen totes les files, en el mateix ordre
+  const n0 = files.length, abans = files.map((f) => f.map(String)), ambId = (f) => f[iId] !== '' && f[iId] != null;   // PAS 100: només s'escriuen les cel·les que canvien
   const gest = alumnatGestioPerRebuts_(), perId = {}, perClauG = {}, perClauR = {};
   gest.forEach((a) => { perId[a.id] = a; const k = clauNomRebuts_(a.nom); (perClauG[k] = perClauG[k] || []).push(a); });
   files.filter(ambId).forEach((f) => { if (!String(f[iG] || '').trim()) { const k = clauNomRebuts_(f[iNom]); (perClauR[k] = perClauR[k] || []).push(f); } });
   const enllac = {}, inf = { ja_enllacats: 0, enllacats_ara: 0, nous: 0, actualitzats: 0, sense_parella: [], ambigus: [], codi_desconegut: [] };
-  files.filter(ambId).forEach((f) => { const g = String(f[iG] || '').trim(); if (!g) return; if (perId[g]) { enllac[g] = f; inf.ja_enllacats++; } else inf.codi_desconegut.push(f[iId] + ' · ' + g); });
+  inf.duplicats = 0;
+  files.filter(ambId).forEach((f) => { const g = String(f[iG] || '').trim(); if (!g) return;
+    if (enllac[g]) { if (String(f[iA]) !== 'no') f[iA] = 'no'; inf.duplicats++; return; }   // dues files amb el mateix codi: val la primera (la més antiga)
+    if (perId[g]) { enllac[g] = f; inf.ja_enllacats++; } else inf.codi_desconegut.push(f[iId] + ' · ' + g); });
   files.filter(ambId).forEach((f) => {
     if (String(f[iG] || '').trim()) return;
     const k = clauNomRebuts_(f[iNom]), cands = (perClauG[k] || []).filter((a) => !enllac[a.id]);
@@ -77,9 +82,13 @@ function vinculaAlumnatRebuts_(aplica) {
       if (String(f[iNom]) !== a.nom && !String(f[iAnt] || '') && String(f[iNom])) f[iAnt] = f[iNom];
       f[iNom] = a.nom; if (a.nivell) f[iN] = a.nivell; f[iA] = act; inf.actualitzats++; } });
   inf.vinculats = Object.keys(enllac).map((id) => Number(enllac[id][iId]));
-  if (aplica && (cap.length !== ample0 || inf.enllacats_ara || inf.nous || inf.actualitzats)) {
-    const tot = [cap].concat(totes);
-    sh.getRange(1, 1, tot.length, cap.length).setValues(tot);
+  if (aplica) {
+    if (cap.length !== ample0) sh.getRange(1, ample0 + 1, 1, cap.length - ample0).setValues([cap.slice(ample0)]);
+    for (let i = 0; i < n0; i++) {   // files existents: només les que canvien, i només de la primera a l'última cel·la canviada
+      let a = -1, b = -1; files[i].forEach((x, j) => { if (String(x) !== (abans[i][j] === undefined ? '' : abans[i][j])) { if (a < 0) a = j; b = j; } });
+      if (a >= 0) sh.getRange(i + 2, a + 1, 1, b - a + 1).setValues([files[i].slice(a, b + 1)]);
+    }
+    if (files.length > n0) sh.getRange(n0 + 2, 1, files.length - n0, cap.length).setValues(files.slice(n0));   // alumnat nou, al final
   }
   return inf;
 }
@@ -92,12 +101,11 @@ function vinculaAlumnatRebuts() {
 }
 function vinculaAlumnatRebutsAplica() {
   const cfg = llegeixConfig_();
-  if ((Number(cfg.rebuts_fase) || 1) < 3) throw new Error('Primer cal la fase 3 (config › rebuts_fase = 3): l\'aplicació antiga no ha de poder tocar l\'alumnat.');
+  if ((Number(cfg.rebuts_fase) || 1) < 2) throw new Error('Primer cal la fase 2 (config › rebuts_fase = 2): Nou rebut es fa a GESTIO.');
   REBUTS_.copiaSeguretat();
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
     const r = vinculaAlumnatRebuts_(true);
-    posaConfig_('rebuts_alumnat', 'gestio');
     REBUTS_.registra_(Session.getActiveUser().getEmail() || 'GESTIO', 'alumnat de GESTIO', r.enllacats_ara + ' enllaçats pel nom, ' + r.nous + ' nous, ' + r.sense_parella.length + ' sense parella');
     Logger.log('FET: enllaçats pel nom ' + r.enllacats_ara + ' · nous ' + r.nous + ' · actualitzats ' + r.actualitzats + '\nSense parella (es queden com a antics): ' + r.sense_parella.join(' | ') + '\nAmbigus (enllaceu-los a mà a id_gestio): ' + r.ambigus.join(' | '));
     return r;

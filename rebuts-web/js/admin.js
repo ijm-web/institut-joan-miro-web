@@ -67,6 +67,14 @@
   // ------------------------------------------------------------------ preparació
   function prepara() {
     if (window.Rebuts.rol === 'admin') $('segCurs').hidden = false;
+    // PAS 100: amb l'alumnat de GESTIO no hi ha Administració › Alumnat (Nou rebut ja mostra l'alumnat actiu de GESTIO)
+    if (window.Rebuts.alumnatGestio) {
+      const b = document.querySelector('.seg__b[data-adm="alumnat"]'); if (b) b.remove();
+      estat.tipus = 'conceptes'; estat.alGestio = true;
+      document.querySelectorAll('.seg__b[data-adm]').forEach((x) => { const a = x.dataset.adm === 'conceptes'; x.classList.toggle('is-active', a); x.setAttribute('aria-pressed', a); });
+      $('admNivellF').hidden = true; $('admNouT').textContent = DEF.conceptes.nou;
+      const sub = document.querySelector('#sec-administracio .adm-cap p'); if (sub) sub.textContent = 'Conceptes i curs nou. L\'alumnat ve de GESTIO: Nou rebut mostra l\'alumnat actiu de GESTIO.';
+    }
     document.querySelectorAll('.seg__b[data-adm]').forEach((b) => b.addEventListener('click', () => canviaTipus(b.dataset.adm)));
     let t;
     $('admCerca').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { estat.limit = PAS; pinta(); }, 150); });

@@ -6,6 +6,8 @@
   const ROLS = { admin: 'Admin', secretaria: 'Secretaria', consulta: 'Consulta' };
   const dinsGestio = window.top !== window;
   if (dinsGestio) document.documentElement.classList.add('dins-gestio');
+  // PAS 100: la franja de dalt (nom, perfil, Ajuda, GESTIO) s'amaga també des del codi, no només amb el CSS
+  if (dinsGestio) { const treu = () => { const h = document.querySelector('header.top'); if (h) { h.hidden = true; h.style.display = 'none'; } }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', treu); else treu(); }
 
   // Crida a /api/… → GESTIO. Retorna sempre un objecte (amb ok:false si hi ha error).
   const api = (url, cos) => {
@@ -65,6 +67,7 @@
     $('carregant').hidden = true;
     $('app').hidden = false;
     window.Rebuts.rol = s.rol;
+    window.Rebuts.alumnatGestio = !!s.alumnat_gestio;   // PAS 100: l'alumnat ve de GESTIO (sense Administració › Alumnat)
     preparaPestanyes(s.rol, s.seccions || ['consulta'], s.fase);
   });
 
@@ -76,7 +79,7 @@
     if (fase < 3) {
       const av = document.createElement('p'); av.className = 'msg'; av.id = 'avisFase';
       av.textContent = fase < 2 ? 'Rebuts a GESTIO (fase 1): de moment només Consulta / Informes. Els rebuts nous es continuen fent a l\'aplicació de rebuts.'
-        : 'Rebuts a GESTIO (fase 2): Nou rebut i Consulta / Informes. L\'administració de l\'alumnat i dels conceptes es continua fent a l\'aplicació de rebuts.';
+        : 'Rebuts a GESTIO (fase 2): Nou rebut (amb l\'alumnat actiu de GESTIO) i Consulta / Informes. Els conceptes es continuen administrant a l\'aplicació de rebuts.';
       document.querySelector('nav.tabs').before(av);
     }
     const obre = (nom) => {
