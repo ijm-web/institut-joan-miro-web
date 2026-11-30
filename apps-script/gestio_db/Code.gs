@@ -1,4 +1,4 @@
-// PAS 102 · 30/11/2026 · versió del Code.gs (regles obligatòries opcionals de màxim de forats i de permanència setmanal)
+// PAS 103 · 30/11/2026 · versió del Code.gs (treball de recerca: excepcions d'alumnat de 2n BAT afegit a mà i de 1r BAT retirat del procés)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1516,19 +1516,35 @@ const fullTr_ = () => {
 };
 function trEstat_(cfg) {
   let E = {}; try { E = JSON.parse(String((cfg || llegeixConfig_()).tr_estat || '{}')) || {}; } catch (e) { E = {}; }
-  return Object.assign({ curs: '', quotes: {}, calcul: null, quotes_vistiplau: null, assignacio: null, publicada: false, data_limit: '', deps: {}, fonts: {} }, E);
+  E = Object.assign({ curs: '', quotes: {}, calcul: null, quotes_vistiplau: null, assignacio: null, publicada: false, data_limit: '', deps: {}, fonts: {}, extra: [], exclosos: [] }, E);
+  // PAS 103: excepcions (només els identificadors de l'alumnat): alumnat de 2n BAT afegit a mà i alumnat de 1r BAT retirat
+  if (!Array.isArray(E.extra)) E.extra = []; if (!Array.isArray(E.exclosos)) E.exclosos = [];
+  return E;
 }
 const desaTrEstat_ = (E) => posaConfig_('tr_estat', JSON.stringify(E));
 // Alumnat de 1r de batxillerat (sense baixes) amb les dades del TR desades
-function alumnesTr_() {
-  const bat = llegeixFull_(ssAlumnat_().getSheetByName(FULL.bat)).filter((r) => r.nivell === '1r BAT' && norm_(r.estat) !== 'baixa' && r.id_alumne);
+// PAS 103 · Excepcions (config › tr_estat): «extra» = alumnat de 2n BAT afegit a mà (forma part del procés com si fos de 1r) i
+// «exclosos» = alumnat de 1r BAT retirat del procés (es manté a la llista amb exclos = true perquè no es perdin les seves dades,
+// però no compta enlloc: quotes, importació, assignació, departaments, consulta ni correus). Vegeu actiusTr_.
+function alumnesTr_(E) {
+  E = E || trEstat_(); const extra = {}, excl = {}; E.extra.forEach((id) => { extra[String(id)] = 1; }); E.exclosos.forEach((id) => { excl[String(id)] = 1; });
+  const bat = llegeixFull_(ssAlumnat_().getSheetByName(FULL.bat)).filter((r) => (r.nivell === '1r BAT' || r.nivell === '2n BAT' && extra[String(r.id_alumne)]) && norm_(r.estat) !== 'baixa' && r.id_alumne);
   const desats = {}; llegeixFull_(fullTr_()).forEach((r) => { if (r.id_alumne) desats[r.id_alumne] = r; });
   return bat.map((a) => {
     const d = desats[a.id_alumne] || {};
     return { id: String(a.id_alumne), alumne: [a.cognom1, a.cognom2].filter(Boolean).join(' ') + ', ' + a.nom, nom: a.nom, cognom1: a.cognom1, cognom2: a.cognom2, grup: a.grup_actual || '',
       nota: d.nota === '' || d.nota == null ? null : Number(String(d.nota).replace(',', '.')), prefs: [d.pref1, d.pref2, d.pref3, d.pref4, d.pref5].map((x) => String(x || '')).filter(Boolean),
-      especialitat: String(d.especialitat || ''), tipus: String(d.tipus || ''), motiu: String(d.motiu || ''), id_professor: String(d.id_professor || '') };
+      especialitat: String(d.especialitat || ''), tipus: String(d.tipus || ''), motiu: String(d.motiu || ''), id_professor: String(d.id_professor || ''),
+      nivell: a.nivell, extra: !!extra[String(a.id_alumne)], exclos: a.nivell === '1r BAT' && !!excl[String(a.id_alumne)] };   // PAS 103
   }).sort((x, y) => String(x.grup).localeCompare(String(y.grup), 'ca') || normNom_(x.alumne).localeCompare(normNom_(y.alumne), 'ca'));
+}
+const actiusTr_ = (ll) => ll.filter((a) => !a.exclos);   // PAS 103: l'alumnat que fa el TR (sense els retirats)
+// Candidats a afegir a mà (PAS 103): alumnat de 2n BAT, sense baixes, que encara no hi és
+function candidatsTr_(E) {
+  const ja = {}; E.extra.forEach((id) => { ja[String(id)] = 1; });
+  return llegeixFull_(ssAlumnat_().getSheetByName(FULL.bat)).filter((r) => r.nivell === '2n BAT' && norm_(r.estat) !== 'baixa' && r.id_alumne && !ja[String(r.id_alumne)])
+    .map((a) => ({ id: String(a.id_alumne), alumne: [a.cognom1, a.cognom2].filter(Boolean).join(' ') + ', ' + a.nom, grup: a.grup_actual || '' }))
+    .sort((x, y) => String(x.grup).localeCompare(String(y.grup), 'ca') || normNom_(x.alumne).localeCompare(normNom_(y.alumne), 'ca'));
 }
 function escriuTr_(ll, email) {
   const sh = fullTr_(), ara = ara_();
@@ -1606,7 +1622,7 @@ function depsAmbEsp_() { const o = {}; departaments_().forEach((d) => { d.especi
 function treballRecercaDades_(ctx) {
   if (!pot_(ctx, 'treball_recerca', 'consulta')) return { ok: false, error: 'sense_permis' };
   const cfg = ctx.cfg || llegeixConfig_(), E = trEstat_(cfg), gestor = pot_(ctx, 'treball_recerca', 'edicio'), jo = ctx.persona ? String(ctx.persona.id) : '';
-  const deps = departaments_(), PR = professoratTr_(), ll = alumnesTr_(), avui = avuiTr_();
+  const deps = departaments_(), PR = professoratTr_(), tots = alumnesTr_(E), ll = actiusTr_(tots), avui = avuiTr_();
   const meus = deps.filter((d) => d.cap && d.cap === jo).map((d) => d.id);
   const noms = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { noms[p.id] = p.nom; }));
   const espDep = {}; deps.forEach((d) => d.especialitats.forEach((e) => { espDep[e] = d.id; }));
@@ -1621,16 +1637,19 @@ function treballRecercaDades_(ctx) {
     return !!estatDep(d).vistiplau;
   };
   const alumnes = ll.filter(visible).map((a) => {
-    const o = { id: a.id, alumne: a.alumne, grup: a.grup, especialitat: a.especialitat, id_professor: a.id_professor, professor: noms[a.id_professor] || '', departament: espDep[a.especialitat] || '' };
+    const o = { id: a.id, alumne: a.alumne, grup: a.grup, especialitat: a.especialitat, id_professor: a.id_professor, professor: noms[a.id_professor] || '', departament: espDep[a.especialitat] || '', extra: a.extra };
     if (gestor) Object.assign(o, { nota: a.nota, prefs: a.prefs, tipus: a.tipus, motiu: a.motiu });
     return o;
   });
+  // PAS 103: excepcions, només per a la coordinació (gestors)
+  const exclosos = gestor ? tots.filter((a) => a.exclos).map((a) => ({ id: a.id, alumne: a.alumne, grup: a.grup })) : [];
+  const candidats = gestor ? candidatsTr_(E) : [];
   const depsO = deps.map((d) => ({ id: d.id, nom: d.nom, especialitats: d.especialitats, cap: d.cap, cap_nom: noms[d.cap] || '', estat: estatDep(d.id),
     professorat: gestor || meus.indexOf(d.id) >= 0 ? d.especialitats.reduce((t, e) => t.concat((PR[e] || []).map((p) => ({ id: p.id, nom: p.nom, especialitat: p.especialitat }))), []) : [],
     alumnes: ll.filter((a) => espDep[a.especialitat] === d.id).length, associats: ll.filter((a) => espDep[a.especialitat] === d.id && a.id_professor).length }));
   return { ok: true, nivell: ctx.nivell('treball_recerca'), obert: obert_(ctx), gestor: gestor, jo: jo, meus: meus, avui: avui,
     estat: { curs: E.curs, quotes_vistiplau: E.quotes_vistiplau, assignacio: E.assignacio, publicada: E.publicada, data_limit: E.data_limit, calcul: E.calcul ? { ratio: E.calcul.ratio, alumnes: E.calcul.alumnes, professorat: E.calcul.professorat } : null, fonts: gestor ? E.fonts : {} },
-    total_alumnes: ll.length, quotes: quotes, alumnes: alumnes, departaments: depsO, especialitats: ESPECIALITATS };
+    total_alumnes: ll.length, extra: ll.filter((a) => a.extra).length, quotes: quotes, alumnes: alumnes, departaments: depsO, especialitats: ESPECIALITATS, exclosos: exclosos, candidats_2bat: candidats };
 }
 function treballRecercaAccio_(ctx, req) {
   if (!pot_(ctx, 'treball_recerca', 'consulta')) return { ok: false, error: 'sense_permis' };
@@ -1639,12 +1658,13 @@ function treballRecercaAccio_(ctx, req) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const cfg = llegeixConfig_(), E = trEstat_(cfg), avui = avuiTr_();
-    const nomesGestor = ['quotes_calcula', 'quotes_desa', 'quotes_vistiplau', 'quotes_treu_vistiplau', 'importa', 'assigna_auto', 'assigna_desa', 'publica', 'dep_bloqueja', 'dep_desbloqueja', 'dep_vistiplau', 'dep_treu_vistiplau'];
+    const nomesGestor = ['quotes_calcula', 'quotes_desa', 'quotes_vistiplau', 'quotes_treu_vistiplau', 'importa', 'assigna_auto', 'assigna_desa', 'publica', 'dep_bloqueja', 'dep_desbloqueja', 'dep_vistiplau', 'dep_treu_vistiplau',
+      'afegeix_2bat', 'treu_2bat', 'retira', 'reincorpora'];   // PAS 103
     if (nomesGestor.indexOf(op) >= 0 && !gestor) return { ok: false, error: 'sense_permis' };
     const desa = (det) => { desaTrEstat_(E); historial_(ctx.email, 'treball_recerca', 'tr_alumnes', op, det || ''); return treballRecercaDades_(Object.assign({}, ctx, { cfg: llegeixConfig_() })); };
     if (op === 'quotes_calcula' || op === 'quotes_desa') {
       if (E.quotes_vistiplau) return { ok: false, error: 'tr_estat_invalid' };
-      const ll = alumnesTr_(); if (!ll.length) return { ok: false, error: 'tr_sense_alumnat' };
+      const ll = actiusTr_(alumnesTr_(E)); if (!ll.length) return { ok: false, error: 'tr_sense_alumnat' };
       const PR = professoratTr_(), C = calculaQuotesTr_(ll.length, PR);
       E.calcul = { ratio: C.ratio, alumnes: ll.length, professorat: C.professorat, exactes: C.exactes, data: ara_() };
       if (op === 'quotes_calcula') E.quotes = C.quotes;
@@ -1658,20 +1678,20 @@ function treballRecercaAccio_(ctx, req) {
       if (E.publicada) return { ok: false, error: 'tr_estat_invalid' };
       const tipus = req.tipus === 'notes' ? 'notes' : 'preferencies', F = llegeixFontTr_(req.url);
       if (!F) return { ok: false, error: 'tr_full_inaccessible' };
-      const ll = alumnesTr_(); if (!ll.length) return { ok: false, error: 'tr_sense_alumnat' };
+      const tots = alumnesTr_(E), ll = actiusTr_(tots); if (!ll.length) return { ok: false, error: 'tr_sense_alumnat' };
       const r = importaTr_(ll, tipus, F); if (r.error) return { ok: false, error: r.error };
-      escriuTr_(ll, ctx.email); E.fonts[tipus] = String(req.url || '').slice(0, 300);
+      escriuTr_(tots, ctx.email); E.fonts[tipus] = String(req.url || '').slice(0, 300);
       return Object.assign(desa(tipus + ': ' + r.trobats), { importacio: Object.assign({ tipus: tipus }, r) });
     }
     if (op === 'assigna_auto') {
       if (!E.quotes_vistiplau) return { ok: false, error: 'tr_quotes_sense_vistiplau' };
       if (E.publicada) return { ok: false, error: 'tr_estat_invalid' };
-      const ll = assignaTr_(alumnesTr_(), E.quotes || {}); escriuTr_(ll, ctx.email);
+      const tots = alumnesTr_(E), ll = assignaTr_(actiusTr_(tots), E.quotes || {}); escriuTr_(tots, ctx.email);
       E.assignacio = { quan: ara_(), qui: ctx.email, sense: ll.filter((a) => !a.especialitat).length };
       return desa('sense assignar: ' + E.assignacio.sense);
     }
     if (op === 'assigna_desa') {
-      const ll = alumnesTr_(), per = {}; ll.forEach((a) => { per[a.id] = a; });
+      const ll = alumnesTr_(E), per = {}; actiusTr_(ll).forEach((a) => { per[a.id] = a; });
       const D = depsAmbEsp_(), bloc = (e) => { const d = D[e]; if (!d || !E.publicada) return false; const s = E.deps[d.id] || {}; return s.estat === 'tancat' || s.bloquejat || !!s.vistiplau; };
       const err = [];
       (Array.isArray(req.canvis) ? req.canvis : []).forEach((c) => {
@@ -1683,6 +1703,27 @@ function treballRecercaAccio_(ctx, req) {
       });
       if (err.length) return { ok: false, error: 'tr_departament_tancat', errors: err };
       escriuTr_(ll, ctx.email); return desa('manuals');
+    }
+    // PAS 103 · Excepcions: afegir a mà un alumne/a de 2n BAT, treure'l, retirar un alumne/a de 1r BAT i reincorporar-lo
+    if (op === 'afegeix_2bat' || op === 'treu_2bat' || op === 'retira' || op === 'reincorpora') {
+      const id = String(req.id || ''), tots = alumnesTr_(E), a = tots.filter((x) => x.id === id)[0];
+      const D = depsAmbEsp_(), bloc = (e) => { const d = D[e]; if (!d || !E.publicada) return false; const s = E.deps[d.id] || {}; return s.estat === 'tancat' || s.bloquejat || !!s.vistiplau; };
+      if (op === 'afegeix_2bat') {
+        if (!candidatsTr_(E).some((x) => x.id === id)) return { ok: false, error: 'tr_alumne_invalid' };
+        E.extra.push(id); return desa('afegeix 2n BAT ' + id);
+      }
+      if (!a) return { ok: false, error: 'tr_alumne_invalid' };
+      if (op === 'treu_2bat' || op === 'retira') {
+        if (op === 'treu_2bat' ? !a.extra : a.nivell !== '1r BAT' || a.exclos) return { ok: false, error: 'tr_alumne_invalid' };
+        if (a.especialitat && bloc(a.especialitat)) return { ok: false, error: 'tr_departament_tancat', errors: [a.alumne] };
+        a.especialitat = ''; a.tipus = ''; a.id_professor = ''; a.motiu = op === 'retira' ? 'retirat del TR' : '';
+        if (op === 'treu_2bat') { E.extra = E.extra.filter((x) => String(x) !== id); escriuTr_(tots.filter((x) => x.id !== id), ctx.email); }
+        else { E.exclosos.push(id); escriuTr_(tots, ctx.email); }
+        return desa(op + ' ' + id);
+      }
+      if (!a.exclos) return { ok: false, error: 'tr_alumne_invalid' };
+      E.exclosos = E.exclosos.filter((x) => String(x) !== id); a.motiu = 'sense assignar'; escriuTr_(tots, ctx.email);
+      return desa('reincorpora ' + id);
     }
     if (op === 'publica') {
       if (!E.quotes_vistiplau) return { ok: false, error: 'tr_quotes_sense_vistiplau' };
@@ -1699,7 +1740,7 @@ function treballRecercaAccio_(ctx, req) {
       if (!esCap && !gestor) return { ok: false, error: 'tr_no_es_cap' };
       if (S.estat !== 'obert' || S.bloquejat || S.vistiplau || (!gestor && !dinsTermini)) return { ok: false, error: 'tr_departament_tancat' };
       const PR = professoratTr_(), valids = {}; dep.especialitats.forEach((e) => (PR[e] || []).forEach((p) => { valids[p.id] = 1; }));
-      const ll = alumnesTr_(), per = {}; ll.forEach((a) => { per[a.id] = a; });
+      const ll = alumnesTr_(E), per = {}; actiusTr_(ll).forEach((a) => { per[a.id] = a; });
       let mal = 0;
       (Array.isArray(req.associacions) ? req.associacions : []).forEach((x) => { const a = per[String(x.id)], p = String(x.id_professor || '');
         if (!a || dep.especialitats.indexOf(a.especialitat) < 0) return; if (p && !valids[p]) { mal++; return; } a.id_professor = p; });
@@ -1724,7 +1765,7 @@ function treballRecercaAccio_(ctx, req) {
       S.vistiplau = { qui: ctx.email, quan: ara_() };
       // Un correu a cada docent del departament/àmbit amb alumnat assignat (el cos es fa en el moment d'enviar-lo)
       const PR = professoratTr_(), mails = {}; dep.especialitats.forEach((e) => (PR[e] || []).forEach((p) => { mails[p.id] = p.email; }));
-      const amb = {}; alumnesTr_().forEach((a) => { if (dep.especialitats.indexOf(a.especialitat) >= 0 && a.id_professor) amb[a.id_professor] = 1; });
+      const amb = {}; actiusTr_(alumnesTr_(E)).forEach((a) => { if (dep.especialitats.indexOf(a.especialitat) >= 0 && a.id_professor) amb[a.id_professor] = 1; });
       let n = 0; Object.keys(amb).forEach((id) => { if (mails[id]) { encuaCorreu_('tr_assignacio', mails[id], { dep: dep.id, id_professor: id }); n++; } });
       S.correus = n;
       return Object.assign(desa(dep.nom + ' · ' + n + ' correus'), { correus: n });
@@ -1736,10 +1777,10 @@ function treballRecercaAccio_(ctx, req) {
 function missatgeTr_(P) {
   const dep = departaments_().filter((d) => d.id === P.dep)[0]; if (!dep) return { omet: true };
   const E = trEstat_(); if (!(E.deps[dep.id] || {}).vistiplau) return { omet: true };
-  const ll = alumnesTr_().filter((a) => a.id_professor === P.id_professor && dep.especialitats.indexOf(a.especialitat) >= 0);
+  const ll = actiusTr_(alumnesTr_(E)).filter((a) => a.id_professor === P.id_professor && dep.especialitats.indexOf(a.especialitat) >= 0);
   if (!ll.length) return { omet: true };
   const titol = 'Treball de recerca: alumnat assignat';
-  const cos = '<p>La coordinació de batxillerat ha donat el vist-i-plau a l\'assignació dels treballs de recerca (' + escH_(dep.nom) + ', curs ' + escH_(E.curs || '') + '). Teniu assignat aquest alumnat de 1r de batxillerat:</p>' +
+  const cos = '<p>La coordinació de batxillerat ha donat el vist-i-plau a l\'assignació dels treballs de recerca (' + escH_(dep.nom) + ', curs ' + escH_(E.curs || '') + '). Teniu assignat aquest alumnat de batxillerat:</p>' +
     taulaCorreu_(['Alumne/a', 'Grup', 'Especialitat'], ll.map((a) => [a.alumne, a.grup, a.especialitat])) + '<p>També ho podeu consultar a GESTIO › Treball de recerca.</p>';
   return { assumpte: titol, html: htmlCorreu_(titol, cos), text: titol + '\n\n' + ll.map((a) => '- ' + a.alumne + ' (' + a.grup + ', ' + a.especialitat + ')').join('\n') + '\n\nGESTIO › Treball de recerca.' };
 }

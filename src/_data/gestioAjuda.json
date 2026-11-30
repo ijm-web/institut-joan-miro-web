@@ -988,7 +988,7 @@
           "titol": "1 · Quotes per especialitat",
           "claus": "quotes càlcul especialitat professorat vist-i-plau psicologia orientació jornada mitja",
           "text": [
-            "Pestanya **Quotes** → **Calcula**: alumnat de 1r de batxillerat ÷ professorat actiu = treballs per docent; la quota de cada especialitat és aquest valor × el seu professorat (Psicologia = Orientació). El professorat compta segons la **jornada**: sencera 1, **⅔ de jornada 0,67** i **mitja jornada 0,5** (a la columna Professorat, entre parèntesis, l'equivalent).",
+            "Pestanya **Quotes** → **Calcula**: alumnat de 1r de batxillerat ÷ professorat actiu = treballs per docent; la quota de cada especialitat és aquest valor × el seu professorat (Psicologia = Orientació). El professorat compta segons la **jornada**: sencera 1, **⅔ de jornada 0,67** i **mitja jornada 0,5** (a la columna Professorat, entre parèntesis, l'equivalent). Si hi ha alumnat de 2n afegit a mà o de 1r retirat (vegeu Excepcions), es compta l'alumnat que fa el procés.",
             "Les fraccions s'arrodoneixen cap amunt primer a les especialitats amb **més professorat** (a igualtat, la fracció més gran), fins que la suma és el total d'alumnat.",
             "Les quotes es poden canviar a mà (**Desa les quotes**). **Dona el vist-i-plau a les quotes** les fixa (aquest vist-i-plau no envia cap correu): sense vist-i-plau no es pot assignar. Es pot treure mentre l'associació no s'hagi obert als departaments/àmbits."
           ]
@@ -1011,6 +1011,18 @@
             "**Assigna automàticament** recorre l'alumnat per **ordre de nota** (de més alta a més baixa; sense nota, al final) i el posa a la **primera preferència amb places** (una especialitat es pot omplir).",
             "Queda **sense assignar** qui té les preferències plenes o no té preferències: assigneu-lo a mà a la columna **Especialitat** i **Desa els canvis**. **Només sense assignar** filtra la llista.",
             "Les assignacions fetes a mà es mantenen si es torna a assignar automàticament."
+          ]
+        },
+        {
+          "id": "tr-excepcions",
+          "titol": "Excepcions: alumnat de 2n afegit a mà i alumnat de 1r retirat",
+          "claus": "excepcions excepció afegir alumne 2n batxillerat retirar retira treu reincorpora exclòs repetidor",
+          "text": [
+            "Pestanya **Alumnat i assignació**, quadre **Excepcions** (només gestors). Són casos excepcionals; la resta del procés no canvia.",
+            "**Afegir un alumne/a de 2n de batxillerat**: trieu-lo al desplegable **Alumne/a de 2n BAT** → **Afegeix al procés**. A partir d'aquí fa **tot el procés** com l'alumnat de 1r: compta a les quotes, se li importen les preferències i la nota, s'assigna (automàticament o a mà), el cap del departament/àmbit l'associa a un docent, surt a la consulta i al correu del docent. A la taula porta l'etiqueta **2n BAT**; **Treu** el torna a deixar fora del procés.",
+            "**Retirar un alumne/a de 1r de batxillerat**: botó **Retira** de la seva fila → confirmeu. Deixa de comptar a les quotes, a la importació, a l'assignació, als departaments/àmbits, a la consulta i als correus; si tenia especialitat o docent, es treuen. Les seves dades (preferències i nota) es conserven: surt a la llista **Retirats del procés** amb el botó **Reincorpora** (torna sense especialitat, per assignar).",
+            "Si l'alumne/a ja és en un departament/àmbit **tancat, bloquejat o amb vist-i-plau**, no es pot retirar ni treure: primer cal reobrir-lo. Si les quotes ja tenen el vist-i-plau i el nombre d'alumnes canvia, reviseu-les (traient el vist-i-plau, si encara no s'ha obert als departaments/àmbits) o ajusteu l'assignació a mà.",
+            "A la configuració (`tr_estat`) només es desen els codis de l'alumnat (`extra` i `exclosos`), mai noms."
           ]
         },
         {
@@ -1413,7 +1425,7 @@
             "Cada **reunió fixa** (p. ex. tutors/es i coordinació de 1r d'ESO) es fa a la mateixa franja cada setmana, amb tots els seus docents lliures (sense classe ni guàrdia).",
             "**Proposa a partir del Currículum i dels càrrecs** crea una reunió per nivell amb els tutors/es (Currículum › Tutoria) i la coordinació de nivell (Currículum › Assignacions › Càrrecs). Es poden canviar el nom, les hores (1 a 3), la **franja** (en blanc = la tria el motor) i els docents (**+ docent…** i ×). **+ reunió** n'afegeix una de buida.",
             "Cal almenys dos docents per reunió. Les reunions van a l'exportació per al motor (`reunions`) i el validador comprova els docents, la franja i que cap docent la tingui prohibida.",
-            "El camp **Nom** és ample perquè es llegeixi sencer (p. ex. «Reunió de coordinació pedagògica de 3r ESO»); si encara és més llarg, passeu-hi el ratolí per veure'l tot."
+            "El camp **Nom** és ample perquè es llegeixi sencer (p. ex. «Reunió de coordinació pedagògica de 3r ESO»); si encara és més llarg, passeu-hi el ratolí per veure'l tot. El desplegable **+ docent…** és estret per deixar lloc al nom i als docents (la llista s'obre sencera igualment)."
           ]
         },
         {
@@ -1573,7 +1585,7 @@
           "claus": "declaració horària administració inspecció nif situació administrativa quadre resum hores signatura",
           "text": [
             "**Declaració horària (PDF)** (només el nivell d'administració de l'editor, perquè hi surt el NIF) → un docent o **tot el professorat** (un full per docent). És el document que es lliura a l'administració: capçalera del centre, **Cognoms i nom**, **NIF**, **càrrec**, especialitat, **situació administrativa** (definitiu, comissió de serveis, provisional o interí; substitut = interí), **anys a l'ensenyament** i **acreditació de català** (del mòdul Professorat), l'**horari** de l'editor i el **quadre resum d'hores**.",
-            "El full (A4, **un sol full** per docent; la mida s'ajusta sola) porta a dalt, amb un marge més ample, el **logo del Departament d'Educació** a l'esquerra i el **logo de l'institut** al centre. A la graella, tots els dies tenen la mateixa amplada; les matèries de nom llarg s'escriuen abreujades amb una nota, p. ex. «CMC (1)», i la llegenda va al peu de la graella.",
+            "El full (A4, **un sol full** per docent; la mida s'ajusta sola) porta a dalt, amb un marge més ample (PAS 103: una mica més), el **logo del Departament d'Educació** a l'esquerra i el **logo de l'institut** al centre. A la graella, tots els dies tenen la mateixa amplada; les matèries de nom llarg s'escriuen abreujades amb una nota, p. ex. «CMC (1)», i la llegenda va al peu de la graella. Hi ha dues línies en blanc abans de **Horari professor/a** i tres abans de **Lloc** (per signar amb espai).",
             "Quadre resum: les **hores lectives** surten del Professorat (ESO = matèries + tutoria d'ESO; BAT = matèries + tutoria de batxillerat; CD = càrrec directiu; CC = coordinació lectiva; AHL = atenció individual i reduccions de tutoria, de coordinació de nivell i de 55 anys). Les **hores fixes**: guàrdies (G) i reunions (RD si el nom diu «departament», RDC si diu «docent» o «claustre», RA la resta) de l'horari, més les reduccions de guàrdia de l'Ocupació (RA i HC).",
             "Les dades del centre van a la **configuració** (pestanya config del full): `declaracio_codi_centre`, `declaracio_centre`, `declaracio_municipi`, `declaracio_carrec_direccio` («La directora» o «El director») i el nom de `matricula_direccio`. `declaracio_tarda` afegeix franges fixes de tarda de tot el professorat (p. ex. «dimecres 15:30-16:30 RDC; dimecres 16:30-17:30 RD»).",
             "El PDF es fa al navegador i no es desa enlloc: imprimiu-lo o deseu-lo on toqui (conté dades personals)."

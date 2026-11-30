@@ -585,6 +585,8 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 /* PAS 102 · Reunions: el camp Nom prou ample per llegir-lo sencer */
 .gs-hor__reun td:first-child{ min-width: 22rem; }
 .gs-hor__reun input.gs-hor__reun-nom{ width: 100%; min-width: 22rem; box-sizing: border-box; }
+/* PAS 103 · Reunions: el desplegable «+ docent…» estret (la llista s'obre sencera igualment) */
+.gs-hor__reun select.gs-hor__reun-afegeix{ width: 8.5rem; max-width: 8.5rem; min-width: 0; }
 @media (max-width: 700px){ .gs-hor__reun td:first-child, .gs-hor__reun input.gs-hor__reun-nom{ min-width: 14rem; } }
 
 /* PAS 58 · Calendari: color per nivell (gris = diversos nivells; blanc = tot el centre) i vora per categoria */
@@ -958,3 +960,7 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 .gs-he__resum{ columns: 2 18rem; margin: 4px 0 8px; padding-left: 18px; font-size: .9rem; }
 .gs-he__informe .gs-he__inom{ white-space: nowrap; }
 .gs-he__informe th{ white-space: nowrap; }
+/* PAS 103 · Treball de recerca: excepcions */
+.gs-tr__extra{ display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: #FFF0C2; color: #7A5300; font-size: 11px; font-weight: 600; }
+.gs-tr__excepcions{ margin-top: 12px; padding: 8px 12px; border: 1px dashed var(--color-border, #E1E5EE); border-radius: 8px; }
+.gs-tr__excepcions h4{ margin: 0 0 4px; font-size: .95rem; }

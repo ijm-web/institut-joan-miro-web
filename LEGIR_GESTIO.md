@@ -754,6 +754,18 @@ self.addEventListener('activate', function (e) {
 - Proves: `t102.mjs` (regles: desar, rang, catàleg i exportació) i `e2e102.mjs` (reunions, blocs, regles i informe XLS/PDF).
 - Generador d'horaris (repositori a part): `generador-horaris-pas102.patch` (motor: restriccions dures `sum(forats) ≤ X` i `sum(span) + guàrdies d'esbarjo ≤ P`; validador: línies d'info i error si l'ocupació d'un docent ja supera la permanència màxima).
 
+## PAS 103
+
+- **Planificador › Reunions**: el desplegable «+ docent…» és estret (`.gs-hor__reun-afegeix`, 8,5rem).
+- **Editor › Declaració horària**: marge superior 17 mm (abans 13), dues línies en blanc abans de «Horari professor/a» i tres abans de «Lloc». Continua sent un sol full (l'escala s'ajusta sola).
+- **Treball de recerca · excepcions** (només gestors): a `config › tr_estat`, `extra` (codis de l'alumnat de 2n BAT afegit a mà) i `exclosos` (codis de l'alumnat de 1r BAT retirat). Només codis, cap nom.
+  - `alumnesTr_(E)` inclou els de 2n de `extra` i marca els retirats (`exclos`). `actiusTr_` els treu de quotes, importació, assignació (automàtica i a mà), associació, departaments, consulta, vist-i-plau i correus (`missatgeTr_`).
+  - `escriuTr_` desa també els retirats, de manera que les seves dades es conserven.
+  - Operacions noves de `treball_recerca_accio`: `afegeix_2bat`, `treu_2bat`, `retira` i `reincorpora`. Retirar o treure buida l'especialitat i el docent. Si el departament és tancat, bloquejat o té vist-i-plau, dona `tr_departament_tancat`.
+  - Les dades porten `extra`, `exclosos` i `candidats_2bat` (aquests dos darrers, només per als gestors).
+  - UI: quadre «Excepcions» a Alumnat i assignació, l'etiqueta «2n BAT» i els botons «Retira» / «Treu» / «Reincorpora».
+- Proves: `t103.mjs` (27), `e2e103.mjs` (TR i reunions) i `e2e103d.mjs` (declaració).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
