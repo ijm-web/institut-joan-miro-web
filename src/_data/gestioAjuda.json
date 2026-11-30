@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "29 de novembre de 2026",
+  "versio": "30 de novembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -1355,7 +1355,7 @@
         {
           "id": "hor-sessions",
           "titol": "Sessions lectives",
-          "claus": "sessions parts distribució aula preferent alternatives graella blocs simultanis hores B diversitat optatives codocència en dies diferents aula ordenada",
+          "claus": "sessions parts distribució aula preferent alternatives graella blocs simultanis hores B diversitat optatives codocència en dies diferents aula ordenada reordenar ordre fletxes amunt avall sessió desconeguda",
           "text": [
             "**1 · Sessions de cada matèria**: cada matèria i grup (de Currículum › Assignacions) es pot partir en **parts**. Cada part la fa un **grup-classe o un subgrup** (columna «La fa») i té les seves hores, distribució, aula preferent, aules alternatives i graella.",
             "Les files surten per **matèria** i, dins de cada matèria, per **grup**.",
@@ -1366,6 +1366,8 @@
             "**Proposa els blocs del nivell** crea els de diversitat, optatives i hores B. Hores B (PAS 93): **de 2 en 2**, que és el més fàcil per al motor (cada bloc només necessita 2 docents i 2 aules alhora): per ordre alfabètic, la primera matèria amb l'última, la segona amb la penúltima… (p. ex. a 3r ESO, Anglès + Tecnologia i Física i Química + Projecte). Cada parella fa dos blocs (G1/G2 i al revés) amb la mateixa etiqueta **Mateix dia que**. Si el nombre de matèries és senar, les 3 que queden van en rotació (com abans: a cada bloc, G1 i G2 fan matèries diferents). Les parelles es poden canviar a mà. L'etiqueta **Mateix dia que** fa que els blocs amb la mateixa etiqueta es facin el mateix dia.",
             "Les dues meitats de la **mateixa matèria** amb dos docents (p. ex. Anglès de 4t ESO B: G1 amb un docent i G2 amb un altre) no les proposa: creeu el bloc d'hores B a mà. Vegeu el document «Planificador · 7 Suport a l'aula d'un sol grup».",
             "**2 · Blocs simultanis**: sessions que es fan **a la mateixa hora**: la diversitat (Català A + Català B + Català AB-DIV), les hores B (G1 + G2), les optatives i qualsevol **coincidència**, fins i tot entre **nivells diferents** (el desplegable «+ afegeix una sessió» té les del nivell i, a sota, les d'altres nivells).",
+            "**Reordenar els blocs** (PAS 102): les fletxes **↑** i **↓** de cada bloc l'intercanvien amb l'anterior o el següent del mateix nivell (la fletxa del primer i la del darrer surten desactivades). L'ordre es desa amb **Desa** i és el de l'exportació per al motor.",
+            "**Sessions desconegudes**: si un bloc té una sessió que ja no existeix (p. ex. perquè s'han refet les parts de la matèria), surt en vermell amb **✗ Sessió desconeguda ASG-…#P…** i una **×** per treure-la. Fins que no la traieu, **Desa** avisa de l'error (abans quedava amagada i només la detectava el validador del motor).",
             "**Atenció individual**: és **multinivell** (no ocupa cap grup-classe, només el docent i, si en té, l'aula). A la columna del grup hi diu «Multinivell» i a l'exportació porta `multinivell: true`.",
             "**Hores que coincideixen** i **Distribució** del bloc: si les sessions no tenen les mateixes hores, només coincideixen aquestes hores (p. ex. 2 de 3); la resta de cada sessió es fa a part. En blanc = totes (han de ser iguals).",
             "**Grup combinat**: si el mateix docent fa dues sessions del bloc, és una sola classe amb l'alumnat de totes dues (p. ex. dos nivells junts). **Codocència** (Docents a l'aula = 2 al Currículum i cada docent fa totes les hores): surt en **una sola fila** amb tots dos docents i l'etiqueta «Codocència»; la distribució, l'aula preferent, les alternatives i la graella són les mateixes per a tots (es desen per a tots dos). No és un bloc.",
@@ -1410,13 +1412,14 @@
           "text": [
             "Cada **reunió fixa** (p. ex. tutors/es i coordinació de 1r d'ESO) es fa a la mateixa franja cada setmana, amb tots els seus docents lliures (sense classe ni guàrdia).",
             "**Proposa a partir del Currículum i dels càrrecs** crea una reunió per nivell amb els tutors/es (Currículum › Tutoria) i la coordinació de nivell (Currículum › Assignacions › Càrrecs). Es poden canviar el nom, les hores (1 a 3), la **franja** (en blanc = la tria el motor) i els docents (**+ docent…** i ×). **+ reunió** n'afegeix una de buida.",
-            "Cal almenys dos docents per reunió. Les reunions van a l'exportació per al motor (`reunions`) i el validador comprova els docents, la franja i que cap docent la tingui prohibida."
+            "Cal almenys dos docents per reunió. Les reunions van a l'exportació per al motor (`reunions`) i el validador comprova els docents, la franja i que cap docent la tingui prohibida.",
+            "El camp **Nom** és ample perquè es llegeixi sencer (p. ex. «Reunió de coordinació pedagògica de 3r ESO»); si encara és més llarg, passeu-hi el ratolí per veure'l tot."
           ]
         },
         {
           "id": "hor-regles",
           "titol": "Regles",
-          "claus": "regles pesos forats hores seguides aula alternativa penalització obligatòries catàleg penalització obligatòries toves pati biblioteca ocupació diària permanència setmanal en dies diferents distribució obligatòria desiderata matemàtiques pati 13:45 meitat hores per sota optatives",
+          "claus": "regles pesos forats hores seguides aula alternativa penalització obligatòries catàleg penalització obligatòries toves pati biblioteca ocupació diària permanència setmanal en dies diferents distribució obligatòria desiderata matemàtiques pati 13:45 meitat hores per sota optatives màxim forats obligatòria permanència 21 27 infactible",
           "text": [
             "**Regles del motor**: preferències amb un **pes** de 1 (poc important) a 5 (molt important): evitar forats al professorat, guàrdia de pati o biblioteca sense ocupació al costat, màxim d'hores d'ocupació diària, màxim de permanència setmanal i les penalitzacions d'aula: **usar una aula alternativa** (per defecte 2) i **usar qualsevol aula** (per defecte 4).",
             "Les regles obligatòries sempre es compleixen: un docent, un grup, un subgrup o una aula no poden ser a dos llocs alhora; posicions fixes i prohibides; les sessions d'un bloc simultani a la mateixa hora amb docents i aules diferents; els blocs amb la mateixa etiqueta «mateix dia», el mateix dia.",
@@ -1428,7 +1431,10 @@
             "Regla obligatòria: el professorat amb **mitja jornada** té un **dia lliure, dilluns o divendres** (cap classe, reducció, reunió ni guàrdia, tampoc de pati o de biblioteca). El motor la compleix sempre; la jornada és la de Professorat.",
             "Regla obligatòria: l'**atenció individual** pot tenir **tantes sessions un mateix dia com franges** té el dia; per a la resta de matèries, mana la distribució (cada sessió d'una part, un dia diferent).",
             "**Matemàtiques i el pati** (casella sota la taula, PAS 94): si està activa, és **obligatòria**. A les matèries de l'especialitat de Matemàtiques, excepte les optatives, com a molt la **meitat de les hores** per sota del pati (franges de després del primer esbarjo): 3 h → 2 per damunt + 1 per sota; 4 h → 2 + 2. Les hores d'una matèria trossejada del mateix grup es compten juntes; el suport a l'aula i l'atenció individual no compten.",
-            "La subcasella **Cap a les 13:45** (només amb la regla activa) fa que cap d'aquestes hores per sota del pati vagi a la franja de les 13:45 (la darrera del matí). Desa i torna a exportar per al motor: la regla surt a la llista d'obligatòries."
+            "La subcasella **Cap a les 13:45** (només amb la regla activa) fa que cap d'aquestes hores per sota del pati vagi a la franja de les 13:45 (la darrera del matí). Desa i torna a exportar per al motor: la regla surt a la llista d'obligatòries.",
+            "**Màxim de forats** (casella sota la taula, PAS 102): si està activa, és **obligatòria**: cap docent pot tenir més forats a la setmana que el valor triat (**0 a 5**, per defecte 2). Forat = franja lectiva lliure entre dues ocupacions del mateix dia (classe, reducció, reunió o guàrdia).",
+            "**Màxim de permanència setmanal** (casella sota la taula, PAS 102): si està activa, és **obligatòria**: cap docent pot tenir més hores de permanència a la setmana que el valor triat (**21 a 27**, per defecte 25). Permanència de cada dia = de la primera a la darrera franja lectiva ocupada (amb els forats), més les guàrdies de pati i de biblioteca. És diferent de la preferència amb pes «Màxim d'hores de permanència setmanal» de la taula: aquella el motor intenta complir-la; aquesta, la compleix sempre.",
+            "Si un valor és massa estricte, el motor pot no trobar cap horari (surt «infactible»): apugeu el màxim o desactiveu la casella. El validador avisa (✗) si algun docent ja té més ocupació que el màxim de permanència. Els camps de valor només s'activen amb la casella marcada i es limiten al rang (p. ex. 8 forats → 5)."
           ]
         },
         {
@@ -1481,7 +1487,7 @@
     "horaris_editor": {
       "titol": "Horaris · editor",
       "graella": false,
-      "intro": "Tercera part del generador d'horaris. Aquí s'importa l'horari calculat pel MOTOR, es consulta per docent, grup-classe, espai, guàrdies, reunions i espais lliures (amb PDF), es fan els fulls de guàrdia diaris i la declaració horària i s'hi fan retocs: moure sessions (micromoviments) i canviar aules.",
+      "intro": "Tercera part del generador d'horaris. Aquí s'importa l'horari calculat pel MOTOR, es consulta per docent, grup-classe, espai, guàrdies, reunions i espais lliures (amb PDF), es fan els fulls de guàrdia diaris, la declaració horària i l'informe amb tots els comptatges (XLS i PDF) i s'hi fan retocs: moure sessions (micromoviments) i canviar aules.",
       "temes": [
         {
           "id": "he-motor",
@@ -1571,6 +1577,17 @@
             "Quadre resum: les **hores lectives** surten del Professorat (ESO = matèries + tutoria d'ESO; BAT = matèries + tutoria de batxillerat; CD = càrrec directiu; CC = coordinació lectiva; AHL = atenció individual i reduccions de tutoria, de coordinació de nivell i de 55 anys). Les **hores fixes**: guàrdies (G) i reunions (RD si el nom diu «departament», RDC si diu «docent» o «claustre», RA la resta) de l'horari, més les reduccions de guàrdia de l'Ocupació (RA i HC).",
             "Les dades del centre van a la **configuració** (pestanya config del full): `declaracio_codi_centre`, `declaracio_centre`, `declaracio_municipi`, `declaracio_carrec_direccio` («La directora» o «El director») i el nom de `matricula_direccio`. `declaracio_tarda` afegeix franges fixes de tarda de tot el professorat (p. ex. «dimecres 15:30-16:30 RDC; dimecres 16:30-17:30 RD»).",
             "El PDF es fa al navegador i no es desa enlloc: imprimiu-lo o deseu-lo on toqui (conté dades personals)."
+          ]
+        },
+        {
+          "id": "he-informe",
+          "titol": "Informe de l'horari (XLS i PDF)",
+          "claus": "informe comptatges ocupació lectives guàrdies forats permanència estadístiques mitjana mediana mínim màxim desviació xls excel pdf",
+          "text": [
+            "**Informe** (barra de dalt de l'editor, PAS 102) obre una taula amb una fila per docent i tots els comptatges: **ocupació**, **lectives amb alumnat**, **reduccions lectives**, **total lectives**, **guàrdies** ordinàries, de pati i de biblioteca, **reduccions de guàrdia**, **total guàrdies**, **forats** i **permanència**. Les columnes fan servir abreviatures (Ocup., Red. lect., G. ord.…); passant-hi el ratolí surt el nom sencer.",
+            "A sota de la taula hi ha les **estadístiques** de cada columna (mitjana, mediana, mínim, màxim i desviació típica) i un **resum**: docents amb horari, docents sense cap hora, docents sense cap forat, docents amb 3 forats o més, docents amb més de 27 h de permanència i els totals d'ocupació, guàrdies i forats.",
+            "Els comptatges són els mateixos que surten sota la graella d'un docent: forat = franja lectiva lliure entre dues ocupades del mateix dia (mig forat al costat d'una guàrdia d'esbarjo no extrema); permanència = ocupació + forats.",
+            "**Exporta a XLS** baixa un full de càlcul (`informe-horari-….xlsx`) amb les xifres com a nombres, les estadístiques i el resum; **Exporta a PDF** baixa el mateix informe en A4 apaïsat, amb el logo. Conté noms del professorat: no el pengeu enlloc públic."
           ]
         },
         {

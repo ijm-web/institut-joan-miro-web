@@ -745,6 +745,15 @@ self.addEventListener('activate', function (e) {
 - Proves: `t101.mjs` (cada acció: mateix resultat amb i sense memòria i cap escriptura).
 - Generador d'horaris (repositori a part): `generador-horaris-pas101.patch` (aules: codocència i alternatives).
 
+## PAS 102
+
+- **Planificador › Reunions**: el camp **Nom** és més ample (min. 22rem; `title` amb el nom sencer).
+- **Planificador › Sessions lectives › Blocs simultanis**: **↑/↓** per reordenar (acció `mou-bs`: intercanvia el bloc amb l'anterior/el següent del mateix nivell dins de `S.subg.blocs`). Les sessions que ja no existeixen surten en vermell («✗ Sessió desconeguda ASG-…#P…», `.gs-hor__orfe`) amb **×**; abans el `filter(Boolean)` les amagava. Desar amb una sessió desconeguda és un error, al client (`errorsBlocs`) i al servidor (`horarisSubgrupsDesa_`).
+- **Planificador › Regles**: dues regles **obligatòries opcionals** amb valor (caselles a `gs-hor__opc`): `toves.max_forats_actiu` + `max_forats` (0–5, per defecte 2: forats per docent a la setmana) i `toves.max_permanencia_actiu` + `max_permanencia` (21–27, per defecte 25: de la primera a la darrera franja lectiva ocupada de cada dia + guàrdies d'esbarjo). `REGLES_PER_DEFECTE`, `horarisReglesDesa_` (limita al rang) i `reglesMotor_` (surten a les obligatòries si estan actives).
+- **Editor d'horaris › Informe** (`data-he="informe"`, només a l'editor): taula per docent amb `statsDocentHE` (ocupació, alumnat, reduccions, lectives, guàrdies o/p/b/rg, total guàrdies, forats, permanència), estadístiques (mitjana, mediana, mínim, màxim, desviació típica) i resum; **Exporta a XLS** (SheetJS) i **Exporta a PDF** (jsPDF + autoTable, amb el logo).
+- Proves: `t102.mjs` (regles: desar, rang, catàleg i exportació) i `e2e102.mjs` (reunions, blocs, regles i informe XLS/PDF).
+- Generador d'horaris (repositori a part): `generador-horaris-pas102.patch` (motor: restriccions dures `sum(forats) ≤ X` i `sum(span) + guàrdies d'esbarjo ≤ P`; validador: línies d'info i error si l'ocupació d'un docent ja supera la permanència màxima).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

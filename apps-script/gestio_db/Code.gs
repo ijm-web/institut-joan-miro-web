@@ -1,4 +1,4 @@
-// PAS 101 · 29/11/2026 · versió del Code.gs (aquesta primera línia diu sempre l'últim pas que l'ha modificat)
+// PAS 102 · 30/11/2026 · versió del Code.gs (regles obligatòries opcionals de màxim de forats i de permanència setmanal)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -4681,6 +4681,7 @@ const TIPUS_AULA = ['ordinaria', 'laboratori', 'informatica', 'idiomes', 'musica
 // PAS 69: pati lliure (guàrdia d'esbarjo sense ocupació al costat), màxim d'ocupació diària i de permanència setmanal (0 = sense)
 const REGLES_PER_DEFECTE = { blocs_parallels: [], toves: { max_hores_seguides_materia: 2, repartir_en_dies_diferents: true, minimitzar_forats_docents: true, respectar_desiderata: true,
   pati_lliure: true, max_ocupacio_diaria: 6, max_permanencia_setmanal: 30, mates_pati: false, mates_pati_ultima: false,   // PAS 94
+  max_forats_actiu: false, max_forats: 2, max_permanencia_actiu: false, max_permanencia: 25,   // PAS 102: obligatòries opcionals
   pesos: { forats: 3, seguides: 5, dies: 4, desiderata: 2, aula_alternativa: 2, aula_qualsevol: 4, pati: 3, max_diaria: 3, permanencia: 2 } } };
 const baseMateria_ = (m) => String(m || '').replace(/^Optativa:\s*/, '').split(' (')[0].trim();
 // PAS 50: aules + conjunts d'aules alternatives ({id: 'C1', nom, aules: [codis]}); l'aula de cada matèria va a Sessions lectives
@@ -4818,6 +4819,8 @@ function horarisSubgrupsDesa_(ctx, req) {
   const usada = {};
   blocs.forEach((b) => { const nom = 'Bloc ' + (b.nom || b.id);
     if (b.parts.length < 2) err.push(nom + ': calen almenys dues sessions.');
+    // PAS 102: una sessió que ja no existeix (s'han refet les parts de la matèria) s'ha de treure del bloc
+    b.parts.filter((k) => !ses[k]).forEach((k) => err.push(nom + ': la sessió ' + k + ' ja no existeix; traieu-la del bloc (surt en vermell).'));
     if (b.distribucio && b.hores && b.distribucio.split('').reduce((t, c) => t + Number(c), 0) !== b.hores) err.push(nom + ': la distribució ha de sumar ' + b.hores + ' h.');
     const hs = {};
     b.parts.forEach((k) => { const x = ses[k]; if (!x) return; hs[x.p.hores] = 1;
@@ -5027,7 +5030,8 @@ function horarisReglesDesa_(ctx, req) {
   const t = r.toves || {}, n = (x, a, b, d) => { const v = Math.round(Number(x)); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
   const toves = { max_hores_seguides_materia: n(t.max_hores_seguides_materia, 1, 6, 2), repartir_en_dies_diferents: !!t.repartir_en_dies_diferents, minimitzar_forats_docents: !!t.minimitzar_forats_docents,
     respectar_desiderata: !!t.respectar_desiderata, pati_lliure: !!t.pati_lliure, max_ocupacio_diaria: n(t.max_ocupacio_diaria, 0, 12, 6), max_permanencia_setmanal: n(t.max_permanencia_setmanal, 0, 50, 30),
-    mates_pati: !!t.mates_pati, mates_pati_ultima: !!t.mates_pati && !!t.mates_pati_ultima, pesos: {} };   // PAS 94
+    mates_pati: !!t.mates_pati, mates_pati_ultima: !!t.mates_pati && !!t.mates_pati_ultima,   // PAS 94
+    max_forats_actiu: !!t.max_forats_actiu, max_forats: n(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n(t.max_permanencia, 21, 27, 25), pesos: {} };   // PAS 102
   ['forats', 'seguides', 'dies', 'desiderata', 'aula_alternativa', 'aula_qualsevol', 'pati', 'max_diaria', 'permanencia'].forEach((k) => { toves.pesos[k] = n((t.pesos || {})[k], 1, 5, REGLES_PER_DEFECTE.toves.pesos[k]); });
   if (err.length) return { ok: false, error: 'regles_invalides', errors: err };
   const net = { blocs_parallels: blocs, toves: toves };
@@ -5136,6 +5140,9 @@ function reglesMotor_(cfg) {
   ];
   // PAS 94: regla opcional (casella a Regles); si està activa, és obligatòria
   if (T.mates_pati) ob.push(['mates_pati', 'Matemàtiques (no les optatives): com a molt la meitat de les hores (arrodonida a la baixa) per sota del pati (3 h → 1; 4 h → 2)' + (T.mates_pati_ultima ? ', i cap d\'aquestes hores a les 13:45.' : '.'), 'regles.toves.mates_pati' + (T.mates_pati_ultima ? ' · mates_pati_ultima' : '') + ' · assignacions[].especialitat_materia']);
+  // PAS 102: màxim de forats i màxim de permanència setmanal (opcionals, amb valor; si estan actives, són obligatòries)
+  if (T.max_forats_actiu) ob.push(['max_forats', (Number(T.max_forats) === 0 ? 'Cap docent té cap forat' : Number(T.max_forats) === 1 ? 'Cap docent té més d\'1 forat' : 'Cap docent té més de ' + T.max_forats + ' forats') + ' a la setmana (franges lectives lliures entre la primera i la darrera ocupació del dia).', 'regles.toves.max_forats_actiu · max_forats']);
+  if (T.max_permanencia_actiu) ob.push(['max_permanencia', 'Cap docent té més de ' + T.max_permanencia + ' h de permanència a la setmana (de la primera a la darrera franja lectiva ocupada de cada dia, més les guàrdies de pati i de biblioteca).', 'regles.toves.max_permanencia_actiu · max_permanencia']);
   const obl = ob.map((r) => ({ id: r[0], text: r[1], dades: r[2] }));
   const tv = [
     // PAS 70: les hores seguides i el repartiment en dies diferents els marca la distribució, i el docent de cada grup és
