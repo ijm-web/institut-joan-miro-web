@@ -773,6 +773,7 @@ self.addEventListener('activate', function (e) {
   - Els canvis queden pendents a `S.tr.n` i `S.tr.p`, al costat dels de `S.tr.a`. **Desa els canvis (N)** els envia tots junts a `assigna_desa`, amb aquests camps opcionals per a cada alumne: `nota` (0–10, admet coma; en blanc vol dir sense nota), `prefs` (especialitats vàlides, sense repetir, com a màxim 5) i `especialitat`.
   - Si una nota no és vàlida, l'error és `tr_nota_invalida`.
   - No es pot assignar automàticament mentre hi hagi canvis sense desar.
+- **Treball de recerca · PAS 104b: la taula d'Alumnat i assignació s'endreça per qualsevol columna.** Es fa amb `data-tr="ordre"`, i l'ordre triat es guarda a `S.tr.ord = {k, dir}`. Té en compte els canvis encara no desats. Les caselles buides van sempre al final. La primera vegada que s'endreça per nota, l'ordre és de més alta a més baixa.
 - **Treball de recerca: guia per als caps de departament/seminari**. És un Claude Doc nou, exportat a docx a `docs/`.
 - **Horaris: caselles no preferents del professorat**.
   - A Professorat › Graella, el cicle de cada casella passa a ser lliure → fixa → prohibida → **no preferent** → lliure (`editaGraella(…, ambNP)`). Només ho té la graella del docent.

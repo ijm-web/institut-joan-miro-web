@@ -1007,11 +1007,12 @@
         {
           "id": "tr-assigna",
           "titol": "3 · Assignació automàtica i manual",
-          "claus": "assigna automàticament nota preferències places plenes sense assignar manual",
+          "claus": "assigna automàticament nota preferències places plenes sense assignar manual endreçar ordenar columna",
           "text": [
             "**Assigna automàticament** recorre l'alumnat per **ordre de nota** (de més alta a més baixa; sense nota, al final) i el posa a la **primera preferència amb places** (una especialitat es pot omplir).",
             "Queda **sense assignar** qui té les preferències plenes o no té preferències: assigneu-lo a mà a la columna **Especialitat** i **Desa els canvis**. **Només sense assignar** filtra la llista.",
-            "Les assignacions fetes a mà es mantenen si es torna a assignar automàticament."
+            "Les assignacions fetes a mà es mantenen si es torna a assignar automàticament.",
+            "La taula de l'alumnat s'**endreça per qualsevol columna** (Alumne/a, Grup, Nota, Preferències, Especialitat i Com): clic al títol; un segon clic n'inverteix l'ordre (▲/▼). La nota s'endreça primer de més alta a més baixa; els buits (sense nota, sense preferències o sense especialitat) van sempre al final. Per defecte, per grup i nom."
           ]
         },
         {

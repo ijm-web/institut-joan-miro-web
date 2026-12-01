@@ -4953,6 +4953,16 @@
     var R = S.tr.r, E = R.estat, ed = edTr() && !E.publicada, sense = R.alumnes.filter(function (a) { return !(S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat); }).length;
     var esps = R.quotes.filter(function (q) { return q.quota > 0; }).map(function (q) { return q.especialitat; });
     var ll = R.alumnes.filter(function (a) { return !S.tr.nomesSense || !(S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat); });
+    // PAS 104: la taula s'endreça per qualsevol columna (clic al títol; un segon clic n'inverteix l'ordre)
+    var O = S.tr.ord || { k: 'grup', dir: 1 };
+    var valO = function (a) { var e = S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat, nt = S.tr.n[a.id] != null ? Number(String(S.tr.n[a.id]).replace(',', '.')) : a.nota, pf = S.tr.p[a.id] || a.prefs || [];
+      return O.k === 'alumne' ? a.alumne : O.k === 'grup' ? a.grup : O.k === 'nota' ? (nt == null || nt === '' || isNaN(nt) ? null : Number(nt)) : O.k === 'prefs' ? (pf.length ? pf.join(' · ') : null) : O.k === 'especialitat' ? (e || null)
+        : (S.tr.a[a.id] != null || S.tr.n[a.id] != null || S.tr.p[a.id] ? 'canvi sense desar' : a.tipus === 'manual' ? 'a mà' : a.tipus === 'auto' ? 'automàtica' : (a.motiu || 'sense assignar')); };
+    ll = ll.slice().sort(function (x, y) { var a = valO(x), b = valO(y);
+      if (a == null && b == null) return x.alumne.localeCompare(y.alumne, 'ca'); if (a == null) return 1; if (b == null) return -1;   // els buits, sempre al final
+      var c = typeof a === 'number' ? a - b : String(a).localeCompare(String(b), 'ca', { numeric: true });
+      return (c * O.dir) || String(x.grup).localeCompare(String(y.grup), 'ca') || x.alumne.localeCompare(y.alumne, 'ca'); });
+    var thO = function (k, t) { var o = O.k === k ? O.dir : 0; return '<th><button type="button" class="gs-hor__ord" data-tr="ordre" data-k="' + k + '" title="Endreça per ' + esc(t.toLowerCase()) + '">' + esc(t) + (o ? (o > 0 ? ' ▲' : ' ▼') : '') + '</button></th>'; };
     var font = function (k, t) { return '<div class="gs-tr__font"><label>' + t + ' <input type="url" data-trf="' + k + '" value="' + esc((E.fonts || {})[k] || '') + '" placeholder="https://docs.google.com/spreadsheets/d/…"' + (ed ? '' : ' disabled') + '></label>' +
       (ed ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="importa" data-tipus="' + k + '">Importa</button>' : '') + '</div>'; };
     var h = '<section class="gs-hor__sec"><h3 class="gs-amon__tit">1 · Dades de l’alumnat</h3>' +
@@ -4962,7 +4972,7 @@
       '<p class="gs-tr__accions">' + (ed ? '<button type="button" class="prog-btn" data-tr="assigna_auto"' + (E.quotes_vistiplau ? '' : ' disabled title="Primer cal el vist-i-plau de les quotes"') + '>Assigna automàticament</button><button type="button" class="prog-btn' + (nCanvisTr() ? '' : ' prog-btn--ghost') + '" data-tr="assigna_desa"' + (nCanvisTr() ? '' : ' disabled') + '>Desa els canvis' + (nCanvisTr() ? ' (' + nCanvisTr() + ')' : '') + '</button>' : '') +
         (E.assignacio ? '<span class="gs-gris">Assignació automàtica: ' + esc(dataTr(E.assignacio)) + '.</span>' : '') + ' <b class="' + (sense ? 'gs-tr__mal' : 'gs-tr__ok') + '">' + (sense ? sense + ' sense assignar' : 'Tot l’alumnat assignat') + '</b>' +
         ' <label class="gs-check"><input type="checkbox" data-tr="nomes-sense"' + (S.tr.nomesSense ? ' checked' : '') + '> Només sense assignar</label></p>' +
-      '<div class="gs-tr__scroll"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta gs-tr__taula"><thead><tr><th>Alumne/a</th><th>Grup</th><th>Nota</th><th>Preferències (1a → 5a)</th><th>Especialitat</th><th>Com</th>' + (edTr() ? '<th aria-label="Excepció"></th>' : '') + '</tr></thead><tbody>' +
+      '<div class="gs-tr__scroll"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta gs-tr__taula"><thead><tr>' + thO('alumne', 'Alumne/a') + thO('grup', 'Grup') + thO('nota', 'Nota') + thO('prefs', 'Preferències (1a → 5a)') + thO('especialitat', 'Especialitat') + thO('com', 'Com') + (edTr() ? '<th aria-label="Excepció"></th>' : '') + '</tr></thead><tbody>' +
       ll.map(function (a) { var e = S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat;
         return '<tr' + (e ? '' : ' class="gs-tr__sense"') + '><td>' + esc(a.alumne) + (a.extra ? ' <span class="gs-tr__extra" title="Alumne/a de 2n de batxillerat afegit a mà">2n BAT</span>' : '') + '</td><td>' + esc(a.grup) + '</td><td class="gs-num">' + (ed ? '<input type="text" inputmode="decimal" class="gs-tr__nota' + (S.tr.n[a.id] != null ? ' is-brut' : '') + '" data-trn="' + esc(a.id) + '" value="' + esc(S.tr.n[a.id] != null ? S.tr.n[a.id] : notaTxtTr(a.nota)) + '" placeholder="—" aria-label="Nota">' : (a.nota == null ? '—' : notaTxtTr(a.nota))) + '</td><td>' + (S.tr.p[a.id] || a.prefs || []).map(function (p, i) { return '<span class="gs-tr__pref' + (p === e ? ' is-on' : '') + '">' + (i + 1) + '. ' + esc(p) + '</span>'; }).join(' ') +
             (ed ? ' <button type="button" class="gs-enllac" data-tr="prefs" data-id="' + esc(a.id) + '" title="Canvia les preferències" aria-label="Canvia les preferències">✎</button>' : '') + '</td>' +
@@ -5071,6 +5081,7 @@
     var clic = function (e) {
       if (!actiu()) return; var b = e.target.closest('[data-tr]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
       var op = b.dataset.tr, dep = b.dataset.dep;
+      if (op === 'ordre') { var ko = b.dataset.k; S.tr.ord = S.tr.ord && S.tr.ord.k === ko ? { k: ko, dir: -S.tr.ord.dir } : { k: ko, dir: ko === 'nota' ? -1 : 1 }; return pintaTr(); }   // PAS 104: la nota, de més alta a més baixa
       if (op === 'tab') { if (S.brut) return toast('Hi ha canvis sense desar: deseu-los o actualitzeu.', true); S.tr.tab = b.dataset.tab; return pintaTr(); }
       if (op === 'dep-sel') { if (S.brut) return toast('Hi ha canvis sense desar.', true); S.tr.dep = dep; return pintaTr(); }
       if (op === 'informe') { var ll = filesConsultaTr(); return informe('Treball de recerca · associacions', ll.length + ' alumnes amb professor/a assignat (vist-i-plau de la coordinació).', ['Professor/a', 'Alumne/a', 'Grup', 'Especialitat'], ll.map(function (a) { return [a.professor, a.alumne, a.grup, a.especialitat]; }), 'treball-recerca-associacions'); }
@@ -5080,7 +5091,7 @@
       if (op === 'quotes_treu_vistiplau' || op === 'assigna_auto' && !S.tr.r.estat.assignacio) return accioTr(op, {}, op === 'assigna_auto' ? 'Assignant…' : '');
       if (op === 'assigna_auto') return pregunta('Assigna automàticament', '<p>Es torna a fer l’assignació automàtica de tot l’alumnat (les assignacions fetes a mà es mantenen).</p>', [{ t: 'Assigna', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v) accioTr(op, {}, 'Assignant…'); });
       if (op === 'assigna_desa') { var malN = Object.keys(S.tr.n).filter(function (id) { var t = String(S.tr.n[id]).trim().replace(',', '.'); return t !== '' && (isNaN(Number(t)) || Number(t) < 0 || Number(t) > 10); });
-        if (malN.length) return toast(textError({ error: 'tr_nota_invalida' }), true);
+        if (malN.length) return toast(text('tr_nota_invalida'), true);
         return accioTr(op, { canvis: idsCanvisTr().map(function (id) { var c = { id: id }; if (S.tr.a[id] != null) c.especialitat = S.tr.a[id]; if (S.tr.n[id] != null) c.nota = S.tr.n[id]; if (S.tr.p[id]) c.prefs = S.tr.p[id]; return c; }) }); }
       // PAS 104: preferències editables (fins a cinc, sense repetir)
       if (op === 'prefs') { var ap = S.tr.r.alumnes.filter(function (y) { return y.id === b.dataset.id; })[0]; if (!ap) return;
