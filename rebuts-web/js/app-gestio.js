@@ -14,6 +14,8 @@
     const u = new URL(url, location.origin), cerca = {};
     u.searchParams.forEach((v, k) => { cerca[k] = v; });
     const peticio = { accio: 'rebuts', ruta: u.pathname, metode: cos === undefined ? 'GET' : 'POST', cerca, cos: cos === undefined ? null : cos };
+    // PAS 106: si un administrador fa servir «Entra com a» a GESTIO (mateixa pestanya), les crides van amb el mateix rol
+    try { const ca = JSON.parse(sessionStorage.getItem('gsComA') || 'null'); if (ca && ca.id) peticio.com_a = ca.id; } catch (e) { /* sense emmagatzematge */ }
     return fetch('/api/gestio/api', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(peticio) })
       .then(async (r) => {
         const d = await r.json().catch(() => ({ ok: false, error: 'error_servidor' }));

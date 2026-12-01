@@ -31,6 +31,17 @@
         ]
       },
       {
+        "id": "com-a",
+        "titol": "Entra com a (només administradors)",
+        "claus": "entra com a rol perfil docent professor vista prèvia provar què veu torna al meu perfil suplantar només lectura",
+        "text": [
+          "Els **administradors** (direcció, administració global) tenen, al costat de **Surt**, el botó **Entra com a** (icona d'una persona amb un llapis). Trieu un docent (es pot cercar per nom o especialitat) i **Entra**: GESTIO es torna a carregar i el veieu **exactament com el veu aquell docent**: els seus mòduls, els seus nivells (consulta, edició…), els seus equips i grups i les seves dades.",
+          "Serveix per comprovar què veu algú: per exemple, un cap de departament al Treball de recerca, un tutor/a a l'Alumnat o un docent a l'Horari.",
+          "És **només lectura**: no es pot desar, enviar, importar ni crear res en nom seu (si ho intenteu, surt l'avís). Mentre dura, a dalt hi ha una franja groga amb el nom del docent i el botó **Torna al meu perfil** (icona de dues fletxes) al lloc d'«Entra com a».",
+          "El rol triat només afecta la pestanya del navegador on l'heu triat i es manté si recarregueu la pàgina. **Torna al meu perfil** (o tancar la pestanya) hi posa fi. Els docents que no són administradors no veuen el botó i el servidor rebutja la petició encara que l'enviïn."
+        ]
+      },
+      {
         "id": "pantalla",
         "titol": "La pantalla del mòdul",
         "claus": "pantalla scroll capçalera tornar portada gestió",
@@ -981,7 +992,7 @@
             "**Gestors** (edició del mòdul; es dona a Equips i permisos): quotes, importació, assignació, data límit, bloqueig, tancament i vist-i-plau.",
             "**Caps de departament/àmbit**: n'hi ha prou amb el nivell **Consulta** del mòdul (el té tot el Claustre). Ser el cap del departament/àmbit (Currículum › Assignacions › Càrrecs) és el que els deixa associar l'alumnat de les seves especialitats al professorat del departament/àmbit: **Desa**, **Tanca** i **Reobre**. No els cal Edició (l'Edició és per als gestors).",
             "**Professorat** (Claustre, consulta): veu les associacions amb vist-i-plau i rep un correu amb el seu alumnat.",
-            "**Mira-ho com** (PAS 105, només gestors; desplegable de dalt a la dreta): mostra el mòdul exactament com el veu un **cap de departament/àmbit** o un **docent** (les seves pestanyes, el seu alumnat i res més), en **només lectura**. Serveix per comprovar què veuen els caps abans i després d'obrir l'associació. **Torna a la meva vista** hi torna."
+            "Per veure què veu un cap de departament/àmbit o un docent, els administradors fan servir **Entra com a** (al costat de **Surt**, a dalt): GESTIO es veu amb el seu rol, en només lectura."
           ]
         },
         {

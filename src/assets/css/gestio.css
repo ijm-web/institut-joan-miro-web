@@ -977,6 +977,16 @@ details.gs-tr__sec > summary::before { content: '▸'; color: var(--color-blue, 
 details.gs-tr__sec[open] > summary::before { transform: rotate(90deg); }
 details.gs-tr__sec > summary .gs-amon__tit { margin: 0; font-size: 1.15rem; }
 details.gs-tr__sec:not([open]) { padding-bottom: 4px; }
-.gs-tr__vistasel { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; margin-right: 8px; }   /* PAS 105 */
-.gs-tr__vistasel select { max-width: 16rem; }
-.gs-tr__vista { margin: 8px 0 0; width: 100%; }
+/* PAS 106 · «Entra com a» / «Torna al meu perfil» */
+.gs-coma__btn { display: inline-flex; align-items: center; gap: 6px; }
+.gs-coma__btn svg { flex: 0 0 auto; }
+.gs-coma__torna { background: #D48A00; border-color: #D48A00; }
+.gs-coma__torna:hover { background: #B87700; border-color: #B87700; }
+.gs-coma__banner { display: block; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #FFF3D6; border: 1px solid #F2C15A; color: #6B4500; font-size: .92rem; }
+.gs-coma__banner svg { color: #B87700; vertical-align: -4px; margin-right: 4px; }
+body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
+@media (max-width: 700px){ .gs-coma__btn span { display: none; } }
+.gs-coma__cerca, .gs-coma__llista { width: 100%; box-sizing: border-box; border: 1px solid #C9CEDC; border-radius: 8px; font: inherit; font-size: .95rem; }
+.gs-coma__cerca { padding: 8px 10px; }
+.gs-coma__llista { padding: 4px; }
+.gs-coma__llista option { padding: 4px 6px; border-radius: 4px; }

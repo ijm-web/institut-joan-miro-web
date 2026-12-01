@@ -1,4 +1,4 @@
-// PAS 105 · 01/12/2026 · versió del Code.gs (treball de recerca: vista prèvia «Mira-ho com» per als gestors)
+// PAS 106 · 01/12/2026 · versió del Code.gs («Entra com a»: els administradors veuen GESTIO amb el rol d'un docent, en només lectura)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -651,7 +651,18 @@ function doPost(e) {
     if (!email) return json_({ ok: false, error: 'peticio_invalida' });
     if (ACCIONS_CTX_.indexOf(req.action) >= 0) invalidaCtx_();
     MEMO_FULLS_ = ACCIONS_LECTURA_.indexOf(req.action) >= 0 ? {} : null;   // PAS 101
-    const ctx = context_(email);
+    // PAS 106 · «Entra com a»: un administrador (admin global) veu GESTIO amb el rol d'un docent, en només lectura
+    if (req.action === 'com_a_llista') return json_(comALlista_(context_(email)));
+    let ctx;
+    if (req.com_a) {
+      const real = context_(email);
+      if (!real.global) return json_({ ok: false, error: 'com_a_sense_permis' });
+      const t = docentComA_(String(req.com_a));
+      if (!t) return json_({ ok: false, error: 'com_a_invalid' });
+      if (!esLecturaComA_(req)) return json_({ ok: false, error: 'com_a_nomes_lectura' });
+      ctx = context_(t.email);
+      ctx.comA = { id: t.id, nom: nomCognoms_(t), email_real: email };
+    } else ctx = context_(email);
     switch (req.action) {
       case 'inici':        return json_(inici_(ctx));
       case 'dades':        return json_(dades_(ctx, req.modul));
@@ -718,7 +729,7 @@ function doPost(e) {
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
       case 'horari_consulta_dades': return json_(horariConsultaDades_(ctx));   // PAS 95
-      case 'treball_recerca_dades': return json_(treballRecercaDades_(ctx, req));   // PAS 95; PAS 105: com_a (vista prèvia)
+      case 'treball_recerca_dades': return json_(treballRecercaDades_(ctx));   // PAS 95
       case 'rebuts': return json_(rebutsGestio_(ctx, req));   // PAS 97
       case 'treball_recerca_accio': return json_(treballRecercaAccio_(ctx, req));
       case 'horari_editor_importa': return json_(horariEditorImporta_(ctx, req));
@@ -795,6 +806,24 @@ function baseContext_() {
 function invalidaCtx_() { CTX_CFG_ = null; try { CacheService.getScriptCache().remove(CLAU_CTX_); } catch (e) { /* res */ } }
 const TAULES_CTX_ = () => [FULL.prof, FULL.pas, FULL.memb, FULL.eq, FULL.perm, FULL.conf];
 const ACCIONS_CTX_ = ['departaments_estat', 'departaments_admin', 'departaments_publica', 'desa', 'esborra', 'equips_desa', 'membres_desa', 'equip_esborra', 'permisos_desa', 'permisos_matriu_desa', 'retards_desa', 'amonestacions_config', 'consell_config', 'alta_professor', 'tanca_curs', 'hores_lectives_desa', 'curriculum_classes_desa', 'departaments_desa', 'horaris_marc_desa', 'horaris_aules_desa', 'horaris_regles_desa', 'horaris_subgrups_desa', 'desiderata_config', 'horaris_guardies_desa', 'calendari_dates_desa', 'calendari_publica', 'ocupacio_carrecs_desa', 'horaris_reunions_desa'];
+// PAS 106 · «Entra com a» (administradors globals): el docent (professorat que no és de baixa, amb correu) i les accions
+// permeses mentre es fa servir el seu rol: només les de lectura (no es desa, no s'envia ni es crea res en nom seu)
+function docentComA_(id) {
+  return baseContext_().persones.filter((x) => String(x.id) === id && /^PRO-/.test(String(x.id)) && !deBaixa_(x) && String(x.email || '').indexOf('@') > 0)[0] || null;
+}
+const LECTURA_COM_A_ = /^(inici|dades|versio|departaments|historial_fila|amonestacio_form|horaris_exporta)$|_dades$|_informe$|_analisi$/;
+function esLecturaComA_(req) {
+  if (req.action === 'rebuts') return String(req.metode || 'GET').toUpperCase() === 'GET';
+  return LECTURA_COM_A_.test(String(req.action || '')) && !/_desa$|_importa$|_publica$|_esborra$|_accio$|^horari_declaracio_dades$/.test(String(req.action || ''));   // la declaració deixa rastre a l'historial
+}
+function comALlista_(ctx) {
+  if (!ctx.global) return { ok: false, error: 'com_a_sense_permis' };
+  const esp = {}; llegeix_(FULL.prof).forEach((x) => { esp[x.id_professor] = x.especialitat || ''; });
+  const ll = baseContext_().persones.filter((x) => /^PRO-/.test(String(x.id)) && !deBaixa_(x) && String(x.email || '').indexOf('@') > 0 && String(x.email).toLowerCase() !== ctx.email)
+    .map((x) => ({ id: String(x.id), nom: [x.cognom1, x.cognom2].filter(Boolean).join(' ') + (x.nom ? ', ' + x.nom : ''), especialitat: esp[x.id] || '', prova: esProva_(x) }))
+    .sort((a, b) => normNom_(a.nom).localeCompare(normNom_(b.nom), 'ca'));
+  return { ok: true, docents: ll };
+}
 function context_(email) {
   const B = baseContext_();
   const cfg = B.cfg; CTX_CFG_ = cfg;
@@ -848,7 +877,8 @@ function inici_(ctx) {
   if (!moduls.length) return { ok: false, error: 'sense_acces' };
   const p = ctx.persona;
   return { ok: true, email: ctx.email, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', id_persona: p ? p.id : '',
-    admin_global: ctx.global, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls) };
+    admin_global: ctx.global, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls),
+    com_a: ctx.comA ? { id: ctx.comA.id, nom: ctx.comA.nom } : null, pot_entrar_com_a: !!(ctx.global || ctx.comA) };   // PAS 106
 }
 // PAS 85 · DESTACATS: mòduls que cada persona tria per veure'ls a dalt de la portada (pestanya «preferencies» del nucli,
 // una fila per correu). Només es tornen els mòduls als quals encara té accés.
@@ -1619,19 +1649,11 @@ function importaTr_(ll, tipus, F) {
 }
 const avuiTr_ = () => partsMadrid_().data;
 function depsAmbEsp_() { const o = {}; departaments_().forEach((d) => { d.especialitats.forEach((e) => { o[e] = d; }); }); return o; }
-function treballRecercaDades_(ctx, req) {
+function treballRecercaDades_(ctx) {
   if (!pot_(ctx, 'treball_recerca', 'consulta')) return { ok: false, error: 'sense_permis' };
   const cfg = ctx.cfg || llegeixConfig_(), E = trEstat_(cfg);
-  let gestor = pot_(ctx, 'treball_recerca', 'edicio'), jo = ctx.persona ? String(ctx.persona.id) : '';
+  const gestor = pot_(ctx, 'treball_recerca', 'edicio'), jo = ctx.persona ? String(ctx.persona.id) : '';
   const deps = departaments_(), PR = professoratTr_(), tots = alumnesTr_(E), ll = actiusTr_(tots), avui = avuiTr_();
-  // PAS 105 · Vista prèvia (només gestors): les dades tal com les veu un altre docent (p. ex. un cap de departament/àmbit),
-  // sense permís d'edició. No canvia res: és la mateixa resposta que rebria aquella persona, en mode lectura.
-  let vista = null;
-  if (req && req.com_a && gestor) {
-    const id = String(req.com_a), p = [].concat.apply([], Object.keys(PR).map((e) => PR[e])).filter((x) => x.id === id)[0];
-    if (!p) return { ok: false, error: 'tr_vista_invalida' };
-    vista = { id: id, nom: p.nom, cap: deps.filter((d) => d.cap === id).map((d) => d.nom) }; gestor = false; jo = id;
-  }
   const meus = deps.filter((d) => d.cap && d.cap === jo).map((d) => d.id);
   const noms = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { noms[p.id] = p.nom; }));
   const espDep = {}; deps.forEach((d) => d.especialitats.forEach((e) => { espDep[e] = d.id; }));
@@ -1656,7 +1678,7 @@ function treballRecercaDades_(ctx, req) {
   const depsO = deps.map((d) => ({ id: d.id, nom: d.nom, especialitats: d.especialitats, cap: d.cap, cap_nom: noms[d.cap] || '', estat: estatDep(d.id),
     professorat: gestor || meus.indexOf(d.id) >= 0 ? d.especialitats.reduce((t, e) => t.concat((PR[e] || []).map((p) => ({ id: p.id, nom: p.nom, especialitat: p.especialitat }))), []) : [],
     alumnes: ll.filter((a) => espDep[a.especialitat] === d.id).length, associats: ll.filter((a) => espDep[a.especialitat] === d.id && a.id_professor).length }));
-  return { ok: true, nivell: vista ? 'consulta' : ctx.nivell('treball_recerca'), obert: vista ? false : obert_(ctx), gestor: gestor, jo: jo, meus: meus, avui: avui, vista: vista,
+  return { ok: true, nivell: ctx.nivell('treball_recerca'), obert: obert_(ctx), gestor: gestor, jo: jo, meus: meus, avui: avui,
     estat: { curs: E.curs, quotes_vistiplau: E.quotes_vistiplau, assignacio: E.assignacio, publicada: E.publicada, data_limit: E.data_limit, calcul: E.calcul ? { ratio: E.calcul.ratio, alumnes: E.calcul.alumnes, professorat: E.calcul.professorat } : null, fonts: gestor ? E.fonts : {} },
     total_alumnes: ll.length, extra: ll.filter((a) => a.extra).length, quotes: quotes, alumnes: alumnes, departaments: depsO, especialitats: ESPECIALITATS, exclosos: exclosos, candidats_2bat: candidats };
 }

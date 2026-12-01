@@ -46,9 +46,20 @@ extraCss:
       </nav>
       <div class="prog-user">
         <span id="gsUsuari"></span>
+        {# PAS 106 · «Entra com a» (només administradors): veure GESTIO amb el rol d'un docent, en només lectura #}
+        <button type="button" class="prog-btn prog-btn--ghost gs-coma__btn" id="gsComA" hidden title="Entra com a un docent (veure GESTIO amb el seu rol, en només lectura)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6 1.3 0 2.5.4 3.5 1"/><path d="M15 20.5l1-3.2 4.8-4.8a1.5 1.5 0 0 1 2.1 2.1L18.1 19.4z"/></svg>
+          <span>Entra com a</span>
+        </button>
+        <button type="button" class="prog-btn gs-coma__btn gs-coma__torna" id="gsComATorna" hidden title="Torna al meu perfil">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12a4 4 0 0 1 0 8H8"/><path d="M8 5L4 9l4 4"/><path d="M20 15l-4 4"/></svg>
+          <span>Torna al meu perfil</span>
+        </button>
         <button type="button" class="prog-btn prog-btn--ghost" id="gsSortir">Surt</button>
       </div>
     </div>
+
+    <p id="gsComABanner" class="gs-coma__banner" role="status" hidden></p>
 
     <div id="gsInici" class="prog-vista" hidden>
       <header class="prog-head gs-portada__head">

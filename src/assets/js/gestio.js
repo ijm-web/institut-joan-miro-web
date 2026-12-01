@@ -45,7 +45,9 @@
     tr_estat_invalid: 'Aquesta acció no es pot fer en l’estat actual del departament/àmbit.',
     tr_professor_invalid: 'Hi ha un docent que no és del departament/àmbit.',
     tr_nota_invalida: 'Hi ha una nota que no és vàlida: ha de ser un nombre de 0 a 10 (o en blanc).',   // PAS 104
-    tr_vista_invalida: 'Aquest docent no és al professorat actiu de cap especialitat del treball de recerca.',   // PAS 105
+    com_a_nomes_lectura: 'Esteu veient GESTIO amb el rol d’un altre docent: és només lectura i no es pot desar res. Torneu al vostre perfil per fer canvis.',   // PAS 106
+    com_a_sense_permis: 'Només els administradors poden entrar com a un altre docent.',
+    com_a_invalid: 'Aquest docent ja no és al professorat actiu (o no té correu).',
     tr_alumne_invalid: 'Aquest alumne/a no es pot afegir, treure ni retirar (comproveu el curs i que no hi sigui ja).',   // PAS 103
     accio_desconeguda: 'El servidor encara no coneix aquesta acció: cal publicar la darrera versió del web (git push) i de l’Apps Script.',
     carrec_a_carrecs: 'El càrrec es posa a Currículum › Assignacions › Càrrecs.', carrec_desconegut: 'Hi ha un càrrec que no és a la llista.', professor_desconegut: 'Hi ha un docent que no és al professorat actiu.', massa_carrecs: 'Massa càrrecs a la llista (màxim 200).',
@@ -245,9 +247,13 @@
   var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
   var NOMES_LECTURA = /(^destacats_desa$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
   function fresc(m) { return S.llegit[m] && S.llegit[m].t >= S.escrit; }
+  // PAS 106 · «Entra com a»: el docent triat (per pestanya: sessionStorage) viatja amb cada crida; el servidor comprova
+  // que qui crida és administrador i només deixa fer lectures
+  var comA = (function () { try { var x = JSON.parse(sessionStorage.getItem('gsComA') || 'null'); return x && x.id ? x : null; } catch (e) { return null; } })();
+  function posaComA(x) { comA = x; try { if (x) sessionStorage.setItem('gsComA', JSON.stringify(x)); else sessionStorage.removeItem('gsComA'); } catch (e) { /* sense emmagatzematge */ } }
   function api(accio, cos, progres) {
     var crida = fetch(API + 'api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', cache: 'no-store',
-      body: JSON.stringify(Object.assign({ accio: accio }, cos || {})) })
+      body: JSON.stringify(Object.assign({ accio: accio }, cos || {}, comA && accio !== 'com_a_llista' ? { com_a: comA.id } : {})) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'error_servidor', detall: 'HTTP ' + r.status + (r.status === 502 || r.status === 504 ? ': la resposta ha tardat massa' : '') }; }).then(function (d) { d.status = r.status; if (r.status === 401) avisSessio(); marcaFrescor(accio, d); return d; }); })
       .catch(function () { return { ok: false, error: 'error_servidor' }; });
     return progres && window.Progres ? Progres.amb(crida, progres) : crida;
@@ -304,6 +310,8 @@
   }
   function comprova() {
     api('inici').then(function (d) {
+      // PAS 106: si el rol triat ja no és vàlid (p. ex. el docent s'ha donat de baixa), es torna al perfil propi
+      if (comA && !d.ok && /^com_a_/.test(d.error || '')) { posaComA(null); return comprova(); }
       if (d.ok) return obreApp(d);
       if (d.status === 401) return mostraLogin();
       mostraLogin(); missatgeLogin(d.error);
@@ -318,8 +326,39 @@
     S.sessio = d;
     $('gsAcces').hidden = true; $('gsApp').hidden = false;
     $('gsUsuari').textContent = (d.nom ? d.nom + ' · ' : '') + d.email + (d.admin_global ? ' · direcció' : '');
+    // PAS 106 · «Entra com a» / «Torna al meu perfil»
+    if (comA && !d.com_a) posaComA(null);
+    $('gsComA').hidden = !(d.pot_entrar_com_a && !d.com_a); $('gsComATorna').hidden = !d.com_a;
+    $('gsComABanner').hidden = !d.com_a; document.body.classList.toggle('gs-coma', !!d.com_a);
+    if (d.com_a) { $('gsUsuari').textContent = 'Com a ' + d.com_a.nom + ' · només lectura';
+      $('gsComABanner').innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> ' +
+        'Esteu veient GESTIO amb el rol de <b>' + esc(d.com_a.nom) + '</b> (' + esc(d.email) + '): els mòduls, els permisos i les dades que veu aquest docent. <b>Només lectura</b>: no es pot desar res. <button type="button" class="gs-enllac" id="gsComABannerTorna">Torna al meu perfil</button>'; }
     pintaPortada(); encamina();
   }
+  // PAS 106: canviar de rol recarrega GESTIO de nou (memòria del navegador neta, a la portada)
+  function canviaRol(x) {
+    var fes = function () { posaComA(x); S.brut = false; location.hash = ''; location.reload(); };
+    if (!S.brut) return fes();
+    pregunta('Hi ha canvis sense desar', '<p>Si canvieu de perfil ara, es perdran.</p>', [{ t: 'Continua editant', valor: 0, tipus: 'ghost' }, { t: 'Canvia igualment', valor: 1, tipus: 'danger' }]).then(function (v) { if (v) fes(); });
+  }
+  function triaComA() {
+    api('com_a_llista', {}, 'Carregant el professorat…').then(function (r) {
+      if (!r.ok) return toast(text(r.error), true);
+      var ll = r.docents, opc = function (q) { q = normNomFitxer(q || ''); return ll.filter(function (x) { return !q || normNomFitxer(x.nom + ' ' + x.especialitat).indexOf(q) >= 0; })
+        .map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.nom) + (x.especialitat ? ' · ' + esc(x.especialitat) : '') + (x.prova ? ' (prova)' : '') + '</option>'; }).join(''); };
+      pregunta('Entra com a', '<p class="gs-ajuda">Veureu GESTIO exactament com el veu el docent triat (els seus mòduls, permisos i dades), en <b>només lectura</b>: no es pot desar, enviar ni crear res en nom seu. A dalt hi haurà el botó <b>Torna al meu perfil</b>.</p>' +
+        '<p><input type="search" id="gsComACerca" class="gs-coma__cerca" placeholder="Cerca per nom o especialitat…" autocomplete="off"></p><select id="gsComASel" class="gs-coma__llista" size="12">' + opc('') + '</select>',
+        [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Entra', valor: 1, abans: function () { if (!$('gsComASel').value) { toast('Trieu un docent.', true); return false; } } }], false).then(function (v) {
+          if (v !== 1) return; var id = $('gsComASel').value, x = ll.filter(function (y) { return y.id === id; })[0]; if (x) canviaRol({ id: x.id, nom: x.nom });
+        });
+      $('gsComACerca').addEventListener('input', function () { $('gsComASel').innerHTML = opc(this.value); if ($('gsComASel').options.length) $('gsComASel').selectedIndex = 0; });
+      $('gsComASel').addEventListener('dblclick', function () { var b = [].filter.call(document.querySelectorAll('#gsModalBtns button'), function (x) { return x.textContent === 'Entra'; })[0]; if (b) b.click(); });
+      setTimeout(function () { $('gsComACerca').focus(); }, 50);
+    });
+  }
+  $('gsComA').addEventListener('click', triaComA);
+  $('gsComATorna').addEventListener('click', function () { canviaRol(null); });
+  $('gsComABanner').addEventListener('click', function (e) { if (e.target.id === 'gsComABannerTorna') canviaRol(null); });
   $('gsSortir').addEventListener('click', function () {
     var surt = function () { fetch(API + 'sortir', { method: 'POST', credentials: 'same-origin' }).then(function () { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); S.brut = false; location.hash = ''; location.reload(); }); };
     if (!S.brut) return surt();
@@ -4925,23 +4964,12 @@
     var R = S.tr.r, tab = S.tr.tab;
     $('gsEines').innerHTML = '<div class="gs-tr__fases" aria-label="Fases del treball de recerca">' + FASES_TR.map(function (f, i) { return '<span class="gs-tr__fase' + (i ? ' is-off' : ' is-on') + '"' + (i ? ' title="Properament"' : '') + '>' + f + '</span>'; }).join('') + '</div>' +
       '<div class="gs-pestanyes" role="tablist">' + tabsTr().map(function (t) { return '<button type="button" role="tab" data-tr="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<span class="gs-espai"></span>' + htmlVistaTr() + (R.vista ? '' : '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades">Actualitza</button>') +
-      (R.vista ? '<p class="prog-avis gs-tr__vista">👁 <b>Vista prèvia</b>: així ho veu <b>' + esc(R.vista.nom) + '</b>' + (R.vista.cap.length ? ' (cap de ' + esc(R.vista.cap.join(', ')) + ')' : ' (professorat)') + '. Només lectura: aquí no es pot canviar res. <button type="button" class="prog-btn prog-btn--sm" data-tr="vista-surt">Torna a la meva vista</button></p>' : '') +
+      '<span class="gs-espai"></span><button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades">Actualitza</button>' +
       '<p class="gs-ajuda gs-cal__ajuda">' + (R.extra ? esc(R.total_alumnes) + ' alumnes al procés: ' + (R.total_alumnes - R.extra) + ' de 1r de batxillerat i ' + R.extra + ' de 2n afegit' + (R.extra > 1 ? 's' : '') + ' a mà' : esc(R.total_alumnes) + ' alumnes de 1r de batxillerat') + ((R.exclosos || []).length ? ' · ' + R.exclosos.length + ' retirat' + (R.exclosos.length > 1 ? 's' : '') + ' del TR' : '') + (R.estat.curs ? ' · curs ' + esc(R.estat.curs) : '') +
         (R.estat.publicada ? ' · associació per als departaments/àmbits fins al <b>' + esc(dataVista(R.estat.data_limit)) + '</b>' : '') + '.</p>';
     var t = $('gsTaula'); t.className = 'gs-ocu gs-tr';
     t.innerHTML = tab === 'quotes' ? htmlQuotesTr() : tab === 'assignacio' ? htmlAssignacioTr() : tab === 'departaments' ? htmlDepsTr() : htmlConsultaTr();
     ajustaAlcada();
-  }
-  // PAS 105 · Vista prèvia per als gestors: què veu un cap de departament/àmbit o un docent (mode lectura)
-  function htmlVistaTr() {
-    var R = S.tr.r; if (!R.gestor || R.vista) return '';
-    var caps = R.departaments.filter(function (d) { return d.cap; }).map(function (d) { return { id: d.cap, t: (d.cap_nom || d.cap) + ' · cap de ' + d.nom }; });
-    var vist = {}, prof = []; R.departaments.forEach(function (d) { (d.professorat || []).forEach(function (p) { if (!vist[p.id]) { vist[p.id] = 1; prof.push({ id: p.id, t: p.nom + ' · ' + p.especialitat }); } }); });
-    prof.sort(function (a, b) { return a.t.localeCompare(b.t, 'ca'); });
-    return '<label class="gs-tr__vistasel" title="Mostra el mòdul tal com el veu un cap de departament/àmbit o un docent (només lectura)">Mira-ho com <select data-tr="vista"><option value="">— tria —</option>' +
-      (caps.length ? '<optgroup label="Caps de departament/àmbit">' + caps.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.t) + '</option>'; }).join('') + '</optgroup>' : '') +
-      '<optgroup label="Professorat">' + prof.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.t) + '</option>'; }).join('') + '</optgroup></select></label>';
   }
   function htmlQuotesTr() {
     var R = S.tr.r, E = R.estat, vp = !!E.quotes_vistiplau, ed = edTr() && !vp, tq = 0, tc = 0, tp = 0, ta = 0;
@@ -5078,13 +5106,11 @@
       if (!actiu()) return; var x = e.target;
       if (x.dataset.tra) { var a = S.tr.r.alumnes.filter(function (y) { return y.id === x.dataset.tra; })[0]; if (a && a.especialitat === x.value) delete S.tr.a[a.id]; else S.tr.a[x.dataset.tra] = x.value; marca(); return pintaTr(); }
       if (x.dataset.trd) { var b = S.tr.r.alumnes.filter(function (y) { return y.id === x.dataset.trd; })[0]; if (b && b.id_professor === x.value) delete S.tr.d[b.id]; else S.tr.d[x.dataset.trd] = x.value; marca(); return pintaTr(); }
-      if (x.dataset.tr === 'vista' && x.value) { if (S.brut) { x.value = ''; return toast('Primer deseu els canvis.', true); }
-        return api('treball_recerca_dades', { com_a: x.value }, 'Carregant la vista prèvia…').then(function (r) { if (!r.ok) return toast(text(r.error), true); S.tr.tab = ''; S.tr.dep = ''; posaTr(r); }); }   // PAS 105
       if (x.dataset.tr === 'nomes-sense') { S.tr.nomesSense = x.checked; return pintaTr(); }
       if (x.dataset.tr === 'nomes-meus') { S.tr.nomesMeus = x.checked; return pintaTr(); }
       if (x.dataset.tr === 'dep') { if (S.brut) { x.value = S.tr.dep; return toast('Deseu (o actualitzeu) abans de canviar de departament/àmbit.', true); } S.tr.dep = x.value; return pintaTr(); }
     };
-    $('gsTaula').addEventListener('change', canvi); $('gsEines').addEventListener('change', canvi);   // PAS 105: el selector de vista prèvia és a la barra
+    $('gsTaula').addEventListener('change', canvi);
     // PAS 105: es recorda quines seccions estan obertes (l'esdeveniment toggle no puja: es captura)
     $('gsTaula').addEventListener('toggle', function (e) { var d = e.target; if (!actiu() || !d.dataset || !d.dataset.trsec) return; S.tr.obert = S.tr.obert || {}; S.tr.obert[d.dataset.trsec] = d.open; }, true);
     // Quotes: en escriure (sense tornar a pintar, perquè el clic a «Desa» no es perdi), el total i el botó
@@ -5102,7 +5128,6 @@
     var clic = function (e) {
       if (!actiu()) return; var b = e.target.closest('[data-tr]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
       var op = b.dataset.tr, dep = b.dataset.dep;
-      if (op === 'vista-surt') { S.tr.tab = ''; S.tr.dep = ''; return carregaTr(true); }   // PAS 105
       if (op === 'ordre') { var ko = b.dataset.k; S.tr.ord = S.tr.ord && S.tr.ord.k === ko ? { k: ko, dir: -S.tr.ord.dir } : { k: ko, dir: ko === 'nota' ? -1 : 1 }; return pintaTr(); }   // PAS 104: la nota, de més alta a més baixa
       if (op === 'tab') { if (S.brut) return toast('Hi ha canvis sense desar: deseu-los o actualitzeu.', true); S.tr.tab = b.dataset.tab; return pintaTr(); }
       if (op === 'dep-sel') { if (S.brut) return toast('Hi ha canvis sense desar.', true); S.tr.dep = dep; return pintaTr(); }

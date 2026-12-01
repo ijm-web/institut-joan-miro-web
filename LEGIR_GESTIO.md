@@ -793,8 +793,17 @@ self.addEventListener('activate', function (e) {
 
 - **Treball de recerca · alumnat de baixa**: `alumnesTr_` ja exclou l'alumnat de 1r BAT amb estat «baixa» al mòdul Batxillerat (també el de 2n afegit a mà). La prova t105 ho comprova (desapareix de quotes, assignació, departaments i consulta; si es reactiva, torna). Si algú no surt de la llista, és que a Batxillerat encara no és de baixa.
 - **Alumnat i assignació amb un sol desplaçament vertical**: la taula ja no en té de propi (`.gs-tr__scroll` només horitzontal). Les seccions són `<details data-trsec>` plegables (dades, assignacio, excepcions, associacio), amb un resum al títol; l'estat es recorda a `S.tr.obert` (esdeveniment `toggle` capturat). Per defecte: dades obert fins que s'han importat preferències i notes; excepcions tancat si no n'hi ha.
-- **Vista prèvia «Mira-ho com»** (només gestors): `treball_recerca_dades` amb `com_a` = id del docent torna exactament el que rebria aquell docent (gestor = false, jo = id), amb `obert: false` (només lectura) i `vista: {id, nom, cap}`. Error `tr_vista_invalida` si no és professorat actiu del TR; un no gestor que l'envia rep la seva pròpia vista.
+- ~~**Vista prèvia «Mira-ho com»**~~ (eliminada al PAS 106: ara és «Entra com a»): `treball_recerca_dades` amb `com_a` = id del docent torna exactament el que rebria aquell docent (gestor = false, jo = id), amb `obert: false` (només lectura) i `vista: {id, nom, cap}`. Error `tr_vista_invalida` si no és professorat actiu del TR; un no gestor que l'envia rep la seva pròpia vista.
 - Proves: `t105.mjs` (11), `e2e105.mjs` (6); `e2e103` obre la secció Excepcions abans de fer-la servir.
+
+## PAS 106
+
+- **«Entra com a» (només administradors globals)**: botó al costat de «Surt» (`#gsComA`, icona persona + llapis) → modal amb el professorat (cerca) → GESTIO es recarrega amb el rol del docent. «Torna al meu perfil» (`#gsComATorna`, icona de fletxes, taronja) i franja groga `#gsComABanner`.
+  - Client: `sessionStorage.gsComA = {id, nom}` (per pestanya); `api()` hi afegeix `com_a` a totes les crides (també l'iframe de Rebuts, `app-gestio.js?v=106`).
+  - Servidor (`doPost`): amb `com_a`, comprova que el correu real és administrador global (`com_a_sense_permis`), que el docent és PRO-, no és de baixa i té correu (`com_a_invalid`) i que l'acció és de lectura (`esLecturaComA_`: inici, dades, *_dades, *_informe, *_analisi, departaments, historial_fila, amonestacio_form, horaris_exporta i rebuts GET; mai *_desa, *_importa, *_publica, *_esborra, *_accio ni horari_declaracio_dades → `com_a_nomes_lectura`). Llavors `ctx = context_(correu del docent)` i `ctx.comA`.
+  - `inici` torna `com_a` i `pot_entrar_com_a`. Acció nova `com_a_llista` (afegida a l'allowlist de Netlify).
+  - Substitueix la vista prèvia «Mira-ho com» del PAS 105 (eliminada del Treball de recerca).
+- Proves: `t106.mjs` (26), `e2e106.mjs` (9); `t105` i `e2e105` sense la part de la vista prèvia.
 
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
