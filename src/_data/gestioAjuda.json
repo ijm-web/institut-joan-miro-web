@@ -976,11 +976,12 @@
         {
           "id": "tr-qui",
           "titol": "Qui fa què",
-          "claus": "gestors coordinació batxillerat direcció cap departament professorat permisos",
+          "claus": "gestors coordinació batxillerat direcció cap departament professorat permisos vista prèvia mira-ho com cap veure",
           "text": [
             "**Gestors** (edició del mòdul; es dona a Equips i permisos): quotes, importació, assignació, data límit, bloqueig, tancament i vist-i-plau.",
             "**Caps de departament/àmbit**: n'hi ha prou amb el nivell **Consulta** del mòdul (el té tot el Claustre). Ser el cap del departament/àmbit (Currículum › Assignacions › Càrrecs) és el que els deixa associar l'alumnat de les seves especialitats al professorat del departament/àmbit: **Desa**, **Tanca** i **Reobre**. No els cal Edició (l'Edició és per als gestors).",
-            "**Professorat** (Claustre, consulta): veu les associacions amb vist-i-plau i rep un correu amb el seu alumnat."
+            "**Professorat** (Claustre, consulta): veu les associacions amb vist-i-plau i rep un correu amb el seu alumnat.",
+            "**Mira-ho com** (PAS 105, només gestors; desplegable de dalt a la dreta): mostra el mòdul exactament com el veu un **cap de departament/àmbit** o un **docent** (les seves pestanyes, el seu alumnat i res més), en **només lectura**. Serveix per comprovar què veuen els caps abans i després d'obrir l'associació. **Torna a la meva vista** hi torna."
           ]
         },
         {
@@ -1001,7 +1002,8 @@
             "Pestanya **Alumnat i assignació** → enganxeu l'enllaç del full de **respostes al formulari** i **Importa**. Columnes: Nom, 1r Cognom, 2n Cognom i «Tria el 1r … 5è àmbit segons les teves preferències». Els noms dels àmbits es tradueixen a especialitats (Psicopedagogia → Orientació, Biologia-Geologia → Biologia, Física-Química → Física i Química, Llatí i Grec → Clàssiques, Socials → Història). Una preferència repetida compta una vegada.",
             "Després, el full de les **notes mitjanes del 1r trimestre**: el nom (en columnes o «Cognoms, Nom») i una columna «Nota mitjana» o «Mitjana».",
             "L'alumnat es reconeix pel nom i els cognoms. En acabar surt qui no s'ha trobat i les preferències que no s'han reconegut. El compte que executa GESTIO ha de poder obrir els fulls.",
-            "**Correccions a mà** (PAS 104): després d'importar, la **nota** de cada alumne/a es pot canviar directament a la taula (amb coma o punt, de 0 a 10; en blanc = sense nota) i les **preferències**, amb el botó ✎ (fins a cinc, sense repetir). La fila surt com a «canvi sense desar» fins que premeu **Desa els canvis (N)**, que desa alhora notes, preferències i especialitats. Abans de tornar a **Assignar automàticament**, deseu els canvis. Si torneu a importar un full, sobreescriu les notes o preferències de l'alumnat que hi surt."
+            "**Correccions a mà** (PAS 104): després d'importar, la **nota** de cada alumne/a es pot canviar directament a la taula (amb coma o punt, de 0 a 10; en blanc = sense nota) i les **preferències**, amb el botó ✎ (fins a cinc, sense repetir). La fila surt com a «canvi sense desar» fins que premeu **Desa els canvis (N)**, que desa alhora notes, preferències i especialitats. Abans de tornar a **Assignar automàticament**, deseu els canvis. Si torneu a importar un full, sobreescriu les notes o preferències de l'alumnat que hi surt.",
+            "**Alumnat de baixa** (PAS 105): l'alumnat del procés surt del mòdul **Batxillerat** (1r BAT, estat diferent de «baixa»). Si un alumne/a es dona de baixa, poseu-li l'estat **baixa** a Batxillerat i premeu **Actualitza** al Treball de recerca: deixa de sortir (quotes, assignació, departaments, consulta i correus). Si només no ha de fer el TR però continua al centre, feu servir **Retira** (Excepcions)."
           ]
         },
         {
@@ -1012,7 +1014,8 @@
             "**Assigna automàticament** recorre l'alumnat per **ordre de nota** (de més alta a més baixa; sense nota, al final) i el posa a la **primera preferència amb places** (una especialitat es pot omplir).",
             "Queda **sense assignar** qui té les preferències plenes o no té preferències: assigneu-lo a mà a la columna **Especialitat** i **Desa els canvis**. **Només sense assignar** filtra la llista.",
             "Les assignacions fetes a mà es mantenen si es torna a assignar automàticament.",
-            "La taula de l'alumnat s'**endreça per qualsevol columna** (Alumne/a, Grup, Nota, Preferències, Especialitat i Com): clic al títol; un segon clic n'inverteix l'ordre (▲/▼). La nota s'endreça primer de més alta a més baixa; els buits (sense nota, sense preferències o sense especialitat) van sempre al final. Per defecte, per grup i nom."
+            "La taula de l'alumnat s'**endreça per qualsevol columna** (Alumne/a, Grup, Nota, Preferències, Especialitat i Com): clic al títol; un segon clic n'inverteix l'ordre (▲/▼). La nota s'endreça primer de més alta a més baixa; els buits (sense nota, sense preferències o sense especialitat) van sempre al final. Per defecte, per grup i nom.",
+            "La pestanya **Alumnat i assignació** té les seccions **plegables** (1 · Dades de l'alumnat, 2 · Assignació, Excepcions i 3 · Associació): un clic al títol la mostra o l'amaga, i a la dreta del títol hi ha un resum. Només hi ha un desplaçament vertical (el de la pàgina). Les seccions que tanqueu es queden tancades mentre treballeu al mòdul."
           ]
         },
         {

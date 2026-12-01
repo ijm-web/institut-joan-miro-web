@@ -789,6 +789,13 @@ self.addEventListener('activate', function (e) {
 - **Proves**: `t104.mjs` (19), `e2e104.mjs` (9) i tests del generador (69).
 - `t95` falla en 2 comprovacions de la cua de correus dels informes setmanals. Ja passava abans del PAS 104: depèn del dia de la setmana en què s'executa.
 
+## PAS 105
+
+- **Treball de recerca · alumnat de baixa**: `alumnesTr_` ja exclou l'alumnat de 1r BAT amb estat «baixa» al mòdul Batxillerat (també el de 2n afegit a mà). La prova t105 ho comprova (desapareix de quotes, assignació, departaments i consulta; si es reactiva, torna). Si algú no surt de la llista, és que a Batxillerat encara no és de baixa.
+- **Alumnat i assignació amb un sol desplaçament vertical**: la taula ja no en té de propi (`.gs-tr__scroll` només horitzontal). Les seccions són `<details data-trsec>` plegables (dades, assignacio, excepcions, associacio), amb un resum al títol; l'estat es recorda a `S.tr.obert` (esdeveniment `toggle` capturat). Per defecte: dades obert fins que s'han importat preferències i notes; excepcions tancat si no n'hi ha.
+- **Vista prèvia «Mira-ho com»** (només gestors): `treball_recerca_dades` amb `com_a` = id del docent torna exactament el que rebria aquell docent (gestor = false, jo = id), amb `obert: false` (només lectura) i `vista: {id, nom, cap}`. Error `tr_vista_invalida` si no és professorat actiu del TR; un no gestor que l'envia rep la seva pròpia vista.
+- Proves: `t105.mjs` (11), `e2e105.mjs` (6); `e2e103` obre la secció Excepcions abans de fer-la servir.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

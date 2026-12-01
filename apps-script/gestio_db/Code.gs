@@ -1,4 +1,4 @@
-// PAS 104 · 01/12/2026 · versió del Code.gs (horaris: caselles no preferents del professorat i regla tova; treball de recerca: nota i preferències editables)
+// PAS 105 · 01/12/2026 · versió del Code.gs (treball de recerca: vista prèvia «Mira-ho com» per als gestors)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -718,7 +718,7 @@ function doPost(e) {
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
       case 'horari_consulta_dades': return json_(horariConsultaDades_(ctx));   // PAS 95
-      case 'treball_recerca_dades': return json_(treballRecercaDades_(ctx));   // PAS 95
+      case 'treball_recerca_dades': return json_(treballRecercaDades_(ctx, req));   // PAS 95; PAS 105: com_a (vista prèvia)
       case 'rebuts': return json_(rebutsGestio_(ctx, req));   // PAS 97
       case 'treball_recerca_accio': return json_(treballRecercaAccio_(ctx, req));
       case 'horari_editor_importa': return json_(horariEditorImporta_(ctx, req));
@@ -1619,10 +1619,19 @@ function importaTr_(ll, tipus, F) {
 }
 const avuiTr_ = () => partsMadrid_().data;
 function depsAmbEsp_() { const o = {}; departaments_().forEach((d) => { d.especialitats.forEach((e) => { o[e] = d; }); }); return o; }
-function treballRecercaDades_(ctx) {
+function treballRecercaDades_(ctx, req) {
   if (!pot_(ctx, 'treball_recerca', 'consulta')) return { ok: false, error: 'sense_permis' };
-  const cfg = ctx.cfg || llegeixConfig_(), E = trEstat_(cfg), gestor = pot_(ctx, 'treball_recerca', 'edicio'), jo = ctx.persona ? String(ctx.persona.id) : '';
+  const cfg = ctx.cfg || llegeixConfig_(), E = trEstat_(cfg);
+  let gestor = pot_(ctx, 'treball_recerca', 'edicio'), jo = ctx.persona ? String(ctx.persona.id) : '';
   const deps = departaments_(), PR = professoratTr_(), tots = alumnesTr_(E), ll = actiusTr_(tots), avui = avuiTr_();
+  // PAS 105 · Vista prèvia (només gestors): les dades tal com les veu un altre docent (p. ex. un cap de departament/àmbit),
+  // sense permís d'edició. No canvia res: és la mateixa resposta que rebria aquella persona, en mode lectura.
+  let vista = null;
+  if (req && req.com_a && gestor) {
+    const id = String(req.com_a), p = [].concat.apply([], Object.keys(PR).map((e) => PR[e])).filter((x) => x.id === id)[0];
+    if (!p) return { ok: false, error: 'tr_vista_invalida' };
+    vista = { id: id, nom: p.nom, cap: deps.filter((d) => d.cap === id).map((d) => d.nom) }; gestor = false; jo = id;
+  }
   const meus = deps.filter((d) => d.cap && d.cap === jo).map((d) => d.id);
   const noms = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { noms[p.id] = p.nom; }));
   const espDep = {}; deps.forEach((d) => d.especialitats.forEach((e) => { espDep[e] = d.id; }));
@@ -1647,7 +1656,7 @@ function treballRecercaDades_(ctx) {
   const depsO = deps.map((d) => ({ id: d.id, nom: d.nom, especialitats: d.especialitats, cap: d.cap, cap_nom: noms[d.cap] || '', estat: estatDep(d.id),
     professorat: gestor || meus.indexOf(d.id) >= 0 ? d.especialitats.reduce((t, e) => t.concat((PR[e] || []).map((p) => ({ id: p.id, nom: p.nom, especialitat: p.especialitat }))), []) : [],
     alumnes: ll.filter((a) => espDep[a.especialitat] === d.id).length, associats: ll.filter((a) => espDep[a.especialitat] === d.id && a.id_professor).length }));
-  return { ok: true, nivell: ctx.nivell('treball_recerca'), obert: obert_(ctx), gestor: gestor, jo: jo, meus: meus, avui: avui,
+  return { ok: true, nivell: vista ? 'consulta' : ctx.nivell('treball_recerca'), obert: vista ? false : obert_(ctx), gestor: gestor, jo: jo, meus: meus, avui: avui, vista: vista,
     estat: { curs: E.curs, quotes_vistiplau: E.quotes_vistiplau, assignacio: E.assignacio, publicada: E.publicada, data_limit: E.data_limit, calcul: E.calcul ? { ratio: E.calcul.ratio, alumnes: E.calcul.alumnes, professorat: E.calcul.professorat } : null, fonts: gestor ? E.fonts : {} },
     total_alumnes: ll.length, extra: ll.filter((a) => a.extra).length, quotes: quotes, alumnes: alumnes, departaments: depsO, especialitats: ESPECIALITATS, exclosos: exclosos, candidats_2bat: candidats };
 }

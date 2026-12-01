@@ -939,7 +939,7 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 .gs-tr__font { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
 .gs-tr__font label { display: flex; flex: 1 1 420px; align-items: center; gap: 8px; font-weight: 600; font-size: .88rem; }
 .gs-tr__font input { flex: 1; min-width: 0; height: 32px; border: 1px solid #D5D9E6; border-radius: 6px; padding: 0 8px; font: inherit; font-weight: 400; }
-.gs-tr__scroll { max-height: 62vh; overflow: auto; border: 1px solid #E1E5EE; border-radius: 8px; }
+.gs-tr__scroll { overflow-x: auto; border: 1px solid #E1E5EE; border-radius: 8px; }   /* PAS 105: sense desplaçament vertical propi (només el del panell) */
 .gs-tr__taula td { vertical-align: middle; }
 .gs-tr__pref { display: inline-block; margin: 1px 2px; padding: 0 6px; border-radius: 6px; background: #F1F2F8; font-size: .74rem; white-space: nowrap; }
 .gs-tr__pref.is-on { background: #E7F5EC; color: #1D5E3A; font-weight: 700; }
@@ -970,3 +970,13 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 /* PAS 104 · Treball de recerca: nota editable */
 .gs-tr__taula input.gs-tr__nota{ width: 4.5em !important; min-width: 0; text-align: right; }
 .gs-tr__nota.is-brut{ border-color: #D48A00; background: #FFF6DD; }
+/* PAS 105 · Treball de recerca: seccions plegables */
+details.gs-tr__sec > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 4px 0; }
+details.gs-tr__sec > summary::-webkit-details-marker { display: none; }
+details.gs-tr__sec > summary::before { content: '▸'; color: var(--color-blue, #1C0CBC); font-size: 1rem; transition: transform .15s; display: inline-block; }
+details.gs-tr__sec[open] > summary::before { transform: rotate(90deg); }
+details.gs-tr__sec > summary .gs-amon__tit { margin: 0; font-size: 1.15rem; }
+details.gs-tr__sec:not([open]) { padding-bottom: 4px; }
+.gs-tr__vistasel { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; margin-right: 8px; }   /* PAS 105 */
+.gs-tr__vistasel select { max-width: 16rem; }
+.gs-tr__vista { margin: 8px 0 0; width: 100%; }
