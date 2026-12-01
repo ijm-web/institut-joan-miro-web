@@ -1,4 +1,4 @@
-// PAS 103 · 30/11/2026 · versió del Code.gs (treball de recerca: excepcions d'alumnat de 2n BAT afegit a mà i de 1r BAT retirat del procés)
+// PAS 104 · 01/12/2026 · versió del Code.gs (horaris: caselles no preferents del professorat i regla tova; treball de recerca: nota i preferències editables)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -46,7 +46,7 @@ const CAP = {
   departaments: ['id_departament', 'nom', 'especialitats', 'cap', 'data', 'desat_per'],
   // PAS 50: planificador d'horaris (posicions = «dia F1» separades per |)
   horaris_sessions: ['id_assignacio', 'distribucio', 'aula', 'conjunt', 'fixes', 'prohibides', 'parts', 'data', 'desat_per'],   // PAS 54: parts = JSON
-  horaris_professorat: ['id_professor', 'fixes', 'prohibides', 'observacions', 'clau_clickedu', 'guardies_o', 'guardies_b', 'guardies_p', 'data', 'desat_per'],   // PAS 55: clau de Clickedu i guàrdies
+  horaris_professorat: ['id_professor', 'fixes', 'prohibides', 'observacions', 'clau_clickedu', 'guardies_o', 'guardies_b', 'guardies_p', 'data', 'desat_per', 'no_preferents'],   // PAS 55: clau de Clickedu i guàrdies; PAS 104: no preferents
   // PAS 56: calendari del curs (una fila per esdeveniment; dates AAAA-MM-DD; nivells separats per |)
   calendari: ['id_event', 'data_inici', 'data_fi', 'hora', 'categoria', 'nivells', 'descripcio', 'data', 'desat_per'],
   equips: ['id_equip', 'nom', 'tipus', 'descripcio', 'actiu', 'grups'],
@@ -1694,13 +1694,20 @@ function treballRecercaAccio_(ctx, req) {
       const ll = alumnesTr_(E), per = {}; actiusTr_(ll).forEach((a) => { per[a.id] = a; });
       const D = depsAmbEsp_(), bloc = (e) => { const d = D[e]; if (!d || !E.publicada) return false; const s = E.deps[d.id] || {}; return s.estat === 'tancat' || s.bloquejat || !!s.vistiplau; };
       const err = [];
+      let malNota = 0;
       (Array.isArray(req.canvis) ? req.canvis : []).forEach((c) => {
         const a = per[String(c.id)], e = String(c.especialitat || ''); if (!a) return;
+        // PAS 104: la nota i les preferències també es poden corregir a mà (després d'importar-les)
+        if (Object.prototype.hasOwnProperty.call(c, 'nota')) { const t = String(c.nota == null ? '' : c.nota).trim().replace(',', '.'), v = Number(t);
+          if (t === '') a.nota = null; else if (isNaN(v) || v < 0 || v > 10) malNota++; else a.nota = Math.round(v * 100) / 100; }
+        if (Array.isArray(c.prefs)) a.prefs = c.prefs.map(String).filter((x, i, l) => ESPECIALITATS.indexOf(x) >= 0 && l.indexOf(x) === i).slice(0, 5);
+        if (!Object.prototype.hasOwnProperty.call(c, 'especialitat')) return;
         if (e && ESPECIALITATS.indexOf(e) < 0) return;
         if (e === a.especialitat) return;
         if (bloc(a.especialitat) || bloc(e)) { err.push(a.alumne); return; }
         a.especialitat = e; a.tipus = e ? 'manual' : ''; a.motiu = e ? '' : 'sense assignar'; a.id_professor = '';
       });
+      if (malNota) return { ok: false, error: 'tr_nota_invalida' };
       if (err.length) return { ok: false, error: 'tr_departament_tancat', errors: err };
       escriuTr_(ll, ctx.email); return desa('manuals');
     }
@@ -4723,7 +4730,8 @@ const TIPUS_AULA = ['ordinaria', 'laboratori', 'informatica', 'idiomes', 'musica
 const REGLES_PER_DEFECTE = { blocs_parallels: [], toves: { max_hores_seguides_materia: 2, repartir_en_dies_diferents: true, minimitzar_forats_docents: true, respectar_desiderata: true,
   pati_lliure: true, max_ocupacio_diaria: 6, max_permanencia_setmanal: 30, mates_pati: false, mates_pati_ultima: false,   // PAS 94
   max_forats_actiu: false, max_forats: 2, max_permanencia_actiu: false, max_permanencia: 25,   // PAS 102: obligatòries opcionals
-  pesos: { forats: 3, seguides: 5, dies: 4, desiderata: 2, aula_alternativa: 2, aula_qualsevol: 4, pati: 3, max_diaria: 3, permanencia: 2 } } };
+  evitar_no_preferents: true,   // PAS 104: caselles no preferents del professorat (regla tova)
+  pesos: { forats: 3, seguides: 5, dies: 4, desiderata: 2, aula_alternativa: 2, aula_qualsevol: 4, pati: 3, max_diaria: 3, permanencia: 2, no_preferent: 3 } } };
 const baseMateria_ = (m) => String(m || '').replace(/^Optativa:\s*/, '').split(' (')[0].trim();
 // PAS 50: aules + conjunts d'aules alternatives ({id: 'C1', nom, aules: [codis]}); l'aula de cada matèria va a Sessions lectives
 function aulesHoraris_(cfg) {
@@ -4891,7 +4899,7 @@ function professoratHorarisH_() {
   const AL = aliesSubstitucio_(), hores = {}; llegeix_(FULL.curg).forEach((r) => { const n = r.professor && AL[r.professor] ? AL[r.professor].nom : r.professor; if (n) hores[n] = (hores[n] || 0) + numCur_(r.hores); });
   return professoratHores_().map((p) => { const d = desat[p.id] || {};
     return { id: p.id, nom: p.nom, especialitat: p.especialitat, jornada: p.jornada, hores_lectives: p.hores_lectives, hores_assignades: Math.round((hores[p.nom] || 0) * 100) / 100,
-      fixes: llistaPos_(d.fixes), prohibides: llistaPos_(d.prohibides), observacions: String(d.observacions || ''),
+      fixes: llistaPos_(d.fixes), prohibides: llistaPos_(d.prohibides), no_preferents: llistaPos_(d.no_preferents), observacions: String(d.observacions || ''),
       clau_clickedu: String(d.clau_clickedu || ''), guardies: { o: Number(d.guardies_o) || 0, b: Number(d.guardies_b) || 0, p: Number(d.guardies_p) || 0 } }; });
 }
 // PAS 55 · Guàrdies: ordinàries (o) a les franges lectives; biblioteca (b) i pati (p) als esbarjos.
@@ -5006,11 +5014,12 @@ function horarisProfessoratDesa_(ctx, req) {
   const err = [], files = [];
   (req.canvis || []).forEach((c) => {
     if (!profs[c.id]) return;
-    const fx = llistaPos_(c.fixes), pr = llistaPos_(c.prohibides);
-    fx.concat(pr).forEach((p) => { if (!pos[p]) err.push(profs[c.id] + ': posició no vàlida «' + p + '».'); });
+    const fx = llistaPos_(c.fixes), pr = llistaPos_(c.prohibides), np = llistaPos_(c.no_preferents);   // PAS 104: no preferents
+    fx.concat(pr, np).forEach((p) => { if (!pos[p]) err.push(profs[c.id] + ': posició no vàlida «' + p + '».'); });
     if (fx.some((p) => pr.indexOf(p) >= 0)) err.push(profs[c.id] + ': una posició no pot ser fixa i prohibida alhora.');
+    if (np.some((p) => fx.indexOf(p) >= 0 || pr.indexOf(p) >= 0)) err.push(profs[c.id] + ': una posició no preferent no pot ser també fixa o prohibida.');
     const g = c.guardies || {}, n = (v) => Math.max(0, Math.min(20, Math.round(Number(v) || 0)));
-    files.push({ id_professor: c.id, fixes: fx.join('|'), prohibides: pr.join('|'), observacions: String(c.observacions || '').slice(0, 500),
+    files.push({ id_professor: c.id, fixes: fx.join('|'), prohibides: pr.join('|'), no_preferents: np.join('|'), observacions: String(c.observacions || '').slice(0, 500),
       clau_clickedu: String(c.clau_clickedu || '').trim().slice(0, 20), guardies_o: n(g.o), guardies_b: n(g.b), guardies_p: n(g.p) });
   });
   // Claus de Clickedu úniques (amb les ja desades)
@@ -5072,8 +5081,9 @@ function horarisReglesDesa_(ctx, req) {
   const toves = { max_hores_seguides_materia: n(t.max_hores_seguides_materia, 1, 6, 2), repartir_en_dies_diferents: !!t.repartir_en_dies_diferents, minimitzar_forats_docents: !!t.minimitzar_forats_docents,
     respectar_desiderata: !!t.respectar_desiderata, pati_lliure: !!t.pati_lliure, max_ocupacio_diaria: n(t.max_ocupacio_diaria, 0, 12, 6), max_permanencia_setmanal: n(t.max_permanencia_setmanal, 0, 50, 30),
     mates_pati: !!t.mates_pati, mates_pati_ultima: !!t.mates_pati && !!t.mates_pati_ultima,   // PAS 94
-    max_forats_actiu: !!t.max_forats_actiu, max_forats: n(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n(t.max_permanencia, 21, 27, 25), pesos: {} };   // PAS 102
-  ['forats', 'seguides', 'dies', 'desiderata', 'aula_alternativa', 'aula_qualsevol', 'pati', 'max_diaria', 'permanencia'].forEach((k) => { toves.pesos[k] = n((t.pesos || {})[k], 1, 5, REGLES_PER_DEFECTE.toves.pesos[k]); });
+    max_forats_actiu: !!t.max_forats_actiu, max_forats: n(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n(t.max_permanencia, 21, 27, 25),   // PAS 102
+    evitar_no_preferents: t.evitar_no_preferents === undefined ? true : !!t.evitar_no_preferents, pesos: {} };   // PAS 104
+  ['forats', 'seguides', 'dies', 'desiderata', 'aula_alternativa', 'aula_qualsevol', 'pati', 'max_diaria', 'permanencia', 'no_preferent'].forEach((k) => { toves.pesos[k] = n((t.pesos || {})[k], 1, 5, REGLES_PER_DEFECTE.toves.pesos[k]); });
   if (err.length) return { ok: false, error: 'regles_invalides', errors: err };
   const net = { blocs_parallels: blocs, toves: toves };
   posaConfig_('horaris_regles', JSON.stringify(net));
@@ -5112,7 +5122,7 @@ function dadesHoraris_() {
   const rp = {}; professoratHorarisH_().forEach((p) => { rp[p.id] = p; });
   const rgDe = {}; actiusPlanificacio_().forEach((p) => { rgDe[p.id_professor] = p; });
   const docents = professoratHores_().map((p) => ({ id: p.id, nom: p.nom, especialitat: p.especialitat, jornada: p.jornada, lectives_alumnat: p.hores_lectives === '' ? null : p.hores_lectives, total_lectives: p.total_lectives === '' ? null : p.total_lectives,
-    fixes: (rp[p.id] || {}).fixes || [], prohibides: (rp[p.id] || {}).prohibides || [],
+    fixes: (rp[p.id] || {}).fixes || [], prohibides: (rp[p.id] || {}).prohibides || [], no_preferents: (rp[p.id] || {}).no_preferents || [],   // PAS 104
     clau_clickedu: (rp[p.id] || {}).clau_clickedu || '', guardies: (rp[p.id] || {}).guardies || { o: 0, b: 0, p: 0 },
     // PAS 64: hores que el motor col·loca sense alumnat (reduccions lectives) i les reduccions de guàrdia
     reduccions_lectives: Math.max(0, Math.round(((Number(p.total_lectives) || 0) - (Number(p.hores_lectives) || 0)) * 100) / 100),
@@ -5194,7 +5204,9 @@ function reglesMotor_(cfg) {
     // PAS 69
     ['pati', 'Qui fa guàrdia de pati o de biblioteca, sense cap ocupació just abans ni just després de l\'esbarjo.', 'per cada hora ocupada al costat d\'una guàrdia d\'esbarjo', T.pati_lliure],
     ['max_diaria', 'Màxim de ' + T.max_ocupacio_diaria + ' h d\'ocupació al dia per docent.', 'per cada hora de més, per docent i dia', T.max_ocupacio_diaria > 0, T.max_ocupacio_diaria],
-    ['permanencia', 'Màxim de ' + T.max_permanencia_setmanal + ' h de permanència a la setmana per docent (ocupació + forats).', 'per cada hora de més, per docent', T.max_permanencia_setmanal > 0, T.max_permanencia_setmanal]
+    ['permanencia', 'Màxim de ' + T.max_permanencia_setmanal + ' h de permanència a la setmana per docent (ocupació + forats).', 'per cada hora de més, per docent', T.max_permanencia_setmanal > 0, T.max_permanencia_setmanal],
+    // PAS 104
+    ['no_preferent', 'Evitar les caselles no preferents del professorat (Professorat › Graella): es poden fer servir, amb penalització.', 'per cada hora ocupada en una casella no preferent d\'un docent', T.evitar_no_preferents !== false]
   ].map((r) => ({ id: r[0], text: r[1], unitat: r[2], activa: !!r[3], pes: P[r[0]] || 0, valor: r[4] === undefined ? '' : r[4] }));
   return { obligatories: obl, toves: tv, penalitzacio: 'Σ pes × unitats de totes les regles toves actives; el motor busca l\'horari amb la penalització més baixa.' };
 }
@@ -5449,9 +5461,9 @@ function heretaSubstitucions_(email) {
   const hp = SpreadsheetApp.getActive().getSheetByName(FULL.hprof);
   if (hp && hp.getLastRow() > 1) {
     const desat = {}; llegeix_(FULL.hprof).forEach((r) => { desat[r.id_professor] = r; });
-    const buit = (r) => !r || !(['guardies_o', 'guardies_b', 'guardies_p', 'fixes', 'prohibides'].some((k) => String(r[k] || '').trim() && String(r[k]) !== '0'));
+    const buit = (r) => !r || !(['guardies_o', 'guardies_b', 'guardies_p', 'fixes', 'prohibides', 'no_preferents'].some((k) => String(r[k] || '').trim() && String(r[k]) !== '0'));
     const files = parells.filter((x) => buit(desat[x.substitut.id_professor]) && !buit(desat[x.substituit.id_professor])).map((x) => { const d = desat[x.substituit.id_professor], a = desat[x.substitut.id_professor] || {};
-      return { id_professor: x.substitut.id_professor, fixes: d.fixes || '', prohibides: d.prohibides || '', observacions: a.observacions || ('Substitueix ' + nomCognoms_(x.substituit)), clau_clickedu: a.clau_clickedu || '',
+      return { id_professor: x.substitut.id_professor, fixes: d.fixes || '', prohibides: d.prohibides || '', no_preferents: d.no_preferents || '', observacions: a.observacions || ('Substitueix ' + nomCognoms_(x.substituit)), clau_clickedu: a.clau_clickedu || '',
         guardies_o: d.guardies_o || 0, guardies_b: d.guardies_b || 0, guardies_p: d.guardies_p || 0 }; });
     if (files.length) { desaFilesHoraris_(FULL.hprof, 'id_professor', files, email || 'substitucio'); n += files.length; }
   }
@@ -6348,7 +6360,7 @@ function ocupacioDesa_(ctx, req) {
       });
       if (guard.some((k) => Object.prototype.hasOwnProperty.call(v, k))) {
         const d = desatH[c.id] || {}, g = {}; guard.forEach((k) => { g[k] = Object.prototype.hasOwnProperty.call(v, k) ? Math.round(Number(net(v[k])) || 0) : Number(d[k]) || 0; });
-        if (guard.some((k) => g[k] !== (Number(d[k]) || 0))) { filesG.push(Object.assign({ id_professor: c.id, fixes: d.fixes || '', prohibides: d.prohibides || '', observacions: d.observacions || '', clau_clickedu: d.clau_clickedu || '' }, g)); dif.push({ camp: 'guàrdies', ara: JSON.stringify(g) }); }
+        if (guard.some((k) => g[k] !== (Number(d[k]) || 0))) { filesG.push(Object.assign({ id_professor: c.id, fixes: d.fixes || '', prohibides: d.prohibides || '', no_preferents: d.no_preferents || '', observacions: d.observacions || '', clau_clickedu: d.clau_clickedu || '' }, g)); dif.push({ camp: 'guàrdies', ara: JSON.stringify(g) }); }
       }
       if (dif.length) { n++; historial_(ctx.email, 'ocupacio', M.full, String(c.id), JSON.stringify(dif)); }
     });
@@ -6431,7 +6443,7 @@ function horariConsultaDades_(ctx) {
   // PAS 96: cada docent només veu el seu horari. Les reduccions (lectives i de guàrdia) només surten a l'horari de cada
   // docent: les dels altres no s'envien. Les classes, guàrdies i reunions sí (graelles de grups, espais, guàrdies i reunions).
   r.sessions = r.sessions.filter((x) => !/^reduccio/.test(String(x.tipus)) || x.docents.indexOf(r.jo) >= 0);
-  r.docents = r.docents.map((d) => ({ id: d.id, nom: d.nom, curt: d.curt, prohibides: [], fixes: [], jornada: d.id === r.jo ? d.jornada : '' }));
+  r.docents = r.docents.map((d) => ({ id: d.id, nom: d.nom, curt: d.curt, prohibides: [], fixes: [], no_preferents: [], jornada: d.id === r.jo ? d.jornada : '' }));
   if (r.meta) { delete r.meta.resultat; delete r.meta.posicions; }
   return r;
 }
@@ -6444,10 +6456,10 @@ function horariEditorDades_(ctx, consulta) {
     aules_alternatives: String(r.aules_alternatives || '').split(' | ').filter(Boolean), recursos: String(r.recursos || '').split(' | ').filter(Boolean) })) : [];
   // Noms del professorat: els d'ara (GESTIO) i, si algú ja no hi és, els del fitxer importat
   // PAS 69: també el nom curt (nom + 1r cognom) i les franges prohibides de cada docent (del fitxer del motor)
-  const noms = {}, curt = {}, proh = {}, fixes = {}; ((meta && meta.docents) || []).forEach((d) => { noms[d.id] = d.nom; proh[d.id] = d.prohibides || []; fixes[d.id] = d.fixes || []; });
+  const noms = {}, curt = {}, proh = {}, fixes = {}, nopref = {}; ((meta && meta.docents) || []).forEach((d) => { noms[d.id] = d.nom; proh[d.id] = d.prohibides || []; fixes[d.id] = d.fixes || []; nopref[d.id] = d.no_preferents || []; });
   const jorn = {}; professoratHores_().forEach((p) => { noms[p.id] = p.nom; curt[p.id] = p.curt; jorn[p.id] = p.jornada || ''; });   // PAS 96: una sola lectura (abans, una per docent → 504)
   return { ok: true, esquema: ESQUEMA, nivell: ctx.nivell('horaris_editor'), obert: obert_(ctx), meta: meta ? Object.assign({}, meta, { docents: undefined }) : null,
-    sessions: sessions, docents: Object.keys(noms).map((id) => ({ id: id, nom: noms[id], curt: curt[id] || '', prohibides: proh[id] || [], fixes: fixes[id] || [], jornada: jorn[id] || '' })).sort((a, b) => normNom_(a.nom).localeCompare(normNom_(b.nom), 'ca')),
+    sessions: sessions, docents: Object.keys(noms).map((id) => ({ id: id, nom: noms[id], curt: curt[id] || '', prohibides: proh[id] || [], fixes: fixes[id] || [], no_preferents: nopref[id] || [], jornada: jorn[id] || '' })).sort((a, b) => normNom_(a.nom).localeCompare(normNom_(b.nom), 'ca')),
     grups_classe: meta && meta.grups_classe ? meta.grups_classe : grupsNivell_(ctx.cfg), marc_horari: meta && meta.marc_horari ? meta.marc_horari : marcHorari_(ctx.cfg) };
 }
 // PAS 94 · Declaració horària: dades de cada docent (només l'administració de l'editor d'horaris: hi ha el NIF) i del centre
@@ -6534,7 +6546,7 @@ function horariEditorImporta_(ctx, req) {
         // PAS 68: on es concentra la penalització
         detall: ((d) => ({ per_regla: d.per_regla || {}, principals: (d.principals || []).slice(0, 15).map((p) => ({ regla: net(p.regla, 20), qui: net(p.qui, 120), punts: Number(p.punts) || 0 })) }))(r.penalitzacio_detall || {}) }))(h.resultat || {}), importat: ara_(), importat_per: ctx.email,
       sessions: files.length, marc_horari: { dies: dies, franges: (M.franges || []).map((f) => ({ id: String(f.id), inici: net(f.inici, 5), fi: net(f.fi, 5), esbarjo: !!f.esbarjo })) },
-      grups_classe: h.grups_classe || null, docents: (h.docents || []).map((d) => ({ id: net(d.id, 20), nom: net(d.nom, 120), prohibides: (d.prohibides || []).slice(0, 60).map((x) => net(x, 30)), fixes: (d.fixes || []).slice(0, 60).map((x) => net(x, 30)) })),
+      grups_classe: h.grups_classe || null, docents: (h.docents || []).map((d) => ({ id: net(d.id, 20), nom: net(d.nom, 120), prohibides: (d.prohibides || []).slice(0, 60).map((x) => net(x, 30)), fixes: (d.fixes || []).slice(0, 60).map((x) => net(x, 30)), no_preferents: (d.no_preferents || []).slice(0, 60).map((x) => net(x, 30)) })),   // PAS 104
       // PAS 75: posicions fixes/prohibides de cada unitat del motor i si les sessions van en dies diferents (l'assistent de
       // l'editor no proposa cap moviment que incompleixi una regla obligatòria): [unitat, fixes, prohibides, dies diferents]
       posicions: (h.posicions || []).slice(0, 600).map((x) => [net(x.unitat, 80), (x.fixes || []).slice(0, 30).map((y) => net(y, 20)), (x.prohibides || []).slice(0, 30).map((y) => net(y, 20)), x.dies_diferents === false ? 0 : 1]),

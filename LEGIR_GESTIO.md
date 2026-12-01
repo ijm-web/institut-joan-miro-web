@@ -766,6 +766,28 @@ self.addEventListener('activate', function (e) {
   - UI: quadre «Excepcions» a Alumnat i assignació, l'etiqueta «2n BAT» i els botons «Retira» / «Treu» / «Reincorpora».
 - Proves: `t103.mjs` (27), `e2e103.mjs` (TR i reunions) i `e2e103d.mjs` (declaració).
 
+## PAS 104
+
+- **Treball de recerca: la nota i les preferències es poden editar a mà després d'importar-les** (pestanya Alumnat i assignació).
+  - La nota es canvia en un camp a la taula (`data-trn`, sense tornar a pintar). Les preferències es canvien amb el botó ✎, que obre un modal amb cinc desplegables (`data-trpi`).
+  - Els canvis queden pendents a `S.tr.n` i `S.tr.p`, al costat dels de `S.tr.a`. **Desa els canvis (N)** els envia tots junts a `assigna_desa`, amb aquests camps opcionals per a cada alumne: `nota` (0–10, admet coma; en blanc vol dir sense nota), `prefs` (especialitats vàlides, sense repetir, com a màxim 5) i `especialitat`.
+  - Si una nota no és vàlida, l'error és `tr_nota_invalida`.
+  - No es pot assignar automàticament mentre hi hagi canvis sense desar.
+- **Treball de recerca: guia per als caps de departament/seminari**. És un Claude Doc nou, exportat a docx a `docs/`.
+- **Horaris: caselles no preferents del professorat**.
+  - A Professorat › Graella, el cicle de cada casella passa a ser lliure → fixa → prohibida → **no preferent** → lliure (`editaGraella(…, ambNP)`). Només ho té la graella del docent.
+  - Les caselles no preferents es desen a la columna nova `horaris_professorat.no_preferents`. Una casella no pot ser no preferent i alhora fixa o prohibida.
+  - Les desades des d'Ocupació (guàrdies) i les substitucions les conserven.
+  - S'exporten a `docents[].no_preferents`.
+  - Hi ha una regla tova nova, `no_preferent`: toves `evitar_no_preferents` (activa per defecte) i pes `no_preferent` (per defecte 3).
+  - Editor: les caselles no preferents del docent surten ratllades (`.gs-he__np`). Moure-hi una sessió dona un avís.
+- **Generador d'horaris** (`generador-horaris-pas104.patch`):
+  - `Docent.no_preferents`;
+  - al motor, penalització pes × ocupació a cada casella no preferent (`detall` «no_preferent»), i les caselles no preferents s'afegeixen a `docents[]` del resultat;
+  - el validador mostra una línia d'info i avisos (posició no vàlida, casella també fixa o prohibida, ocupació més gran que les franges preferents).
+- **Proves**: `t104.mjs` (19), `e2e104.mjs` (9) i tests del generador (69).
+- `t95` falla en 2 comprovacions de la cua de correus dels informes setmanals. Ja passava abans del PAS 104: depèn del dia de la setmana en què s'executa.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

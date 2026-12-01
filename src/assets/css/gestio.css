@@ -457,6 +457,7 @@
 .gs-hor__prof input[type="text"]{ width:220px; padding:4px 6px; border:1px solid #D5D9E6; border-radius:6px; font:inherit; }
 .gs-hor__gbtn{ white-space:nowrap; }
 .gs-hor__grid--edit td{ height:38px; text-align:center; font-size:16px; vertical-align:middle; }
+.gs-gr--nopref{ background: repeating-linear-gradient(45deg, #FFF6DD, #FFF6DD 4px, #FFE9AE 4px, #FFE9AE 8px) !important; border-color:#D48A00 !important; color:#8A5A00; }   /* PAS 104 */
 .gs-gr--lliure{ background:#fff; } .gs-gr--fixa{ background:#E3F3EA !important; border-color:#0F9D58 !important; } .gs-gr--prohibida{ background:#FDE8E8 !important; border-color:#C62828 !important; }
 .gs-gr--ll{ display:inline-block; padding:1px 8px; border:1px solid #E1E5EE; border-radius:6px; }
 
@@ -964,3 +965,8 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 .gs-tr__extra{ display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: #FFF0C2; color: #7A5300; font-size: 11px; font-weight: 600; }
 .gs-tr__excepcions{ margin-top: 12px; padding: 8px 12px; border: 1px dashed var(--color-border, #E1E5EE); border-radius: 8px; }
 .gs-tr__excepcions h4{ margin: 0 0 4px; font-size: .95rem; }
+/* PAS 104 · Editor: casella no preferent del docent */
+.gs-he__taula td.gs-he__np{ background: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(212,138,0,.12) 5px, rgba(212,138,0,.12) 10px); }
+/* PAS 104 · Treball de recerca: nota editable */
+.gs-tr__taula input.gs-tr__nota{ width: 4.5em !important; min-width: 0; text-align: right; }
+.gs-tr__nota.is-brut{ border-color: #D48A00; background: #FFF6DD; }

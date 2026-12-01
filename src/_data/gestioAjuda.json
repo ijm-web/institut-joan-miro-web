@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "30 de novembre de 2026",
+  "versio": "1 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -996,11 +996,12 @@
         {
           "id": "tr-importa",
           "titol": "2 · Preferències i notes",
-          "claus": "importa formulari preferències notes mitjana trimestre full de càlcul",
+          "claus": "importa formulari preferències notes mitjana trimestre full de càlcul editar corregir nota preferències a mà desa",
           "text": [
             "Pestanya **Alumnat i assignació** → enganxeu l'enllaç del full de **respostes al formulari** i **Importa**. Columnes: Nom, 1r Cognom, 2n Cognom i «Tria el 1r … 5è àmbit segons les teves preferències». Els noms dels àmbits es tradueixen a especialitats (Psicopedagogia → Orientació, Biologia-Geologia → Biologia, Física-Química → Física i Química, Llatí i Grec → Clàssiques, Socials → Història). Una preferència repetida compta una vegada.",
             "Després, el full de les **notes mitjanes del 1r trimestre**: el nom (en columnes o «Cognoms, Nom») i una columna «Nota mitjana» o «Mitjana».",
-            "L'alumnat es reconeix pel nom i els cognoms. En acabar surt qui no s'ha trobat i les preferències que no s'han reconegut. El compte que executa GESTIO ha de poder obrir els fulls."
+            "L'alumnat es reconeix pel nom i els cognoms. En acabar surt qui no s'ha trobat i les preferències que no s'han reconegut. El compte que executa GESTIO ha de poder obrir els fulls.",
+            "**Correccions a mà** (PAS 104): després d'importar, la **nota** de cada alumne/a es pot canviar directament a la taula (amb coma o punt, de 0 a 10; en blanc = sense nota) i les **preferències**, amb el botó ✎ (fins a cinc, sense repetir). La fila surt com a «canvi sense desar» fins que premeu **Desa els canvis (N)**, que desa alhora notes, preferències i especialitats. Abans de tornar a **Assignar automàticament**, deseu els canvis. Si torneu a importar un full, sobreescriu les notes o preferències de l'alumnat que hi surt."
           ]
         },
         {
@@ -1396,11 +1397,12 @@
         {
           "id": "hor-professorat",
           "titol": "Professorat",
-          "claus": "professorat docents graella fixa prohibida disponibilitat franges observacions",
+          "claus": "professorat docents graella fixa prohibida disponibilitat franges observacions no preferent no preferents casella penalització",
           "text": [
             "Una fila per docent amb hores assignades (Currículum › Assignacions). El filtre de dalt tria l'especialitat.",
-            "**Franges disponibles**: franges lectives de la setmana menys les prohibides. ⚠ si són menys que les hores assignades.",
-            "**Graella**: com a les sessions, cada clic canvia la casella: lliure → 📌 fixa (ha de fer classe aquella hora) → ⛔ prohibida (no pot fer classe; p. ex. jornada parcial o una reunió fixa).",
+            "**Franges disponibles**: franges lectives de la setmana menys les prohibides (les no preferents compten com a disponibles). ⚠ si són menys que les hores assignades.",
+            "**Graella**: cada clic canvia la casella: lliure → 📌 **fixa** (ha de fer classe aquella hora) → ⛔ **prohibida** (no pot fer classe; p. ex. jornada parcial o una reunió fixa) → ◌ **no preferent** (PAS 104: millor que no hi tingui res, però si cal, el motor la pot fer servir) → lliure.",
+            "**Caselles no preferents** (ratllades en taronja): el motor les evita amb la regla tova **Evitar les caselles no preferents** (Regles; pes per defecte 3): cada hora ocupada (classe, reducció, reunió o guàrdia) en una casella no preferent suma pes × 1 a la penalització. No poden ser alhora fixes ni prohibides. El validador avisa si un docent té més hores d'ocupació que franges preferents (haurà de fer servir caselles no preferents). Només les té la graella del docent (la de les sessions continua amb lliure, fixa i prohibida).",
             "**Observacions**: notes per a qui fa l'horari. La desiderata (mòdul Desiderata) es continua respectant com a regla tova.",
             "**Clau Clickedu**: la clau de cada docent a Clickedu (cal per importar l'horari). El botó **Claus de Clickedu (CSV)** llegeix la llista del professorat de Peñalara i relaciona cada docent pel nom; opcionalment, també posa les guàrdies («Guardias» → ordinàries, «Guardias en recreos» → pati). Res no es desa fins que premeu **Desa**.",
             "A la graella de cada docent, el nom d'un dia o d'una franja canvia tota la columna o la fila."
@@ -1431,7 +1433,7 @@
         {
           "id": "hor-regles",
           "titol": "Regles",
-          "claus": "regles pesos forats hores seguides aula alternativa penalització obligatòries catàleg penalització obligatòries toves pati biblioteca ocupació diària permanència setmanal en dies diferents distribució obligatòria desiderata matemàtiques pati 13:45 meitat hores per sota optatives màxim forats obligatòria permanència 21 27 infactible",
+          "claus": "regles pesos forats hores seguides aula alternativa penalització obligatòries catàleg penalització obligatòries toves pati biblioteca ocupació diària permanència setmanal en dies diferents distribució obligatòria desiderata matemàtiques pati 13:45 meitat hores per sota optatives màxim forats obligatòria permanència 21 27 infactible no preferent no preferents",
           "text": [
             "**Regles del motor**: preferències amb un **pes** de 1 (poc important) a 5 (molt important): evitar forats al professorat, guàrdia de pati o biblioteca sense ocupació al costat, màxim d'hores d'ocupació diària, màxim de permanència setmanal i les penalitzacions d'aula: **usar una aula alternativa** (per defecte 2) i **usar qualsevol aula** (per defecte 4).",
             "Les regles obligatòries sempre es compleixen: un docent, un grup, un subgrup o una aula no poden ser a dos llocs alhora; posicions fixes i prohibides; les sessions d'un bloc simultani a la mateixa hora amb docents i aules diferents; els blocs amb la mateixa etiqueta «mateix dia», el mateix dia.",
@@ -1446,7 +1448,8 @@
             "La subcasella **Cap a les 13:45** (només amb la regla activa) fa que cap d'aquestes hores per sota del pati vagi a la franja de les 13:45 (la darrera del matí). Desa i torna a exportar per al motor: la regla surt a la llista d'obligatòries.",
             "**Màxim de forats** (casella sota la taula, PAS 102): si està activa, és **obligatòria**: cap docent pot tenir més forats a la setmana que el valor triat (**0 a 5**, per defecte 2). Forat = franja lectiva lliure entre dues ocupacions del mateix dia (classe, reducció, reunió o guàrdia).",
             "**Màxim de permanència setmanal** (casella sota la taula, PAS 102): si està activa, és **obligatòria**: cap docent pot tenir més hores de permanència a la setmana que el valor triat (**21 a 27**, per defecte 25). Permanència de cada dia = de la primera a la darrera franja lectiva ocupada (amb els forats), més les guàrdies de pati i de biblioteca. És diferent de la preferència amb pes «Màxim d'hores de permanència setmanal» de la taula: aquella el motor intenta complir-la; aquesta, la compleix sempre.",
-            "Si un valor és massa estricte, el motor pot no trobar cap horari (surt «infactible»): apugeu el màxim o desactiveu la casella. El validador avisa (✗) si algun docent ja té més ocupació que el màxim de permanència. Els camps de valor només s'activen amb la casella marcada i es limiten al rang (p. ex. 8 forats → 5)."
+            "Si un valor és massa estricte, el motor pot no trobar cap horari (surt «infactible»): apugeu el màxim o desactiveu la casella. El validador avisa (✗) si algun docent ja té més ocupació que el màxim de permanència. Els camps de valor només s'activen amb la casella marcada i es limiten al rang (p. ex. 8 forats → 5).",
+            "**Evitar les caselles no preferents del professorat** (PAS 104, a la taula, amb pes; activa per defecte): penalitza cada hora ocupada en una casella marcada com a **no preferent** a Professorat › Graella. Amb pes alt (5) el motor les evita gairebé sempre; amb pes baix (1) les fa servir si així millora altres regles. Desactivada, les caselles no preferents són com les lliures."
           ]
         },
         {
@@ -1618,7 +1621,8 @@
             "L'assistent busca solucions amb moviments **derivats de qualsevol grup-classe o docent** (no només del grup de la primera sessió): primer prova les posicions que obliguen a moure menys sessions i descarta les impossibles.",
             "Si un moviment deixa un docent de **mitja jornada** sense el dilluns ni el divendres lliure, l'assistent ho avisa.",
             "Els **canvis d'aula** també són moviments de les solucions: si la sessió moguda no troba cap aula lliure, l'assistent proposa canviar l'aula de la sessió que l'ocupa (compten dins del màxim de moviments).",
-            "**Assistent**: fins a **10 moviments**; cada moviment diu també el **professorat** que es mou. Les solucions **no incompleixen cap regla obligatòria** del motor: distribució (sessions en dies diferents), «mateix dia», «en dies diferents», matèries trossejades, posicions fixes i prohibides (de la sessió i del docent), mitja jornada, aules i **guàrdies** (cap franja es queda amb menys guàrdies de les que tenia; si cal, s'intercanvien guàrdies del mateix tipus). Perquè ho pugui comprovar tot, cal importar un horari calculat amb la versió actual del generador."
+            "**Assistent**: fins a **10 moviments**; cada moviment diu també el **professorat** que es mou. Les solucions **no incompleixen cap regla obligatòria** del motor: distribució (sessions en dies diferents), «mateix dia», «en dies diferents», matèries trossejades, posicions fixes i prohibides (de la sessió i del docent), mitja jornada, aules i **guàrdies** (cap franja es queda amb menys guàrdies de les que tenia; si cal, s'intercanvien guàrdies del mateix tipus). Perquè ho pugui comprovar tot, cal importar un horari calculat amb la versió actual del generador.",
+            "**Caselles no preferents** (PAS 104): a la graella d'un docent, les seves caselles no preferents surten ratllades en taronja. Si moveu una sessió a una casella no preferent d'algun dels seus docents, l'editor ho avisa (és un avís: es pot fer igualment) i l'assistent prefereix les solucions sense avisos."
           ]
         },
         {
