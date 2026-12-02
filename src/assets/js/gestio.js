@@ -45,7 +45,8 @@
     tr_estat_invalid: 'Aquesta acció no es pot fer en l’estat actual del departament/àmbit.',
     tr_professor_invalid: 'Hi ha un docent que no és del departament/àmbit.',
     tr_nota_invalida: 'Hi ha una nota que no és vàlida: ha de ser un nombre de 0 a 10 (o en blanc).',   // PAS 104
-    com_a_nomes_lectura: 'Esteu veient GESTIO amb el rol d’un altre docent: és només lectura i no es pot desar res. Torneu al vostre perfil per fer canvis.',   // PAS 106
+    com_a_cal_confirmar: 'Per desar en nom d’un altre docent cal confirmar-ho a l’avís.',   // PAS 107
+    com_a_cancel: 'No s’ha desat: heu cancel·lat el desament en nom d’un altre docent.',
     com_a_sense_permis: 'Només els administradors poden entrar com a un altre docent.',
     com_a_invalid: 'Aquest docent ja no és al professorat actiu (o no té correu).',
     tr_alumne_invalid: 'Aquest alumne/a no es pot afegir, treure ni retirar (comproveu el curs i que no hi sigui ja).',   // PAS 103
@@ -251,7 +252,15 @@
   // que qui crida és administrador i només deixa fer lectures
   var comA = (function () { try { var x = JSON.parse(sessionStorage.getItem('gsComA') || 'null'); return x && x.id ? x : null; } catch (e) { return null; } })();
   function posaComA(x) { comA = x; try { if (x) sessionStorage.setItem('gsComA', JSON.stringify(x)); else sessionStorage.removeItem('gsComA'); } catch (e) { /* sense emmagatzematge */ } }
+  // PAS 107: amb «Entra com a», abans de cada escriptura surt l'avís «Esteu desant en nom de…» (el servidor també ho exigeix)
+  var LECTURA_COM_A = /^(inici|dades|versio|departaments|historial_fila|amonestacio_form|horaris_exporta|matricula_formulari|com_a_llista)$|_dades$|_informe$|_analisi$|_cerca$|_llista$|_historial$/;
+  function avisComA() {
+    return pregunta('Desar en nom d’un altre docent', '<p class="gs-coma__avis">⚠ Esteu fent servir GESTIO com a <b>' + esc(comA.nom) + '</b>. Aquest canvi es desarà <b>en nom seu</b>, amb els seus permisos.</p><p>A l’historial quedarà marcat amb el vostre correu i el seu («… (com a …)»).</p>',
+      [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Desa en nom seu', valor: 1, tipus: 'danger' }]);
+  }
   function api(accio, cos, progres) {
+    if (comA && !LECTURA_COM_A.test(accio) && !(cos && cos.com_a_confirmat))
+      return avisComA().then(function (v) { return v === 1 ? api(accio, Object.assign({}, cos || {}, { com_a_confirmat: true }), progres) : { ok: false, error: 'com_a_cancel' }; });
     var crida = fetch(API + 'api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', cache: 'no-store',
       body: JSON.stringify(Object.assign({ accio: accio }, cos || {}, comA && accio !== 'com_a_llista' ? { com_a: comA.id } : {})) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'error_servidor', detall: 'HTTP ' + r.status + (r.status === 502 || r.status === 504 ? ': la resposta ha tardat massa' : '') }; }).then(function (d) { d.status = r.status; if (r.status === 401) avisSessio(); marcaFrescor(accio, d); return d; }); })
@@ -330,9 +339,9 @@
     if (comA && !d.com_a) posaComA(null);
     $('gsComA').hidden = !(d.pot_entrar_com_a && !d.com_a); $('gsComATorna').hidden = !d.com_a;
     $('gsComABanner').hidden = !d.com_a; document.body.classList.toggle('gs-coma', !!d.com_a);
-    if (d.com_a) { $('gsUsuari').textContent = 'Com a ' + d.com_a.nom + ' · només lectura';
+    if (d.com_a) { $('gsUsuari').textContent = 'Com a ' + d.com_a.nom;
       $('gsComABanner').innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> ' +
-        'Esteu veient GESTIO amb el rol de <b>' + esc(d.com_a.nom) + '</b> (' + esc(d.email) + '): els mòduls, els permisos i les dades que veu aquest docent. <b>Només lectura</b>: no es pot desar res. <button type="button" class="gs-enllac" id="gsComABannerTorna">Torna al meu perfil</button>'; }
+        'Esteu fent servir GESTIO amb el rol de <b>' + esc(d.com_a.nom) + '</b> (' + esc(d.email) + '): els seus mòduls, permisos i dades. <b>Cada vegada que deseu</b>, us demanarà confirmació i quedarà marcat a l’historial. <button type="button" class="gs-enllac" id="gsComABannerTorna">Torna al meu perfil</button>'; }
     pintaPortada(); encamina();
   }
   // PAS 106: canviar de rol recarrega GESTIO de nou (memòria del navegador neta, a la portada)
@@ -346,7 +355,7 @@
       if (!r.ok) return toast(text(r.error), true);
       var ll = r.docents, opc = function (q) { q = normNomFitxer(q || ''); return ll.filter(function (x) { return !q || normNomFitxer(x.nom + ' ' + x.especialitat).indexOf(q) >= 0; })
         .map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.nom) + (x.especialitat ? ' · ' + esc(x.especialitat) : '') + (x.prova ? ' (prova)' : '') + '</option>'; }).join(''); };
-      pregunta('Entra com a', '<p class="gs-ajuda">Veureu GESTIO exactament com el veu el docent triat (els seus mòduls, permisos i dades), en <b>només lectura</b>: no es pot desar, enviar ni crear res en nom seu. A dalt hi haurà el botó <b>Torna al meu perfil</b>.</p>' +
+      pregunta('Entra com a', '<p class="gs-ajuda">Fareu servir GESTIO exactament com el docent triat: els seus mòduls, <b>tots els seus permisos</b> i les seves dades. Cada vegada que deseu, sortirà un avís i quedarà marcat a l’historial que ho heu fet vosaltres en nom seu. A dalt hi haurà el botó <b>Torna al meu perfil</b>.</p>' +
         '<p><input type="search" id="gsComACerca" class="gs-coma__cerca" placeholder="Cerca per nom o especialitat…" autocomplete="off"></p><select id="gsComASel" class="gs-coma__llista" size="12">' + opc('') + '</select>',
         [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Entra', valor: 1, abans: function () { if (!$('gsComASel').value) { toast('Trieu un docent.', true); return false; } } }], false).then(function (v) {
           if (v !== 1) return; var id = $('gsComASel').value, x = ll.filter(function (y) { return y.id === id; })[0]; if (x) canviaRol({ id: x.id, nom: x.nom });

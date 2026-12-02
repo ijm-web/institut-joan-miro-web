@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "1 de desembre de 2026",
+  "versio": "2 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -33,12 +33,13 @@
       {
         "id": "com-a",
         "titol": "Entra com a (només administradors)",
-        "claus": "entra com a rol perfil docent professor vista prèvia provar què veu torna al meu perfil suplantar només lectura",
+        "claus": "entra com a rol perfil docent professor vista prèvia provar què veu torna al meu perfil suplantar només lectura desar en nom seu avís historial marcat",
         "text": [
-          "Els **administradors** (direcció, administració global) tenen, al costat de **Surt**, el botó **Entra com a** (icona d'una persona amb un llapis). Trieu un docent (es pot cercar per nom o especialitat) i **Entra**: GESTIO es torna a carregar i el veieu **exactament com el veu aquell docent**: els seus mòduls, els seus nivells (consulta, edició…), els seus equips i grups i les seves dades.",
-          "Serveix per comprovar què veu algú: per exemple, un cap de departament al Treball de recerca, un tutor/a a l'Alumnat o un docent a l'Horari.",
-          "És **només lectura**: no es pot desar, enviar, importar ni crear res en nom seu (si ho intenteu, surt l'avís). Mentre dura, a dalt hi ha una franja groga amb el nom del docent i el botó **Torna al meu perfil** (icona de dues fletxes) al lloc d'«Entra com a».",
-          "El rol triat només afecta la pestanya del navegador on l'heu triat i es manté si recarregueu la pàgina. **Torna al meu perfil** (o tancar la pestanya) hi posa fi. Els docents que no són administradors no veuen el botó i el servidor rebutja la petició encara que l'enviïn."
+          "Els **administradors** (direcció, administració global) tenen, al costat de **Surt**, el botó **Entra com a** (icona d'una persona amb un llapis). Trieu un docent (es pot cercar per nom o especialitat) i **Entra**: GESTIO es torna a carregar i el feu servir **exactament com aquell docent**: els seus mòduls, **tots els seus permisos** (consulta, edició, administració), els seus equips i grups i les seves dades.",
+          "Serveix per comprovar què veu algú (un cap de departament al Treball de recerca, un tutor/a a l'Alumnat…) o per fer una gestió en nom seu.",
+          "**Cada vegada que deseu** (també destacar un mòdul, importar, publicar o enviar), surt l'avís **Desar en nom d'un altre docent**: **Desa en nom seu** ho desa amb els seus permisos; **Cancel·la** no desa res. A l'**historial** queda marcat amb els dos correus: «vostre@… (com a docent@…)» (també al registre de Rebuts).",
+          "Mentre dura, a dalt hi ha una franja groga amb el nom del docent i el botó **Torna al meu perfil** (icona de dues fletxes) al lloc d'«Entra com a». El rol triat només afecta la pestanya del navegador on l'heu triat i es manté si recarregueu la pàgina. **Torna al meu perfil** (o tancar la pestanya) hi posa fi.",
+          "Els docents que no són administradors no veuen el botó i el servidor rebutja la petició encara que l'enviïn. El servidor també rebutja qualsevol desament en nom d'un altre que no arribi confirmat."
         ]
       },
       {

@@ -15,7 +15,13 @@
     u.searchParams.forEach((v, k) => { cerca[k] = v; });
     const peticio = { accio: 'rebuts', ruta: u.pathname, metode: cos === undefined ? 'GET' : 'POST', cerca, cos: cos === undefined ? null : cos };
     // PAS 106: si un administrador fa servir «Entra com a» a GESTIO (mateixa pestanya), les crides van amb el mateix rol
-    try { const ca = JSON.parse(sessionStorage.getItem('gsComA') || 'null'); if (ca && ca.id) peticio.com_a = ca.id; } catch (e) { /* sense emmagatzematge */ }
+    let ca = null; try { ca = JSON.parse(sessionStorage.getItem('gsComA') || 'null'); if (ca && ca.id) peticio.com_a = ca.id; } catch (e) { /* sense emmagatzematge */ }
+    // PAS 107: cada escriptura en nom d'un altre docent s'ha de confirmar (el servidor ho exigeix i ho marca al registre)
+    if (ca && ca.id && peticio.metode === 'POST') return confirma({ titol: 'Desar en nom d’un altre docent', text: 'Esteu fent servir GESTIO com a ' + (ca.nom || 'un altre docent') + '. Aquest canvi es desarà en nom seu.', detall: 'Al registre quedarà marcat amb el vostre correu i el seu.', boto: 'Desa en nom seu', perill: true })
+      .then((v) => { if (!v) return { ok: false, error: 'com_a_cancel', detall: 'Desament cancel·lat.' }; peticio.com_a_confirmat = true; return envia(peticio); });
+    return envia(peticio);
+  };
+  const envia = (peticio) => {
     return fetch('/api/gestio/api', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(peticio) })
       .then(async (r) => {
         const d = await r.json().catch(() => ({ ok: false, error: 'error_servidor' }));

@@ -805,6 +805,14 @@ self.addEventListener('activate', function (e) {
   - Substitueix la vista prèvia «Mira-ho com» del PAS 105 (eliminada del Treball de recerca).
 - Proves: `t106.mjs` (26), `e2e106.mjs` (9); `t105` i `e2e105` sense la part de la vista prèvia.
 
+## PAS 107
+
+- **«Entra com a» amb tots els permisos del docent** (abans, només lectura).
+  - **Servidor**: amb `com_a`, les lectures (`esLecturaComA_`) passen directament. Qualsevol altra acció exigeix `com_a_confirmat: true`; si no, `com_a_cal_confirmar`. Això val també per a `rebuts` POST. `ctx` és el del docent, de manera que valen els seus permisos (i no els de l'administrador).
+  - **Historial**: el global per petició `COM_A_ = {real, docent}` (es reinicia a cada `doPost`) fa que `historial_` escrigui «admin@… (com a docent@…)». El registre de Rebuts també ho fa (`rebutsGestio_`: `usuari`).
+  - **Client**: `api()` mostra l'avís «Desar en nom d'un altre docent» (`avisComA`) abans de cada escriptura, que es reconeix perquè no compleix `LECTURA_COM_A`. Si es confirma, hi afegeix `com_a_confirmat`; si es cancel·la, `com_a_cancel`, sense enviar res. L'iframe de Rebuts fa el mateix amb el seu `confirma` (`app-gestio.js?v=107`).
+- **Proves**: `t106.mjs` (28, amb la part del PAS 107) i `e2e106.mjs` (11: avís, cancel·lar i confirmar).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

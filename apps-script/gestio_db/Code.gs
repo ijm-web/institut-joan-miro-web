@@ -1,4 +1,4 @@
-// PAS 106 · 01/12/2026 · versió del Code.gs («Entra com a»: els administradors veuen GESTIO amb el rol d'un docent, en només lectura)
+// PAS 107 · 02/12/2026 · versió del Code.gs («Entra com a» amb tots els permisos del docent: cada desament confirmat i marcat a l'historial)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -651,7 +651,10 @@ function doPost(e) {
     if (!email) return json_({ ok: false, error: 'peticio_invalida' });
     if (ACCIONS_CTX_.indexOf(req.action) >= 0) invalidaCtx_();
     MEMO_FULLS_ = ACCIONS_LECTURA_.indexOf(req.action) >= 0 ? {} : null;   // PAS 101
-    // PAS 106 · «Entra com a»: un administrador (admin global) veu GESTIO amb el rol d'un docent, en només lectura
+    // PAS 106/107 · «Entra com a»: un administrador (admin global) fa servir GESTIO amb el rol d'un docent, amb tots els seus
+    // permisos. Cada escriptura ha d'arribar confirmada (el client mostra l'avís «Esteu desant en nom de…») i a l'historial
+    // queda marcada amb els dos correus (vegeu historial_ i COM_A_).
+    COM_A_ = null;
     if (req.action === 'com_a_llista') return json_(comALlista_(context_(email)));
     let ctx;
     if (req.com_a) {
@@ -659,9 +662,10 @@ function doPost(e) {
       if (!real.global) return json_({ ok: false, error: 'com_a_sense_permis' });
       const t = docentComA_(String(req.com_a));
       if (!t) return json_({ ok: false, error: 'com_a_invalid' });
-      if (!esLecturaComA_(req)) return json_({ ok: false, error: 'com_a_nomes_lectura' });
+      if (!esLecturaComA_(req) && req.com_a_confirmat !== true) return json_({ ok: false, error: 'com_a_cal_confirmar' });
       ctx = context_(t.email);
       ctx.comA = { id: t.id, nom: nomCognoms_(t), email_real: email };
+      COM_A_ = { real: email, docent: String(t.email).toLowerCase() };
     } else ctx = context_(email);
     switch (req.action) {
       case 'inici':        return json_(inici_(ctx));
@@ -807,14 +811,15 @@ function invalidaCtx_() { CTX_CFG_ = null; try { CacheService.getScriptCache().r
 const TAULES_CTX_ = () => [FULL.prof, FULL.pas, FULL.memb, FULL.eq, FULL.perm, FULL.conf];
 const ACCIONS_CTX_ = ['departaments_estat', 'departaments_admin', 'departaments_publica', 'desa', 'esborra', 'equips_desa', 'membres_desa', 'equip_esborra', 'permisos_desa', 'permisos_matriu_desa', 'retards_desa', 'amonestacions_config', 'consell_config', 'alta_professor', 'tanca_curs', 'hores_lectives_desa', 'curriculum_classes_desa', 'departaments_desa', 'horaris_marc_desa', 'horaris_aules_desa', 'horaris_regles_desa', 'horaris_subgrups_desa', 'desiderata_config', 'horaris_guardies_desa', 'calendari_dates_desa', 'calendari_publica', 'ocupacio_carrecs_desa', 'horaris_reunions_desa'];
 // PAS 106 · «Entra com a» (administradors globals): el docent (professorat que no és de baixa, amb correu) i les accions
-// permeses mentre es fa servir el seu rol: només les de lectura (no es desa, no s'envia ni es crea res en nom seu)
+// de lectura (no cal confirmació). PAS 107: la resta es permeten amb la confirmació explícita del client (com_a_confirmat).
+let COM_A_ = null;   // per petició: { real, docent } mentre s'actua en nom d'un altre docent
 function docentComA_(id) {
   return baseContext_().persones.filter((x) => String(x.id) === id && /^PRO-/.test(String(x.id)) && !deBaixa_(x) && String(x.email || '').indexOf('@') > 0)[0] || null;
 }
-const LECTURA_COM_A_ = /^(inici|dades|versio|departaments|historial_fila|amonestacio_form|horaris_exporta)$|_dades$|_informe$|_analisi$/;
+const LECTURA_COM_A_ = /^(inici|dades|versio|departaments|historial_fila|amonestacio_form|horaris_exporta|matricula_formulari)$|_dades$|_informe$|_analisi$|_cerca$|_llista$|_historial$/;
 function esLecturaComA_(req) {
   if (req.action === 'rebuts') return String(req.metode || 'GET').toUpperCase() === 'GET';
-  return LECTURA_COM_A_.test(String(req.action || '')) && !/_desa$|_importa$|_publica$|_esborra$|_accio$|^horari_declaracio_dades$/.test(String(req.action || ''));   // la declaració deixa rastre a l'historial
+  return LECTURA_COM_A_.test(String(req.action || '')) && !/_desa$|_importa$|_publica$|_esborra$|_accio$/.test(String(req.action || ''));
 }
 function comALlista_(ctx) {
   if (!ctx.global) return { ok: false, error: 'com_a_sense_permis' };
@@ -1844,13 +1849,14 @@ function rebutsGestio_(ctx, req) {
   let vinc = null; const sincAl = () => { if (alGestio && !vinc) { const lk = LockService.getScriptLock(); lk.waitLock(20000); try { vinc = vinculaAlumnatRebuts_(true); } finally { lk.releaseLock(); } } return vinc; };
   const ruta = String(req.ruta || ''), metode = req.metode === 'POST' ? 'POST' : 'GET', q = req.cerca || {}, c = req.cos || {};
   if (!String(cfg.db_rebuts || '').trim()) return { ok: false, error: 'db_rebuts_no_configurat' };
-  const usuari = ctx.email, R = REBUTS_, admin = rol === 'admin', adm = rol === 'admin' || rol === 'secretaria';
+  const usuari = COM_A_ ? COM_A_.real + ' (com a ' + COM_A_.docent + ')' : ctx.email, R = REBUTS_,   // PAS 107: el registre de Rebuts també ho marca
+    admin = rol === 'admin', adm = rol === 'admin' || rol === 'secretaria';
   const enFase = (n) => fase >= n;
   // PAS 98: la fase es copia a rebuts_db (gestio_fase) perquè l'aplicació antiga deixi de fer el que ja es fa aquí
   if (ruta === '/api/sessio' || metode === 'POST') sincronitzaFaseRebuts_(faseCfg);
   if (ruta === '/api/sessio') {
     const p = ctx.persona;
-    return { ok: true, usuari: usuari, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', rol: rol, fase: fase, alumnat_gestio: alGestio, seccions: seccionsRebuts_(rol, fase) };
+    return { ok: true, usuari: ctx.email, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', rol: rol, fase: fase, alumnat_gestio: alGestio, seccions: seccionsRebuts_(rol, fase) };
   }
   if (ruta === '/api/consulta') {
     if (metode === 'GET') { const cu = String(q.curs || ''); return R.consulta_(cu === 'tots' || /^\d{4}-\d{4}$/.test(cu) ? cu : ''); }
@@ -2432,6 +2438,8 @@ function llegeixConfig_() {
 }
 function historial_(usuari, accio, taula, id, detall) {
   const sh = SpreadsheetApp.getActive().getSheetByName(FULL.hist);
+  // PAS 107: si s'actua en nom d'un altre docent («Entra com a»), es veuen els dos: «admin@… (com a docent@…)»
+  if (COM_A_) usuari = COM_A_.real + ' (com a ' + COM_A_.docent + ')';
   if (sh) sh.appendRow([ara_(), usuari, accio, taula, id, detall || '']);
   if (TAULES_CTX_().indexOf(taula) >= 0) invalidaCtx_();
 }

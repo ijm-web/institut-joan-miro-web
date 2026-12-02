@@ -990,3 +990,4 @@ body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
 .gs-coma__cerca { padding: 8px 10px; }
 .gs-coma__llista { padding: 4px; }
 .gs-coma__llista option { padding: 4px 6px; border-radius: 4px; }
+.gs-coma__avis { padding: 10px 12px; border-radius: 8px; background: #FFF3D6; border: 1px solid #F2C15A; color: #6B4500; }   /* PAS 107 */
