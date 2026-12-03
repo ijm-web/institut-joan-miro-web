@@ -81,8 +81,7 @@
     var parts = d.presentacio.replace(/\r/g, "").split(/\n\s*\n/), primer = parts[0] || "", resta = parts.slice(1).join("\n\n");
     var esPrimerText = primer && !/^\s*([-*•]|\d+[.)])\s+/.test(primer);
     o.push('<div class="dp-intro dp-reveal"><p class="dp-kicker">' + esc(d.especialitats.join(" · ")) + "</p>" + (esPrimerText ? '<div class="dp-lead">' + md(primer) + "</div>" : "") + (L.nomesCa ? '<p class="dp-gris">' + esc(L.nomesCa) + "</p>" : "") + "</div>");
-    var nNiv = d.perNivell.length, xs = [[d.professorat.length, L.xDocents], [d.nMateries, L.xMateries], [nNiv, L.xNivells], [d.projectes.length, L.xProjectes]].filter(function (x) { return x[0]; });
-    if (xs.length) o.push('<ul class="dp-stats dp-reveal">' + xs.map(function (x) { return '<li><span class="dp-stats__num">' + x[0] + '</span><span class="dp-stats__label">' + esc(x[1]) + "</span></li>"; }).join("") + "</ul>");
+    // PAS 108: sense la franja de xifres (docents, matèries, nivells, projectes)
     var cosPres = (esPrimerText ? md(resta) : md(d.presentacio));
     if (cosPres || d.imatge) o.push(sec("pres", L.presentacio, (d.imatge ? '<figure class="dp-figura"><img src="' + esc(d.imatge) + '" alt="' + esc(d.peu_imatge || d.nom) + '" loading="lazy">' + (d.peu_imatge ? "<figcaption>" + esc(d.peu_imatge) + "</figcaption>" : "") + "</figure>" : "") + '<div class="dp-text">' + cosPres + "</div>"));
     // El cap del departament/àmbit, destacat i al principi; la resta del professorat, a sota

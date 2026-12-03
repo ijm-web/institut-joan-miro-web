@@ -813,6 +813,12 @@ self.addEventListener('activate', function (e) {
   - **Client**: `api()` mostra l'avís «Desar en nom d'un altre docent» (`avisComA`) abans de cada escriptura, que es reconeix perquè no compleix `LECTURA_COM_A`. Si es confirma, hi afegeix `com_a_confirmat`; si es cancel·la, `com_a_cancel`, sense enviar res. L'iframe de Rebuts fa el mateix amb el seu `confirma` (`app-gestio.js?v=107`).
 - **Proves**: `t106.mjs` (28, amb la part del PAS 107) i `e2e106.mjs` (11: avís, cancel·lar i confirmar).
 
+## PAS 108
+
+- **Pàgines web dels departaments/àmbits**: s'ha tret la franja de xifres (docents, matèries, nivells i projectes) de `pagina()` a `departament-pagina.js`. Aquest codi el fan servir tant la pàgina publicada com la vista prèvia de GESTIO. La pàgina publicada es torna a generar al següent build de Netlify.
+- **Calendari, vistes Llista i Dia** (i la llista del Trimestre): cada esdeveniment es mostra com un xip amb els mateixos colors que a Setmana i Mes. El fons és el color del nivell (`gs-cal__c--…`, a través de `colorEv`) i la vora és la de la categoria (`gs-cal__ev--General/Intern`).
+- **Proves**: `e2e108.mjs` (4). Comprova que Llista, Dia i Setmana tenen els mateixos colors calculats.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

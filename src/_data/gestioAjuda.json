@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "2 de desembre de 2026",
+  "versio": "3 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -1722,7 +1722,7 @@
             "Les pestanyes canvien la vista: **Llista** (tot el curs, per mesos, amb cerca), **Dia**, **Setmana**, **Mes**, **Trimestre** (els mesos en petit, amb punts, i la llista del trimestre) i **Dates clau**.",
             "Amb ◀ **Avui** ▶ i el calendari petit es canvia de dia, setmana, mes o trimestre. Un clic en el número d'un dia obre la vista del dia.",
             "Filtres: **Categoria** i **Nivells**. Al desplegable de nivells es marquen els que es volen veure (també **Professorat**); **Cap** i **Tots** els desmarquen o marquen tots, **Accepta** aplica la tria i **Cancel·la** la deixa com era. Valen per a totes les vistes i per als PDF. Els esdeveniments sense nivell (de tot el centre) surten sempre.",
-            "**Colors**: cada esdeveniment té el color del seu nivell; **gris** si és de més d'un nivell i **blanc** si és de tot el centre. La vora de l'esquerra diu la categoria: blava = General (es publica al web), taronja = Intern.",
+            "**Colors** (a totes les vistes: Llista, Dia, Setmana, Mes i Trimestre): cada esdeveniment té el color del seu nivell; **gris** si és de més d'un nivell i **blanc** si és de tot el centre. La vora de l'esquerra diu la categoria: blava = General (es publica al web), taronja = Intern.",
             "Els dies de festiu, lliure disposició, festa local i vacances surten acolorits, i a la cel·la hi diu quin dia és. Si no hi cap tot, la vista es desplaça amb la barra vertical.",
             "La vista i els filtres es recorden en aquest navegador.",
             "Les dades es llegeixen un cop: tornar al mòdul o desar no les torna a demanar. **Actualitza** les torna a llegir si algú altre les ha canviat.",
