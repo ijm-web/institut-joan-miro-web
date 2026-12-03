@@ -1378,7 +1378,8 @@
             "**2 · Subgrups**: nom a Clickedu, clau, tipus i de quins grups-classe surt l'alumnat (les lletres). La columna Sessions diu quantes parts el fan servir.",
             "El botó **Grups de Clickedu/Peñalara (CSV/XML)** importa les llistes de grups i de subgrups de Peñalara (CSV) o l'exportació de Clickedu (XML). Primer mostra la proposta; res no es desa fins que premeu **Desa**.",
             "Les **claus dels grups-classe** que valen són les de l'exportació de Clickedu: si importeu un fitxer de Peñalara i ja hi ha una clau, es manté.",
-            "Quines sessions fa cada subgrup i quines són simultànies es diu a **Sessions lectives**."
+            "Quines sessions fa cada subgrup i quines són simultànies es diu a **Sessions lectives**.",
+            "**Catàleg únic de subgrups** (PAS 111, fase 1): els subgrups es desen al full **subgrups** de la base de dades de GESTIO (una fila per subgrup: codi S1, S2…, nivell, nom i clau de Clickedu, tipus, grups-classe i itineraris), que més endavant faran servir també el Currículum i l'alumnat. Al planificador no canvia res: es fan i es desen igual. Els noms i claus dels grups-classe, els blocs simultanis i «en dies diferents» continuen a la configuració. La primera vegada que es desa (o executant `migraSubgrups` a l'Apps Script), els subgrups que hi havia a la configuració passen al full."
           ]
         },
         {

@@ -1,4 +1,4 @@
-// PAS 107 · 02/12/2026 · versió del Code.gs («Entra com a» amb tots els permisos del docent: cada desament confirmat i marcat a l'historial)
+// PAS 111 · 03/12/2026 · versió del Code.gs (catàleg únic de subgrups, fase 1: full «subgrups» compartit, amb migració des de la configuració)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -38,7 +38,7 @@
  */
 
 const FULL = { conf: 'config', prof: 'professorat', pas: 'pas', eq: 'equips', memb: 'membres', mod: 'moduls', perm: 'permisos',
-  camps: 'camps', hist: 'historial', alu: 'alumnes', bat: 'alumnes_bat', ent: 'entrades', amo: 'amonestacions', co: 'consell_orientador', cur: 'curriculum', curg: 'curriculum_grups', des: 'desiderata', dep: 'departaments', hses: 'horaris_sessions', hprof: 'horaris_professorat', mat: 'matricula', cal: 'calendari', hres: 'horari_resultat', sanc: 'sancions', pref: 'preferencies', correus: 'correus' };
+  camps: 'camps', hist: 'historial', alu: 'alumnes', bat: 'alumnes_bat', ent: 'entrades', amo: 'amonestacions', co: 'consell_orientador', cur: 'curriculum', curg: 'curriculum_grups', des: 'desiderata', dep: 'departaments', hses: 'horaris_sessions', hprof: 'horaris_professorat', subg: 'subgrups', mat: 'matricula', cal: 'calendari', hres: 'horari_resultat', sanc: 'sancions', pref: 'preferencies', correus: 'correus' };
 const CAP = {
   // PAS 47: una fila per especialitat; «dades» = JSON {clau assignació: [{prof, grups}]}
   desiderata: ['especialitat', 'dades', 'observacions', 'data', 'desat_per'],
@@ -46,6 +46,8 @@ const CAP = {
   departaments: ['id_departament', 'nom', 'especialitats', 'cap', 'data', 'desat_per'],
   // PAS 50: planificador d'horaris (posicions = «dia F1» separades per |)
   horaris_sessions: ['id_assignacio', 'distribucio', 'aula', 'conjunt', 'fixes', 'prohibides', 'parts', 'data', 'desat_per'],   // PAS 54: parts = JSON
+  // PAS 111 · Catàleg únic de subgrups (abans dins de config › horaris_subgrups): una fila per subgrup, compartit pels mòduls
+  subgrups: ['id_subgrup', 'nivell', 'nom', 'clau_clickedu', 'tipus', 'grups_classe', 'itineraris', 'data', 'desat_per'],
   horaris_professorat: ['id_professor', 'fixes', 'prohibides', 'observacions', 'clau_clickedu', 'guardies_o', 'guardies_b', 'guardies_p', 'data', 'desat_per', 'no_preferents'],   // PAS 55: clau de Clickedu i guàrdies; PAS 104: no preferents
   // PAS 56: calendari del curs (una fila per esdeveniment; dates AAAA-MM-DD; nivells separats per |)
   calendari: ['id_event', 'data_inici', 'data_fi', 'hora', 'categoria', 'nivells', 'descripcio', 'data', 'desat_per'],
@@ -4852,11 +4854,43 @@ function sessionsHoraris_(cfg) {
 // classes d'un itinerari no ocupen els altres itineraris del grup: el motor les pot posar alhora, lliurement. Els altres subgrups
 // poden dir de quins itineraris surt l'alumnat («itineraris»: ids); sense, de tots.
 const TIPUS_SUBGRUP = ['diversitat', 'hores_b', 'optativa', 'altres', 'itinerari'];
+// PAS 111 · Fase 1 del catàleg únic: els subgrups són al full «subgrups» (una fila per subgrup, ids S1, S2… iguals que abans,
+// de manera que les parts de les sessions i els blocs no canvien). Els grups-classe (nom i clau de Clickedu), els blocs i
+// «en dies diferents» continuen a config › horaris_subgrups. Si el full encara no té cap subgrup, es llegeixen de la
+// configuració antiga (sense migrar): el primer «Desa» del planificador (o configuraSubgrups_) els passa al full.
+const separa_ = (v) => String(v == null ? '' : v).split(/[|,]/).map((x) => x.trim()).filter(Boolean);
+function subgrupsCatalegFull_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FULL.subg);
+  if (!sh || sh.getLastRow() < 2) return null;
+  return llegeixFull_(sh).filter((x) => String(x.id_subgrup || '').trim()).map((x) => ({ id: String(x.id_subgrup).trim(), nivell: String(x.nivell || ''), nom: String(x.nom || ''),
+    clau: String(x.clau_clickedu || ''), tipus: TIPUS_SUBGRUP.indexOf(String(x.tipus)) >= 0 ? String(x.tipus) : 'altres', grups: separa_(x.grups_classe), itineraris: separa_(x.itineraris) }));
+}
 function subgrupsHoraris_(cfg) {
   let r = {}; try { r = JSON.parse(String((cfg || llegeixConfig_()).horaris_subgrups || '')) || {}; } catch (e) { r = {}; }
-  return { classes: r.classes && typeof r.classes === 'object' ? r.classes : {}, subgrups: Array.isArray(r.subgrups) ? r.subgrups : [], blocs: Array.isArray(r.blocs) ? r.blocs : [],
-    dies_diferents: Array.isArray(r.dies_diferents) ? r.dies_diferents : [] };   // PAS 69
+  const ful = subgrupsCatalegFull_();
+  return { classes: r.classes && typeof r.classes === 'object' ? r.classes : {}, subgrups: ful || (Array.isArray(r.subgrups) ? r.subgrups : []), blocs: Array.isArray(r.blocs) ? r.blocs : [],
+    dies_diferents: Array.isArray(r.dies_diferents) ? r.dies_diferents : [],   // PAS 69
+    font_subgrups: ful ? 'full' : (Array.isArray(r.subgrups) && r.subgrups.length ? 'config' : 'buit') };   // PAS 111
 }
+// PAS 111 · Escriu tot el catàleg (els que no hi són s'esborren): el full sempre és la llista sencera, en l'ordre del planificador
+function escriuSubgrups_(llista, email) {
+  const sh = assegura_(FULL.subg), cap = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(norm_), ara = ara_();
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, cap.length).clearContent();
+  const files = llista.map((x) => cap.map((k) => k === 'id_subgrup' ? x.id : k === 'nivell' ? x.nivell : k === 'nom' ? x.nom : k === 'clau_clickedu' ? x.clau : k === 'tipus' ? x.tipus
+    : k === 'grups_classe' ? (x.grups || []).join('|') : k === 'itineraris' ? (x.itineraris || []).join('|') : k === 'data' ? ara : k === 'desat_per' ? email : ''));
+  if (files.length) sh.getRange(2, 1, files.length, cap.length).setValues(files);
+}
+// PAS 111 · Migració (s'executa sola amb el primer «Desa» o des de l'editor d'Apps Script): config → full «subgrups»
+function configuraSubgrups_() {
+  const cfg = llegeixConfig_(); let r = {}; try { r = JSON.parse(String(cfg.horaris_subgrups || '')) || {}; } catch (e) { r = {}; }
+  if (subgrupsCatalegFull_()) return 'El full «subgrups» ja té el catàleg: no cal migrar.';
+  const ll = Array.isArray(r.subgrups) ? r.subgrups : [];
+  escriuSubgrups_(ll, 'migracio');
+  delete r.subgrups; posaConfig_('horaris_subgrups', JSON.stringify(r));
+  historial_('migracio', 'subgrups_migra', FULL.subg, '', ll.length + ' subgrups de config › horaris_subgrups al full «subgrups»');
+  return ll.length + ' subgrups migrats al full «subgrups».';
+}
+function migraSubgrups() { invalidaCtx_(); const t = configuraSubgrups_(); Logger.log(t); return t; }   // per executar des de l'editor
 const codiSeg_ = (ll, pre) => { let mx = 0; ll.forEach((x) => { const m = new RegExp('^' + pre + '(\\d+)$').exec(String(x.id || '')); if (m) mx = Math.max(mx, Number(m[1])); }); const vist = {};
   return (x) => { let id = String(x.id || ''); if (!new RegExp('^' + pre + '\\d+$').test(id) || vist[id]) id = pre + (++mx); vist[id] = 1; return id; }; };
 // PAS 67 · Diversitat i hores B: cada grup-classe del bloc ha de tenir alguna sessió només seva (el grup-classe sencer o un
@@ -4928,7 +4962,9 @@ function horarisSubgrupsDesa_(ctx, req) {
     if (et.some((x, i) => et.indexOf(x) !== i)) err.push(nom + ': hi ha dues sessions de blocs «mateix dia».'); });
   if (err.length) return { ok: false, error: 'subgrups_invalids', errors: err.slice(0, 25) };
   const net = { classes: classes, subgrups: subgrups, blocs: blocs, dies_diferents: dd.filter((r) => r.parts.length >= 2) };
-  posaConfig_('horaris_subgrups', JSON.stringify(net));
+  // PAS 111: els subgrups, al catàleg (full «subgrups»); la resta, a la configuració (sense els subgrups)
+  escriuSubgrups_(subgrups, ctx.email);
+  posaConfig_('horaris_subgrups', JSON.stringify({ classes: classes, blocs: net.blocs, dies_diferents: net.dies_diferents }));
   historial_(ctx.email, 'horaris_subgrups', 'config', 'horaris_subgrups', subgrups.length + ' subgrups · ' + blocs.length + ' blocs');
   return { ok: true, subgrups: net };
 }

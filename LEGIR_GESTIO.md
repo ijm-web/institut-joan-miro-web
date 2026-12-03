@@ -819,6 +819,18 @@ self.addEventListener('activate', function (e) {
 - **Calendari, vistes Llista i Dia** (i la llista del Trimestre): cada esdeveniment es mostra com un xip amb els mateixos colors que a Setmana i Mes. El fons és el color del nivell (`gs-cal__c--…`, a través de `colorEv`) i la vora és la de la categoria (`gs-cal__ev--General/Intern`).
 - **Proves**: `e2e108.mjs` (4). Comprova que Llista, Dia i Setmana tenen els mateixos colors calculats.
 
+## PAS 111
+
+- **Catàleg únic de subgrups (fase 1 de 3)**: els subgrups passen de `config › horaris_subgrups` al full nou **`subgrups`** de gestio_db, que comparteixen tots els mòduls.
+  - **Columnes**: `id_subgrup` (S1, S2… com abans, de manera que les parts de les sessions i els blocs no canvien), `nivell`, `nom`, `clau_clickedu`, `tipus`, `grups_classe` (A|B), `itineraris` (S3|S4), `data` i `desat_per`.
+  - **`subgrupsHoraris_`**: llegeix el full (`subgrupsCatalegFull_`). Si encara és buit, llegeix la configuració antiga (`font_subgrups`: full/config/buit).
+  - **`horarisSubgrupsDesa_`**: reescriu el full sencer (`escriuSubgrups_`) i desa a la configuració només `classes`, `blocs` i `dies_diferents`.
+  - **Migració**: es fa sola amb el primer «Desa» del planificador, o amb la funció `migraSubgrups` des de l'editor d'Apps Script (`configuraSubgrups_`). Si el full ja té el catàleg, no fa res.
+- **Fases següents** (no fetes):
+  - 2) Currículum: columna «Grups-classe/Subgrup», amb «Genera els grups» i «La fa» automàtics;
+  - 3) pertinença de l'alumnat als subgrups (columnes G1/G2…) i validacions de solapament.
+- **Proves**: `t111.mjs` (14). `e2e102` i `e2e93` (planificador: subgrups i blocs) continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
