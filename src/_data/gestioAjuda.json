@@ -1089,19 +1089,22 @@
         {
           "id": "cur-distribucio",
           "titol": "Grups i distribució",
-          "claus": "grups grups-classe distribució codocència docents aula optativa units separats comes més",
+          "claus": "grups grups-classe subgrup distribució codocència docents aula optativa units separats comes més G1 G2",
           "text": [
-            "Pestanya **Grups i distribució** (mateix full que Matèries, altres columnes). Els grups de cada matèria es defineixen només amb **Grups-classe** (el camp «Grups» ja no hi és):",
+            "Pestanya **Grups i distribució** (mateix full que Matèries, altres columnes). Els grups de cada matèria es defineixen només amb **Grups-classe/Subgrup** (el camp «Grups» ja no hi és):",
             "- **Comes = grups separats**: «A, B» → 2 grups (1r ESO A i 1r ESO B).",
             "- **+ = grups units**: «A+B» → 1 grup amb l'alumnat d'A i B (1r ESO AB). «A+B, C+D» → 2 grups (p. ex. una divisió).",
             "- **Buit** = un grup per cada grup-classe del nivell (els de l'apartat **Grups-classe**).",
             "- **X = sense grup-classe**: «X» és un sol grup que no és de cap grup-classe (i alhora de tots). «X, X» → 2 grups (X 1 i X 2). Serveix per a l'**atenció individual**: no ocupa cap grup-classe a l'horari, només el docent.",
             "- Es pot **repetir**: «A+B+C+D, A+B+C+D» → 2 grups amb alumnat barrejat dels quatre (p. ex. dues optatives) → 1r ESO ABCD 1 i ABCD 2.",
+            "- **Nom d'un subgrup** (PAS 112): en lloc de lletres, el nom d'un subgrup del nivell definit a Horaris › Planificador › Subgrups (la llista és al botó **Grups-classe**). P. ex. Matemàtiques CCSS de 1r BAT C partida en dos: «1BATC-G1, 1BATC-G2» → 2 grups que es diuen com els subgrups, ocupen els grups-classe d'on surt l'alumnat del subgrup i, al planificador, «La fa» ja és el subgrup. Es pot barrejar amb lletres («OPT-AB, C»), però no amb X. Les majúscules no compten; els subgrups surten ressaltats.",
             "- La columna **Grups** (calculada) diu quants grups surten i quins.",
             "- **Docents a l'aula**: 2 = **codocència** (dos docents a la mateixa aula i hora). Les hores de professorat es multipliquen i en generar els grups cada grup té una fila per docent.",
             "- **Hores professorat** (calculat) = (A + B) × grups × docents a l'aula.",
             "- **Tisores**: separen alguns grups en una **fila nova** de la mateixa matèria (mateixes hores, especialitat i docents). Després cada fila pot tenir una altra especialitat o un altre nombre de docents. Cal tornar a **Genera els grups**.",
-            "El **nom de cada grup** surt sempre dels grups-classe (1r ESO A, 1r ESO CD, 1r ESO ABCD 1…): si es canvien els grups-classe, en tornar a **Genera els grups** els noms s'actualitzen i es conserven l'especialitat i el professor/a de cada grup (per ordre). Les **tisores** també s'emporten les assignacions dels grups que passen a la fila nova."
+            "El **nom de cada grup** surt sempre dels grups-classe (1r ESO A, 1r ESO CD, 1r ESO ABCD 1…): si es canvien els grups-classe, en tornar a **Genera els grups** els noms s'actualitzen i es conserven l'especialitat i el professor/a de cada grup (per ordre). Les **tisores** també s'emporten les assignacions dels grups que passen a la fila nova.",
+            "**Subgrups del planificador** (PAS 112, botó d'aquesta pestanya): els grups que al planificador ja fa **sencers** un subgrup (una sola part, el mateix subgrup a totes les assignacions del grup i els mateixos grups-classe) passen a dir el nom del subgrup a Grups-classe/Subgrup. Primer ensenya què canviarà; les assignacions conserven el professor/a i prenen el nom del subgrup. Els grups on el subgrup no surt dels mateixos grups-classe es llisten i no es toquen. Es pot fer tantes vegades com calgui.",
+            "Si es canvia el **nom** d'un subgrup al planificador, també es canvia al Currículum i als grups de les assignacions. Un subgrup que fa servir el Currículum **no es pot esborrar** (ni canviar de nivell) fins que no es treu de Grups-classe/Subgrup."
           ]
         },
         {
@@ -1110,7 +1113,8 @@
           "claus": "grups-classe nivell lletres curs A B C D E",
           "text": [
             "Botó **Grups-classe** (al costat de Hores lectives classe): les lletres dels grups-classe de cada nivell aquest curs (p. ex. 1r ESO: A, B, C, D, E), sense GR ni UEC.",
-            "Les fan servir la columna **Grups-classe** de les matèries (buit = un grup per cadascun) i **Genera els grups**. Cada curs es poden canviar; els grups ja generats no canvien de nom.",
+            "Les fan servir la columna **Grups-classe/Subgrup** de les matèries (buit = un grup per cadascun) i **Genera els grups**. Cada curs es poden canviar; els grups ja generats no canvien de nom.",
+            "A sota, la llista dels **subgrups** de cada nivell (amb els grups-classe d'on surt l'alumnat): són els noms que es poden escriure a Grups-classe/Subgrup.",
             "Es canvien amb edició al Currículum. Es desen a la configuració (curriculum_grups_classe)."
           ]
         },
@@ -1378,8 +1382,8 @@
             "**2 · Subgrups**: nom a Clickedu, clau, tipus i de quins grups-classe surt l'alumnat (les lletres). La columna Sessions diu quantes parts el fan servir.",
             "El botó **Grups de Clickedu/Peñalara (CSV/XML)** importa les llistes de grups i de subgrups de Peñalara (CSV) o l'exportació de Clickedu (XML). Primer mostra la proposta; res no es desa fins que premeu **Desa**.",
             "Les **claus dels grups-classe** que valen són les de l'exportació de Clickedu: si importeu un fitxer de Peñalara i ja hi ha una clau, es manté.",
-            "Quines sessions fa cada subgrup i quines són simultànies es diu a **Sessions lectives**.",
-            "**Catàleg únic de subgrups** (PAS 111, fase 1): els subgrups es desen al full **subgrups** de la base de dades de GESTIO (una fila per subgrup: codi S1, S2…, nivell, nom i clau de Clickedu, tipus, grups-classe i itineraris), que més endavant faran servir també el Currículum i l'alumnat. Al planificador no canvia res: es fan i es desen igual. Els noms i claus dels grups-classe, els blocs simultanis i «en dies diferents» continuen a la configuració. La primera vegada que es desa (o executant `migraSubgrups` a l'Apps Script), els subgrups que hi havia a la configuració passen al full."
+            "Quines sessions fa cada subgrup i quines són simultànies es diu a **Sessions lectives**. Si el Currículum ja diu el subgrup d'un grup (Grups-classe/Subgrup), «La fa» ja ve posat; si s'hi posa una altra cosa, surt l'avís **⚠ Currículum: …**.",
+            "**Catàleg únic de subgrups** (PAS 111, fase 1): els subgrups es desen al full **subgrups** de la base de dades de GESTIO (una fila per subgrup: codi S1, S2…, nivell, nom i clau de Clickedu, tipus, grups-classe i itineraris), que també fa servir el Currículum (PAS 112: Grups-classe/Subgrup) i més endavant l'alumnat. Al planificador no canvia res: es fan i es desen igual. Els noms i claus dels grups-classe, els blocs simultanis i «en dies diferents» continuen a la configuració. La primera vegada que es desa (o executant `migraSubgrups` a l'Apps Script), els subgrups que hi havia a la configuració passen al full."
           ]
         },
         {

@@ -1,4 +1,4 @@
-// PAS 111 · 03/12/2026 · versió del Code.gs (catàleg únic de subgrups, fase 1: full «subgrups» compartit, amb migració des de la configuració)
+// PAS 112 · 03/12/2026 · versió del Code.gs (catàleg únic de subgrups, fase 2: Currículum «Grups-classe/Subgrup», «Genera els grups» i «La fa» automàtics, migració des del planificador)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -617,12 +617,15 @@ const REGLES = { alumnat: reglaAlumnat_('alumnat'), batxillerat: reglaAlumnat_('
   // PAS 45: «Grups-classe» només amb lletres de grups-classe del nivell, separades per comes (grups) o + (units)
   curriculum: (v, canviats) => {
     if (canviats && canviats.indexOf('grups_classe') < 0 && canviats.indexOf('nivell') < 0) return null;
-    const t = String(v.grups_classe || '').toUpperCase().split(String(v.nivell || '#').toUpperCase()).join(' ').trim(); if (!t) return null;
+    // PAS 112: cada element separat per comes pot ser el nom d'un subgrup del catàleg (Horaris › Planificador › Subgrups)
+    const items = String(v.grups_classe || '').split(/[,;]+/).map((x) => x.trim()).filter(Boolean), SGL = (subgrupsNivell_()[v.nivell] || []);
+    const resta = items.filter((x) => !sgPerNom_(SGL, x)), ambSg = resta.length < items.length;
+    const t = resta.join(', ').toUpperCase().split(String(v.nivell || '#').toUpperCase()).join(' ').trim(); if (!t) return null;
     // PAS 59b: «X» = grup sense grup-classe (multinivell). Al nivell ESO-BAT només X (o buit); X no es barreja amb lletres.
     const tok = t.split(/[,;+\s]+/).filter(Boolean);
     // PAS 59c: al nivell ESO-BAT les lletres no compten (sempre és X: un grup per cada X, o un de sol)
     if (v.nivell === NIVELL_MULTI) return null;
-    if (tok.some((x) => x === 'X')) return tok.every((x) => x === 'X') && !/\+/.test(t) ? null : { error: 'grup_x', camp: 'grups_classe' };
+    if (tok.some((x) => x === 'X')) return !ambSg && tok.every((x) => x === 'X') && !/\+/.test(t) ? null : { error: 'grup_x', camp: 'grups_classe' };
     const L = (grupsNivell_()[v.nivell] || []).map((g) => g.slice(String(v.nivell).length).trim());
     const bad = tok.filter((x) => L.indexOf(x) < 0);
     return bad.length ? { error: 'grup_classe_desconegut', camp: 'grups_classe' } : null;
@@ -656,7 +659,7 @@ function doPost(e) {
     // PAS 106/107 · «Entra com a»: un administrador (admin global) fa servir GESTIO amb el rol d'un docent, amb tots els seus
     // permisos. Cada escriptura ha d'arribar confirmada (el client mostra l'avís «Esteu desant en nom de…») i a l'historial
     // queda marcada amb els dos correus (vegeu historial_ i COM_A_).
-    COM_A_ = null;
+    COM_A_ = null; SGN_ = null;   // PAS 112: catàleg de subgrups per nivell, es llegeix un cop per petició
     if (req.action === 'com_a_llista') return json_(comALlista_(context_(email)));
     let ctx;
     if (req.com_a) {
@@ -689,6 +692,7 @@ function doPost(e) {
       case 'consell_pdf': return json_(consellPdf_(ctx, req));
       case 'consell_config': return json_(consellConfig_(ctx, req));
       case 'curriculum_genera': return json_(curriculumGenera_(ctx, req));
+      case 'curriculum_subgrups_migra': return json_(curriculumSubgrupsMigra_(ctx, req));   // PAS 112
       case 'curriculum_divideix': return json_(curriculumDivideix_(ctx, req));
       case 'desiderata_dades': return json_(desiderataDades_(ctx, req));
       case 'desiderata_desa': return json_(desiderataDesa_(ctx, req));
@@ -814,6 +818,7 @@ const TAULES_CTX_ = () => [FULL.prof, FULL.pas, FULL.memb, FULL.eq, FULL.perm, F
 const ACCIONS_CTX_ = ['departaments_estat', 'departaments_admin', 'departaments_publica', 'desa', 'esborra', 'equips_desa', 'membres_desa', 'equip_esborra', 'permisos_desa', 'permisos_matriu_desa', 'retards_desa', 'amonestacions_config', 'consell_config', 'alta_professor', 'tanca_curs', 'hores_lectives_desa', 'curriculum_classes_desa', 'departaments_desa', 'horaris_marc_desa', 'horaris_aules_desa', 'horaris_regles_desa', 'horaris_subgrups_desa', 'desiderata_config', 'horaris_guardies_desa', 'calendari_dates_desa', 'calendari_publica', 'ocupacio_carrecs_desa', 'horaris_reunions_desa'];
 // PAS 106 · «Entra com a» (administradors globals): el docent (professorat que no és de baixa, amb correu) i les accions
 // de lectura (no cal confirmació). PAS 107: la resta es permeten amb la confirmació explícita del client (com_a_confirmat).
+let SGN_ = null;   // PAS 112: subgrups per nivell (memòria d'una petició)
 let COM_A_ = null;   // per petició: { real, docent } mentre s'actua en nom d'un altre docent
 function docentComA_(id) {
   return baseContext_().persones.filter((x) => String(x.id) === id && /^PRO-/.test(String(x.id)) && !deBaixa_(x) && String(x.email || '').indexOf('@') > 0)[0] || null;
@@ -936,6 +941,7 @@ function dades_(ctx, modul) {
   const extraCurr = modul === 'curriculum_grups' || modul === 'curriculum' ? {
     materies: modul === 'curriculum_grups' ? llegeix_(FULL.cur).map((m) => ({ id: m.id_materia, nivell: m.nivell, materia: m.materia, especialitat: m.especialitat || '', hores_a: m.hores_a || '', hores_b: m.hores_b || '', grups_classe: m.grups_classe || '', docents: m.docents || '' })) : undefined,
     grups_nivell: grupsNivell_(ctx.cfg),
+    subgrups_nivell: subgrupsClient_(),   // PAS 112: subgrups del catàleg (per a «Grups-classe/Subgrup»)
     balanc_posicions: modul === 'curriculum_grups' ? posicionsBalanc_(ctx.cfg) : undefined,   // PAS 92
     professorat_hores: professoratHores_(), hores_pot_desar: pot_(ctx, 'curriculum', 'edicio') || pot_(ctx, 'professorat', 'edicio')
   } : {};
@@ -978,7 +984,7 @@ function dades_(ctx, modul) {
     // PAS 36: el formulari de «Nova amonestació» arriba amb les dades: obrir-lo no fa cap altra crida
     form: modul === 'amonestacions' && potRedactar_(ctx) ? amonestacioForm_(ctx) : undefined,
     pot_historial: !M.registre && pot_(ctx, modul, 'edicio'),
-    camps: camps, camps_tots: nivell === 'admin' ? tots : undefined, files: files, equips: equips, materies: extraCurr.materies, professorat_hores: extraCurr.professorat_hores, hores_pot_desar: extraCurr.hores_pot_desar, grups_nivell: extraCurr.grups_nivell, balanc_posicions: extraCurr.balanc_posicions, max_lectives: extraCurr.professorat_hores ? MAX_LECTIVES : undefined };
+    camps: camps, camps_tots: nivell === 'admin' ? tots : undefined, files: files, equips: equips, materies: extraCurr.materies, professorat_hores: extraCurr.professorat_hores, hores_pot_desar: extraCurr.hores_pot_desar, grups_nivell: extraCurr.grups_nivell, subgrups_nivell: extraCurr.subgrups_nivell, balanc_posicions: extraCurr.balanc_posicions, max_lectives: extraCurr.professorat_hores ? MAX_LECTIVES : undefined };
 }
 
 // ------------------------------------------------------------------ desar canvis (alta, modificació, baixa)
@@ -4376,18 +4382,31 @@ function grupsX_(m) {
   const n = Math.max(1, xs.filter((x) => x === 'X').length);
   return Array.from({ length: n }, (_, i) => ({ lletres: ['X'], nom: m.nivell + ' X' + (n > 1 ? ' ' + (i + 1) : '') }));
 }
+// PAS 112 · Fase 2 del catàleg únic: un element de «Grups-classe/Subgrup» pot ser el NOM d'un subgrup del nivell (p. ex.
+// «1BATC-G1, 1BATC-G2»). Aquell grup es diu com el subgrup, ocupa els grups-classe d'on surt l'alumnat del subgrup i, al
+// planificador, «La fa» és el subgrup. Retorna [{lletres, nom, subgrup?}] (subgrup = id S1, S2… del catàleg).
+const normSg_ = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const sgPerNom_ = (SGL, t) => { const k = normSg_(t); return k ? (SGL || []).filter((x) => normSg_(x.nom) === k)[0] || null : null; };
+function subgrupsNivell_() {
+  if (!SGN_) { SGN_ = {}; subgrupsHoraris_().subgrups.forEach((x) => { (SGN_[x.nivell] = SGN_[x.nivell] || []).push(x); }); }
+  return SGN_;
+}
 function grupsMateria_(m, GN) {
   const gx = grupsX_(m); if (gx) return gx;
-  const L = ((GN || grupsNivell_())[m.nivell] || []).map((g) => g.slice(m.nivell.length).trim());
-  const t = String(m.grups_classe || '').toUpperCase().split(m.nivell.toUpperCase()).join(' ').trim();
-  let gs = t ? t.split(/[,;]+/).map((x) => x.split(/[+\s]+/).map((y) => y.trim()).filter((y) => L.indexOf(y) >= 0)).filter((x) => x.length) : [];
-  if (!gs.length) gs = L.map((x) => [x]);
-  const noms = gs.map((x) => m.nivell + ' ' + (x.length === 1 ? x[0] : x.join('')));
+  const L = ((GN || grupsNivell_())[m.nivell] || []).map((g) => g.slice(m.nivell.length).trim()), SGL = subgrupsNivell_()[m.nivell] || [];
+  const gs = [];
+  String(m.grups_classe || '').split(/[,;]+/).map((x) => x.trim()).filter(Boolean).forEach((it) => {
+    const sg = sgPerNom_(SGL, it); if (sg) { gs.push({ lletres: (sg.grups || []).slice(), sg: sg }); return; }
+    const x = it.toUpperCase().split(m.nivell.toUpperCase()).join(' ').trim().split(/[+\s]+/).map((y) => y.trim()).filter((y) => L.indexOf(y) >= 0);
+    if (x.length) gs.push({ lletres: x }); });
+  if (!gs.length) L.forEach((x) => gs.push({ lletres: [x] }));
+  const noms = gs.map((x) => x.sg ? x.sg.nom : m.nivell + ' ' + (x.lletres.length === 1 ? x.lletres[0] : x.lletres.join('')));
   const vegades = {}; noms.forEach((n) => { vegades[n] = (vegades[n] || 0) + 1; });
   const vist = {};
-  return gs.map((x, i) => { const n = noms[i]; vist[n] = (vist[n] || 0) + 1; return { lletres: x, nom: vegades[n] > 1 ? n + ' ' + vist[n] : n }; });
+  return gs.map((x, i) => { const n = noms[i]; vist[n] = (vist[n] || 0) + 1; const o = { lletres: x.lletres, nom: vegades[n] > 1 ? n + ' ' + vist[n] : n };
+    if (x.sg) { o.subgrup = x.sg.id; o.nom_subgrup = x.sg.nom; } return o; });
 }
-const textGrups_ = (gs) => gs.map((g) => g.lletres.join('+')).join(', ');
+const textGrups_ = (gs) => gs.map((g) => g.subgrup ? g.nom_subgrup : g.lletres.join('+')).join(', ');
 function grupsClasse_(m, GN) {
   const tots = (GN || grupsNivell_())[m.nivell] || [];
   const t = String(m.grups_classe || '').trim();
@@ -4816,11 +4835,12 @@ function sessionsHoraris_(cfg) {
     if (!Array.isArray(parts) || !parts.length) {
       parts = partsPerDefecte_(r, h, d);
       if (d.distribucio && String(d.distribucio).split('').reduce((t, x) => t + (Number(x) || 0), 0) === h) parts[0].distribucio = String(d.distribucio);
-      if (classes.length === 1) parts[0].grup = classes[0];   // una matèria d'un sol grup-classe: la fa el grup-classe
-    }
+      if (g && g.subgrup) parts[0].grup = g.subgrup;   // PAS 112: el Currículum diu el subgrup → «La fa» és el subgrup
+      else if (classes.length === 1) parts[0].grup = classes[0];   // una matèria d'un sol grup-classe: la fa el grup-classe
+    } else if (g && g.subgrup && parts.length === 1 && !String(parts[0].grup || '')) parts[0].grup = g.subgrup;   // PAS 112
     parts = parts.map((p, i) => ({ id: String(p.id || 'P' + (i + 1)), grup: String(p.grup || ''), hores: numCur_(p.hores), distribucio: String(p.distribucio || ''), aula: String(p.aula || ''), conjunt: String(p.conjunt || ''), fixes: llistaPos_(p.fixes), prohibides: llistaPos_(p.prohibides) }));
     if (multi) parts = parts.map((x) => Object.assign(x, { grup: '' }));
-    return { id: r.id_assignacio, nivell: r.nivell, materia: r.materia, grup: r.grup, classes: classes, multinivell: multi, id_materia: r.id_materia || '', num_grup: Number(r.num_grup) || 1, hores: h, especialitat: r.especialitat || '', professor: r.professor || '', parts: parts, suport: norm_(r.suport) === 'si' };
+    return { id: r.id_assignacio, nivell: r.nivell, materia: r.materia, grup: r.grup, classes: classes, multinivell: multi, subgrup_curriculum: g && g.subgrup ? g.subgrup : '', id_materia: r.id_materia || '', num_grup: Number(r.num_grup) || 1, hores: h, especialitat: r.especialitat || '', professor: r.professor || '', parts: parts, suport: norm_(r.suport) === 'si' };
   });
   const o = NIVELLS_ESO.concat(NIVELLS_BAT);
   ss.sort((a, b) => (o.indexOf(a.nivell) - o.indexOf(b.nivell)) || String(a.id_materia).localeCompare(String(b.id_materia)) || a.num_grup - b.num_grup || String(a.id).localeCompare(String(b.id)));
@@ -4879,6 +4899,7 @@ function escriuSubgrups_(llista, email) {
   const files = llista.map((x) => cap.map((k) => k === 'id_subgrup' ? x.id : k === 'nivell' ? x.nivell : k === 'nom' ? x.nom : k === 'clau_clickedu' ? x.clau : k === 'tipus' ? x.tipus
     : k === 'grups_classe' ? (x.grups || []).join('|') : k === 'itineraris' ? (x.itineraris || []).join('|') : k === 'data' ? ara : k === 'desat_per' ? email : ''));
   if (files.length) sh.getRange(2, 1, files.length, cap.length).setValues(files);
+  SGN_ = null;   // PAS 112
 }
 // PAS 111 · Migració (s'executa sola amb el primer «Desa» o des de l'editor d'Apps Script): config → full «subgrups»
 function configuraSubgrups_() {
@@ -4902,6 +4923,91 @@ function cobertura_(b, ses, sg) {
     const cls = s ? (s.grups || []).map((l) => s.nivell + ' ' + l) : (g ? [g] : (x.a.classes || []));
     cls.forEach((c) => { totes[c] = 1; }); if (cls.length === 1) propies[cls[0]] = 1; });
   return Object.keys(totes).filter((c) => !propies[c]).map((c) => 'l\'alumnat de ' + c + ' que no és a cap subgrup es quedaria sense classe (cal una sessió només de ' + c + ').');
+}
+// PAS 112 · Subgrups que fa servir el Currículum: {id: ['1r BAT · Matemàtiques CCSS', …]}
+function usosSubgrupsCurriculum_() {
+  const o = {}, SG = subgrupsNivell_();
+  llegeix_(FULL.cur).forEach((m) => { const SGL = SG[m.nivell] || [];
+    String(m.grups_classe || '').split(/[,;]+/).forEach((it) => { const sg = sgPerNom_(SGL, it); if (!sg) return; const t = m.nivell + ' · ' + m.materia;
+      o[sg.id] = o[sg.id] || []; if (o[sg.id].indexOf(t) < 0) o[sg.id].push(t); }); });
+  return o;
+}
+// Subgrups per nivell per al client del Currículum (nom i grups-classe)
+function subgrupsClient_() { const o = {}, SG = subgrupsNivell_(); Object.keys(SG).forEach((n) => { o[n] = SG[n].map((x) => ({ id: x.id, nom: x.nom, tipus: x.tipus, grups: x.grups || [] })); }); return o; }
+// PAS 112 · Canvi de nom d'un subgrup: al Currículum (element de «Grups-classe/Subgrup») i al nom del grup de les assignacions
+function renomenaSubgrupsCurriculum_(renoms, email) {
+  const MM = MODULS.curriculum, sh = fullModul_(MM, campsDe_('curriculum', true));
+  if (sh.getLastRow() < 2) return;
+  const vals = sh.getDataRange().getValues(), cap = vals[0].map(norm_), cc = cap.indexOf('grups_classe'), cn = cap.indexOf('nivell');
+  if (cc < 0 || cn < 0) return;
+  let n = 0;
+  for (let i = 1; i < vals.length; i++) {
+    const its = String(vals[i][cc] == null ? '' : vals[i][cc]).split(/[,;]+/).map((x) => x.trim()).filter(Boolean); let canvi = false;
+    const nous = its.map((it) => { const r = renoms.filter((x) => x.nivell === String(vals[i][cn]) && normSg_(x.vell) === normSg_(it))[0]; if (r) { canvi = true; return r.nou; } return it; });
+    if (canvi) { vals[i][cc] = nous.join(', '); n++; }
+  }
+  if (n) sh.getRange(2, cc + 1, vals.length - 1, 1).setValues(vals.slice(1).map((r) => [r[cc]]));
+  const MG = MODULS.curriculum_grups, sg = fullModul_(MG, campsDe_('curriculum_grups', true));
+  if (sg.getLastRow() > 1) {
+    const vg = sg.getDataRange().getValues(), cg = vg[0].map(norm_), kg = cg.indexOf('grup'), kn = cg.indexOf('nivell'); let m = 0;
+    if (kg >= 0 && kn >= 0) {
+      for (let i = 1; i < vg.length; i++) { const g = String(vg[i][kg] || ''), r = renoms.filter((x) => x.nivell === String(vg[i][kn]) && (g === x.vell || g.indexOf(x.vell + ' ') === 0))[0];
+        if (r) { vg[i][kg] = r.nou + g.slice(r.vell.length); m++; } }
+      if (m) sg.getRange(2, kg + 1, vg.length - 1, 1).setValues(vg.slice(1).map((r) => [r[kg]]));
+    }
+  }
+  historial_(email, 'subgrups_renom', MM.full, '', renoms.map((x) => x.nivell + ' ' + x.vell + ' → ' + x.nou).join('; '));
+}
+// PAS 112 · Migració (Currículum › Grups i distribució › «Subgrups del planificador»): cada grup d'una matèria que al
+// planificador fa SENCER un subgrup (una sola part i el mateix subgrup a totes les seves assignacions) i que surt dels
+// mateixos grups-classe que el subgrup passa a dir el nom del subgrup a «Grups-classe/Subgrup». Les assignacions conserven
+// el número de grup (i el professor/a) i prenen el nom del subgrup. Amb «prova» només diu què canviaria. És idempotent.
+function curriculumSubgrupsMigra_(ctx, req) {
+  if (!pot_(ctx, 'curriculum', 'edicio') || !pot_(ctx, 'horaris', 'edicio')) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const cfg = ctx.cfg || llegeixConfig_(), GN = grupsNivell_(cfg), sgId = {}; subgrupsHoraris_(cfg).subgrups.forEach((x) => { sgId[x.id] = x; });
+    const perGrup = {}; sessionsHoraris_(cfg).forEach((a) => { if (!a.id_materia || a.multinivell || a.suport || a.codo_de || a.acompanya) return; (perGrup[a.id_materia + '#' + a.num_grup] = perGrup[a.id_materia + '#' + a.num_grup] || []).push(a); });
+    const MM = MODULS.curriculum, sh = fullModul_(MM, campsDe_('curriculum', true));
+    if (sh.getLastRow() < 2) return { ok: true, prova: !!req.prova, canvis: [], avisos: [] };
+    const vals = sh.getDataRange().getValues(), cap = vals[0].map(norm_), cc = cap.indexOf('grups_classe');
+    if (cc < 0) return { ok: false, error: 'falta_configura' };
+    const canvis = [], avisos = [];
+    for (let i = 1; i < vals.length; i++) {
+      const m = {}; cap.forEach((k, j) => { if (k) m[k] = vals[i][j]; });
+      if (!m.nivell || !m.materia || m.nivell === NIVELL_MULTI || grupsX_(m)) continue;
+      const GM = grupsMateria_(m, GN); let toca = false;
+      const items = GM.map((g, j) => { if (g.subgrup) return g.nom_subgrup;
+        const ll = perGrup[m[MM.id] + '#' + (j + 1)] || [], qui = ll.map((a) => (a.parts.length === 1 ? String(a.parts[0].grup || '') : '#'));
+        const s = ll.length && qui.every((x) => x === qui[0]) ? sgId[qui[0]] : null;
+        if (s && s.nivell === m.nivell) {
+          if ((s.grups || []).slice().sort().join('|') === g.lletres.slice().sort().join('|')) { toca = true; return s.nom; }
+          avisos.push(m.nivell + ' · ' + m.materia + ' · ' + g.nom + ': la fa el subgrup «' + s.nom + '» (' + (s.grups || []).join('+') + '), però el Currículum diu ' + g.lletres.join('+') + '. No es canvia.');
+        }
+        return g.lletres.join('+'); });
+      if (toca) canvis.push({ fila: i, m: m, abans: String(m.grups_classe || ''), despres: items.join(', ') });
+    }
+    const resum = canvis.map((c) => c.m.nivell + ' · ' + c.m.materia + ': «' + (c.abans || 'tots, separats') + '» → «' + c.despres + '»');
+    if (req.prova || !canvis.length) return { ok: true, prova: !!req.prova, canvis: resum, avisos: avisos };
+    canvis.forEach((c) => { vals[c.fila][cc] = c.despres; });
+    sh.getRange(2, cc + 1, vals.length - 1, 1).setValues(vals.slice(1).map((r) => [r[cc]]));
+    // Nom dels grups de les assignacions (el mateix que faria «Genera els grups»)
+    const nomDe = {}; canvis.forEach((c) => { grupsMateria_(Object.assign({}, c.m, { grups_classe: c.despres }), GN).forEach((g, j) => { nomDe[c.m[MM.id] + '#' + (j + 1)] = g.nom; }); });
+    const MG = MODULS.curriculum_grups, sg = fullModul_(MG, campsDe_('curriculum_grups', true));
+    let n = 0;
+    if (sg.getLastRow() > 1) {
+      const vg = sg.getDataRange().getValues(), cg = vg[0].map(norm_), ki = cg.indexOf('id_materia'), kn = cg.indexOf('num_grup'), kg = cg.indexOf('grup');
+      if (ki >= 0 && kn >= 0 && kg >= 0) {
+        for (let i = 1; i < vg.length; i++) { const nom = nomDe[vg[i][ki] + '#' + (Number(vg[i][kn]) || 1)]; if (nom && String(vg[i][kg]) !== nom) { vg[i][kg] = nom; n++; } }
+        if (n) sg.getRange(2, kg + 1, vg.length - 1, 1).setValues(vg.slice(1).map((r) => [r[kg]]));
+      }
+    }
+    historial_(ctx.email, 'subgrups_curriculum', MM.full, '', resum.join('; ').slice(0, 45000));
+    marcaVersio_('curriculum', ctx.email); if (n) marcaVersio_('curriculum_grups', ctx.email);
+    return { ok: true, canvis: resum, avisos: avisos, grups_renomenats: n };
+  } finally { lock.releaseLock(); }
 }
 function horarisSubgrupsDesa_(ctx, req) {
   if (!pot_(ctx, 'horaris', 'edicio')) return { ok: false, error: 'sense_permis' };
@@ -4960,10 +5066,19 @@ function horarisSubgrupsDesa_(ctx, req) {
     const bl = r.parts.map((k) => blocDe[k]).filter(Boolean), ids = bl.map((b) => b.id), et = bl.map((b) => b.mateix_dia).filter(Boolean);
     if (ids.some((x, i) => ids.indexOf(x) !== i)) err.push(nom + ': hi ha dues sessions del mateix bloc simultani (es fan alhora).');
     if (et.some((x, i) => et.indexOf(x) !== i)) err.push(nom + ': hi ha dues sessions de blocs «mateix dia».'); });
+  // PAS 112 · El Currículum fa servir els subgrups pel nom: no es poden esborrar (ni canviar de nivell) si el Currículum els fa
+  // servir; si es canvia el nom, es canvia també al Currículum (Grups-classe/Subgrup i nom dels grups de les assignacions)
+  const vells = {}; (subgrupsHoraris_(cfg).subgrups || []).forEach((x) => { vells[x.id] = x; });
+  const usos = usosSubgrupsCurriculum_(), nousSg = {}; subgrups.forEach((x) => { nousSg[x.id] = x; });
+  const renoms = [];
+  Object.keys(usos).forEach((id) => { const v = vells[id], n = nousSg[id]; if (!v) return;
+    if (!n || n.nivell !== v.nivell) err.push('Subgrup ' + v.nom + ': el fa servir el Currículum (' + usos[id].slice(0, 3).join('; ') + (usos[id].length > 3 ? '…' : '') + '). Primer canvieu-ho a Currículum › Grups i distribució.');
+    else if (normSg_(n.nom) !== normSg_(v.nom)) renoms.push({ nivell: v.nivell, vell: v.nom, nou: n.nom }); });
   if (err.length) return { ok: false, error: 'subgrups_invalids', errors: err.slice(0, 25) };
   const net = { classes: classes, subgrups: subgrups, blocs: blocs, dies_diferents: dd.filter((r) => r.parts.length >= 2) };
   // PAS 111: els subgrups, al catàleg (full «subgrups»); la resta, a la configuració (sense els subgrups)
   escriuSubgrups_(subgrups, ctx.email);
+  if (renoms.length) renomenaSubgrupsCurriculum_(renoms, ctx.email);   // PAS 112
   posaConfig_('horaris_subgrups', JSON.stringify({ classes: classes, blocs: net.blocs, dies_diferents: net.dies_diferents }));
   historial_(ctx.email, 'horaris_subgrups', 'config', 'horaris_subgrups', subgrups.length + ' subgrups · ' + blocs.length + ' blocs');
   return { ok: true, subgrups: net };

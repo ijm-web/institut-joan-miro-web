@@ -831,6 +831,19 @@ self.addEventListener('activate', function (e) {
   - 3) pertinença de l'alumnat als subgrups (columnes G1/G2…) i validacions de solapament.
 - **Proves**: `t111.mjs` (14). `e2e102` i `e2e93` (planificador: subgrups i blocs) continuen correctes.
 
+## PAS 112
+
+- **Catàleg únic de subgrups (fase 2 de 3) · Currículum**: la columna `grups_classe` de les matèries es diu **«Grups-classe/Subgrup»** (títol al client; el camp és el mateix).
+  - Cada element separat per comes pot ser el **nom d'un subgrup** del nivell (`sgPerNom_`, sense majúscules ni accents). Es pot barrejar amb lletres («OPT-AB, C»), però no amb X (`grup_x`). Nom desconegut → `grup_classe_desconegut`.
+  - **`grupsMateria_`**: un element-subgrup dona `{lletres: grups del subgrup, nom: nom del subgrup, subgrup: S…, nom_subgrup}`. Els noms repetits s'enumeren com abans. `textGrups_` (tisores) torna a escriure el nom del subgrup.
+  - **`subgrupsNivell_`**: el catàleg per nivell, llegit un cop per petició (`SGN_`; es buida a `doPost` i a `escriuSubgrups_`). El client el rep a `subgrups_nivell` (Currículum › dades).
+  - **Genera els grups**: el grup es diu com el subgrup. **«La fa»** (`sessionsHoraris_`): per defecte és el subgrup; si les parts desades tenen una sola part sense grup, també. Les sessions porten `subgrup_curriculum` i el planificador avisa (**⚠ Currículum: …**) si «La fa» és una altra cosa.
+  - **Exportació per al motor**: sense canvis de format (grups_classe = els del subgrup; part amb `grup_tipus: 'subgrup'`). El generador d'horaris no canvia.
+- **Planificador › Subgrups**: si es canvia el **nom** d'un subgrup que fa servir el Currículum, es canvia també a les matèries i al nom dels grups de les assignacions (`renomenaSubgrupsCurriculum_`). **Esborrar-lo o canviar-lo de nivell** és un error mentre el Currículum el faci servir (`usosSubgrupsCurriculum_`).
+- **Migració** (`curriculum_subgrups_migra`, botó **Subgrups del planificador** a Currículum › Grups i distribució; primer `prova`): cada grup que el planificador fa sencer amb un subgrup (una sola part i el mateix subgrup a totes les assignacions del grup, sense suport, codocència secundària ni acompanyament) i amb els mateixos grups-classe passa a dir el subgrup. Les assignacions conserven id, número de grup i professor/a i prenen el nom del subgrup. Si els grups-classe no coincideixen, només avisa. És idempotent. Acció nova a l'allowlist de Netlify.
+- **Fase següent** (no feta): 3) pertinença de l'alumnat als subgrups (columnes G1/G2…) i validacions de solapament.
+- **Proves**: `t112.mjs` (27) i `e2e112.mjs` (7). `t111`, `t92`, `t9`, `e2e102`, `e2e104`, `e2e70b` i `e2e93` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
