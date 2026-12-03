@@ -1,4 +1,4 @@
-// PAS 112 · 03/12/2026 · versió del Code.gs (catàleg únic de subgrups, fase 2: Currículum «Grups-classe/Subgrup», «Genera els grups» i «La fa» automàtics, migració des del planificador)
+// PAS 113 · 03/12/2026 · versió del Code.gs (els subgrups es defineixen a Currículum › Subgrups; el planificador només hi fa els blocs i «en dies diferents»)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -617,7 +617,7 @@ const REGLES = { alumnat: reglaAlumnat_('alumnat'), batxillerat: reglaAlumnat_('
   // PAS 45: «Grups-classe» només amb lletres de grups-classe del nivell, separades per comes (grups) o + (units)
   curriculum: (v, canviats) => {
     if (canviats && canviats.indexOf('grups_classe') < 0 && canviats.indexOf('nivell') < 0) return null;
-    // PAS 112: cada element separat per comes pot ser el nom d'un subgrup del catàleg (Horaris › Planificador › Subgrups)
+    // PAS 112: cada element separat per comes pot ser el nom d'un subgrup del catàleg (Currículum › Subgrups, PAS 113)
     const items = String(v.grups_classe || '').split(/[,;]+/).map((x) => x.trim()).filter(Boolean), SGL = (subgrupsNivell_()[v.nivell] || []);
     const resta = items.filter((x) => !sgPerNom_(SGL, x)), ambSg = resta.length < items.length;
     const t = resta.join(', ').toUpperCase().split(String(v.nivell || '#').toUpperCase()).join(' ').trim(); if (!t) return null;
@@ -693,6 +693,8 @@ function doPost(e) {
       case 'consell_config': return json_(consellConfig_(ctx, req));
       case 'curriculum_genera': return json_(curriculumGenera_(ctx, req));
       case 'curriculum_subgrups_migra': return json_(curriculumSubgrupsMigra_(ctx, req));   // PAS 112
+      case 'curriculum_subgrups_dades': return json_(curriculumSubgrupsDades_(ctx));   // PAS 113
+      case 'curriculum_subgrups_desa': return json_(curriculumSubgrupsDesa_(ctx, req));
       case 'curriculum_divideix': return json_(curriculumDivideix_(ctx, req));
       case 'desiderata_dades': return json_(desiderataDades_(ctx, req));
       case 'desiderata_desa': return json_(desiderataDesa_(ctx, req));
@@ -5009,9 +5011,9 @@ function curriculumSubgrupsMigra_(ctx, req) {
     return { ok: true, canvis: resum, avisos: avisos, grups_renomenats: n };
   } finally { lock.releaseLock(); }
 }
-function horarisSubgrupsDesa_(ctx, req) {
-  if (!pot_(ctx, 'horaris', 'edicio')) return { ok: false, error: 'sense_permis' };
-  const cfg = ctx.cfg || llegeixConfig_(), GN = grupsNivell_(cfg), nivells = NIVELLS_ESO.concat(NIVELLS_BAT), err = [], q = req.subgrups || {};
+// PAS 113 · Catàleg (Currículum › Subgrups): valida els grups-classe (nom i clau de Clickedu) i els subgrups que arriben del client
+function validaCatalegSubgrups_(q, cfg, err) {
+  const GN = grupsNivell_(cfg), nivells = NIVELLS_ESO.concat(NIVELLS_BAT);
   const totesClasses = {}; Object.keys(GN).forEach((n) => GN[n].forEach((g) => { totesClasses[g] = n; }));
   const claus = {}, clau = (k, qui) => { if (!k) return; if (claus[k]) err.push('Clau de Clickedu ' + k + ' repetida (' + claus[k] + ' i ' + qui + ').'); claus[k] = qui; };
   const classes = {}; Object.keys(q.classes || {}).forEach((g) => { if (!totesClasses[g]) return; const x = q.classes[g] || {}; const o = { nom: String(x.nom || '').trim().slice(0, 40), clau: String(x.clau || '').trim().slice(0, 20) }; if (o.nom || o.clau) { classes[g] = o; clau(o.clau, g); } });
@@ -5034,6 +5036,58 @@ function horarisSubgrupsDesa_(ctx, req) {
     if (noms[x.nivell + '|' + x.nom]) err.push(nom + ' repetit a ' + x.nivell + '.'); noms[x.nivell + '|' + x.nom] = 1;
     if (!x.grups.length) err.push(nom + ': cal marcar de quins grups-classe surt l\'alumnat.');
     clau(x.clau, x.nom); });
+  return { classes: classes, subgrups: subgrups };
+}
+// PAS 113 · Els subgrups (qui) es defineixen al Currículum: Currículum › Subgrups desa el catàleg (full «subgrups») i el nom i la
+// clau de Clickedu dels grups-classe. Els blocs simultanis i «en dies diferents» (quan) es queden al planificador.
+// Un subgrup que fa servir el Currículum no es pot esborrar; si el feia servir alguna sessió del planificador («La fa»), la
+// sessió es queda sense grup (cal tornar-lo a triar) i es diu quantes.
+function curriculumSubgrupsDesa_(ctx, req) {
+  if (!pot_(ctx, 'curriculum', 'edicio')) return { ok: false, error: 'sense_permis' };
+  const cfg = ctx.cfg || llegeixConfig_(), err = [], q = req.subgrups || {};
+  if (subgrupsHoraris_(cfg).font_subgrups === 'config') configuraSubgrups_();
+  const SGv = subgrupsHoraris_(), V = validaCatalegSubgrups_(q, cfg, err), subgrups = V.subgrups, classes = V.classes;
+  // PAS 112 · El Currículum fa servir els subgrups pel nom: no es poden esborrar (ni canviar de nivell) si el Currículum els fa
+  // servir; si es canvia el nom, es canvia també al Currículum (Grups-classe/Subgrup i nom dels grups de les assignacions)
+  const vells = {}; (SGv.subgrups || []).forEach((x) => { vells[x.id] = x; });
+  const usos = usosSubgrupsCurriculum_(), nousSg = {}; subgrups.forEach((x) => { nousSg[x.id] = x; });
+  const renoms = [];
+  Object.keys(usos).forEach((id) => { const v = vells[id], n = nousSg[id]; if (!v) return;
+    if (!n || n.nivell !== v.nivell) err.push('Subgrup ' + v.nom + ': el fa servir el Currículum (' + usos[id].slice(0, 3).join('; ') + (usos[id].length > 3 ? '…' : '') + '). Primer canvieu-ho a Currículum › Grups i distribució.');
+    else if (normSg_(n.nom) !== normSg_(v.nom)) renoms.push({ nivell: v.nivell, vell: v.nom, nou: n.nom }); });
+  if (err.length) return { ok: false, error: 'subgrups_invalids', errors: err.slice(0, 25) };
+  escriuSubgrups_(subgrups, ctx.email);
+  if (renoms.length) renomenaSubgrupsCurriculum_(renoms, ctx.email);   // PAS 112
+  posaConfig_('horaris_subgrups', JSON.stringify({ classes: classes, blocs: SGv.blocs, dies_diferents: SGv.dies_diferents }));
+  const fora = {}; (SGv.subgrups || []).forEach((x) => { if (!nousSg[x.id]) fora[x.id] = 1; });
+  const netes = Object.keys(fora).length ? netejaPartsSubgrups_(fora, ctx.email) : 0;
+  historial_(ctx.email, 'subgrups', FULL.subg, '', subgrups.length + ' subgrups' + (netes ? ' · ' + netes + ' sessions sense grup' : ''));
+  return { ok: true, subgrups: { classes: classes, subgrups: subgrups, blocs: SGv.blocs, dies_diferents: SGv.dies_diferents }, sessions_sense_grup: netes };
+}
+// Sessions del planificador que feia un subgrup esborrat: la part es queda sense grup («La fa» buit)
+function netejaPartsSubgrups_(fora, email) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FULL.hses); if (!sh || sh.getLastRow() < 2) return 0;
+  const vals = sh.getDataRange().getValues(), cap = vals[0].map(norm_), cp = cap.indexOf('parts'); if (cp < 0) return 0;
+  let n = 0;
+  for (let i = 1; i < vals.length; i++) { let ps = null; try { ps = JSON.parse(String(vals[i][cp] || '')); } catch (e) { ps = null; } if (!Array.isArray(ps)) continue;
+    let canvi = false; ps.forEach((p) => { if (p && fora[String(p.grup || '')]) { p.grup = ''; canvi = true; } }); if (canvi) { vals[i][cp] = JSON.stringify(ps); n++; } }
+  if (n) sh.getRange(2, cp + 1, vals.length - 1, 1).setValues(vals.slice(1).map((r) => [r[cp]]));
+  return n;
+}
+// Dades de Currículum › Subgrups (sessions només per comptar quantes en fa cada grup-classe i subgrup)
+function curriculumSubgrupsDades_(ctx) {
+  if (!pot_(ctx, 'curriculum', 'consulta')) return { ok: false, error: 'sense_permis' };
+  const cfg = ctx.cfg || llegeixConfig_();
+  return { ok: true, esquema: ESQUEMA, pot_desar: pot_(ctx, 'curriculum', 'edicio'), nivells: NIVELLS_ESO.concat(NIVELLS_BAT), grups_nivell: grupsNivell_(cfg),
+    subgrups: subgrupsHoraris_(cfg), tipus_subgrup: TIPUS_SUBGRUP, usos_curriculum: usosSubgrupsCurriculum_(),
+    sessions: sessionsHoraris_(cfg).map((a) => ({ id: a.id, nivell: a.nivell, materia: a.materia, grup: a.grup, codo_de: a.codo_de || '', parts: a.parts.map((p) => ({ id: p.id, grup: p.grup, hores: p.hores })) })) };
+}
+function horarisSubgrupsDesa_(ctx, req) {
+  if (!pot_(ctx, 'horaris', 'edicio')) return { ok: false, error: 'sense_permis' };
+  const cfg = ctx.cfg || llegeixConfig_(), err = [], q = req.subgrups || {};
+  // PAS 113: els grups-classe (nom i clau) i els subgrups es desen a Currículum › Subgrups; aquí, només els blocs i «en dies diferents»
+  if (subgrupsHoraris_(cfg).font_subgrups === 'config') configuraSubgrups_();
+  const SGa = subgrupsHoraris_(), classes = SGa.classes, subgrups = SGa.subgrups;
   const sg = {}; subgrups.forEach((x) => { sg[x.id] = x; });
   // PAS 69b: les parts que encara no s'han desat (p. ex. una sessió partida amb ✂ i posada en un bloc en el mateix «Desa»)
   // es validen tal com són a la pantalla: el client les envia a «parts»
@@ -5066,21 +5120,11 @@ function horarisSubgrupsDesa_(ctx, req) {
     const bl = r.parts.map((k) => blocDe[k]).filter(Boolean), ids = bl.map((b) => b.id), et = bl.map((b) => b.mateix_dia).filter(Boolean);
     if (ids.some((x, i) => ids.indexOf(x) !== i)) err.push(nom + ': hi ha dues sessions del mateix bloc simultani (es fan alhora).');
     if (et.some((x, i) => et.indexOf(x) !== i)) err.push(nom + ': hi ha dues sessions de blocs «mateix dia».'); });
-  // PAS 112 · El Currículum fa servir els subgrups pel nom: no es poden esborrar (ni canviar de nivell) si el Currículum els fa
-  // servir; si es canvia el nom, es canvia també al Currículum (Grups-classe/Subgrup i nom dels grups de les assignacions)
-  const vells = {}; (subgrupsHoraris_(cfg).subgrups || []).forEach((x) => { vells[x.id] = x; });
-  const usos = usosSubgrupsCurriculum_(), nousSg = {}; subgrups.forEach((x) => { nousSg[x.id] = x; });
-  const renoms = [];
-  Object.keys(usos).forEach((id) => { const v = vells[id], n = nousSg[id]; if (!v) return;
-    if (!n || n.nivell !== v.nivell) err.push('Subgrup ' + v.nom + ': el fa servir el Currículum (' + usos[id].slice(0, 3).join('; ') + (usos[id].length > 3 ? '…' : '') + '). Primer canvieu-ho a Currículum › Grups i distribució.');
-    else if (normSg_(n.nom) !== normSg_(v.nom)) renoms.push({ nivell: v.nivell, vell: v.nom, nou: n.nom }); });
   if (err.length) return { ok: false, error: 'subgrups_invalids', errors: err.slice(0, 25) };
   const net = { classes: classes, subgrups: subgrups, blocs: blocs, dies_diferents: dd.filter((r) => r.parts.length >= 2) };
   // PAS 111: els subgrups, al catàleg (full «subgrups»); la resta, a la configuració (sense els subgrups)
-  escriuSubgrups_(subgrups, ctx.email);
-  if (renoms.length) renomenaSubgrupsCurriculum_(renoms, ctx.email);   // PAS 112
   posaConfig_('horaris_subgrups', JSON.stringify({ classes: classes, blocs: net.blocs, dies_diferents: net.dies_diferents }));
-  historial_(ctx.email, 'horaris_subgrups', 'config', 'horaris_subgrups', subgrups.length + ' subgrups · ' + blocs.length + ' blocs');
+  historial_(ctx.email, 'horaris_subgrups', 'config', 'horaris_subgrups', blocs.length + ' blocs · ' + net.dies_diferents.length + ' en dies diferents');
   return { ok: true, subgrups: net };
 }
 function professoratHorarisH_() {

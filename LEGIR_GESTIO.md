@@ -828,7 +828,7 @@ self.addEventListener('activate', function (e) {
   - **Migració**: es fa sola amb el primer «Desa» del planificador, o amb la funció `migraSubgrups` des de l'editor d'Apps Script (`configuraSubgrups_`). Si el full ja té el catàleg, no fa res.
 - **Fases següents** (no fetes):
   - 2) Currículum: columna «Grups-classe/Subgrup», amb «Genera els grups» i «La fa» automàtics;
-  - 3) pertinença de l'alumnat als subgrups (columnes G1/G2…) i validacions de solapament.
+  - 3) pertinença de l'alumnat als subgrups — descartada al PAS 113.
 - **Proves**: `t111.mjs` (14). `e2e102` i `e2e93` (planificador: subgrups i blocs) continuen correctes.
 
 ## PAS 112
@@ -841,8 +841,18 @@ self.addEventListener('activate', function (e) {
   - **Exportació per al motor**: sense canvis de format (grups_classe = els del subgrup; part amb `grup_tipus: 'subgrup'`). El generador d'horaris no canvia.
 - **Planificador › Subgrups**: si es canvia el **nom** d'un subgrup que fa servir el Currículum, es canvia també a les matèries i al nom dels grups de les assignacions (`renomenaSubgrupsCurriculum_`). **Esborrar-lo o canviar-lo de nivell** és un error mentre el Currículum el faci servir (`usosSubgrupsCurriculum_`).
 - **Migració** (`curriculum_subgrups_migra`, botó **Subgrups del planificador** a Currículum › Grups i distribució; primer `prova`): cada grup que el planificador fa sencer amb un subgrup (una sola part i el mateix subgrup a totes les assignacions del grup, sense suport, codocència secundària ni acompanyament) i amb els mateixos grups-classe passa a dir el subgrup. Les assignacions conserven id, número de grup i professor/a i prenen el nom del subgrup. Si els grups-classe no coincideixen, només avisa. És idempotent. Acció nova a l'allowlist de Netlify.
-- **Fase següent** (no feta): 3) pertinença de l'alumnat als subgrups (columnes G1/G2…) i validacions de solapament.
+- **Fase 3** (pertinença de l'alumnat i solapaments): descartada al PAS 113 (l'alumnat es posa a Clickedu).
 - **Proves**: `t112.mjs` (27) i `e2e112.mjs` (7). `t111`, `t92`, `t9`, `e2e102`, `e2e104`, `e2e70b` i `e2e93` continuen correctes.
+
+## PAS 113
+
+- **Flux** (Currículum → Planificador → Generador → Editor): el Currículum defineix *qui* i *què* (grups-classe, subgrups, matèries, qui fa cada grup); el planificador, *quan i on* (sessions, aules, blocs simultanis, «en dies diferents»).
+- **Currículum › Subgrups** (pestanya nova): el nom i la clau de Clickedu dels grups-classe i el catàleg de subgrups, amb la importació de Clickedu/Peñalara. Reaprofita l'editor del planificador (`htmlSubgrups`, `lligaHoraris`) en mode `S.horMode = 'cur'` (`obreSubgrupsCur`, `pintaSubgrupsCur`, `desaSubgrupsCur`; `reobreHoraris` torna a carregar si `S.hor._cur`).
+  - Accions noves (allowlist de Netlify): `curriculum_subgrups_dades` (permís de consulta al Currículum) i `curriculum_subgrups_desa` (edició). La validació del catàleg és `validaCatalegSubgrups_`, la mateixa d'abans.
+  - Protecció i canvis de nom del PAS 112, ara aquí. Esborrar un subgrup que feia una sessió del planificador: la part es queda sense grup (`netejaPartsSubgrups_`) i es retorna `sessions_sense_grup`.
+- **Planificador**: sense la pestanya Subgrups. `horaris_subgrups_desa` només desa blocs i «en dies diferents» (els subgrups i les claus que hi arribin no es desen; si el catàleg encara és a la configuració, primer migra).
+- **Alumnat**: GESTIO no assigna alumnes a matèries ni a subgrups; es fa a mà a Clickedu (la importació de l'horari no ho recull). Alumnat ESO/Batxillerat queden deslligats del Currículum i del planificador. La **fase 3** del catàleg (pertinença de l'alumnat i solapaments) **es descarta**.
+- **Proves**: `t113.mjs` (11) i `e2e113.mjs` (8). `t111` i `t112` passen a desar el catàleg amb `curriculum_subgrups_desa`. `e2e112`, `e2e102`, `e2e104`, `e2e70b` i `e2e93` continuen correctes.
 
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
