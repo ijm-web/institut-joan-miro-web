@@ -854,6 +854,13 @@ self.addEventListener('activate', function (e) {
 - **Alumnat**: GESTIO no assigna alumnes a matèries ni a subgrups; es fa a mà a Clickedu (la importació de l'horari no ho recull). Alumnat ESO/Batxillerat queden deslligats del Currículum i del planificador. La **fase 3** del catàleg (pertinença de l'alumnat i solapaments) **es descarta**.
 - **Proves**: `t113.mjs` (11) i `e2e113.mjs` (8). `t111` i `t112` passen a desar el catàleg amb `curriculum_subgrups_desa`. `e2e112`, `e2e102`, `e2e104`, `e2e70b` i `e2e93` continuen correctes.
 
+## PAS 114
+
+- **Currículum › Subgrups**: ordre alfabètic per nom (abans, per tipus i nom). Capçaleres **Nom a Clickedu** i **Clau** clicables (`S.sgOrd = {k, dir}`; sense clau, al final). **+ subgrup** afegeix a baix de tot amb el focus al nom (`_nou`); en posar-li el nom (canvi del camp), es treu `_nou` i va al seu lloc. El servidor ignora `_nou`.
+- **Grups i distribució**: la cel·la **Grups-classe/Subgrup** ja no s'edita com a text: el **doble clic** obre `triaGrupsClasse` (llistes de transferència com les de Membres d'un equip, `gs-transfer`). Esquerra: grups-classe, subgrups i X del nivell; dreta: elements en ordre (= número de grup). Afegeix/Treu (també doble clic), Uneix (+), Separa, ↑ ↓; X no es barreja amb res. En acceptar, `row.update` + `celEditada` (es desa amb Desa). Un element desconegut que ja hi fos es manté (en vermell) fins que es treu.
+- **Code.gs**: sense canvis (continua el del PAS 113).
+- **Proves**: `e2e114.mjs` (15). `e2e113`, `e2e112`, `e2e102` i `e2e104` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

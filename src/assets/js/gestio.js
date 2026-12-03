@@ -859,7 +859,8 @@
           formatter: function (cell) { return cell.getValue() === 'sí' ? '<span class="gs-si" aria-label="sí">✓</span>' : ''; } }, filtreDe(c, true));
       }
       if (c.tipus === 'numero') { col.hozAlign = 'right'; col.sorter = 'number'; }
-      if (S.modul.id === 'curriculum' && c.clau === 'grups_classe') { col.title = 'Grups-classe/Subgrup' + (c.obligatori && editable(c) ? ' *' : ''); col.tooltip = 'Comes = grups separats (A, B → 2 grups); + = units (A+B → 1 grup); o el nom d’un subgrup del nivell (p. ex. 1BATC-G1, 1BATC-G2). Buit = un grup per cada grup-classe';
+      if (S.modul.id === 'curriculum' && c.clau === 'grups_classe') { col.title = 'Grups-classe/Subgrup' + (c.obligatori && editable(c) ? ' *' : '');
+        if (editable(c)) { S.cdefGc = c; col.editable = false; }   // PAS 114: doble clic → finestra de selecció (sense errors d'escriptura) col.tooltip = 'Comes = grups separats (A, B → 2 grups); + = units (A+B → 1 grup); o el nom d’un subgrup del nivell (p. ex. 1BATC-G1, 1BATC-G2). Buit = un grup per cada grup-classe. Doble clic: tria’ls d’una llista';
         col.formatter = function (cell) { var v = cell.getValue(), d = cell.getRow().getData(), SGL = ((S.d && S.d.subgrups_nivell) || {})[d.nivell] || [];   // PAS 112: els subgrups, marcats
           return v ? String(v).split(/[,;]+/).map(function (x) { x = x.trim(); return sgPerNomCur(SGL, x) ? '<span class="gs-cur-sg" title="Subgrup del catàleg">' + esc(x) + '</span>' : esc(x); }).join(', ') : '<span class="gs-gris">tots, separats</span>'; }; }
       if (S.modul.id === 'curriculum' && S.vistaCur === 'distribucio' && (c.clau === 'hores_a' || c.clau === 'hores_b')) { col.editable = false; col.cssClass = 'gs-ck'; col.tooltip = 'Es canvia a la pestanya Matèries'; }
@@ -954,6 +955,7 @@
     S.taula.on('columnMoved', function () { setTimeout(recomptes, 0); });
     S.taula.on('cellEdited', celEditada);
     // PAS 45: a Grups i distribució, els grups i les hores de professorat (calculats) es refan en canviar grups-classe, docents o hores
+    if (S.modul.id === 'curriculum') S.taula.on('cellDblClick', function (e, cell) { if (cell.getField() === 'grups_classe' && S.cdefGc) triaGrupsClasse(cell); });   // PAS 114
     if (S.modul.id === 'curriculum') S.taula.on('cellEdited', function (cell) { if (['grups_classe', 'docents', 'hores_a', 'hores_b'].indexOf(cell.getField()) >= 0) cell.getRow().reformat(); });
     // PAS 35: amonestacions → doble clic a una fila obre el visor (amb els fets), que recorre les files que es veuen
     // PAS 76: doble clic → finestra de l'alumne/a: a l'esquerra, sanció amb les amonestacions triades (només l'administració); a la dreta, les seves amonestacions
@@ -2333,6 +2335,81 @@
         });
       });
     });
+  }
+  // PAS 114 · Grups i distribució: doble clic a «Grups-classe/Subgrup» → finestra de selecció. A l'esquerra, els grups-classe i
+  // els subgrups del nivell; a la dreta, els grups de la matèria (en ordre: és el número de grup). Al mig, Afegeix / Treu,
+  // Uneix (A + B = un sol grup) i l'ordre. Un element es pot afegir més d'un cop (p. ex. «C, C» = dos grups del C).
+  function triaGrupsClasse(cell) {
+    var row = cell.getRow(), d = row.getData(), niv = d.nivell, c = S.cdefGc;
+    if (!c || !editableFila(c, d)) return;
+    if (!niv) return toast('Primer cal el nivell de la matèria.', true);
+    var multi = niv === 'ESO-BAT', L = multi ? [] : (((S.d && S.d.grups_nivell) || {})[niv] || []).map(function (g) { return g.slice(niv.length).trim(); });
+    var SGL = multi ? [] : ((S.d && S.d.subgrups_nivell) || {})[niv] || [];
+    // Elements actuals: {t: 'g', ll: ['A','B']} | {t: 's', nom} | {t: 'x'}
+    var items = String(d.grups_classe || '').split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (it) {
+      var sg = sgPerNomCur(SGL, it); if (sg) return { t: 's', nom: sg.nom };
+      var ll = it.toUpperCase().split(niv.toUpperCase()).join(' ').trim().split(/[+\s]+/).filter(Boolean);
+      if (ll.length && ll.every(function (y) { return y === 'X'; })) return { t: 'x' };
+      return { t: 'g', ll: ll, brut: ll.some(function (y) { return L.indexOf(y) < 0; }) ? it : '' }; });
+    var text = function (x) { return x.t === 's' ? x.nom : x.t === 'x' ? 'X' : x.brut || x.ll.join('+'); };
+    var etiqueta = function (x) { if (x.t === 's') { var sg = sgPerNomCur(SGL, x.nom); return x.nom + ' · subgrup' + (sg ? ' (' + sg.grups.join('+') + ')' : ''); }
+      if (x.t === 'x') return 'X · sense grup-classe'; if (x.brut) return x.brut + ' · desconegut';
+      return niv + ' ' + x.ll.join(' + ') + (x.ll.length > 1 ? ' · units' : ''); };
+    var esq = L.map(function (l) { return { v: 'g:' + l, t: niv + ' ' + l, g: 'Grups-classe' }; })
+      .concat(SGL.slice().sort(function (a, b) { return a.nom.localeCompare(b.nom, 'ca', { numeric: true }); }).map(function (x) { return { v: 's:' + x.nom, t: x.nom + ' (' + x.grups.join('+') + ')', g: 'Subgrups' }; }))
+      .concat([{ v: 'x', t: 'X · sense grup-classe', g: multi ? 'Grups' : 'Altres' }]);
+    var html = '<p class="gs-ajuda"><strong>' + esc(d.materia || '') + '</strong> · ' + esc(niv) + '. Cada element de la dreta és un <strong>grup</strong> de la matèria, en ordre (1r, 2n…). Seleccioneu i passeu amb els botons o amb doble clic; un element es pot afegir més d’un cop. <strong>Uneix</strong> fa un sol grup de diversos grups-classe (A + B). Sense cap element: un grup per cada grup-classe.' + (multi ? ' Multinivell: només grups X.' : '') + '</p>' +
+      '<div class="gs-transfer gs-transfer--gc">' +
+        '<div class="gs-transfer__col"><label class="gs-transfer__tit" for="gsGcEsq">Grups-classe i subgrups de ' + esc(niv) + '</label>' +
+          '<select multiple id="gsGcEsq" class="gs-transfer__llista">' + ['Grups-classe', 'Subgrups', 'Altres', 'Grups'].map(function (g) { var o = esq.filter(function (x) { return x.g === g; });
+            return o.length ? '<optgroup label="' + g + '">' + o.map(function (x) { return '<option value="' + esc(x.v) + '">' + esc(x.t) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') + '</select></div>' +
+        '<div class="gs-transfer__btns">' +
+          '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="gsGcAfegeix">Afegeix →</button>' +
+          '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="gsGcTreu">← Treu</button>' +
+          (multi ? '' : '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="gsGcUneix" title="Fa un sol grup dels grups-classe seleccionats a la dreta (A + B)">Uneix (+)</button>' +
+          '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="gsGcSepara" title="Separa un grup A + B en un grup per cada grup-classe">Separa</button>') +
+          '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="gsGcPuja" title="Puja">↑</button>' +
+          '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="gsGcBaixa" title="Baixa">↓</button></div>' +
+        '<div class="gs-transfer__col"><label class="gs-transfer__tit" for="gsGcDre">Grups de la matèria <span id="gsGcN"></span></label>' +
+          '<select multiple id="gsGcDre" class="gs-transfer__llista"></select><p class="gs-gris" id="gsGcText"></p></div>' +
+      '</div>';
+    var pinta = function (sel) {
+      $('gsGcDre').innerHTML = items.map(function (x, i) { return '<option value="' + i + '"' + (sel && sel.indexOf(i) >= 0 ? ' selected' : '') + (x.brut ? ' class="is-error"' : '') + '>' + (i + 1) + '. ' + esc(etiqueta(x)) + '</option>'; }).join('');
+      $('gsGcN').textContent = '(' + (items.length || 'tots, separats') + ')';
+      $('gsGcText').textContent = items.length ? 'Quedarà: ' + items.map(text).join(', ') : 'Quedarà buit: un grup per cada grup-classe del nivell.';
+    };
+    var selDre = function () { return [].filter.call($('gsGcDre').options, function (o) { return o.selected; }).map(function (o) { return Number(o.value); }); };
+    var afegeix = function () { var vs = [].filter.call($('gsGcEsq').options, function (o) { return o.selected; }).map(function (o) { return o.value; });
+      if (!vs.length) return toast('Seleccioneu primer algun element de l’esquerra.', true);
+      var ambX = vs.indexOf('x') >= 0 || items.some(function (x) { return x.t === 'x'; }), ambAltres = vs.some(function (v) { return v !== 'x'; }) || items.some(function (x) { return x.t !== 'x'; });
+      if (ambX && ambAltres) return toast('X (sense grup-classe) no es pot barrejar amb grups-classe ni amb subgrups.', true);
+      vs.forEach(function (v) { items.push(v === 'x' ? { t: 'x' } : v.slice(0, 2) === 's:' ? { t: 's', nom: v.slice(2) } : { t: 'g', ll: [v.slice(2)] }); });
+      pinta([items.length - 1]); };
+    var treu = function () { var ix = selDre(); if (!ix.length) return toast('Seleccioneu primer algun grup de la dreta.', true); items = items.filter(function (x, i) { return ix.indexOf(i) < 0; }); pinta(); };
+    var uneix = function () { var ix = selDre(); if (ix.length < 2) return toast('Seleccioneu almenys dos grups-classe a la dreta.', true);
+      if (ix.some(function (i) { return items[i].t !== 'g' || items[i].brut; })) return toast('Només es poden unir grups-classe (no subgrups ni X).', true);
+      var ll = []; ix.forEach(function (i) { items[i].ll.forEach(function (l) { if (ll.indexOf(l) < 0) ll.push(l); }); });
+      ll.sort(function (a, b) { return L.indexOf(a) - L.indexOf(b); });
+      var nou = { t: 'g', ll: ll }, pri = ix[0]; items = items.filter(function (x, i) { return ix.indexOf(i) < 0; }); items.splice(pri, 0, nou); pinta([pri]); };
+    var separa = function () { var ix = selDre(); if (ix.length !== 1 || items[ix[0]].t !== 'g' || items[ix[0]].ll.length < 2) return toast('Seleccioneu un grup de diversos grups-classe (A + B).', true);
+      var i = ix[0], parts = items[i].ll.map(function (l) { return { t: 'g', ll: [l] }; }); items.splice.apply(items, [i, 1].concat(parts)); pinta(parts.map(function (p, k) { return i + k; })); };
+    var mou = function (dir) { var ix = selDre(); if (ix.length !== 1) return toast('Seleccioneu un sol grup de la dreta.', true); var i = ix[0], j = i + dir; if (j < 0 || j >= items.length) return;
+      var t = items[i]; items[i] = items[j]; items[j] = t; pinta([j]); };
+    var abans = String(d.grups_classe || '');
+    pregunta('Grups-classe/Subgrup', html, [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'D’acord', valor: 1 }], false).then(function (v) {
+      if (!v) return;
+      var nou = items.map(text).join(', ');
+      if (nou === abans) return;
+      row.update({ grups_classe: nou }); celEditada(row.getCell('grups_classe')); row.reformat();
+      var cg = row.getCell('grups_classe'); if (cg && cg.getElement()) cg.getElement().classList.add('gs-canviat');
+    });
+    $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--ample');
+    pinta();
+    $('gsGcAfegeix').addEventListener('click', afegeix); $('gsGcTreu').addEventListener('click', treu);
+    if ($('gsGcUneix')) { $('gsGcUneix').addEventListener('click', uneix); $('gsGcSepara').addEventListener('click', separa); }
+    $('gsGcPuja').addEventListener('click', function () { mou(-1); }); $('gsGcBaixa').addEventListener('click', function () { mou(1); });
+    $('gsGcEsq').addEventListener('dblclick', function (e) { if (e.target.tagName === 'OPTION') afegeix(); });
+    $('gsGcDre').addEventListener('dblclick', function (e) { if (e.target.tagName === 'OPTION') treu(); });
   }
   // PAS 112 · Migració: els grups que el planificador ja fa fer sencers a un subgrup passen a dir el subgrup al Currículum
   function migraSubgrupsCur() {
@@ -6508,7 +6585,12 @@
     var classes = (R.grups_nivell[niv] || []).map(function (g) { var c = S.subg.classes[g] || {};
       return '<tr data-cl="' + esc(g) + '"><td><b>' + esc(g) + '</b></td><td><input type="text" data-k="nom" class="gs-hor__ck" value="' + esc(c.nom || '') + '" placeholder="P. ex. ' + esc(g.replace(/^(\d)\S*\s+(ESO|BAT)\s+/, '$1$2')) + '"' + dis + '></td><td><input type="text" data-k="clau" class="gs-hor__clau" value="' + esc(c.clau || '') + '" placeholder="—"' + dis + '></td><td class="gs-cen">' + (us[g] || 0) + '</td></tr>'; }).join('');
     var sg = S.subg.subgrups.map(function (x, i) { return [x, i]; }).filter(function (p) { return p[0].nivell === niv; })
-      .sort(function (a, b) { return Object.keys(NOMS_TIPUS_SG).indexOf(a[0].tipus) - Object.keys(NOMS_TIPUS_SG).indexOf(b[0].tipus) || a[0].nom.localeCompare(b[0].nom, 'ca', { numeric: true }); });
+      .sort(function (a, b) {   // PAS 114: per nom (o per clau), amunt o avall; els nous, a baix fins que tenen nom
+        var o = S.sgOrd || { k: 'nom', dir: 1 }, x = a[0], y = b[0];
+        if (!!x._nou !== !!y._nou) return x._nou ? 1 : -1; if (x._nou) return a[1] - b[1];
+        var vx = String(x[o.k] || ''), vy = String(y[o.k] || '');
+        if (!vx !== !vy) return vx ? -1 : 1;   // sense clau, al final
+        return o.dir * (vx.localeCompare(vy, 'ca', { numeric: true, sensitivity: 'base' }) || x.nom.localeCompare(y.nom, 'ca', { numeric: true })); });
     // PAS 76: itineraris del nivell (columna «Itineraris» dels altres subgrups: de quins surt l'alumnat)
     var its = S.subg.subgrups.filter(function (x) { return x.nivell === niv && x.tipus === 'itinerari' && x.grups.length === 1; });
     var fila = function (p) { var x = p[0];
@@ -6521,7 +6603,8 @@
     return '<div class="gs-nivells" role="group" aria-label="Nivell">' + R.nivells.map(function (x) { return '<button type="button" class="gs-nivells__btn' + (x === niv ? ' is-actiu' : '') + '" data-a="niv" data-niv="' + esc(x) + '">' + x + '</button>'; }).join('') + '</div>' +
       '<section class="gs-hor__sec"><h3 class="gs-amon__tit">1 · Grups-classe</h3><p class="gs-gris">El nom i la clau de cada grup-classe a Clickedu (calen per importar l’horari).</p><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Grup-classe</th><th>Nom a Clickedu</th><th>Clau</th><th class="gs-cen">Sessions</th></tr></thead><tbody>' + classes + '</tbody></table></section>' +
       '<section class="gs-hor__sec"><h3 class="gs-amon__tit">2 · Subgrups</h3><p class="gs-gris">Tot conjunt d’alumnes del nivell que no coincideix amb cap grup-classe: <strong>diversitat</strong> (Català, Castellà i Matemàtiques fora del grup-classe: LC1-A, LC1-AB-DIV…), <strong>hores B</strong> (meitat d’un grup-classe: 1ESOA-G1, 1ESOA-G2), <strong>optatives</strong> (alumnat de tots els grups-classe: OSA1, OSI1…), <strong>itineraris</strong> (batxillerat: un grup-classe amb alumnat de dues modalitats, p. ex. 1r BAT B Científic i Humanístic; cada itinerari d’un sol grup-classe i almenys dos per grup: les classes d’un itinerari poden anar a la mateixa hora que les de l’altre, sense blocs) i <strong>altres</strong>. Si un grup-classe té itineraris, la columna <strong>Itineraris</strong> diu de quins surt l’alumnat d’un altre subgrup (p. ex. una matèria compartida pels humanístics de B i el grup C); sense cap marcat, de tots. Les columnes de lletres diuen de quins grups-classe surt l’alumnat. Quines sessions fa cada subgrup i quines són simultànies es diu a <strong>Sessions lectives</strong>.</p>' +
-        (sg.length ? '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta gs-hor__sg"><thead><tr><th>Nom a Clickedu</th><th>Clau</th><th>Tipus</th><th>Grups-classe</th>' + (its.length ? '<th>Itineraris</th>' : '') + '<th class="gs-cen">Sessions</th><th></th></tr></thead><tbody>' + sg.map(fila).join('') + '</tbody></table>' : '<p class="gs-gris">Cap subgrup en aquest nivell. Importeu-los de Clickedu o de Peñalara amb el botó de dalt, o afegiu-los a mà.</p>') +
+        (sg.length ? '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta gs-hor__sg"><thead><tr>' + ['nom', 'clau'].map(function (k) { var o = S.sgOrd || { k: 'nom', dir: 1 }, act = o.k === k;
+          return '<th aria-sort="' + (act ? (o.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="gs-hor__ord' + (act ? ' is-actiu' : '') + '" data-a="sg-ord" data-k="' + k + '" title="Endreça per ' + (k === 'nom' ? 'nom' : 'clau') + '">' + (k === 'nom' ? 'Nom a Clickedu' : 'Clau') + ' <span aria-hidden="true">' + (act ? (o.dir > 0 ? '▲' : '▼') : '↕') + '</span></button></th>'; }).join('') + '<th>Tipus</th><th>Grups-classe</th>' + (its.length ? '<th>Itineraris</th>' : '') + '<th class="gs-cen">Sessions</th><th></th></tr></thead><tbody>' + sg.map(fila).join('') + '</tbody></table>' : '<p class="gs-gris">Cap subgrup en aquest nivell. Importeu-los de Clickedu o de Peñalara amb el botó de dalt, o afegiu-los a mà.</p>') +
         (ed ? '<p><button type="button" class="gs-enllac" data-a="nou-sg">+ subgrup</button></p>' : '') +
         (sg.length ? '<p class="gs-hor__resum">' + Object.keys(NOMS_TIPUS_SG).filter(function (t) { return n[t]; }).map(function (t) { return '<b>' + n[t] + '</b> ' + NOMS_TIPUS_SG[t].toLowerCase(); }).join(' · ') + '</p>' : '') + '</section>';
   }
@@ -6750,7 +6833,8 @@
         if (x.dataset.k === 'grup') s.grups = [].filter.call(tr.querySelectorAll('input[data-k="grup"]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
         else if (x.dataset.k === 'itin') s.itineraris = [].filter.call(tr.querySelectorAll('input[data-k="itin"]'), function (c) { return c.checked; }).map(function (c) { return c.value; });   // PAS 76
         else s[x.dataset.k] = x.value.trim();
-        return canvia(x.dataset.k === 'tipus' || x.dataset.k === 'grup', 'subgrups') || true; }
+        var confirma = x.dataset.k === 'nom' && s._nou && s.nom; if (confirma) delete s._nou;   // PAS 114: amb nom, ja va al seu lloc
+        return canvia(confirma || x.dataset.k === 'tipus' || x.dataset.k === 'grup' || (x.dataset.k === (S.sgOrd || { k: 'nom' }).k && !s._nou), 'subgrups') || true; }
     } else if (tab === 'sessions') {
       var dd = x.closest('[data-dd]'); if (dd) { var r = S.subg.dies_diferents[Number(dd.dataset.dd)]; if (x.dataset.k === 'afegeix') { if (x.value) r.parts.push(x.value); } else r[x.dataset.k] = x.value.trim(); return canvia(x.dataset.k === 'afegeix', 'subgrups') || true; }
       var bs = x.closest('[data-bs]'); if (bs) { var b = S.subg.blocs[Number(bs.dataset.bs)]; if (x.dataset.k === 'afegeix') { if (x.value) b.parts.push(x.value); } else if (x.dataset.k === 'hores') b.hores = Number(x.value) > 0 ? Math.round(Number(x.value)) : ''; else b[x.dataset.k] = x.value.trim(); return canvia(x.dataset.k === 'afegeix' || x.dataset.k === 'hores' || x.dataset.k === 'distribucio', 'subgrups') || true; }
@@ -6789,7 +6873,9 @@
     if (a === 'mou-bs') { var i0 = Number(b.closest('[data-bs]').dataset.bs), i1 = Number(b.dataset.cap); if (i1 < 0 || !S.subg.blocs[i1]) return true; var tmp = S.subg.blocs[i0]; S.subg.blocs[i0] = S.subg.blocs[i1]; S.subg.blocs[i1] = tmp; canvia(true, 'subgrups'); return true; }
     if (a === 'treu-bs') { S.subg.blocs.splice(Number(b.closest('[data-bs]').dataset.bs), 1); canvia(true, 'subgrups'); return true; }
     if (a === 'treu-de-bloc') { var bl2 = S.subg.blocs[Number(b.closest('[data-bs]').dataset.bs)], k2 = b.closest('li').dataset.k; bl2.parts = bl2.parts.filter(function (k) { return k !== k2; }); canvia(true, 'subgrups'); return true; }
-    if (a === 'nou-sg') { S.subg.subgrups.push({ id: nouCodiSg('S', S.subg.subgrups), nivell: niv, nom: '', clau: '', tipus: 'diversitat', grups: [] }); canvia(true, 'subgrups'); return true; }
+    if (a === 'nou-sg') { S.subg.subgrups.push({ id: nouCodiSg('S', S.subg.subgrups), nivell: niv, nom: '', clau: '', tipus: 'diversitat', grups: [], _nou: true }); canvia(true, 'subgrups');   // PAS 114: a baix de tot
+      setTimeout(function () { var ins = document.querySelectorAll('.gs-hor__sg tr[data-sg] input[data-k="nom"]'), u = ins[ins.length - 1]; if (u) { u.focus(); u.scrollIntoView({ block: 'center' }); } }, 30); return true; }
+    if (a === 'sg-ord') { var o0 = S.sgOrd || { k: 'nom', dir: 1 }; S.sgOrd = { k: b.dataset.k, dir: o0.k === b.dataset.k ? -o0.dir : 1 }; pintaHoraris(); return true; }   // PAS 114
     if (a === 'treu-sg') { var s2 = S.subg.subgrups[Number(b.closest('tr').dataset.sg)]; S.subg.subgrups.splice(S.subg.subgrups.indexOf(s2), 1);
       Object.keys(S.ses).forEach(function (k) { S.ses[k].parts.forEach(function (q) { if (q.grup === s2.id) { q.grup = ''; S.sesBrut[k] = true; } }); }); canvia(true, 'subgrups'); return true; }
     return false;

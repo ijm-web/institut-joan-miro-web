@@ -997,3 +997,10 @@ body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
 /* PAS 112 · Subgrups del catàleg a «Grups-classe/Subgrup» i avís al planificador */
 .gs-cur-sg{ display:inline-block; padding:0 6px; border-radius:6px; background:#ECEAFD; color:#1C0CBC; font-weight:600; }
 .gs-codo--avis{ background:#FFF1D6; color:#8A4B00; }
+/* PAS 114 · Subgrups endreçables (nom, clau) i finestra de selecció de Grups-classe/Subgrup */
+.gs-hor__ord{ border:0; background:none; padding:0; font:inherit; color:inherit; text-transform:inherit; letter-spacing:inherit; cursor:pointer; white-space:nowrap; }
+.gs-hor__ord span{ opacity:.45; margin-left:2px; }
+.gs-hor__ord.is-actiu span{ opacity:1; color:var(--color-blue); }
+.gs-hor__ord:hover{ color:var(--color-blue); }
+.gs-transfer--gc .gs-transfer__llista{ height: 40vh; }
+.gs-transfer__llista option.is-error{ color:#B42318; }
