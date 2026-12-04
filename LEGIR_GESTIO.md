@@ -861,6 +861,20 @@ self.addEventListener('activate', function (e) {
 - **Code.gs**: sense canvis (continua el del PAS 113).
 - **Proves**: `e2e114.mjs` (15). `e2e113`, `e2e112`, `e2e102` i `e2e104` continuen correctes.
 
+## PAS 115
+
+- **Currículum**: el botó **Grups-classe** passa a la fila de pestanyes (Matèries · Grups i distribució · Assignacions · Subgrups · Grups-classe; obre la mateixa finestra). Des de Currículum › Subgrups, en desar les lletres, la vista de subgrups es torna a llegir.
+- **Franja 1 de 1r BAT (4 h o 2 h + 2 h)**: sense canvis de codi. Al Currículum, Dibuix tècnic 4 h i les de 2 h, cadascuna amb el seu subgrup; al planificador, Dibuix tècnic en dues parts de 2 h (✂, mateix subgrup i docent) i dos blocs: «Franja 1 · A» (DT part 1 + línia A) i «Franja 1 · B» (DT part 2 + línia B). Comprovat amb `t115b.mjs`, el validador (4 h per grup-classe) i el motor. Ajuda: tema nou `hor-franges`.
+- **Documents del planificador** (`Planificador · 1…7`): 3, 4, 5 i 6 actualitzats (Currículum › Subgrups, Grups-classe/Subgrup amb doble clic; al 6, apartat nou 5.1 de franges). 1, 2 i 7 continuen bé. Les còpies en línia (Codocència d'un subgrup, trossejada, Hores B) també.
+- **Sancions**:
+  - `TIPUS_SANCIO_.greu` = «Falta greu». Tres botons al mòdul (mòbil, acumulació, greu); el tipus el diu el botó.
+  - Les d'acumulació de retards només es creen des del Control d'entrada (`req.modul === 'control_entrada'`); des de Sancions només s'editen.
+  - Mòbil (i greu) poden portar amonestacions (opcionals); l'acumulació, almenys una. Amonestacions veu totes les que no són de retards.
+  - Descripció opcional. `data` = data de la sanció; `creat` = registre automàtic (columna «Registre»).
+  - Columnes noves al full `sancions`: `mesura` (`tarda` | `expulsio` | `tarda_expulsio`), `mesura_descripcio`, `signada` (`sí`/`no`, per defecte no). Si la petició no les porta (Anul·la/Recupera), es conserven.
+  - Client: `campsSancioExtra`/`llegeixSancioExtra` als tres formularis (Sancions, Control d'entrada, Amonestacions); icones `iconesSancio` (✎ Edita, ⊘ Anul·la, ↺ Recupera, 🗑 Esborra); filtre «Signada»; CSV i PDF amb mesura i signada.
+- **Proves**: `t115.mjs` (14), `t115b.mjs` (6), `e2e115.mjs` (13). `t4` i `e2e76c` adaptats (retards amb `modul: control_entrada`; botó de mòbil). `e2e112`–`e2e114` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

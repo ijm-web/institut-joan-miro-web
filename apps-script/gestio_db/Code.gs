@@ -1,4 +1,4 @@
-// PAS 113 · 03/12/2026 · versió del Code.gs (els subgrups es defineixen a Currículum › Subgrups; el planificador només hi fa els blocs i «en dies diferents»)
+// PAS 115 · 04/12/2026 · versió del Code.gs (Sancions: tipus per botó, sense retards nous fora del Control d'entrada, mòbil amb amonestacions, descripció opcional, mesura i signada)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -3025,9 +3025,10 @@ function entradaNova_(ctx, req) {
 // sola: la valora i la crea l'administració. PAS 76: quatre tipus; la d'acumulació de retards agrupa entrades del Control
 // d'entrada i les d'amonestacions (lleus o greu) poden agrupar amonestacions. Els registres associats prenen l'estat
 // vermell (sanció en curs) o verd (sancionat); quan en surten, blanc. Full ijm_alumnat_db › sancions.
-const CAP_SANCIONS_ = ['id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'descripcio', 'data', 'estat', 'entrades', 'creat', 'creat_per', 'actualitzat', 'actualitzat_per', 'tipus', 'amonestacions'];
+const CAP_SANCIONS_ = ['id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'descripcio', 'data', 'estat', 'entrades', 'creat', 'creat_per', 'actualitzat', 'actualitzat_per', 'tipus', 'amonestacions', 'mesura', 'mesura_descripcio', 'signada'];   // PAS 115: data = de la sanció; creat = registre (automàtic)
+const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió' };   // PAS 115
 const ESTATS_SANCIO_ = { 'en tràmit': 'vermell', 'sancionat': 'verd', 'anul·lada': 'blanc' };   // PAS 73: anul·lada = de baixa (els registres queden lliures)
-const TIPUS_SANCIO_ = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d\'amonestacions lleus', greu: 'Amonestació greu' };   // PAS 76
+const TIPUS_SANCIO_ = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d\'amonestacions lleus', greu: 'Falta greu' };   // PAS 76 (PAS 115: «Falta greu»)
 // Mòduls de sancions: qui les gestiona (admin d'algun d'aquests) i qui les veu
 const potSancionar_ = (ctx) => ['sancions', 'control_entrada', 'amonestacions'].some((m) => pot_(ctx, m, 'admin'));
 function fullSancions_() {
@@ -3064,8 +3065,9 @@ function sancionsDe_(ctx, modul) {
   const ab = ctx.abast ? ctx.abast(modul || 'control_entrada') : null;
   const v = sh.getDataRange().getDisplayValues(), cap = v[0];
   return v.slice(1).filter((r) => r.join('') !== '').map((r) => { const o = {}; cap.forEach((k, i) => { o[k] = r[i]; }); o.entrades = String(o.entrades || '').split(' | ').filter(Boolean);
-    o.amonestacions = String(o.amonestacions || '').split(' | ').filter(Boolean); o.tipus = TIPUS_SANCIO_[o.tipus] ? o.tipus : 'retards'; return o; })
-    .filter((o) => dinsAbast_(ab, o.grup) && (modul !== 'control_entrada' || o.tipus === 'retards') && (modul !== 'amonestacions' || o.tipus === 'amonestacions' || o.tipus === 'greu'));
+    o.amonestacions = String(o.amonestacions || '').split(' | ').filter(Boolean); o.tipus = TIPUS_SANCIO_[o.tipus] ? o.tipus : 'retards';
+    o.signada = o.signada === 'sí' ? 'sí' : 'no'; o.mesura = MESURES_SANCIO_[o.mesura] ? o.mesura : ''; return o; })   // PAS 115
+    .filter((o) => dinsAbast_(ab, o.grup) && (modul !== 'control_entrada' || o.tipus === 'retards') && (modul !== 'amonestacions' || o.tipus !== 'retards'));
 }
 // Registres (entrades o amonestacions) d'un mòdul: llegeix el full i torna les files triades
 function registresSancio_(M, ids) {
@@ -3088,13 +3090,17 @@ function sancioDesa_(ctx, req) {
   const ids = (req.entrades || []).map(String).filter((x, i, a) => x && a.indexOf(x) === i), amIds = (req.amonestacions || []).map(String).filter((x, i, a) => x && a.indexOf(x) === i);
   const tipus = TIPUS_SANCIO_[req.tipus] ? String(req.tipus) : (amIds.length ? 'amonestacions' : 'retards');
   const err = [];
-  if (!desc) err.push('Cal la descripció.');
+  // PAS 115: la descripció és opcional; mesura (tarda/expulsió/totes dues, amb descripció) i «signada» (per defecte, no)
+  const mesura = req.mesura === undefined ? undefined : String(req.mesura || ''), mesDesc = req.mesura_descripcio === undefined ? undefined : String(req.mesura_descripcio || '').trim().slice(0, 300);
+  const signada = req.signada === undefined ? undefined : (req.signada === true || req.signada === 'sí' ? 'sí' : 'no');
+  if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió o totes dues.');
+  if (tipus === 'retards' && !req.id_sancio && req.modul !== 'control_entrada') err.push('Les sancions per acumulació de retards es fan des del Control d\'entrada.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) err.push('Cal la data.');
   if (!ESTATS_SANCIO_[estat]) err.push('L\'estat ha de ser «en tràmit», «sancionat» o «anul·lada».');
   if (tipus === 'retards' && !ids.length) err.push('Cal triar almenys una entrada (retard).');
   if (tipus === 'amonestacions' && !amIds.length) err.push('Cal triar almenys una amonestació.');
   if (tipus !== 'retards' && ids.length) err.push('Només les sancions per acumulació de retards porten entrades.');
-  if ((tipus === 'retards' || tipus === 'mobil') && amIds.length) err.push('Aquest tipus de sanció no porta amonestacions.');
+  if (tipus === 'retards' && amIds.length) err.push('Aquest tipus de sanció no porta amonestacions.');   // PAS 115: el mòbil, sí
   if (ids.length > 200 || amIds.length > 200) err.push('Massa registres.');
   if (!ids.length && !amIds.length && !String(req.id_alumne || '')) err.push('Cal triar l\'alumne/a.');
   if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
@@ -3126,12 +3132,16 @@ function sancioDesa_(ctx, req) {
     if (fila < 0) { const n = vs.slice(1).map((r) => Number(String(r[col('id_sancio')]).replace(/\D/g, '')) || 0).reduce((m, x) => Math.max(m, x), 0); sid = 'SAN-' + ('00000' + (n + 1)).slice(-5); }
     const o = { id_sancio: sid, id_alumne: alu.id, alumne: alu.nom, nivell: alu.nivell, grup: alu.grup, tipus: tipus,
       descripcio: desc, data: data, estat: estat, entrades: ids.join(' | '), amonestacions: amIds.join(' | '), actualitzat: ara, actualitzat_per: ctx.email };
-    if (fila < 0) { o.creat = ara; o.creat_per = ctx.email; shs.appendRow(cs.map((k) => (o[k] !== undefined ? o[k] : ''))); }
+    // PAS 115: si la petició no els porta (p. ex. Anul·la), es conserven els de la sanció
+    const ant = (k, d) => (fila > 0 && col(k) >= 0 ? String(vs[fila][col(k)] || '') : d);
+    o.mesura = mesura !== undefined ? mesura : ant('mesura', ''); o.mesura_descripcio = mesDesc !== undefined ? mesDesc : ant('mesura_descripcio', '');
+    o.signada = signada !== undefined ? signada : (ant('signada', 'no') === 'sí' ? 'sí' : 'no');
+    if (fila < 0) { o.creat = ara; o.creat_per = ctx.email; const cs2 = cs.concat(CAP_SANCIONS_.filter((k) => cs.indexOf(k) < 0)); shs.appendRow(cs2.map((k) => (o[k] !== undefined ? o[k] : ''))); }
     else { const r = vs[fila].slice(); Object.keys(o).forEach((k) => { if (col(k) >= 0) r[col(k)] = o[k]; }); shs.getRange(fila + 1, 1, 1, r.length).setValues([r.map(String)]); }
     const lliga = estat !== 'anul·lada';   // PAS 73: una sanció anul·lada deixa els registres lliures (blancs)
     const canvi = RE.ix.e >= 0 && RE.ix.s >= 0 ? lligaRegistres_(RE, ids, sid, color, lliga) : [];
     const canviA = RA.ix.e >= 0 && RA.ix.s >= 0 ? lligaRegistres_(RA, amIds, sid, color, lliga) : [];
-    historial_(ctx.email, fila < 0 ? 'sancio_nova' : 'sancio_edita', FULL.sanc, sid, TIPUS_SANCIO_[tipus] + ' · ' + ids.length + ' entrades · ' + amIds.length + ' amonestacions · ' + estat);
+    historial_(ctx.email, fila < 0 ? 'sancio_nova' : 'sancio_edita', FULL.sanc, sid, TIPUS_SANCIO_[tipus] + ' · ' + ids.length + ' entrades · ' + amIds.length + ' amonestacions · ' + estat + (o.mesura ? ' · ' + MESURES_SANCIO_[o.mesura] : '') + ' · signada: ' + o.signada);
     ['control_entrada', 'amonestacions', 'sancions'].forEach((m) => marcaVersio_(m, ctx.email));
     return { ok: true, sancio: Object.assign({}, o, { entrades: ids, amonestacions: amIds }), entrades: canvi, amonestacions: canviA, sancions: sancionsDe_(ctx, req.modul) };
   } finally { lock.releaseLock(); }
@@ -3175,7 +3185,7 @@ function sancionsDades_(ctx) {
   const llegeixR = (M, camps) => { const sh = M.ss().getSheetByName(M.full); if (!sh || sh.getLastRow() < 2) return []; const v = sh.getDataRange().getDisplayValues(), c = v[0].map(norm_);
     return v.slice(1).filter((r) => r.join('') !== '').map((r) => { const o = { id: r[c.indexOf(M.id)] }; camps.forEach((k) => { o[k] = c.indexOf(k) >= 0 ? r[c.indexOf(k)] : ''; }); return o; }).filter((o) => dinsAbast_(ab, o.grup)); };
   const pot = potSancionar_(ctx) && obert_(ctx);
-  return { ok: true, nivell: ctx.nivell('sancions'), obert: obert_(ctx), pot_sancionar: pot, tipus: TIPUS_SANCIO_, estats: Object.keys(ESTATS_SANCIO_), sancions: sanc,
+  return { ok: true, nivell: ctx.nivell('sancions'), obert: obert_(ctx), pot_sancionar: pot, tipus: TIPUS_SANCIO_, mesures: MESURES_SANCIO_, estats: Object.keys(ESTATS_SANCIO_), sancions: sanc,
     entrades: llegeixR(MODULS.control_entrada, ['data', 'hora', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'grup']),
     amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'grup']),
     alumnes: pot ? alumnesTots_().filter((a) => dinsAbast_(ab, a.grup)).map((a) => ({ id: a.id, nom: a.nom, nivell: a.nivell, grup: a.grup })) : [] };

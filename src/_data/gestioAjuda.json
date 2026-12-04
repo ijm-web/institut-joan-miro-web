@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "3 de desembre de 2026",
+  "versio": "4 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -788,8 +788,9 @@
           "claus": "sanció sancionar estat verd vermell groc blanc tràmit doble clic",
           "text": [
             "**Doble clic** a una entrada obre les entrades i les sancions d'aquell alumne/a (sancions d'**acumulació de retards**).",
-            "**Sancions (N)** (a dalt) obre la gestió de les sancions de retards: llista amb filtres i, amb el nivell admin, **+ Nova sanció**, **Edita**, **Anul·la** (les entrades tornen a blanc), **Recupera** i **Esborra**. Totes les sancions (també les de mòbil i d'amonestacions) són al mòdul **Sancions**.",
-            "En crear o editar una sanció: marqueu les entrades (per defecte, les blanques), escriviu la **descripció**, la **data** i l'**estat**: **en tràmit** (entrades **vermelles**: sanció en curs), **sancionat** (**verd**) o **anul·lada** (blanc).",
+            "**Sancions (N)** (a dalt) obre la gestió de les sancions de retards: llista amb filtres i, amb el nivell admin, **+ Nova sanció** i les icones ✎ **Edita**, ⊘ **Anul·la** (les entrades tornen a blanc), ↺ **Recupera** i 🗑 **Esborra**. Totes les sancions (també les de mòbil i d'amonestacions) són al mòdul **Sancions**.",
+            "En crear o editar una sanció: marqueu les entrades (per defecte, les blanques), la **descripció** (opcional), la **data de la sanció**, l'**estat** (**en tràmit** = entrades **vermelles**, **sancionat** = **verd**, **anul·lada** = blanc), la **mesura** (tarda/es, expulsió o totes dues, amb una descripció) i si està **signada** (per defecte, no). La data del registre és automàtica.",
+            "Les sancions d'**acumulació de retards** només es creen aquí (al mòdul Sancions només s'editen).",
             "Les sancions **mai no es posen soles**: les valora i les crea l'administració.",
             "Una entrada només pot ser d'una sanció activa."
           ]
@@ -857,7 +858,7 @@
           "text": [
             "**Doble clic** a una amonestació obre la finestra de l'alumne/a, en dues parts: a l'esquerra, les seves **sancions** i, per a l'administració, la **sanció nova** amb les amonestacions que s'hi inclouen (caselles); a la dreta, les seves **amonestacions**, per navegar-hi. Si no teniu permís per sancionar, a l'esquerra surt el motiu.",
             "**Dreta** (tothom): les amonestacions de l'alumne/a que veieu, amb la data, el professor/a i l'estat; cliqueu-ne una (o ‹ ›) per veure'n els fets i el PDF.",
-            "**Esquerra** (només l'administració): les sancions de l'alumne/a i **Nova sanció**: tipus (**acumulació d'amonestacions lleus** o **amonestació greu**), descripció, data i estat (**en tràmit** = vermell, **sancionat** = verd, **anul·lada** = blanc), i les amonestacions que en formen part (marcades). **Edita** i **Esborra** a cada sanció. Mai no es posen soles.",
+            "**Esquerra** (només l'administració): les sancions de l'alumne/a i **Nova sanció**: tipus (**ús indegut del mòbil**, **acumulació d'amonestacions lleus** o **falta greu**), descripció (opcional), data de la sanció, estat (**en tràmit** = vermell, **sancionat** = verd, **anul·lada** = blanc), **mesura** amb la seva descripció, **signada?** (per defecte, no) i les amonestacions que en formen part (marcades). Icones ✎ **Edita** i 🗑 **Esborra** a cada sanció. Mai no es posen soles.",
             "Totes les sancions són també al mòdul **Sancions**."
           ]
         },
@@ -1113,6 +1114,7 @@
           "titol": "Grups-classe de cada nivell",
           "claus": "grups-classe nivell lletres curs A B C D E",
           "text": [
+            "El botó **Grups-classe** és a la fila de pestanyes (Matèries · Grups i distribució · Assignacions · Subgrups · **Grups-classe**) i obre la finestra de les lletres de cada nivell (PAS 115).",
             "Botó **Grups-classe** (al costat de Hores lectives classe): les lletres dels grups-classe de cada nivell aquest curs (p. ex. 1r ESO: A, B, C, D, E), sense GR ni UEC.",
             "Les fan servir la columna **Grups-classe/Subgrup** de les matèries (buit = un grup per cadascun) i **Genera els grups**. Cada curs es poden canviar; els grups ja generats no canvien de nom.",
             "A sota, la llista dels **subgrups** de cada nivell (amb els grups-classe d'on surt l'alumnat): són els noms que es poden escriure a Grups-classe/Subgrup.",
@@ -1397,6 +1399,20 @@
           "claus": "subgrups grups-classe claus clickedu peñalara diversitat hores B optatives importar",
           "text": [
             "Els grups-classe (nom i clau de Clickedu) i els subgrups es defineixen a **Currículum › Subgrups** (PAS 113): vegeu l'ajuda del Currículum. El planificador els fa servir a **Sessions lectives** («La fa», blocs simultanis i «en dies diferents»), que es continuen desant aquí."
+          ]
+        },
+        {
+          "id": "hor-franges",
+          "titol": "Franges de batxillerat: 4 h o 2 h + 2 h",
+          "claus": "franja batxillerat dibuix tècnic programació ampliació química biologia literatura universal 4h 2h bloc parts trencar",
+          "text": [
+            "Exemple (1r BAT, Franja 1, 4 h): **Dibuix tècnic** (4 h) o bé dues matèries de 2 h, una de la línia **A** (p. ex. Programació o Ampliació de Biologia) i una de la línia **B** (p. ex. Ampliació de Química). El mateix a la franja social-humanística (Literatura universal 4 h o Funcionament de l'empresa/Problemàtica social + Ciutadania, política i dret/FOPP).",
+            "**Al Currículum no es trenca res**: Dibuix tècnic és una matèria de 4 h i cada matèria de 2 h, una de 2 h. A **Grups i distribució**, cada una amb el seu subgrup (Currículum › Subgrups) a Grups-classe/Subgrup: «La fa» ja surt posat.",
+            "**Al planificador, Dibuix tècnic es parteix en dues parts de 2 h** (✂ a Sessions lectives), totes dues amb el mateix subgrup i el mateix docent. És només la manera de dir quines 2 h coincideixen amb la línia A i quines amb la B; l'alumnat i el docent continuen tenint 4 h de Dibuix tècnic.",
+            "**Dos blocs simultanis**: «Franja 1 · A» = Dibuix tècnic (part 1) + totes les matèries de 2 h de la línia A; «Franja 1 · B» = Dibuix tècnic (part 2) + totes les de la línia B. Si la franja és comuna a tots els itineraris, poseu-hi també la matèria de 4 h de l'altre àmbit (Literatura universal, partida igual) i les seves matèries de 2 h.",
+            "Una matèria que s'ofereix a totes dues línies (p. ex. Robòtica a A i a B) són dos grups (dos subgrups), un a cada bloc.",
+            "Si les dues parts de Dibuix tècnic no han d'anar el mateix dia, afegiu-les a **En dies diferents**.",
+            "Comprovat amb el validador i el motor: la franja compta 4 h per grup-classe (2 blocs × 2 h) i el motor col·loca cada part de Dibuix tècnic a la mateixa hora que les matèries del seu bloc."
           ]
         },
         {
@@ -2057,7 +2073,7 @@
           "titol": "Tipus i estats",
           "claus": "tipus retards mòbil amonestacions greu estat tràmit sancionat anul·lada",
           "text": [
-            "Quatre tipus: **Acumulació de retards** (amb entrades del Control d'entrada), **Ús indegut del mòbil**, **Acumulació d'amonestacions lleus** (amb amonestacions) i **Amonestació greu** (pot portar amonestacions o cap).",
+            "Quatre tipus: **Acumulació de retards** (es fan al **Control d'entrada**, amb les seves entrades), **Ús indegut del mòbil** i **Acumulació d'amonestacions lleus** (amb les amonestacions que s'hi associen) i **Falta greu** (pot portar amonestacions o cap).",
             "Estats: **en tràmit** (sanció en curs: els registres associats queden **vermells**), **sancionat** (**verds**) i **anul·lada** (els registres tornen a **blanc**; la sanció es conserva)."
           ]
         },
@@ -2066,8 +2082,8 @@
           "titol": "La llista",
           "claus": "llista filtrar ordenar columna PDF",
           "text": [
-            "Una fila per sanció: estat, data, alumne/a, grup-classe, tipus, descripció, registres (entrades amb els retards comptats, o amonestacions) i codi.",
-            "**Ordenar**: cliqueu el títol d'una columna (un altre clic inverteix l'ordre). **Filtrar**: escriviu a la fila de sota dels títols, o trieu **Tipus** i **Estat** a dalt.",
+            "Una fila per sanció: estat, **data de la sanció**, **registre** (data automàtica en què es va crear), alumne/a, grup-classe, tipus, **mesura**, **signada**, descripció, registres (entrades amb els retards comptats, o amonestacions) i codi.",
+            "**Ordenar**: cliqueu el títol d'una columna (un altre clic inverteix l'ordre). **Filtrar**: escriviu a la fila de sota dels títols, o trieu **Tipus**, **Estat** i **Signada** a dalt.",
             "**PDF** fa la llista que es veu (amb el logo)."
           ]
         },
@@ -2076,8 +2092,12 @@
           "titol": "Nova sanció i edició (administració)",
           "claus": "nova sanció edita anul·la recupera esborra alumne",
           "text": [
-            "**+ Nova sanció**: trieu l'alumne/a (escriviu-ne el nom o el grup), el tipus, la descripció, la data i l'estat. Segons el tipus, marqueu les **entrades** (retards; les justificades no es poden triar) o les **amonestacions**. Les d'una altra sanció no es poden triar.",
-            "**Edita** · **Anul·la** (els registres tornen a blanc) · **Recupera** (torna a en tràmit) · **Esborra** (definitivament; còpia a l'historial).",
+            "Tres botons (PAS 115): **+ Nova sanció · Ús indegut del mòbil**, **+ Nova sanció · Acumulació amonestacions lleus** i **+ Nova sanció · Falta greu**. Les d'**acumulació de retards** es fan al **Control d'entrada** (aquí només s'editen).",
+            "A la finestra: l'alumne/a (escriviu-ne el nom o el grup), la **descripció** (opcional), la **data de la sanció** i l'estat. La **data del registre** és automàtica (surt en editar-la).",
+            "**Amonestacions associades**: marqueu les de l'alumne/a que formen part de la sanció, com les entrades al Control d'entrada. A l'acumulació n'hi ha d'haver almenys una; al mòbil i a la falta greu són opcionals. Les d'una altra sanció no es poden triar.",
+            "**Mesura**: Tarda(s), Expulsió o Tarda(s) + Expulsió, amb una **descripció de la mesura** (p. ex. «2 tardes: dimarts i dijous»). Es pot deixar per més endavant.",
+            "**Signada?**: Sí / No. Per defecte, **No**.",
+            "Icones de cada fila: ✎ **Edita** · ⊘ **Anul·la** (els registres tornen a blanc; la mesura i la signatura es conserven) · ↺ **Recupera** (torna a en tràmit) · 🗑 **Esborra** (definitivament; còpia a l'historial).",
             "Ho poden fer els administradors dels mòduls Sancions, Control d'entrada o Amonestacions."
           ]
         }
