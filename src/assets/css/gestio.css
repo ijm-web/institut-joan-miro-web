@@ -1034,3 +1034,6 @@ body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
 .gs-san__barres i{ display:block; height:12px; border-radius:3px; background:var(--color-blue); opacity:.8; }
 .gs-san__barres b{ text-align:right; }
 .gs-san--inf .gs-sanc__llista{ font-size:13px; }
+/* PAS 117 · Sancions: selector de curs (a sota del títol) */
+.gs-san__curs{ flex: 1 0 100%; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+.gs-san__curs select{ font: inherit; font-size: 14px; font-weight: 700; color: #1C0CBC; padding: 6px 10px; border: 1px solid #D5D9E6; border-radius: 8px; background: #fff; }

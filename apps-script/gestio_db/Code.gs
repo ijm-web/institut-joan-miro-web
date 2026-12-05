@@ -1,4 +1,4 @@
-// PAS 116 · 05/12/2026 · versió del Code.gs (Sancions centralitzades: es creen, s'editen i s'esborren només al mòdul Sancions; nivell a les entrades i amonestacions)
+// PAS 117 · 05/12/2026 · versió del Code.gs (Sancions: dades dels avisos de retards i amonestacions, i fets i PDF de les amonestacions)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -3189,7 +3189,10 @@ function sancionsDades_(ctx) {
   const pot = potSancionar_(ctx) && obert_(ctx);
   return { ok: true, nivell: ctx.nivell('sancions'), obert: obert_(ctx), pot_sancionar: pot, tipus: TIPUS_SANCIO_, mesures: MESURES_SANCIO_, estats: Object.keys(ESTATS_SANCIO_), sancions: sanc,
     entrades: llegeixR(MODULS.control_entrada, ['data', 'hora', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup']),   // PAS 116: amb el nivell
-    amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup']),
+    amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'fets', 'pdf', 'curs', 'redactat_el']),   // PAS 117: amb els fets i el PDF (visor)
+    // PAS 117: els criteris dels avisos (com al Control d'entrada i a les Amonestacions); els canvia qui administra aquells mòduls
+    retards: Object.assign(retardsCfg_(ctx.cfg), { pot_canviar: pot_(ctx, 'control_entrada', 'admin') }),
+    avis_amon: (function () { const A = Object.assign(avisAmonCfg_(ctx.cfg), { pot_canviar: pot_(ctx, 'amonestacions', 'admin') }); delete A.carpeta; return A; })(),
     alumnes: pot ? alumnesTots_().filter((a) => dinsAbast_(ab, a.grup)).map((a) => ({ id: a.id, nom: a.nom, nivell: a.nivell, grup: a.grup })) : [] };
 }
 // PAS 30 · Execució manual: esborra les entrades que es van importar (desat_per = importació) i torna a importar el full.

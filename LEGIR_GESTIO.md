@@ -889,6 +889,18 @@ self.addEventListener('activate', function (e) {
 - **Permisos**: els administradors de Control d'entrada o d'Amonestacions que hagin de sancionar necessiten accés al mòdul Sancions.
 - **Proves**: `e2e116.mjs` (18). `t4`, `t115` (`modul: 'sancions'`), `e2e76c`, `e2e77` i `e2e115` adaptats (la part de sancions antiga la cobreix e2e116). `t115b` i `e2e114` continuen correctes.
 
+## PAS 117
+
+- **Selector de curs** (Sancions, a sota del títol): `S.sanCurs` (per defecte `cursDeData(avui)`; `tots` = tots els cursos). `cursDeData(iso)` (1 de setembre – 31 d'agost), `dinsCursSan`, `cursosSan()` (cursos que surten a les dades + l'actual), `textCursSan()`. Filtra les tres graelles, els recomptes de les pestanyes, l'informe i els PDF. Les finestres d'un alumne/a mostren sempre tots els seus registres (si no, en desar una sanció d'un altre curs es perdrien les marques).
+- **Avisos** (pestanyes Control d'entrada i Amonestacions lleus): les mateixes funcions del Control d'entrada i de les Amonestacions (`pintaRetards`, `alumnesAmbRetards`, `llistaRetards`, `pintaAvisAmon`, `alumnesAmbAmon`, `llistaAvisAmon`). Al mòdul Sancions (`aSancions()`) llegeixen `S.san.entrades` / `S.san.amonestacions`; `S.d` porta `retards`, `avis_amon` i `sancions`. Etiquetes de l'alumne/a extretes a `etiquetaRetards(d)` i `etiquetaAmon(d)` (les fan servir els tres mòduls). L'avís es compta fins avui (no depèn del curs triat).
+- **Code.gs** · `sancions_dades` porta `retards` (`retardsCfg_` + `pot_canviar` = admin del Control d'entrada), `avis_amon` (`avisAmonCfg_` sense la carpeta + `pot_canviar` = admin d'Amonestacions) i, a les amonestacions, `fets`, `pdf`, `curs` i `redactat_el`. Els criteris es desen amb `retards_desa` i `amonestacions_config` (permisos d'aquells mòduls).
+- **Estat Res**: a les graelles de Control d'entrada i Amonestacions lleus, només la boleta blanca (el filtre continua dient «blanc · res»).
+- **«Amonestacions lleus i sancions»** en dues parts (`finestraSanc(kind, alu, sid, tipusIni, idReg)`): esquerra = sancions i formulari; dreta = llista de les amonestacions de l'alumne/a (`data-fsdet`), detall `#gsFsDet` amb ‹ › (`data-fsnav`), fets i PDF (pestanya nova). Els botons es tornen a crear a cada canvi (cap escoltador acumulat a `#gsModalText`). També s'obre així des de Gestió i + Falta greu.
+- **Fora «+ Nova sanció»**: queda **+ Falta greu**.
+- **Informe**: període = curs triat (o data a data dins del curs); s'ha tret `iniciCurs`.
+- **Proves**: `e2e117.mjs` (18). `e2e116` (18), `e2e76c`, `e2e77`, `e2e87`, `t4`, `t4b`, `t101`, `t115` continuen correctes.
+- **Propostes (no fetes)**: vegeu el document de disseny (PAS 117 · Propostes).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

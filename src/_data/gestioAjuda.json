@@ -2066,8 +2066,29 @@
     "sancions": {
       "titol": "Sancions",
       "graella": false,
-      "intro": "Totes les sancions de l'alumnat. **Mai no es posen soles**: les valora i les crea l'administració (aquí, al Control d'entrada o a Amonestacions).",
+      "intro": "Totes les sancions de l'alumnat. **Mai no es posen soles**: les valora i les crea l'administració, només en aquest mòdul.",
       "temes": [
+        {
+          "id": "sa-curs",
+          "titol": "Selector de curs",
+          "claus": "curs selector curs actual cursos anteriors tots",
+          "text": [
+            "A sota del títol del mòdul, el **Curs** (per defecte, el **curs actual**). Es veuen només les sancions, les entrades i les amonestacions d'aquell curs (de l'1 de setembre al 31 d'agost), també als recomptes de les pestanyes, a l'informe i als PDF. **Tots els cursos** ho mostra tot.",
+            "Les sancions compten per la data de la sanció; les entrades per la data; les amonestacions per la data dels fets.",
+            "Les finestres d'un alumne/a (doble clic) mostren sempre **tots** els seus registres i sancions, perquè cap sanció no perdi registres en desar-la."
+          ]
+        },
+        {
+          "id": "sa-avisos",
+          "titol": "Avisos de retards i d'amonestacions",
+          "claus": "avís retards amonestacions criteri compta les verdes etiqueta alumnes",
+          "text": [
+            "Pestanya **Control d'entrada**: el mateix **avís de retards** del mòdul Control d'entrada (N retards o més en un període; compta les verdes; ⚠ N alumnes, que obre la llista). Al costat de l'alumne/a, l'**etiqueta** ⚠ amb els retards del període i quants ja són sancionats.",
+            "Pestanya **Amonestacions lleus**: el mateix **avís d'amonestacions** del mòdul Amonestacions (ESO N · BAT N o més en el període; NOFC: ESO 5 · BAT 2). Al costat de l'alumne/a, l'etiqueta ⚠ amb les amonestacions.",
+            "El criteri és el mateix dels altres mòduls: només el canvia qui administra el Control d'entrada o les Amonestacions, i val per a tothom. L'avís es compta sempre fins avui (no depèn del curs triat).",
+            "L'estat **Res** (blanc) es mostra només amb la boleta blanca."
+          ]
+        },
         {
           "id": "sa-tipus",
           "titol": "Tipus i estats",
@@ -2085,7 +2106,7 @@
           "text": [
             "**Gestió**: les sancions. **Doble clic** a una fila obre la seva finestra per editar-la (segons el tipus: «Entrades i sancions» o «Amonestacions lleus i sancions»).",
             "**Control d'entrada**: les entrades (aquí no es modifiquen; es fan al mòdul Control d'entrada). **Doble clic** a una entrada obre **Entrades i sancions** de l'alumne/a: les seves entrades i sancions d'acumulació de retards, i la sanció nova amb les entrades marcades (per defecte, les blanques).",
-            "**Amonestacions lleus**: les amonestacions (aquí no es modifiquen; es fan al mòdul Amonestacions). **Doble clic** a una amonestació obre **Amonestacions lleus i sancions** de l'alumne/a: les seves amonestacions i sancions, i la sanció nova (tipus acumulació d'amonestacions lleus, ús indegut del mòbil o falta greu) amb les amonestacions que s'hi associen.",
+            "**Amonestacions lleus**: les amonestacions (aquí no es modifiquen; es fan al mòdul Amonestacions). **Doble clic** a una amonestació obre **Amonestacions lleus i sancions** de l'alumne/a, en dues parts: a l'**esquerra**, les seves sancions i la sanció nova; a la **dreta**, les seves amonestacions amb navegació (‹ ›) i el detall de la triada (data, professor/a, estat, curs, **fets** i **PDF**). La sanció nova pot ser (tipus acumulació d'amonestacions lleus, ús indegut del mòbil o falta greu) amb les amonestacions que s'hi associen.",
             "**Informe**: recomptes del període (vegeu el tema Informe)."
           ]
         },
@@ -2104,7 +2125,7 @@
           "titol": "Nova sanció, edició i icones (administració)",
           "claus": "nova sanció falta greu edita anul·la recupera esborra mesura signada descripció",
           "text": [
-            "**+ Nova sanció**: trieu l'alumne/a i el tipus; s'obre la seva finestra. **+ Falta greu**: trieu l'alumne/a; s'obre «Amonestacions lleus i sancions» amb el tipus Falta greu (s'hi poden associar amonestacions lleus). També des de les pestanyes Control d'entrada i Amonestacions lleus (doble clic).",
+            "Les sancions es creen amb **doble clic** a les pestanyes Control d'entrada (retards) i Amonestacions lleus (mòbil, acumulació d'amonestacions lleus o falta greu). **+ Falta greu**: trieu l'alumne/a; s'obre «Amonestacions lleus i sancions» amb el tipus Falta greu (s'hi poden associar amonestacions lleus). (PAS 117: el botó «+ Nova sanció» ja no hi és.)",
             "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió o Tarda(s) + Expulsió, amb una descripció) i **Signada?** (per defecte, No). A l'acumulació de retards i d'amonestacions cal marcar almenys un registre; al mòbil i a la falta greu són opcionals. Els d'una altra sanció no es poden triar.",
             "Icones: ✎ **Edita** · ⊘ **Anul·la** · ↺ **Recupera** (torna a en tràmit) · 🗑 **Esborra**.",
             "**Anul·lar o esborrar?** **Anul·lar** = la sanció deixa de comptar però **es conserva** (estat anul·lada, amb la data, la mesura i la signatura): els registres tornen a blanc i es pot **recuperar**. Surt a l'informe com a anul·lada. **Esborrar** = la sanció **desapareix** del full (només en queda una còpia a l'historial): els registres tornen a blanc i no es pot recuperar des de GESTIO. Per a una sanció feta per error, esborreu-la; per a una que es deixa sense efecte, anul·leu-la.",
@@ -2116,7 +2137,7 @@
           "titol": "Informe",
           "claus": "informe estadística recomptes nivell grup mes mesures pendents signar reincidents",
           "text": [
-            "**Període**: curs actual (des de l'1 de setembre, per defecte), tots o data a data (data de la sanció).",
+            "**Període**: tot el **curs triat a dalt** (per defecte, el curs actual) o data a data dins d'aquest curs (data de la sanció).",
             "**Resum**: sancions (sense les anul·lades), en tràmit, sancionades, anul·lades, **pendents de signar**, alumnes sancionats i alumnes amb 2 o més sancions.",
             "**Taules**: per tipus i estat, mesures (tardes, expulsions, totes dues, sense mesura), per nivell i per grup-classe (per tipus), per mes (barres), l'alumnat amb 2 o més sancions, les **pendents de signar** i les **en tràmit des de fa més de 15 dies**.",
             "**PDF**: l'informe sencer, amb el logo."
