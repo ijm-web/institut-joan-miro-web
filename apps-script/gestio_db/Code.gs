@@ -1,4 +1,4 @@
-// PAS 115 · 04/12/2026 · versió del Code.gs (Sancions: tipus per botó, sense retards nous fora del Control d'entrada, mòbil amb amonestacions, descripció opcional, mesura i signada)
+// PAS 116 · 05/12/2026 · versió del Code.gs (Sancions centralitzades: es creen, s'editen i s'esborren només al mòdul Sancions; nivell a les entrades i amonestacions)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -3084,6 +3084,7 @@ function lligaRegistres_(R, ids, sid, color, lliga) {
   return canvi;
 }
 function sancioDesa_(ctx, req) {
+  if (req.modul !== 'sancions') return { ok: false, error: 'sancions_al_modul' };   // PAS 116: centralitzades al mòdul Sancions
   if (!potSancionar_(ctx)) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };
   const desc = String(req.descripcio || '').trim().slice(0, 500), data = String(req.data || '').trim(), estat = String(req.estat || '');
@@ -3094,7 +3095,7 @@ function sancioDesa_(ctx, req) {
   const mesura = req.mesura === undefined ? undefined : String(req.mesura || ''), mesDesc = req.mesura_descripcio === undefined ? undefined : String(req.mesura_descripcio || '').trim().slice(0, 300);
   const signada = req.signada === undefined ? undefined : (req.signada === true || req.signada === 'sí' ? 'sí' : 'no');
   if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió o totes dues.');
-  if (tipus === 'retards' && !req.id_sancio && req.modul !== 'control_entrada') err.push('Les sancions per acumulació de retards es fan des del Control d\'entrada.');
+  // PAS 116: totes les sancions es creen i es gestionen al mòdul Sancions (també les d'acumulació de retards)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) err.push('Cal la data.');
   if (!ESTATS_SANCIO_[estat]) err.push('L\'estat ha de ser «en tràmit», «sancionat» o «anul·lada».');
   if (tipus === 'retards' && !ids.length) err.push('Cal triar almenys una entrada (retard).');
@@ -3147,6 +3148,7 @@ function sancioDesa_(ctx, req) {
   } finally { lock.releaseLock(); }
 }
 function sancioEsborra_(ctx, req) {
+  if (req.modul !== 'sancions') return { ok: false, error: 'sancions_al_modul' };   // PAS 116
   if (!potSancionar_(ctx)) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };
   const sid = String(req.id_sancio || ''), lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -3186,8 +3188,8 @@ function sancionsDades_(ctx) {
     return v.slice(1).filter((r) => r.join('') !== '').map((r) => { const o = { id: r[c.indexOf(M.id)] }; camps.forEach((k) => { o[k] = c.indexOf(k) >= 0 ? r[c.indexOf(k)] : ''; }); return o; }).filter((o) => dinsAbast_(ab, o.grup)); };
   const pot = potSancionar_(ctx) && obert_(ctx);
   return { ok: true, nivell: ctx.nivell('sancions'), obert: obert_(ctx), pot_sancionar: pot, tipus: TIPUS_SANCIO_, mesures: MESURES_SANCIO_, estats: Object.keys(ESTATS_SANCIO_), sancions: sanc,
-    entrades: llegeixR(MODULS.control_entrada, ['data', 'hora', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'grup']),
-    amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'grup']),
+    entrades: llegeixR(MODULS.control_entrada, ['data', 'hora', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup']),   // PAS 116: amb el nivell
+    amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup']),
     alumnes: pot ? alumnesTots_().filter((a) => dinsAbast_(ab, a.grup)).map((a) => ({ id: a.id, nom: a.nom, nivell: a.nivell, grup: a.grup })) : [] };
 }
 // PAS 30 · Execució manual: esborra les entrades que es van importar (desat_per = importació) i torna a importar el full.

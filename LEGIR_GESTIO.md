@@ -875,6 +875,20 @@ self.addEventListener('activate', function (e) {
   - Client: `campsSancioExtra`/`llegeixSancioExtra` als tres formularis (Sancions, Control d'entrada, Amonestacions); icones `iconesSancio` (✎ Edita, ⊘ Anul·la, ↺ Recupera, 🗑 Esborra); filtre «Signada»; CSV i PDF amb mesura i signada.
 - **Proves**: `t115.mjs` (14), `t115b.mjs` (6), `e2e115.mjs` (13). `t4` i `e2e76c` adaptats (retards amb `modul: control_entrada`; botó de mòbil). `e2e112`–`e2e114` continuen correctes.
 
+## PAS 116
+
+- **Pregunta · tipus dels blocs simultanis**: només fa dues coses: etiqueta i, amb `diversitat` o `hores_b`, activa `cobertura_` (cada grup-classe del bloc ha de tenir una sessió només seva). `optativa` i `altres` no comproven res i el motor no fa servir el tipus. Franges de batxillerat: `optativa`. Ajuda: `hor-sessions` i `hor-franges`.
+- **Sancions centralitzades**: `sancio_desa` i `sancio_esborra` només s'accepten amb `modul: 'sancions'` (si no, `sancions_al_modul`). Ja no hi ha la restricció del PAS 115 (retards només des del Control d'entrada). `sancions_dades` porta el `nivell` de les entrades i les amonestacions. No es toca cap dada: mateix full i mateixes columnes.
+- **Mòdul Sancions** (client reescrit; graelles Tabulator amb `filtreMultiple` a cada columna, com Alumnat ESO; sense els tres desplegables; un sol desplaçament vertical):
+  - Pestanyes `S.sanTab`: **Gestió**, **Control d'entrada**, **Amonestacions lleus**, **Informe**.
+  - Gestió: columna **Signada** entre Estat i Data sanció (Sí verd / No vermell); doble clic → `finestraSanc` segons el tipus; icones → `accioSancio`.
+  - Control d'entrada / Amonestacions lleus: llistes de consulta; doble clic → `finestraSanc('ent'|'am', alumne)`: «Entrades i sancions» o «Amonestacions lleus i sancions» (sancions de l'alumne/a amb icones, formulari i caselles dels registres).
+  - **+ Nova sanció** (alumne/a + tipus) i **+ Falta greu** (alumne/a → finestra d'amonestacions amb el tipus Falta greu).
+  - **Informe** (`dadesInformeSan`, `pintaInformeSan`, `pdfInformeSan`): període (curs actual / tots / data a data), resum (KPI), per tipus i estat, mesures, per nivell, per mes, per grup-classe, alumnat amb 2 o més, pendents de signar, en tràmit des de fa més de 15 dies; PDF amb el logo.
+- **Control d'entrada**: fora el botó «Sancions (N)» i la gestió (`llistaSancions`); el doble clic és de consulta. **Amonestacions**: la finestra de l'alumne/a mostra les sancions sense formulari. Tots dos diuen que es gestionen a Sancions.
+- **Permisos**: els administradors de Control d'entrada o d'Amonestacions que hagin de sancionar necessiten accés al mòdul Sancions.
+- **Proves**: `e2e116.mjs` (18). `t4`, `t115` (`modul: 'sancions'`), `e2e76c`, `e2e77` i `e2e115` adaptats (la part de sancions antiga la cobreix e2e116). `t115b` i `e2e114` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

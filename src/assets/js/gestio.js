@@ -34,6 +34,7 @@
     domini_no_permes: 'Cal entrar amb un compte @institutjoanmiro.cat.',
     sense_acces: 'Aquest compte no té accés a GESTIO. Si creieu que és un error, parleu amb la direcció.',
     sense_permis: 'No teniu permís per fer aquesta acció.',
+    sancions_al_modul: 'Les sancions es creen i es gestionen al mòdul Sancions.',   // PAS 116
     informes_sense_destinataris: 'Marqueu almenys un destinatari (tutor/a, coordinació de nivell o direcció) i deseu.',   // PAS 95
     smtp_no_configurat: 'L’enviament de correus no està configurat: falten GESTIO_SMTP_USER i GESTIO_SMTP_PASS a Netlify.',
     tr_sense_alumnat: 'No hi ha alumnat de 1r de batxillerat al mòdul Alumnat Batxillerat.',
@@ -613,7 +614,6 @@
       $('gsEines').innerHTML = htmlPeriode() + '<span class="gs-compte" id="gsCompte"></span><span class="gs-espai"></span>' +
         (S.d.retards ? '<span class="gs-retards" id="gsRetards"></span>' : '') +
         (ed ? '<button type="button" class="prog-btn" data-accio="entrada-nova">+ Nova entrada</button>' : '') +
-        (S.d.sancions ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="sancions-llista" title="Gestió de les sancions: llista, filtres, nova, edita, anul·la, esborra">Sancions (' + S.d.sancions.length + ')</button>' : '') +
         '<button type="button" class="prog-btn prog-btn--ghost" data-accio="entrada-analisi">Anàlisi</button>' +
         '<button type="button" class="prog-btn prog-btn--ghost" data-accio="columnes">Visualització camps</button>' +
         (esAdmin() ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="camps">Gestió camps</button>' : '') +
@@ -2741,7 +2741,7 @@
   // sancions de l'alumne/a i una sanció nova (o l'edició d'una) amb les amonestacions marcades: tipus, descripció, data i
   // estat. Dreta: les amonestacions de l'alumne/a, amb navegació i els fets de la triada.
   function dialegAlumneAmon(fila, sid) {
-    var k = fila.id_alumne || plega(fila.alumne), pot = !!S.d.pot_sancionar;
+    var k = fila.id_alumne || plega(fila.alumne), pot = false;   // PAS 116: les sancions es creen i es gestionen al mòdul Sancions
     var ams = S.d.files.filter(function (f) { return (f.id_alumne || plega(f.alumne)) === k; }).sort(function (a, b) { return String(b.data_fets).localeCompare(String(a.data_fets)); });
     var sancs = (S.d.sancions || []).filter(function (x) { return (x.id_alumne || plega(x.alumne)) === k; }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
     var ed = sid ? sancs.filter(function (x) { return x.id_sancio === sid; })[0] : null, cur = Math.max(0, ams.map(function (f) { return f.id; }).indexOf(fila.id));
@@ -2749,7 +2749,7 @@
     var compte = ['blanc', 'vermell', 'verd'].map(function (e) { return '<span class="gs-punt gs-punt--' + e + '"></span> ' + ams.filter(function (f) { return (f.estat || 'blanc') === e; }).length; }).join(' · ');
     // Sense permís (o amb un Apps Script anterior), la part esquerra diu per què no es pot sancionar i mostra les sancions
     var motiu = S.d.pot_sancionar === undefined ? 'L’Apps Script desplegat és anterior a les sancions: enganxeu el Code.gs nou, executeu «configura» i feu una implementació nova (Versió nova). Després, torneu a carregar la pàgina.'
-      : S.d.obert === false ? 'El curs està tancat: no es poden crear ni modificar sancions.' : 'Només l’administració del mòdul Amonestacions pot crear sancions (Equips i permisos).';
+      : 'Les sancions es creen i es gestionen al mòdul Sancions (pestanya Amonestacions lleus: doble clic a l’amonestació).';
     var esq = !pot ? '<div class="gs-amsan__esq"><h4 class="gs-amon__tit">Sancions</h4>' + (sancs.length ? '<ul class="gs-sanc__llista">' + sancs.map(function (x) { return '<li><span class="gs-punt gs-punt--' + COLOR_SANCIO[x.estat] + '"></span> <b>' + esc(dataVista(x.data)) + '</b> · ' + esc(TIPUS_SANCIO[x.tipus] || x.tipus) + ' · ' + esc(x.descripcio) + ' · ' + esc(x.estat) + '</li>'; }).join('') + '</ul>' : '<p class="gs-gris">Encara no té cap sanció.</p>') +
       '<p class="prog-avis">' + esc(motiu) + '</p></div>' : '<div class="gs-amsan__esq"><h4 class="gs-amon__tit">Sancions</h4>' +
       (sancs.length ? '<ul class="gs-sanc__llista">' + sancs.map(function (x) { return '<li><span class="gs-punt gs-punt--' + COLOR_SANCIO[x.estat] + '"></span> <b>' + esc(dataVista(x.data)) + '</b> · ' + esc(TIPUS_SANCIO[x.tipus] || x.tipus) + ' · ' + esc(x.descripcio) + ' · ' + esc(x.estat) + ' · ' + x.amonestacions.length + ' amon.' + (x.mesura || x.mesura_descripcio ? ' · ' + esc(textMesura(x)) : '') + (x.signada === 'sí' ? ' · signada' : '') + ' <small class="gs-gris">' + esc(x.id_sancio) + '</small> ' + iconesSancio('amsan', x, false) + '</li>'; }).join('') + '</ul>' : '<p class="gs-gris">Encara no té cap sanció.</p>') +
@@ -3087,7 +3087,7 @@
   // Doble clic a una entrada: les entrades de l'alumne/a (amb caselles) i les seves sancions. Amb permís (admin), es crea
   // una sanció amb les entrades marcades o se n'edita una (descripció, data, estat i entrades).
   function dialegSancio(fila, sid, enAcabar) {
-    var k = clauAluEnt(fila), pot = !!S.d.pot_sancionar;
+    var k = clauAluEnt(fila), pot = false;   // PAS 116: aquí només es consulten; es creen i es gestionen al mòdul Sancions
     var ents = S.d.files.filter(function (f) { return clauAluEnt(f) === k; }).sort(function (a, b) { return String(b.data + b.hora).localeCompare(String(a.data + a.hora)); });
     var sancs = (S.d.sancions || []).filter(function (x) { return (x.id_alumne || plega(x.alumne)) === k; }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
     var ed = sid ? sancs.filter(function (x) { return x.id_sancio === sid; })[0] : null;
@@ -3113,6 +3113,7 @@
       if (ed) cos.id_sancio = ed.id_sancio; } }] : [];
     if (ed) botons.push({ t: 'Nova sanció', valor: 'nova', tipus: 'ghost' });
     botons.push({ t: pot ? 'Cancel·la' : 'Tanca', valor: 0, tipus: 'ghost' });
+    html += '<p class="gs-ajuda">Les sancions es creen i es gestionen al mòdul <b>Sancions</b> (pestanya Control d’entrada: doble clic a l’entrada).</p>';
     var obre = pregunta('Entrades i sancions', html, botons, false);
     $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--ample');
     if ($('gsSancTots')) $('gsSancTots').addEventListener('change', function () { var v = this.checked; [].forEach.call(document.querySelectorAll('.gsSancEnt:not(:disabled)'), function (x) { x.checked = v; }); });
@@ -3140,54 +3141,6 @@
     var b = document.querySelector('[data-accio="sancions-llista"]'); if (b) b.textContent = 'Sancions (' + S.d.sancions.length + ')';
     pintaRetards();
   }
-  // PAS 73 · Gestió de les sancions: llista amb filtres (cerca, estat, grup-classe, dates), nova sanció, edició, anul·lació
-  // (baixa: les entrades tornen a blanc però la sanció es conserva), recuperació i esborrat
-  function llistaSancions() {
-    S.sanF = S.sanF || { q: '', estat: '', grup: '', des: '', fins: '' };
-    var F = S.sanF, pot = !!S.d.pot_sancionar, totes = S.d.sancions || [];
-    var grups = totes.map(function (x) { return x.grup; }).filter(function (g, i, a) { return g && a.indexOf(g) === i; }).sort(ordreGrup);
-    var filtra = function () { var q = plega(F.q); return totes.filter(function (x) { return (!F.estat || x.estat === F.estat) && (!F.grup || x.grup === F.grup) && (!F.des || String(x.data) >= F.des) && (!F.fins || String(x.data) <= F.fins) && (!q || plega(x.alumne + ' ' + x.descripcio + ' ' + x.id_sancio).indexOf(q) >= 0); })
-      .sort(function (a, b) { return String(b.data).localeCompare(String(a.data)) || plega(a.alumne).localeCompare(plega(b.alumne), 'ca'); }); };
-    var cos = function () { var l = filtra();
-      return '<p class="gs-gris">' + l.length + ' de ' + totes.length + ' sancions · en tràmit ' + l.filter(function (x) { return x.estat === 'en tràmit'; }).length + ' · sancionades ' + l.filter(function (x) { return x.estat === 'sancionat'; }).length + ' · anul·lades ' + l.filter(function (x) { return x.estat === 'anul·lada'; }).length + '</p>' +
-        '<div class="gs-sanc__ents gs-sanc__llistat"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th></th><th>Data</th><th>Alumne/a</th><th>Grup-Classe</th><th>Descripció</th><th>Mesura</th><th>Signada</th><th>Estat</th><th>Entrades</th>' + (pot ? '<th></th>' : '') + '</tr></thead><tbody>' +
-        (l.length ? l.map(function (x) { return '<tr' + (x.estat === 'anul·lada' ? ' class="gs-gris"' : '') + '><td><span class="gs-punt gs-punt--' + COLOR_SANCIO[x.estat] + '"></span></td><td>' + esc(dataVista(x.data)) + '</td><td><b>' + esc(x.alumne) + '</b></td><td>' + esc(x.grup || x.nivell || '') + '</td><td>' + esc(x.descripcio) + ' <small class="gs-gris">' + esc(x.id_sancio) + '</small></td><td>' + esc(textMesura(x)) + '</td><td class="gs-cen">' + (x.signada === 'sí' ? 'Sí' : 'No') + '</td><td>' + esc(x.estat) + '</td><td class="gs-cen">' + x.entrades.length + '</td>' +
-          (pot ? '<td style="white-space:nowrap">' + iconesSancio('gsan', x, true) + '</td>' : '') + '</tr>'; }).join('')
-          : '<tr><td colspan="10" class="gs-gris">Cap sanció amb aquests filtres.</td></tr>') + '</tbody></table></div>'; };
-    var alumnes = {}; S.d.files.forEach(function (f) { var k = clauAluEnt(f); if (!alumnes[k] || String(f.data + f.hora) > String(alumnes[k].data + alumnes[k].hora)) alumnes[k] = f; });
-    var llAl = Object.keys(alumnes).map(function (k) { return alumnes[k]; }).sort(function (a, b) { return plega(a.alumne).localeCompare(plega(b.alumne), 'ca'); });
-    var html = '<div class="gs-form-fila"><label style="flex:2">Cerca <input type="search" id="gsSanQ" value="' + esc(F.q) + '" placeholder="Alumne/a, descripció o codi"></label>' +
-      '<label>Estat <select id="gsSanE"><option value="">Tots</option>' + Object.keys(COLOR_SANCIO).map(function (e) { return '<option' + (F.estat === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></label>' +
-      '<label>Grup-Classe <select id="gsSanG"><option value="">Tots</option>' + grups.map(function (g) { return '<option' + (F.grup === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></label>' +
-      '<label>Des del <input type="date" id="gsSanD" value="' + esc(F.des) + '"></label><label>Fins al <input type="date" id="gsSanF" value="' + esc(F.fins) + '"></label></div>' +
-      (pot ? '<div class="gs-form-fila"><label style="flex:2">Nova sanció per a <select id="gsSanNou"><option value="">— trieu l’alumne/a —</option>' + llAl.map(function (f) { return '<option value="' + esc(clauAluEnt(f)) + '">' + esc(f.alumne) + ' · ' + esc(f.grup || f.nivell || '') + '</option>'; }).join('') + '</select></label></div>' : '') +
-      '<div id="gsSanCos">' + cos() + '</div>';
-    var accio = null;
-    var obre = pregunta('Sancions del control d’entrada', html, (pot ? [{ t: '+ Nova sanció', valor: 'nova', abans: function () { if (!$('gsSanNou').value) { toast('Trieu primer l’alumne/a.', true); return false; } accio = { a: 'nova', k: $('gsSanNou').value }; } }] : [])
-      .concat([{ t: 'Descarrega (CSV)', valor: 'csv', tipus: 'ghost' }, { t: 'Tanca', valor: 0, tipus: 'ghost' }]), false);
-    $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--ample', 'gs-modal--sancions');   // PAS 73b: més ampla i alta
-    var refresca = function () { F.q = $('gsSanQ').value; F.estat = $('gsSanE').value; F.grup = $('gsSanG').value; F.des = $('gsSanD').value; F.fins = $('gsSanF').value; $('gsSanCos').innerHTML = cos(); };
-    ['gsSanE', 'gsSanG', 'gsSanD', 'gsSanF'].forEach(function (id) { $(id).addEventListener('change', refresca); }); $('gsSanQ').addEventListener('input', refresca);
-    $('gsSanCos').addEventListener('click', function (e) { var b = e.target.closest('[data-gsan]'); if (!b) return; accio = { a: b.dataset.gsan, id: b.dataset.id }; $('gsModalBtns').lastChild.click(); });
-    obre.then(function (v) {
-      if (v === 'csv') { var q = function (x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; };
-        var csv = '﻿' + ['Codi;Data de la sanció;Registre;Alumne/a;Grup-Classe;Descripció;Mesura;Signada;Estat;Entrades'].concat(filtra().map(function (x) { return [x.id_sancio, dataVista(x.data), String(x.creat || '').slice(0, 16), x.alumne, x.grup, x.descripcio, textMesura(x), x.signada === 'sí' ? 'Sí' : 'No', x.estat, x.entrades.length].map(q).join(';'); })).join('\r\n');
-        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'sancions-control-entrada.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); return; }
-      if (!accio) return;
-      var x = totes.filter(function (y) { return y.id_sancio === accio.id; })[0];
-      var torna = function () { setTimeout(llistaSancions, 50); };
-      if (accio.a === 'nova') { var f = alumnes[accio.k]; if (f) dialegSancio(f, null, torna); return; }
-      if (!x) return;
-      var fila = S.d.files.filter(function (f) { return clauAluEnt(f) === (x.id_alumne || plega(x.alumne)); })[0] || { alumne: x.alumne, grup: x.grup, nivell: x.nivell, id_alumne: x.id_alumne };
-      if (accio.a === 'edita') return dialegSancio(fila, x.id_sancio, torna);
-      if (accio.a === 'esborra') return pregunta('Esborra la sanció', '<p>S’esborrarà la sanció ' + esc(x.id_sancio) + ' de <b>' + esc(x.alumne) + '</b> i les seves entrades tornaran a blanc (queda una còpia a l’historial).</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (ok) {
-        if (!ok) return torna(); api('sancio_esborra', { id_sancio: x.id_sancio, modul: 'control_entrada' }, 'Esborrant…').then(function (r) { if (!r.ok) toast(textError(r), true); else { aplicaSancions(r); toast('Sanció esborrada.'); } torna(); }); });
-      var nouEstat = accio.a === 'anul·la' ? 'anul·lada' : 'en tràmit';
-      api('sancio_desa', { id_sancio: x.id_sancio, tipus: x.tipus || 'retards', modul: 'control_entrada', descripcio: x.descripcio, data: x.data, estat: nouEstat, entrades: x.entrades }, 'Desant…').then(function (r) {
-        if (!r.ok) toast(r.errors ? r.errors.join(' ') : textError(r), true); else { aplicaSancions(r); toast(nouEstat === 'anul·lada' ? 'Sanció anul·lada: les entrades tornen a blanc.' : 'Sanció recuperada (en tràmit).'); } torna(); });
-    });
-  }
-
   // CONTROL D'ENTRADA · Nova entrada: triar un alumne (ESO i batxillerat) i desar (data i hora d'ara)
   function novaEntrada() {
     var obre = function (llista) {
@@ -5514,113 +5467,269 @@
     $('gsTaula').addEventListener('input', function (e) { if (actiu() && e.target.type !== 'file' && e.target.closest('.gs-dw__form')) S.brut = true; });
     $('gsTaula').addEventListener('change', function (e) { if (actiu() && e.target.id === 'gsDwImg' && e.target.files[0]) { imatgeDw(e.target.files[0]); e.target.value = ''; } });
   }
-  // ------------------------------------------------------------------ PAS 76 · SANCIONS
-  // Totes les sancions de l'alumnat: acumulació de retards (Control d'entrada), ús indegut del mòbil, acumulació
-  // d'amonestacions lleus i amonestació greu. Mai no es posen soles: les valora i les crea l'administració (aquí, al
-  // Control d'entrada o a Amonestacions: es veuen a tot arreu). Llista amb filtres i ordre per qualsevol columna.
-  var COLS_SAN = [['estat', 'Estat'], ['data', 'Data sanció'], ['creat', 'Registre'], ['alumne', 'Alumne/a'], ['grup', 'Grup-Classe'], ['tipus', 'Tipus'], ['mesura', 'Mesura'], ['signada', 'Signada'], ['descripcio', 'Descripció'], ['registres', 'Registres'], ['id_sancio', 'Codi']];   // PAS 115
+  // ------------------------------------------------------------------ PAS 76 · SANCIONS (PAS 116: centralitzades)
+  // Totes les sancions de l'alumnat es creen, s'editen i s'esborren aquí (abans també al Control d'entrada i a les
+  // Amonestacions, que ara només les mostren). Quatre pestanyes: Gestió (les sancions), Control d'entrada (les entrades,
+  // doble clic → «Entrades i sancions»), Amonestacions lleus (doble clic → «Amonestacions lleus i sancions») i Informe.
+  // Les llistes són graelles amb filtres dinàmics a cada columna (com a Alumnat ESO). Mai no es posen soles.
+  var TABS_SAN = [['gestio', 'Gestió'], ['entrades', 'Control d’entrada'], ['amonestacions', 'Amonestacions lleus'], ['informe', 'Informe']];
   function carregaSancions(forca) {
     return (!forca && S.san && fresc('sancions') ? Promise.resolve(S.san) : api('sancions_dades', {}, 'Carregant les sancions…')).then(function (r) {
       if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
-      S.san = r; S.sanV = S.sanV || { fc: {}, ord: ['data', -1], tipus: '', estat: '' }; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert };
+      S.san = r; S.sanTab = S.sanTab || 'gestio'; S.sanInf = S.sanInf || { per: 'curs', des: '', fins: '' };
+      S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert };
       lligaSancions(); pintaSancions();
+      return r;
     });
   }
+  var clauAluSan = function (x) { return x.id_alumne || plega(x.alumne); };
   var valSan = function (x, k) {
     var R = S.san;
     if (k === 'tipus') return TIPUS_SANCIO[x.tipus] || x.tipus;
     if (k === 'registres') { var e = x.entrades.length, a = x.amonestacions.length, pes = 0; if (e) R.entrades.forEach(function (y) { if (x.entrades.indexOf(y.id) >= 0) pes += pesRetard(y.hora); });
       return (e ? e + ' entrades (' + pes + ' retards)' : '') + (e && a ? ' · ' : '') + (a ? a + ' amonestacions' : '') || '—'; }
-    if (k === 'estat') return x.estat;
-    if (k === 'mesura') return textMesura(x);   // PAS 115
+    if (k === 'mesura') return textMesura(x);
     if (k === 'signada') return x.signada === 'sí' ? 'Sí' : 'No';
-    if (k === 'creat') return String(x.creat || '').slice(0, 16);
-    return String(x[k] || '');
+    if (k === 'creat') return dataVista(String(x.creat || '').slice(0, 10));
+    if (k === 'data') return dataVista(x.data);
+    return String(x[k] == null ? '' : x[k]);
   };
-  function filesSan() {
-    var V = S.sanV, fc = V.fc;
-    var l = S.san.sancions.filter(function (x) { return (!V.tipus || x.tipus === V.tipus) && (!V.estat || x.estat === V.estat) && (!V.signada || (x.signada === 'sí' ? 'sí' : 'no') === V.signada) &&
-      COLS_SAN.every(function (c) { var q = plega(fc[c[0]] || ''); return !q || plega(c[0] === 'data' ? dataVista(x.data) + ' ' + x.data : c[0] === 'creat' ? dataVista(String(x.creat || '').slice(0, 10)) + ' ' + x.creat : valSan(x, c[0])).indexOf(q) >= 0; }); });
-    var k = V.ord[0], dir = V.ord[1];
-    return l.sort(function (a, b) { var x = valSan(a, k), y = valSan(b, k); return dir * (k === 'data' || k === 'creat' ? x.localeCompare(y) : plega(x).localeCompare(plega(y), 'ca', { numeric: true })) || String(b.data).localeCompare(String(a.data)); });
+  // Filtre dinàmic d'una columna (el mateix de les graelles de GESTIO: filtre ràpid + embut amb els valors que hi ha)
+  function filtreSan(nom, field, fmt) {
+    var txt = function (v, d) { return fmt ? fmt(v, d) : String(v == null ? '' : v); };
+    return { headerFilter: function (cell, onRendered, success) { return filtreMultiple(nom, function () {
+        var vist = {}, l = []; (S.taula ? S.taula.getData() : []).forEach(function (d) { var t = txt(d[field], d); if (!vist[t]) { vist[t] = 1; l.push({ v: t, t: t || '(buit)' }); } });
+        return l.sort(function (a, b) { return field === 'data' || field === 'data_fets' || field === 'creat' ? String(b.v).split('/').reverse().join('').localeCompare(String(a.v).split('/').reverse().join('')) : a.t.localeCompare(b.t, 'ca', { numeric: true }); }); }, success, cell.getValue()); },
+      headerFilterLiveFilter: false,
+      headerFilterFunc: function (f, v, d) { var t = txt(v, d); if (f.s && f.s.indexOf(t) < 0) return false; if (f.t && !conte(t, f.t)) return false; return true; },
+      headerFilterEmptyCheck: function (f) { return !f || (!f.t && !f.s); } };
+  }
+  var puntSan = function (color, t) { return '<span class="gs-punt gs-punt--' + esc(color || 'blanc') + '" title="' + esc(t || '') + '"></span>'; };
+  function colsSan(tab, pot) {
+    var c = function (title, field, o) { return Object.assign({ title: title, field: field, headerSort: true }, filtreSan(title, field, o && o.fmt), o || {}); };
+    var dataF = function (v) { return dataVista(v); };
+    if (tab === 'gestio') return [
+      c('Estat', 'estat', { width: 116, formatter: function (ce) { var v = ce.getValue(); return puntSan(COLOR_SANCIO[v], v) + ' <span class="gs-san__est">' + esc(v) + '</span>'; } }),
+      c('Signada', 'signada', { width: 104, hozAlign: 'center', fmt: function (v) { return v === 'sí' ? 'Sí' : 'No'; }, formatter: function (ce) { return ce.getValue() === 'sí' ? '<span class="gs-san__si">Sí</span>' : '<span class="gs-san__no">No</span>'; } }),
+      c('Data sanció', 'data', { width: 126, fmt: dataF, formatter: function (ce) { return esc(dataVista(ce.getValue())); }, sorter: 'string' }),
+      c('Registre', 'creat', { width: 112, fmt: function (v) { return dataVista(String(v || '').slice(0, 10)); }, formatter: function (ce) { return '<span class="gs-gris">' + esc(dataVista(String(ce.getValue() || '').slice(0, 10))) + '</span>'; }, sorter: 'string' }),
+      c('Alumne/a', 'alumne', { minWidth: 170, formatter: function (ce) { return '<b>' + esc(ce.getValue()) + '</b>'; } }),
+      c('Grup-Classe', 'grup', { width: 124, sorter: function (a, b) { return ordreGrup(a || '', b || ''); } }),
+      c('Tipus', 'tipus', { minWidth: 150, fmt: function (v) { return TIPUS_SANCIO[v] || v; }, formatter: function (ce) { return esc(TIPUS_SANCIO[ce.getValue()] || ce.getValue()); } }),
+      c('Mesura', 'mesura', { minWidth: 150, fmt: function (v, d) { return textMesura(d); }, formatter: function (ce) { return esc(textMesura(ce.getRow().getData())); } }),
+      c('Descripció', 'descripcio', { minWidth: 160, formatter: 'textarea' }),
+      c('Registres', '_regs', { minWidth: 150 }),
+      c('Codi', 'id_sancio', { width: 96, formatter: function (ce) { return '<span class="gs-gris">' + esc(ce.getValue()) + '</span>'; } })
+    ].concat(pot ? [{ title: '', field: '_acc', headerSort: false, width: 104, frozen: true, hozAlign: 'center', formatter: function (ce) { return iconesSancio('san', ce.getRow().getData(), true); } }] : []);
+    var estatE = function (v) { v = v || 'blanc'; return v + ' · ' + String(TEXT_ESTAT_ENT[v] || '').toLowerCase(); };
+    var colEst = c('Estat', 'estat', { width: 150, fmt: estatE, formatter: function (ce) { var v = ce.getValue() || 'blanc'; return puntSan(v, TEXT_ESTAT_ENT[v]) + ' <span class="gs-san__est">' + esc(TEXT_ESTAT_ENT[v] || v) + '</span>'; } });
+    var comuns = [c('Alumne/a', 'alumne', { minWidth: 180, formatter: function (ce) { return '<b>' + esc(ce.getValue()) + '</b>'; } }), c('Nivell', 'nivell', { width: 90, sorter: function (a, b) { return ordreNivell(a) - ordreNivell(b); } }), c('Grup-Classe', 'grup', { width: 110, sorter: function (a, b) { return ordreGrup(a || '', b || ''); } })];
+    var sanc = c('Sanció', 'id_sancio', { width: 110, fmt: function (v) { return v || '(cap)'; }, formatter: function (ce) { return ce.getValue() ? esc(ce.getValue()) : '<span class="gs-gris">—</span>'; } });
+    if (tab === 'entrades') return [colEst, c('Data', 'data', { width: 104, fmt: dataF, formatter: function (ce) { return esc(dataVista(ce.getValue())); } }), c('Hora', 'hora', { width: 78 }),
+      c('Retards', '_pes', { width: 84, hozAlign: 'right', fmt: function (v) { return String(v); } })].concat(comuns, [sanc]);
+    return [colEst, c('Data dels fets', 'data_fets', { width: 118, fmt: dataF, formatter: function (ce) { return esc(dataVista(ce.getValue())); } })].concat(comuns, [c('Professor/a', 'professor', { minWidth: 160 }), sanc]);
+  }
+  function filesSanTab(tab) {
+    var R = S.san;
+    if (tab === 'gestio') return R.sancions.map(function (x) { return Object.assign({}, x, { _regs: valSan(x, 'registres') }); }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)) || String(b.creat).localeCompare(String(a.creat)); });
+    if (tab === 'entrades') return R.entrades.map(function (x) { return Object.assign({}, x, { estat: x.estat || 'blanc', _pes: pesRetard(x.hora) }); }).sort(function (a, b) { return String(b.data + b.hora).localeCompare(String(a.data + a.hora)); });
+    return R.amonestacions.map(function (x) { return Object.assign({}, x, { estat: x.estat || 'blanc' }); }).sort(function (a, b) { return String(b.data_fets).localeCompare(String(a.data_fets)); });
   }
   function pintaSancions() {
-    var R = S.san, V = S.sanV, pot = R.pot_sancionar, l = filesSan(), tot = R.sancions;
-    var n = function (f) { return tot.filter(f).length; };
-    $('gsEines').innerHTML = '<label class="gs-check">Tipus <select data-san="tipus"><option value="">tots</option>' + Object.keys(TIPUS_SANCIO).map(function (t) { return '<option value="' + t + '"' + (V.tipus === t ? ' selected' : '') + '>' + esc(TIPUS_SANCIO[t]) + ' (' + n(function (x) { return x.tipus === t; }) + ')</option>'; }).join('') + '</select></label>' +
-      '<label class="gs-check">Estat <select data-san="estat"><option value="">tots</option>' + R.estats.map(function (e) { return '<option' + (V.estat === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></label>' +
-      '<label class="gs-check">Signada <select data-san="signada"><option value="">totes</option><option value="sí"' + (V.signada === 'sí' ? ' selected' : '') + '>Sí</option><option value="no"' + (V.signada === 'no' ? ' selected' : '') + '>No</option></select></label>' +
-      '<span class="gs-gris">' + l.length + ' de ' + tot.length + ' sancions</span><span class="gs-espai"></span>' +
-      // PAS 115: un botó per tipus (les d'acumulació de retards es fan al Control d'entrada)
-      (pot ? '<span class="gs-san__nous">' + [['mobil', 'Ús indegut del mòbil'], ['amonestacions', 'Acumulació amonestacions lleus'], ['greu', 'Falta greu']].map(function (t) { return '<button type="button" class="prog-btn' + (t[0] === 'greu' ? '' : ' prog-btn--ghost') + '" data-san="nova" data-tipus="' + t[0] + '">+ Nova sanció · ' + t[1] + '</button>'; }).join('') + '</span>' : '') +
+    var R = S.san, pot = R.pot_sancionar, tab = S.sanTab;
+    if (S.taula) { try { S.taula.destroy(); } catch (e) { /* res */ } S.taula = null; }
+    var nTab = { gestio: R.sancions.length, entrades: R.entrades.length, amonestacions: R.amonestacions.length };
+    var ajuda = {
+      gestio: 'Totes les sancions. <b>Doble clic</b> a una fila obre la seva finestra per editar-la (segons el tipus: «Entrades i sancions» o «Amonestacions lleus i sancions»). Icones: ✎ edita · ⊘ anul·la (els registres tornen a blanc; la sanció es conserva) · ↺ recupera · 🗑 esborra (definitivament; còpia a l’historial).',
+      entrades: 'Les entrades del Control d’entrada (aquí no es modifiquen). <b>Doble clic</b> a una entrada obre «Entrades i sancions» de l’alumne/a: les seves entrades i sancions d’acumulació de retards, i la sanció nova.',
+      amonestacions: 'Les amonestacions (aquí no es modifiquen; es fan al mòdul Amonestacions). <b>Doble clic</b> a una amonestació obre «Amonestacions lleus i sancions» de l’alumne/a: les seves amonestacions i sancions (mòbil, acumulació d’amonestacions lleus o falta greu), i la sanció nova.',
+      informe: 'Recomptes de les sancions del període (data de la sanció). Les anul·lades no compten als totals, però surten a la taula per estat.'
+    }[tab];
+    $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist">' + TABS_SAN.map(function (t) { return '<button type="button" role="tab" data-san="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + esc(t[1]) + (nTab[t[0]] !== undefined ? ' <small>(' + nTab[t[0]] + ')</small>' : '') + '</button>'; }).join('') + '</div>' +
+      (tab !== 'informe' ? '<span class="gs-gris" id="gsSanN"></span>' : '') + '<span class="gs-espai"></span>' +
+      (pot ? '<button type="button" class="prog-btn prog-btn--ghost" data-san="nova" title="Trieu l’alumne/a i el tipus: s’obre la finestra de la sanció">+ Nova sanció</button><button type="button" class="prog-btn" data-san="greu">+ Falta greu</button>' : '') +
       '<button type="button" class="prog-btn prog-btn--ghost" data-san="pdf">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades">Actualitza</button>' +
-      '<p class="gs-ajuda gs-cal__ajuda">Sancions de l’alumnat de quatre tipus: <b>acumulació de retards</b> (es fan al Control d’entrada, amb les seves entrades), <b>ús indegut del mòbil</b> i <b>acumulació d’amonestacions lleus</b> (amb les amonestacions que s’hi associen) i <b>falta greu</b>. Cada sanció té la data de la sanció i la del registre (automàtica), la mesura (tarda/es, expulsió o totes dues, amb una descripció) i si està <b>signada</b>. ' +
-      'Mai no es posen soles: les valora i les crea l’administració, aquí o des del Control d’entrada i les Amonestacions (doble clic a l’alumne/a). Estat: <span class="gs-punt gs-punt--vermell"></span> en tràmit (sanció en curs) · <span class="gs-punt gs-punt--verd"></span> sancionat · <span class="gs-punt gs-punt--blanc"></span> anul·lada. Cliqueu el títol d’una columna per ordenar i escriviu a la fila de sota per filtrar.</p>';
-    var fl = function (c) { var o = V.ord[0] === c[0]; return '<th><button type="button" class="gs-mat__ord" data-san-ord="' + c[0] + '">' + esc(c[1]) + (o ? (V.ord[1] > 0 ? ' ▲' : ' ▼') : '') + '</button></th>'; };
-    var t = $('gsTaula'); t.className = 'gs-ocu gs-san';
-    t.innerHTML = '<div class="gs-san__wrap"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta gs-san__taula"><thead><tr>' + COLS_SAN.map(fl).join('') + (pot ? '<th></th>' : '') + '</tr>' +
-      '<tr class="gs-mat__filtres">' + COLS_SAN.map(function (c) { return '<th><input type="search" data-san-fc="' + c[0] + '" value="' + esc(V.fc[c[0]] || '') + '" placeholder="filtra" aria-label="Filtra ' + esc(c[1]) + '"></th>'; }).join('') + (pot ? '<th></th>' : '') + '</tr></thead><tbody>' +
-      (l.length ? l.map(function (x) { return '<tr data-sid="' + esc(x.id_sancio) + '"' + (x.estat === 'anul·lada' ? ' class="gs-gris"' : '') + '><td class="gs-cen"><span class="gs-punt gs-punt--' + COLOR_SANCIO[x.estat] + '" title="' + esc(x.estat) + '"></span></td><td>' + esc(dataVista(x.data)) + '</td><td class="gs-gris">' + esc(dataVista(String(x.creat || '').slice(0, 10))) + '</td><td><b>' + esc(x.alumne) + '</b></td><td>' + esc(x.grup || x.nivell || '') + '</td><td>' + esc(TIPUS_SANCIO[x.tipus] || x.tipus) + '</td><td>' + esc(textMesura(x)) + '</td><td class="gs-cen">' + (x.signada === 'sí' ? '<span class="gs-san__sig">Sí</span>' : 'No') + '</td><td>' + esc(x.descripcio) + '</td><td>' + esc(valSan(x, 'registres')) + '</td><td class="gs-gris">' + esc(x.id_sancio) + '</td>' +
-        (pot ? '<td class="gs-san__acc">' + iconesSancio('san', x, true) + '</td>' : '') + '</tr>'; }).join('') : '<tr><td colspan="' + (COLS_SAN.length + 1) + '" class="gs-gris">Cap sanció' + (tot.length ? ' amb aquests filtres.' : ' encara.') + '</td></tr>') + '</tbody></table></div>';
-    ajustaAlcada();
+      '<p class="gs-ajuda gs-cal__ajuda">' + ajuda + ' Estat: <span class="gs-punt gs-punt--vermell"></span> en tràmit (sanció en curs) · <span class="gs-punt gs-punt--verd"></span> sancionat · <span class="gs-punt gs-punt--blanc"></span> anul·lada o sense sanció' + (tab === 'entrades' ? ' · <span class="gs-punt gs-punt--groc"></span> justificat' : '') + '.</p>';
+    if (tab === 'informe') return pintaInformeSan();
+    destrueixTaula();
+    S.taula = new Tabulator('#gsTaula', {
+      data: filesSanTab(tab), index: tab === 'gestio' ? 'id_sancio' : 'id', columns: colsSan(tab, pot), layout: 'fitDataStretch', height: alcada(), movableColumns: true,
+      placeholder: tab === 'gestio' ? 'Cap sanció amb aquests filtres.' : 'Cap registre amb aquests filtres.', columnHeaderVertAlign: 'bottom',
+      rowFormatter: function (row) { var d = row.getData(); row.getElement().classList.toggle('gs-baixa', tab === 'gestio' && d.estat === 'anul·lada'); }
+    });
+    var compta = function () { var n = S.taula ? S.taula.getDataCount('active') : 0; if ($('gsSanN')) $('gsSanN').textContent = n + ' de ' + (nTab[tab] || 0) + (tab === 'gestio' ? ' sancions' : tab === 'entrades' ? ' entrades' : ' amonestacions'); };
+    S.taula.on('tableBuilt', compta); S.taula.on('dataFiltered', function () { setTimeout(compta, 0); });
+    S.taula.on('rowDblClick', function (e, row) { try { window.getSelection().removeAllRanges(); } catch (x) { /* res */ } var d = row.getData();
+      if (tab === 'gestio') return finestraSanc(d.tipus === 'retards' ? 'ent' : 'am', aluDe(d), d.id_sancio);
+      finestraSanc(tab === 'entrades' ? 'ent' : 'am', aluDe(d)); });
   }
-  // Nova sanció o edició: alumne/a, tipus, descripció, data, estat i (segons el tipus) les entrades o les amonestacions
-  function dialegSancioGen(x, tipusNou) {
-    var R = S.san, ed = x || null, alu = ed ? { id: ed.id_alumne, nom: ed.alumne, grup: ed.grup } : null, tipus = ed ? ed.tipus : tipusNou;   // PAS 115: el tipus el diu el botó
-    var html = '<div class="gs-form-fila">' + (ed ? '<p><b>' + esc(ed.alumne) + '</b> · ' + esc(ed.grup || ed.nivell || '') + ' <small class="gs-gris">' + esc(ed.id_sancio) + '</small></p>' :
-        '<label style="flex:2">Alumne/a <input type="text" id="gsSgAlu" list="gsSgAlus" placeholder="Escriviu el nom o el grup…" autocomplete="off"><datalist id="gsSgAlus">' + R.alumnes.map(function (a) { return '<option value="' + esc(a.nom + ' · ' + (a.grup || a.nivell)) + '">'; }).join('') + '</datalist></label>') +
-      '<label>Tipus <b id="gsSgTipusT">' + esc(TIPUS_SANCIO[tipus] || tipus) + '</b><input type="hidden" id="gsSgTipus" value="' + esc(tipus) + '"></label></div>' +
-      '<div class="gs-form-fila"><label style="flex:2">Descripció (opcional) <input type="text" id="gsSgDesc" maxlength="500" value="' + esc(ed ? ed.descripcio : '') + '"></label><label>Data de la sanció <input type="date" id="gsSgData" value="' + esc(ed ? ed.data : isoDe(new Date())) + '"></label>' +
-      '<label>Estat <select id="gsSgEstat">' + R.estats.map(function (e) { return '<option' + ((ed ? ed.estat : 'en tràmit') === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></label></div>' + campsSancioExtra(ed, 'gsSg') + '<div id="gsSgRegs"></div><p class="prog-avis" id="gsSgErr" hidden></p>';
-    var obre = pregunta(ed ? 'Edita la sanció' : 'Nova sanció · ' + (TIPUS_SANCIO[tipus] || tipus), html, [{ t: ed ? 'Desa' : 'Crea la sanció', valor: 1, abans: function () {
-      var t = tipus, cos = Object.assign({ tipus: t, descripcio: $('gsSgDesc').value, data: $('gsSgData').value, estat: $('gsSgEstat').value, modul: 'sancions',
-        entrades: t === 'retards' ? [].map.call(document.querySelectorAll('.gsSgReg:checked'), function (c) { return c.value; }) : [], amonestacions: t !== 'retards' ? [].map.call(document.querySelectorAll('.gsSgReg:checked'), function (c) { return c.value; }) : [] }, llegeixSancioExtra('gsSg'));
-      if (ed) cos.id_sancio = ed.id_sancio; if (alu) cos.id_alumne = alu.id;
-      var e = []; if (!alu) e.push('Trieu l’alumne/a de la llista.'); if (!cos.data) e.push('Cal la data de la sanció.');
-      if (t === 'retards' && !cos.entrades.length) e.push('Marqueu almenys una entrada.'); if (t === 'amonestacions' && !cos.amonestacions.length) e.push('Marqueu almenys una amonestació.');
-      if (e.length) { $('gsSgErr').textContent = e.join(' '); $('gsSgErr').hidden = false; return false; }
-      dialegSancioGen.cos = cos; } }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false);
+  var aluDe = function (d) { return { id: clauAluSan(d), id_alumne: d.id_alumne || '', nom: d.alumne, grup: d.grup || d.nivell || '', nivell: d.nivell || '' }; };
+  // Finestra d'un alumne/a: «Entrades i sancions» (kind = 'ent': sancions d'acumulació de retards) o «Amonestacions lleus i
+  // sancions» (kind = 'am': mòbil, acumulació d'amonestacions lleus i falta greu). A dalt, les seves sancions (amb les icones);
+  // a sota, la sanció nova o la que s'edita, amb els registres que s'hi associen (caselles).
+  function finestraSanc(kind, alu, sid, tipusIni) {
+    var R = S.san, pot = R.pot_sancionar, ent = kind === 'ent', k = alu.id;
+    var regs = (ent ? R.entrades : R.amonestacions).filter(function (y) { return clauAluSan(y) === k; }).sort(function (a, b) { return ent ? String(b.data + b.hora).localeCompare(String(a.data + a.hora)) : String(b.data_fets).localeCompare(String(a.data_fets)); });
+    var sancs = R.sancions.filter(function (x) { return clauAluSan(x) === k && (ent ? x.tipus === 'retards' : x.tipus !== 'retards'); }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
+    var ed = sid ? R.sancions.filter(function (x) { return x.id_sancio === sid; })[0] : null;
+    var tipus = ed ? ed.tipus : (ent ? 'retards' : (tipusIni || 'amonestacions'));
+    var lliure = function (y) { return (y.estat || 'blanc') === 'blanc' && !y.id_sancio; };
+    var marcades = ed ? (ent ? ed.entrades : ed.amonestacions) : (tipus === 'retards' || tipus === 'amonestacions' ? regs.filter(lliure).map(function (y) { return y.id; }) : []);
+    var colors = ent ? ['blanc', 'groc', 'vermell', 'verd'] : ['blanc', 'vermell', 'verd'];
+    var titol = ent ? 'Entrades i sancions' : 'Amonestacions lleus i sancions';
+    var html = '<p><b>' + esc(alu.nom) + '</b> · ' + esc(alu.grup) + ' · ' + regs.length + (ent ? ' entrades' : ' amonestacions') + ' (' + colors.map(function (e) { return puntSan(e) + ' ' + regs.filter(function (y) { return (y.estat || 'blanc') === e; }).length; }).join(' · ') + ')</p>' +
+      '<h4 class="gs-amon__tit">Sancions' + (ent ? ' d’acumulació de retards' : ' (mòbil, amonestacions lleus i faltes greus)') + '</h4>' +
+      (sancs.length ? '<ul class="gs-sanc__llista">' + sancs.map(function (x) { return '<li' + (ed && x.id_sancio === ed.id_sancio ? ' class="is-actiu"' : '') + '>' + puntSan(COLOR_SANCIO[x.estat], x.estat) + ' <b>' + esc(dataVista(x.data)) + '</b> · ' + (ent ? '' : esc(TIPUS_SANCIO[x.tipus]) + ' · ') + esc(x.estat) +
+        ' · ' + (ent ? x.entrades.length + ' entrades' : x.amonestacions.length + ' amon.') + (x.descripcio ? ' · ' + esc(x.descripcio) : '') + (x.mesura || x.mesura_descripcio ? ' · ' + esc(textMesura(x)) : '') + ' · ' + (x.signada === 'sí' ? '<span class="gs-san__si">signada</span>' : '<span class="gs-san__no">no signada</span>') +
+        ' <small class="gs-gris">' + esc(x.id_sancio) + '</small>' + (pot ? ' ' + iconesSancio('fsan', x, true) : '') + '</li>'; }).join('') + '</ul>' : '<p class="gs-gris">Encara no en té cap.</p>') +
+      (pot ? '<h4 class="gs-amon__tit">' + (ed ? 'Edita la sanció ' + esc(ed.id_sancio) : 'Nova sanció') + '</h4>' +
+        '<div class="gs-form-fila"><label>Tipus ' + (ent ? '<b>' + esc(TIPUS_SANCIO.retards) + '</b>' : '<select id="gsFsTipus">' + ['amonestacions', 'mobil', 'greu'].map(function (t) { return '<option value="' + t + '"' + (tipus === t ? ' selected' : '') + '>' + esc(TIPUS_SANCIO[t]) + '</option>'; }).join('') + '</select>') + '</label>' +
+        '<label>Data de la sanció <input type="date" id="gsFsData" value="' + esc(ed ? ed.data : isoDe(new Date())) + '"></label>' +
+        '<label>Estat <select id="gsFsEstat">' + R.estats.map(function (e) { return '<option' + ((ed ? ed.estat : 'en tràmit') === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="gs-form-fila gs-form-fila--ample">Descripció (opcional) <input type="text" id="gsFsDesc" maxlength="500" value="' + esc(ed ? ed.descripcio : '') + '" placeholder="' + (ent ? 'P. ex. retards reiterats' : 'P. ex. acumulació de 5 amonestacions lleus') + '"></label>' + campsSancioExtra(ed, 'gsFs') +
+        '<p class="gs-ajuda" id="gsFsAj"></p>' : '<p class="prog-avis">' + esc(R.obert === false ? 'El curs està tancat: no es poden crear ni modificar sancions.' : 'Només l’administració (Sancions, Control d’entrada o Amonestacions) pot crear sancions.') + '</p>') +
+      '<div class="gs-sanc__ents"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr>' + (pot ? '<th><input type="checkbox" id="gsFsTots" aria-label="Marca’ls tots"></th>' : '') + '<th>Estat</th><th>' + (ent ? 'Data</th><th>Hora</th><th>Retards' : 'Data dels fets</th><th>Professor/a') + '</th><th>Sanció</th></tr></thead><tbody>' +
+      (regs.length ? regs.map(function (y) { var altra = y.id_sancio && (!ed || y.id_sancio !== ed.id_sancio), no = altra || (ent && y.estat === 'groc');
+        return '<tr' + (no ? ' class="gs-gris"' : '') + '>' + (pot ? '<td><input type="checkbox" class="gsFsReg" value="' + esc(y.id) + '"' + (marcades.indexOf(y.id) >= 0 ? ' checked' : '') + (no ? ' disabled' : '') + '></td>' : '') +
+          '<td>' + puntSan(y.estat || 'blanc', TEXT_ESTAT_ENT[y.estat || 'blanc']) + '</td><td>' + esc(dataVista(ent ? y.data : y.data_fets)) + '</td><td>' + esc(ent ? y.hora : y.professor || '') + '</td>' + (ent ? '<td class="gs-num">' + pesRetard(y.hora) + '</td>' : '') + '<td>' + esc(y.id_sancio || '') + '</td></tr>'; }).join('')
+        : '<tr><td colspan="6" class="gs-gris">' + (ent ? 'Cap entrada.' : 'Cap amonestació.') + '</td></tr>') + '</tbody></table></div><p class="prog-avis" id="gsFsErr" hidden></p>';
+    var cos = null, accio = null;
+    var botons = pot ? [{ t: ed ? 'Desa la sanció' : 'Crea la sanció', valor: 'desa', abans: function () {
+      var t = ent ? 'retards' : $('gsFsTipus').value, sel = [].map.call(document.querySelectorAll('.gsFsReg:checked'), function (c) { return c.value; });
+      cos = Object.assign({ modul: 'sancions', tipus: t, descripcio: $('gsFsDesc').value, data: $('gsFsData').value, estat: $('gsFsEstat').value, entrades: ent ? sel : [], amonestacions: ent ? [] : sel, id_alumne: alu.id_alumne }, llegeixSancioExtra('gsFs'));
+      if (ed) cos.id_sancio = ed.id_sancio;
+      var e = []; if (!cos.data) e.push('Cal la data de la sanció.'); if (!alu.id_alumne && !sel.length) e.push('Marqueu almenys un registre (l’alumne/a no té codi).');
+      if (t === 'retards' && !sel.length) e.push('Marqueu almenys una entrada.'); if (t === 'amonestacions' && !sel.length) e.push('Marqueu almenys una amonestació.');
+      if (e.length) { $('gsFsErr').textContent = e.join(' '); $('gsFsErr').hidden = false; return false; } } }] : [];
+    if (ed && pot) botons.push({ t: 'Nova sanció', valor: 'nova', tipus: 'ghost' });
+    botons.push({ t: pot ? 'Cancel·la' : 'Tanca', valor: 0, tipus: 'ghost' });
+    var obre = pregunta(titol + ' · ' + alu.nom, html, botons, false);
     $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--ample');
-    var regs = function () {
-      var t = $('gsSgTipus').value, el = $('gsSgRegs');
-      if (!alu) { el.innerHTML = '<p class="gs-gris">Trieu l’alumne/a per veure les seves entrades i amonestacions.</p>'; return; }
-      var k = alu.id, ent = t === 'retards', am = t !== 'retards';   // PAS 115: el mòbil també pot portar amonestacions
-      if (!ent && !am) { el.innerHTML = '<p class="gs-gris">Aquest tipus de sanció no porta entrades ni amonestacions.</p>'; return; }
-      var ll = (ent ? R.entrades : R.amonestacions).filter(function (y) { return y.id_alumne === k; }).sort(function (a, b) { return String(b.data || b.data_fets).localeCompare(String(a.data || a.data_fets)); });
-      var dins = ed ? (ent ? ed.entrades : ed.amonestacions) : [];
-      el.innerHTML = '<p class="gs-ajuda">' + (ent ? 'Entrades amb retard de l’alumne/a (les justificades, en groc, no es poden sancionar).' : 'Marqueu les amonestacions de l’alumne/a que s’associen a la sanció' + (t === 'amonestacions' ? ' (almenys una).' : ' (opcional).')) + ' Les d’una altra sanció no es poden triar.</p>' +
-        (ll.length ? '<div class="gs-sanc__ents"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th></th><th>Estat</th><th>Data</th><th>' + (ent ? 'Hora · retards' : 'Professor/a') + '</th><th>Sanció</th></tr></thead><tbody>' +
-          ll.map(function (y) { var altra = y.id_sancio && (!ed || y.id_sancio !== ed.id_sancio), no = altra || (ent && y.estat === 'groc');
-            return '<tr' + (no ? ' class="gs-gris"' : '') + '><td><input type="checkbox" class="gsSgReg" value="' + esc(y.id) + '"' + (dins.indexOf(y.id) >= 0 ? ' checked' : '') + (no ? ' disabled' : '') + '></td><td><span class="gs-punt gs-punt--' + esc(y.estat || 'blanc') + '"></span></td><td>' + esc(dataVista(y.data || y.data_fets)) + '</td><td>' + esc(ent ? y.hora + ' · ' + pesRetard(y.hora) : y.professor) + '</td><td>' + esc(y.id_sancio || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="gs-gris">Cap.</p>');
-    };
-    if ($('gsSgAlu')) $('gsSgAlu').addEventListener('input', function () { var v = this.value; alu = R.alumnes.filter(function (a) { return a.nom + ' · ' + (a.grup || a.nivell) === v; })[0] || null; regs(); });
-    regs();
-    obre.then(function (v) { if (!v) return; api('sancio_desa', dialegSancioGen.cos, 'Desant la sanció…').then(function (r) { if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true); sancioFeta(r, 'Sanció desada: ' + r.sancio.id_sancio + '.'); }); });
+    var ajuda = function () { if (!$('gsFsAj')) return; var t = ent ? 'retards' : $('gsFsTipus').value;
+      $('gsFsAj').textContent = ent ? 'Marqueu les entrades que formen part de la sanció (les justificades i les d’una altra sanció no es poden triar).'
+        : 'Marqueu les amonestacions que s’associen a la sanció' + (t === 'amonestacions' ? ' (almenys una).' : ' (opcional).') + ' Les d’una altra sanció no es poden triar.'; };
+    ajuda(); if ($('gsFsTipus')) $('gsFsTipus').addEventListener('change', ajuda);
+    if ($('gsFsTots')) $('gsFsTots').addEventListener('change', function () { var v = this.checked; [].forEach.call(document.querySelectorAll('.gsFsReg:not(:disabled)'), function (x) { x.checked = v; }); });
+    [].forEach.call(document.querySelectorAll('#gsModalText [data-fsan]'), function (b) { b.addEventListener('click', function () { accio = { a: b.dataset.fsan, id: b.dataset.id }; $('gsModalBtns').lastChild.click(); }); });
+    var torna = function (id) { finestraSanc(kind, alu, id); };   // les dades ja s'han tornat a llegir
+    obre.then(function (v) {
+      if (accio) return accioSancio(accio.a, R.sancions.filter(function (x) { return x.id_sancio === accio.id; })[0], function () { torna(accio.a === 'edita' ? accio.id : null); }, function () { finestraSanc(kind, alu, accio.id); });
+      if (v === 'nova') return finestraSanc(kind, alu, null, tipus);
+      if (v !== 'desa') return;
+      api('sancio_desa', cos, 'Desant la sanció…').then(function (r) {
+        if (!r.ok) { toast(r.errors ? r.errors.join(' ') : text(r.error), true); return; }
+        sancioFeta(r, (cos.id_sancio ? 'Sanció desada: ' : 'Sanció creada: ') + r.sancio.id_sancio + '.');
+      });
+    });
+  }
+  // Edita / Anul·la / Recupera / Esborra (des de la graella o des de la finestra). desprès = després d'anul·lar, recuperar
+  // o esborrar; edita = per editar-la
+  function accioSancio(a, x, despres, edita) {
+    if (!x) return;
+    if (a === 'edita') return edita ? edita() : finestraSanc(x.tipus === 'retards' ? 'ent' : 'am', aluDe(x), x.id_sancio);
+    if (a === 'esborra') return pregunta('Esborra la sanció', '<p>S’esborrarà <b>definitivament</b> la sanció ' + esc(x.id_sancio) + ' de <b>' + esc(x.alumne) + '</b> i els seus registres tornaran a blanc (queda una còpia a l’historial). Si només voleu que deixi de comptar però conservar-la, <b>anul·leu-la</b>.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {
+      if (v) api('sancio_esborra', { id_sancio: x.id_sancio, modul: 'sancions' }, 'Esborrant…').then(function (r) { if (!r.ok) return toast(text(r.error), true); sancioFeta(r, 'Sanció esborrada.').then(function () { if (despres) despres(); }); }); else if (despres) despres(); });
+    var est = a === 'anul·la' ? 'anul·lada' : 'en tràmit';
+    api('sancio_desa', { id_sancio: x.id_sancio, tipus: x.tipus, modul: 'sancions', id_alumne: x.id_alumne, descripcio: x.descripcio, data: x.data, estat: est, entrades: x.entrades, amonestacions: x.amonestacions }, 'Desant…').then(function (r) {
+      if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+      sancioFeta(r, est === 'anul·lada' ? 'Sanció anul·lada: els registres tornen a blanc (la sanció es conserva).' : 'Sanció recuperada (en tràmit).').then(function () { if (despres) despres(); }); });
+  }
+  // + Nova sanció (tria l'alumne/a i el tipus) i + Falta greu (tria l'alumne/a)
+  function novaSancioSan(greu) {
+    var R = S.san, llista = R.alumnes.slice().sort(function (a, b) { return plega(a.nom).localeCompare(plega(b.nom), 'ca'); });
+    var opcions = function (q) { q = plega(q); return llista.filter(function (a) { return !q || plega(a.nom + ' ' + (a.grup || a.nivell)).indexOf(q) >= 0; }).slice(0, 400).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nom) + ' — ' + esc(a.grup || a.nivell || '') + '</option>'; }).join(''); };
+    pregunta(greu ? 'Nova sanció · Falta greu' : 'Nova sanció', '<p class="gs-ajuda">Trieu l’alumne/a' + (greu ? '' : ' i el tipus') + ': s’obrirà la seva finestra (' + (greu ? '«Amonestacions lleus i sancions», amb el tipus Falta greu; s’hi poden associar amonestacions lleus' : '«Entrades i sancions» per als retards o «Amonestacions lleus i sancions» per a la resta') + ').</p>' +
+      (greu ? '' : '<div class="gs-form-fila"><label>Tipus <select id="gsNsTipus">' + ['retards', 'mobil', 'amonestacions', 'greu'].map(function (t) { return '<option value="' + t + '"' + (t === 'amonestacions' ? ' selected' : '') + '>' + esc(TIPUS_SANCIO[t]) + '</option>'; }).join('') + '</select></label></div>') +
+      '<input type="search" id="gsNsCerca" class="gs-cerca" placeholder="Escriviu el nom o el grup…" style="max-width:none;width:100%;margin-bottom:8px" autocomplete="off"><select id="gsNsAlu" size="12" class="gs-ent-llista" aria-label="Alumne/a">' + opcions('') + '</select>',
+      [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Continua', valor: 1, abans: function () { var id = $('gsNsAlu').value; if (!id) { toast('Trieu l’alumne/a de la llista.', true); return false; } novaSancioSan.tria = { a: llista.filter(function (x) { return x.id === id; })[0], t: greu ? 'greu' : $('gsNsTipus').value }; } }], false).then(function (v) {
+      if (!v) return; var t = novaSancioSan.tria, a = t.a;
+      finestraSanc(t.t === 'retards' ? 'ent' : 'am', { id: a.id, id_alumne: a.id, nom: a.nom, grup: a.grup || a.nivell || '', nivell: a.nivell }, null, t.t); });
+    $('gsNsCerca').addEventListener('input', function () { $('gsNsAlu').innerHTML = opcions(this.value); });
+    $('gsNsCerca').focus();
   }
   // Després de desar o esborrar: es torna a llegir (els estats de les entrades i les amonestacions canvien) i els mòduls de
   // control d'entrada i amonestacions ja llegits es tornaran a llegir
-  function sancioFeta(r, msg) { delete S.cache.control_entrada; delete S.cache.amonestacions; toast(msg); carregaSancions(true); }
+  function sancioFeta(r, msg) { delete S.cache.control_entrada; delete S.cache.amonestacions; toast(msg); return carregaSancions(true); }
+  // ---- Informe (PAS 116): recomptes del període (data de la sanció)
+  var MESOS_CA = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+  function iniciCurs() { var d = new Date(), y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return y + '-09-01'; }
+  function dadesInformeSan() {
+    var I = S.sanInf, des = I.per === 'curs' ? iniciCurs() : I.per === 'dates' ? I.des : '', fins = I.per === 'dates' ? I.fins : '';
+    var totes = S.san.sancions.filter(function (x) { return (!des || String(x.data) >= des) && (!fins || String(x.data) <= fins); });
+    var act = totes.filter(function (x) { return x.estat !== 'anul·lada'; }), TT = Object.keys(TIPUS_SANCIO);
+    var compta = function (l, f) { var o = {}; l.forEach(function (x) { var k = f(x); o[k] = (o[k] || 0) + 1; }); return o; };
+    var perAlu = {}; act.forEach(function (x) { var k = clauAluSan(x); (perAlu[k] = perAlu[k] || { nom: x.alumne, grup: x.grup || x.nivell || '', l: [] }).l.push(x); });
+    var avui = isoDe(new Date()), fa15 = isoDe(new Date(Date.now() - 15 * 864e5));
+    return { des: des, fins: fins, totes: totes, act: act, TT: TT,
+      perTipusEstat: TT.map(function (t) { var l = totes.filter(function (x) { return x.tipus === t; }); return [TIPUS_SANCIO[t], l.filter(function (x) { return x.estat === 'en tràmit'; }).length, l.filter(function (x) { return x.estat === 'sancionat'; }).length, l.filter(function (x) { return x.estat === 'anul·lada'; }).length, l.length - l.filter(function (x) { return x.estat === 'anul·lada'; }).length]; }),
+      perNivell: Object.keys(compta(act, function (x) { return x.nivell || '—'; })).sort(function (a, b) { return ordreNivell(a) - ordreNivell(b); }).map(function (n) { var l = act.filter(function (x) { return (x.nivell || '—') === n; }); return [n].concat(TT.map(function (t) { return l.filter(function (x) { return x.tipus === t; }).length; }), [l.length]); }),
+      perGrup: Object.keys(compta(act, function (x) { return x.grup || '—'; })).sort(ordreGrup).map(function (g) { var l = act.filter(function (x) { return (x.grup || '—') === g; }); return [g].concat(TT.map(function (t) { return l.filter(function (x) { return x.tipus === t; }).length; }), [l.length]); }),
+      perMes: (function () { var o = compta(act, function (x) { return String(x.data).slice(0, 7); }); return Object.keys(o).sort().map(function (m) { return [MESOS_CA[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4), o[m]]; }); })(),
+      mesures: [['Tarda(s)', act.filter(function (x) { return x.mesura === 'tarda'; }).length], ['Expulsió', act.filter(function (x) { return x.mesura === 'expulsio'; }).length], ['Tarda(s) + Expulsió', act.filter(function (x) { return x.mesura === 'tarda_expulsio'; }).length], ['Encara sense mesura', act.filter(function (x) { return !x.mesura; }).length]],
+      pendentsSignar: act.filter(function (x) { return x.signada !== 'sí'; }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)); }),
+      tramitLlarg: act.filter(function (x) { return x.estat === 'en tràmit' && String(x.data) <= fa15; }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)); }),
+      reincidents: Object.keys(perAlu).map(function (k) { return perAlu[k]; }).filter(function (a) { return a.l.length >= 2; }).sort(function (a, b) { return b.l.length - a.l.length || plega(a.nom).localeCompare(plega(b.nom), 'ca'); }),
+      alumnes: Object.keys(perAlu).length, avui: avui };
+  }
+  function pintaInformeSan() {
+    var I = S.sanInf, D = dadesInformeSan(), TT = D.TT;
+    var kpi = function (n, t, cls) { return '<div class="gs-san__kpi' + (cls ? ' ' + cls : '') + '"><b>' + n + '</b><span>' + esc(t) + '</span></div>'; };
+    var taula = function (cap, files, buit) { return files.length ? '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr>' + cap.map(function (c, j) { return '<th' + (j ? ' class="gs-num"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      files.map(function (f) { return '<tr>' + f.map(function (x, j) { return '<td' + (j && typeof x === 'number' ? ' class="gs-num"' : '') + '>' + (j && typeof x === 'number' && !x ? '<span class="gs-gris">·</span>' : esc(x)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '<p class="gs-gris">' + (buit || 'Cap.') + '</p>'; };
+    var maxM = Math.max.apply(null, [1].concat(D.perMes.map(function (m) { return m[1]; })));
+    var llistaS = function (l) { return l.length ? '<ul class="gs-sanc__llista">' + l.slice(0, 40).map(function (x) { return '<li>' + puntSan(COLOR_SANCIO[x.estat], x.estat) + ' <b>' + esc(dataVista(x.data)) + '</b> · ' + esc(x.alumne) + ' · ' + esc(x.grup || x.nivell || '') + ' · ' + esc(TIPUS_SANCIO[x.tipus]) + ' <small class="gs-gris">' + esc(x.id_sancio) + '</small></li>'; }).join('') + '</ul>' + (l.length > 40 ? '<p class="gs-gris">I ' + (l.length - 40) + ' més.</p>' : '') : '<p class="gs-gris">Cap.</p>'; };
+    var abrev = { retards: 'Retards', mobil: 'Mòbil', amonestacions: 'Amon. lleus', greu: 'Falta greu' };
+    var t = $('gsTaula'); destrueixTaula(); t.className = 'gs-ocu gs-san gs-san--inf';
+    t.innerHTML = '<div class="gs-san__per"><label class="gs-check">Període <select data-san-inf="per"><option value="curs"' + (I.per === 'curs' ? ' selected' : '') + '>Curs actual (des de l’1 de setembre)</option><option value="tots"' + (I.per === 'tots' ? ' selected' : '') + '>Tots</option><option value="dates"' + (I.per === 'dates' ? ' selected' : '') + '>Data a data</option></select></label>' +
+        (I.per === 'dates' ? '<label class="gs-check">Del <input type="date" data-san-inf="des" value="' + esc(I.des) + '"></label><label class="gs-check">al <input type="date" data-san-inf="fins" value="' + esc(I.fins) + '"></label>' : '') + '</div>' +
+      '<div class="gs-san__kpis">' + kpi(D.act.length, 'sancions (sense les anul·lades)') + kpi(D.act.filter(function (x) { return x.estat === 'en tràmit'; }).length, 'en tràmit', 'is-vermell') + kpi(D.act.filter(function (x) { return x.estat === 'sancionat'; }).length, 'sancionades', 'is-verd') +
+        kpi(D.totes.length - D.act.length, 'anul·lades') + kpi(D.pendentsSignar.length, 'pendents de signar', D.pendentsSignar.length ? 'is-vermell' : '') + kpi(D.alumnes, 'alumnes sancionats') + kpi(D.reincidents.length, 'alumnes amb 2 o més') + '</div>' +
+      '<div class="gs-san__graella">' +
+        '<section><h4 class="gs-amon__tit">Per tipus i estat</h4>' + taula(['Tipus', 'En tràmit', 'Sancionat', 'Anul·lada', 'Total*'], D.perTipusEstat) + '<p class="gs-gris">* Total sense les anul·lades.</p></section>' +
+        '<section><h4 class="gs-amon__tit">Mesures</h4>' + taula(['Mesura', 'Sancions'], D.mesures) + '</section>' +
+        '<section><h4 class="gs-amon__tit">Per nivell</h4>' + taula(['Nivell'].concat(TT.map(function (x) { return abrev[x]; }), ['Total']), D.perNivell, 'Cap sanció al període.') + '</section>' +
+        '<section><h4 class="gs-amon__tit">Per mes (data de la sanció)</h4>' + (D.perMes.length ? '<div class="gs-san__barres">' + D.perMes.map(function (m) { return '<div><span>' + esc(m[0]) + '</span><i style="width:' + Math.max(4, Math.round(m[1] / maxM * 100)) + '%"></i><b>' + m[1] + '</b></div>'; }).join('') + '</div>' : '<p class="gs-gris">Cap.</p>') + '</section>' +
+        '<section class="gs-san__ample"><h4 class="gs-amon__tit">Per grup-classe</h4>' + taula(['Grup-Classe'].concat(TT.map(function (x) { return abrev[x]; }), ['Total']), D.perGrup, 'Cap sanció al període.') + '</section>' +
+        '<section><h4 class="gs-amon__tit">Alumnat amb 2 o més sancions</h4>' + taula(['Alumne/a', 'Grup-Classe', 'Sancions'], D.reincidents.map(function (a) { return [a.nom, a.grup, a.l.length]; }), 'Cap.') + '</section>' +
+        '<section><h4 class="gs-amon__tit">Pendents de signar (' + D.pendentsSignar.length + ')</h4>' + llistaS(D.pendentsSignar) + '</section>' +
+        '<section><h4 class="gs-amon__tit">En tràmit des de fa més de 15 dies (' + D.tramitLlarg.length + ')</h4>' + llistaS(D.tramitLlarg) + '</section>' +
+      '</div>';
+    ajustaAlcada();
+  }
+  function pdfInformeSan() {
+    var D = dadesInformeSan(), TT = D.TT, abrev = { retards: 'Retards', mobil: 'Mòbil', amonestacions: 'Amon. lleus', greu: 'Falta greu' };
+    var cap = ['', 'Retards', 'Mòbil', 'Amon. lleus', 'Falta greu', 'Total'];
+    var f = [{ s: 'Resum' }, ['Sancions (sense les anul·lades)', '', '', '', '', String(D.act.length)], ['En tràmit', '', '', '', '', String(D.act.filter(function (x) { return x.estat === 'en tràmit'; }).length)], ['Sancionades', '', '', '', '', String(D.act.filter(function (x) { return x.estat === 'sancionat'; }).length)],
+      ['Anul·lades', '', '', '', '', String(D.totes.length - D.act.length)], ['Pendents de signar', '', '', '', '', String(D.pendentsSignar.length)], ['Alumnes sancionats', '', '', '', '', String(D.alumnes)], ['Alumnes amb 2 o més', '', '', '', '', String(D.reincidents.length)],
+      { s: 'Per estat (columnes: tipus)' }].concat(['en tràmit', 'sancionat', 'anul·lada'].map(function (e) { var l = D.totes.filter(function (x) { return x.estat === e; }); return [e].concat(TT.map(function (t) { return String(l.filter(function (x) { return x.tipus === t; }).length); }), [String(l.length)]); }),
+      [{ s: 'Per nivell' }], D.perNivell.map(function (r) { return r.map(String); }), [{ s: 'Per grup-classe' }], D.perGrup.map(function (r) { return r.map(String); }),
+      [{ s: 'Mesures' }], D.mesures.map(function (m) { return [m[0], '', '', '', '', String(m[1])]; }), [{ s: 'Per mes' }], D.perMes.map(function (m) { return [m[0], '', '', '', '', String(m[1])]; }),
+      [{ s: 'Alumnat amb 2 o més sancions' }], D.reincidents.map(function (a) { return [a.nom + ' · ' + a.grup].concat(TT.map(function (t) { return String(a.l.filter(function (x) { return x.tipus === t; }).length); }), [String(a.l.length)]); }));
+    f = [].concat.apply([], f.map(function (x) { return Array.isArray(x) && Array.isArray(x[0]) ? x : Array.isArray(x) && x.length === 1 && x[0].s ? x : [x]; }));
+    pdfInforme('Sancions · Informe', (S.sanInf.per === 'curs' ? 'Curs actual (des del ' + dataVista(D.des) + ')' : S.sanInf.per === 'tots' ? 'Totes les sancions' : 'Del ' + dataVista(D.des) + ' al ' + dataVista(D.fins)) + ' · data de la sanció.', cap, f, 'sancions-informe', { columnes: { 0: { halign: 'left' } } });
+  }
   function pdfSancions() {
-    var l = filesSan();
-    informe('Sancions', l.length + ' sancions' + (S.sanV.tipus ? ' · ' + TIPUS_SANCIO[S.sanV.tipus] : '') + (S.sanV.estat ? ' · ' + S.sanV.estat : '') + '.', ['', 'Data sanció', 'Registre', 'Alumne/a', 'Grup-Classe', 'Tipus', 'Mesura', 'Signada', 'Descripció', 'Estat', 'Registres'],
-      l.map(function (x, i) { return [String(i + 1), dataVista(x.data), dataVista(String(x.creat || '').slice(0, 10)), x.alumne, x.grup || x.nivell || '', TIPUS_SANCIO[x.tipus] || x.tipus, textMesura(x), x.signada === 'sí' ? 'Sí' : 'No', x.descripcio, x.estat, valSan(x, 'registres')]; }), 'sancions');
+    if (S.sanTab === 'informe') return pdfInformeSan();
+    var cols = colsSan(S.sanTab, false), rows = S.taula ? S.taula.getData('active') : [];
+    var val = function (c, d) { var v = d[c.field]; if (c.field === 'estat') return S.sanTab === 'gestio' ? v : TEXT_ESTAT_ENT[v || 'blanc']; if (c.field === 'signada') return v === 'sí' ? 'Sí' : 'No';
+      if (c.field === 'data' || c.field === 'data_fets') return dataVista(v); if (c.field === 'creat') return dataVista(String(v || '').slice(0, 10)); if (c.field === 'tipus') return TIPUS_SANCIO[v] || v; if (c.field === 'mesura') return textMesura(d); return v == null ? '' : String(v); };
+    var nom = { gestio: 'Sancions', entrades: 'Sancions · Control d’entrada', amonestacions: 'Sancions · Amonestacions lleus' }[S.sanTab];
+    pdfInforme(nom, rows.length + ' files (amb els filtres de la graella).', [''].concat(cols.map(function (c) { return c.title; })), rows.map(function (d, i) { return [String(i + 1)].concat(cols.map(function (c) { return val(c, d); })); }), 'sancions-' + S.sanTab, { esquerra: true });
   }
   function lligaSancions() {
     if (lligaSancions.fet) return; lligaSancions.fet = true;
     var actiu = function () { return S.modul && S.modul.id === 'sancions' && S.san; };
-    var clic = function (e) { if (!actiu()) return; var o = e.target.closest('[data-san-ord]'); if (o) { var k = o.dataset.sanOrd; S.sanV.ord = [k, S.sanV.ord[0] === k ? -S.sanV.ord[1] : 1]; return pintaSancions(); }
-      var b = e.target.closest('[data-san]'); if (!b || b.tagName === 'SELECT') return; var a = b.dataset.san, tr = b.closest('[data-sid]'), x = tr ? S.san.sancions.filter(function (y) { return y.id_sancio === tr.dataset.sid; })[0] : null;
-      if (a === 'nova') dialegSancioGen(null, b.dataset.tipus || 'mobil');
-      else if (a === 'pdf') pdfSancions();
-      else if (a === 'edita') dialegSancioGen(x);
-      else if (a === 'anul·la' || a === 'recupera') api('sancio_desa', { id_sancio: x.id_sancio, tipus: x.tipus, modul: 'sancions', id_alumne: x.id_alumne, descripcio: x.descripcio, data: x.data, estat: a === 'anul·la' ? 'anul·lada' : 'en tràmit', entrades: x.entrades, amonestacions: x.amonestacions }, 'Desant…').then(function (r) { if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true); sancioFeta(r, a === 'anul·la' ? 'Sanció anul·lada: els registres tornen a blanc.' : 'Sanció recuperada (en tràmit).'); });
-      else if (a === 'esborra') pregunta('Esborra la sanció', '<p>S’esborrarà la sanció ' + esc(x.id_sancio) + ' i els seus registres tornaran a blanc (queda una còpia a l’historial). Per conservar-la, anul·leu-la.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {
-        if (v) api('sancio_esborra', { id_sancio: x.id_sancio, modul: 'sancions' }, 'Esborrant…').then(function (r) { if (!r.ok) return toast(text(r.error), true); sancioFeta(r, 'Sanció esborrada.'); }); });
+    var clic = function (e) { if (!actiu()) return;
+      var b = e.target.closest('[data-san]'); if (!b || b.tagName === 'SELECT') return; var a = b.dataset.san;
+      if (a === 'tab') { S.sanTab = b.dataset.tab; return pintaSancions(); }
+      if (a === 'nova') return novaSancioSan(false);
+      if (a === 'greu') return novaSancioSan(true);
+      if (a === 'pdf') return pdfSancions();
+      var x = S.san.sancions.filter(function (y) { return y.id_sancio === b.dataset.id; })[0];
+      accioSancio(a, x);
     };
     $('gsEines').addEventListener('click', clic); $('gsTaula').addEventListener('click', clic);
-    $('gsEines').addEventListener('change', function (e) { if (!actiu() || !e.target.dataset.san) return; S.sanV[e.target.dataset.san] = e.target.value; pintaSancions(); });
-    $('gsTaula').addEventListener('input', function (e) { if (!actiu() || !e.target.dataset.sanFc) return; var k = e.target.dataset.sanFc, pos = e.target.selectionStart; S.sanV.fc[k] = e.target.value; pintaSancions();
-      var i = $('gsTaula').querySelector('[data-san-fc="' + k + '"]'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) { /* res */ } } });
+    $('gsTaula').addEventListener('change', function (e) { if (!actiu() || !e.target.dataset.sanInf) return; S.sanInf[e.target.dataset.sanInf] = e.target.value; pintaInformeSan(); });
   }
   // ------------------------------------------------------------------ PAS 81 · NOTIFICACIONS
   // Avisos importants i excepcionals (notificacions del web) a qui s'hi ha subscrit a la pàgina pública Avisos: a tot el
@@ -7971,7 +8080,6 @@
       case 'nivell': triaNivell(b.dataset.nivell || ''); break;
       case 'incompletes': S.nomesIncompletes = !S.nomesIncompletes; b.classList.toggle('is-actiu', S.nomesIncompletes); b.setAttribute('aria-pressed', String(S.nomesIncompletes)); aplicaFiltre(); S.taula.redraw(true); compteIncompletes(); break;
       case 'retards-llista': llistaRetards(); break;
-      case 'sancions-llista': llistaSancions(); break;
       case 'amon-nova': novaAmon(); break;
       case 'amon-analisi': analisiAmon(); break;
       case 'amon-avis': llistaAvisAmon(); break;
