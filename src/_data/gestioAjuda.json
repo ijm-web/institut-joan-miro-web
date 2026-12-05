@@ -1534,7 +1534,20 @@
             "Un grup-classe amb alumnat de dues modalitats (p. ex. **1r BAT B**: Científic + Humanístic) es parteix en **itineraris**: a **Subgrups**, un subgrup de tipus **Itinerari** per a cada modalitat (d'un sol grup-classe; almenys dos per grup). Noms com «1BATB-Cie» i «1BATB-Hum» es reconeixen sols en importar.",
             "Les matèries de cada modalitat es fan amb el seu itinerari (Sessions lectives: grup = l'itinerari). El generador les pot posar **a la mateixa hora que les de l'altre itinerari, lliurement** (sense blocs fixos); les comunes (grup-classe sencer) ocupen tots dos itineraris.",
             "Una matèria compartida amb un altre grup (p. ex. HMC dels humanístics de B amb el grup C): el subgrup amb els grups B i C i, a la columna **Itineraris**, només «1BATB-Hum». Sense cap itinerari marcat, l'alumnat surt de tots.",
-            "El validador compta les hores de cada itinerari i avisa si un itinerari té menys hores que franges (l'alumnat tindria hores sense classe)."
+            "El validador compta les hores de cada itinerari i avisa si un itinerari té menys hores que franges (l'alumnat tindria hores sense classe).",
+            "**Bloc o itinerari?** Un **bloc simultani** lliga sempre les mateixes matèries a la mateixa hora. Un **itinerari** només diu que dues parts de l'alumnat del grup són diferents: el motor tria quines matèries coincideixen (p. ex. 3 h de Matemàtiques amb Llatí i 1 h amb Grec). Si les parelles no s'han de fixar, millor itineraris.",
+            "També serveix per a dues **meitats d'una mateixa modalitat** (p. ex. 1r BAT C, subgrups G1 i G2 de Matemàtiques CCSS i Economia, sempre amb el mateix alumnat): tots dos subgrups de tipus Itinerari, i el motor pot posar Matemàtiques G1 amb Economia G2 o amb Matemàtiques G2. Una matèria amb una altra partició de l'alumnat (p. ex. HMC G1/G2, si no són els mateixos alumnes) ocupa tots dos itineraris: poseu-ne els dos grups en un bloc simultani."
+          ]
+        },
+        {
+          "id": "hor-ocupacio",
+          "titol": "Ocupació per nivell (consulta)",
+          "claus": "ocupació nivell hores grup-classe itinerari bloc franges quadra validador esquema",
+          "text": [
+            "Pestanya **Ocupació per nivell**: per a cada nivell (ESO i batxillerat), una columna per grup-classe o per itinerari amb les hores de classe que ocupa, la barra apilada i la llista de matèries.",
+            "Colors: **gris** = classe del grup sencer; **verd** = bloc simultani (compta una sola vegada, amb les seves matèries); **lila** = matèria de l'itinerari; **taronja** = subgrup sense bloc (compta a part).",
+            "El total ha de ser igual a les franges lectives de la setmana: ✓ si quadra, **+N h** (vermell) si en sobren i **−N h** si en falten. ⚠ al botó del nivell si algun grup no quadra.",
+            "Fa servir les dades **desades** i el mateix càlcul del validador del generador. Cal el permís d'edició del planificador. «⟳ Torna a calcular» després de desar canvis."
           ]
         },
         {

@@ -901,6 +901,12 @@ self.addEventListener('activate', function (e) {
 - **Proves**: `e2e117.mjs` (18). `e2e116` (18), `e2e76c`, `e2e77`, `e2e87`, `t4`, `t4b`, `t101`, `t115` continuen correctes.
 - **Propostes (no fetes)**: vegeu el document de disseny (PAS 117 · Propostes).
 
+## PAS 117b
+
+- **Pregunta · parelles lliures a 1r BAT B i C**: no calen blocs fixos sinó **itineraris** (PAS 76). B: `1Bat-B-Cie` i `1Bat-B-Hum` de tipus Itinerari i, a la columna Itineraris, de quin surt l'alumnat dels subgrups compartits (Llatí, Grec, HMC-G2, optatives socials → Hum; Programació, Ampliació de Física → Cie). C: `1MsEc_G1` i `1MsEc_G2` de tipus Itinerari (Mat. CCSS i Economia entrellaçades lliurement) i HMC G1 + G2 en un bloc (una altra partició de l'alumnat). Provat amb una còpia de les dades reals (fora del repositori): tots els recursos a 30 h i horari òptim de 1r BAT (penalització 0) amb parelles variables. Ajuda: `hor-itineraris`.
+- **Planificador › Ocupació per nivell** (nova pestanya, consulta, ESO i batxillerat): `ocupacioNivells(D)` porta a JS l'apartat 4 de `horaris/valida.py` (itineraris, `recursos`, codocència/suport, blocs una sola vegada amb les hores de la primera part). Dades: `horaris_exporta` (desades; permís d'edició), a `S.horOcu` (es buida en canviar de pestanya, en desar i amb «⟳ Torna a calcular»). `htmlOcupacioNivell()`: botons de nivell (⚠ si algun recurs no quadra), una columna per grup-classe o itinerari amb total/franges (✓, +N, −N), barra apilada i llista; colors grup / bloc / itinerari / subgrup sense bloc. CSS `.gs-ocn*`. Sense canvis al Code.gs.
+- **Proves**: `e2e117b.mjs` (6): els totals de la vista són iguals que els del validador per a tots els grups. També comparat amb les dades reals (22 i 24 recursos, iguals). `e2e102`, `e2e113`, `e2e114` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

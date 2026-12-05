@@ -6437,16 +6437,16 @@
     if (S.horMode === 'cur') return pintaSubgrupsCur();   // PAS 113
     var R = S.hor, ed = R.pot_desar, tab = S.horTab, brut = Object.keys(S.horBrut).some(function (k) { return S.horBrut[k]; });
     var pes = { marc: R.per_defecte, aules: R.aules_per_defecte, regles: R.regles_per_defecte, subgrups: R.regles_per_defecte }[tab] || false;
-    $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist">' + [['marc', 'Marc horari'], ['aules', 'Aules'], ['sessions', 'Sessions lectives'], ['professorat', 'Professorat'], ['guardies', 'Guàrdies'], ['reunions', 'Reunions'], ['regles', 'Regles']].map(function (t) { return '<button type="button" role="tab" data-accio="hor-tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (S.horBrut[t[0]] || (t[0] === 'subgrups' && S.horBrut.blocs) ? ' *' : '') + '</button>'; }).join('') + '</div>' +
+    $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist">' + [['marc', 'Marc horari'], ['aules', 'Aules'], ['sessions', 'Sessions lectives'], ['ocupacio', 'Ocupació per nivell'], ['professorat', 'Professorat'], ['guardies', 'Guàrdies'], ['reunions', 'Reunions'], ['regles', 'Regles']].map(function (t) { return '<button type="button" role="tab" data-accio="hor-tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (S.horBrut[t[0]] || (t[0] === 'subgrups' && S.horBrut.blocs) ? ' *' : '') + '</button>'; }).join('') + '</div>' +
       '<span class="gs-espai"></span>' + (tab === 'professorat' && ed ? '<label class="prog-btn prog-btn--ghost gs-hor__imp" title="Claus de Clickedu del professorat a partir de la llista del professorat de Peñalara (CSV)">Claus de Clickedu (CSV)<input type="file" id="gsProfImp" accept=".csv,text/csv" hidden></label>' : '') + (tab === 'subgrups' && ed ? '<label class="prog-btn prog-btn--ghost gs-hor__imp" title="Grups-classe i subgrups amb les claus: llistes de grups o de subgrups de Peñalara (CSV) o exportació de Clickedu (XML)">Grups de Clickedu/Peñalara (CSV/XML)<input type="file" id="gsGrupsImp" accept=".xml,.csv,text/xml,application/xml,text/csv" hidden></label>' : '') + (tab === 'aules' && ed ? '<label class="prog-btn prog-btn--ghost gs-hor__imp" title="Assigna les claus de Clickedu a partir de l’exportació de Clickedu (XML) o de la llista d’aules de Peñalara (CSV)">Claus de Clickedu (XML/CSV)<input type="file" id="gsAulesImp" accept=".xml,.csv,text/xml,application/xml,text/csv" hidden></label>' : '') + (tab === 'marc' ? '<label class="prog-btn prog-btn--ghost gs-hor__imp" title="Carrega un marc_horari.json">Importa JSON<input type="file" id="gsHorImp" accept=".json,application/json" hidden></label><button type="button" class="prog-btn prog-btn--ghost" data-accio="hor-json" title="Descarrega marc_horari.json">marc_horari.json</button>' : '') +
       '<button type="button" class="prog-btn prog-btn--ghost gs-hor__act" data-accio="hor-actualitza" title="Torna a llegir totes les dades del planificador (Currículum, assignacions, professorat, ocupació…). Si hi ha canvis sense desar, abans ho pregunta.">⟳ Actualitza les dades</button>' +
       (ed ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="hor-exporta" title="Descarrega totes les dades per al MOTOR (horaris-dades.json)">Exporta per al motor</button><button type="button" class="prog-btn" data-accio="hor-desa">' + (brut ? 'Desa *' : 'Desa') + '</button>' : '') +
       '<p class="gs-ajuda" style="flex:1 1 100%;margin:4px 0 0"><strong>Planificador</strong> del generador d’horaris (planificador → motor → editor → exportador). ' +
-      { reunions: '<strong>Reunions fixes</strong> de nivell (tutors/es i coordinació de nivell): cada reunió es fa a la mateixa franja cada setmana, amb tots els docents lliures. La franja es pot deixar perquè la triï el motor.', marc: 'Dies lectius i franges horàries (amb els esbarjos). Totes les franges són lectives per a tots els nivells.', aules: 'Les aules del centre (amb el tipus) i els <strong>conjunts d’aules alternatives</strong> que després es poden posar a cada sessió.', sessions: 'Cada matèria i grup en <strong>parts</strong> (qui la fa: grup-classe o subgrup), amb la <strong>distribució</strong> (111 = tres sessions d’1 h; 21 = una de 2 h i una d’1 h), l’<strong>aula preferent</strong>, les <strong>alternatives</strong> i la <strong>graella</strong>; i els <strong>blocs simultanis</strong> (sessions a la mateixa hora en aules diferents).', professorat: 'Una graella per docent amb les <strong>posicions fixes</strong> (ha de fer classe aquella hora) i <strong>prohibides</strong> (no hi pot fer classe). Per defecte, totes són lliures.', subgrups: 'Els <strong>grups-classe</strong> i els <strong>subgrups</strong> (tot conjunt d’alumnes del nivell que no és un grup-classe: diversitat, hores B, optatives…) amb el nom i la clau de Clickedu.', guardies: '<strong>Guàrdies</strong>: quantes en calen a cada franja (ordinàries a les lectives; biblioteca i pati a l’esbarjo), quantes en fa cada docent i si estan cobertes.', regles: '<strong>Regles</strong>: preferències del motor, amb un pes de 1 (poc) a 5 (molt), i les regles obligatòries.' }[tab] +
+      { ocupacio: '<strong>Ocupació per nivell</strong> (només consulta): les hores de classe de cada grup-classe (o de cada itinerari) amb les dades <strong>desades</strong>, calculades com el validador del generador. Les classes del grup sencer, els blocs simultanis (una sola vegada) i les matèries de subgrups i d’itineraris; el total ha de ser igual a les franges lectives de la setmana.', reunions: '<strong>Reunions fixes</strong> de nivell (tutors/es i coordinació de nivell): cada reunió es fa a la mateixa franja cada setmana, amb tots els docents lliures. La franja es pot deixar perquè la triï el motor.', marc: 'Dies lectius i franges horàries (amb els esbarjos). Totes les franges són lectives per a tots els nivells.', aules: 'Les aules del centre (amb el tipus) i els <strong>conjunts d’aules alternatives</strong> que després es poden posar a cada sessió.', sessions: 'Cada matèria i grup en <strong>parts</strong> (qui la fa: grup-classe o subgrup), amb la <strong>distribució</strong> (111 = tres sessions d’1 h; 21 = una de 2 h i una d’1 h), l’<strong>aula preferent</strong>, les <strong>alternatives</strong> i la <strong>graella</strong>; i els <strong>blocs simultanis</strong> (sessions a la mateixa hora en aules diferents).', professorat: 'Una graella per docent amb les <strong>posicions fixes</strong> (ha de fer classe aquella hora) i <strong>prohibides</strong> (no hi pot fer classe). Per defecte, totes són lliures.', subgrups: 'Els <strong>grups-classe</strong> i els <strong>subgrups</strong> (tot conjunt d’alumnes del nivell que no és un grup-classe: diversitat, hores B, optatives…) amb el nom i la clau de Clickedu.', guardies: '<strong>Guàrdies</strong>: quantes en calen a cada franja (ordinàries a les lectives; biblioteca i pati a l’esbarjo), quantes en fa cada docent i si estan cobertes.', regles: '<strong>Regles</strong>: preferències del motor, amb un pes de 1 (poc) a 5 (molt), i les regles obligatòries.' }[tab] +
       (pes ? ' <strong>Encara no s’ha desat: és una proposta per revisar.</strong>' : '') + '</p>';
     var html;
     // PAS 53: un error en pintar una pestanya es mostra (abans la pantalla quedava buida)
-    try { html = tab === 'marc' ? htmlMarc(ed) : tab === 'aules' ? htmlAules(ed) : tab === 'subgrups' ? htmlSubgrups(ed) : tab === 'sessions' ? htmlSessions(ed) : tab === 'professorat' ? htmlProfessoratH(ed) : tab === 'guardies' ? htmlGuardies(ed) : tab === 'reunions' ? htmlReunions(ed) : htmlRegles(ed); }
+    try { html = tab === 'marc' ? htmlMarc(ed) : tab === 'aules' ? htmlAules(ed) : tab === 'subgrups' ? htmlSubgrups(ed) : tab === 'sessions' ? htmlSessions(ed) : tab === 'ocupacio' ? htmlOcupacioNivell() : tab === 'professorat' ? htmlProfessoratH(ed) : tab === 'guardies' ? htmlGuardies(ed) : tab === 'reunions' ? htmlReunions(ed) : htmlRegles(ed); }
     catch (er) { if (window.console) console.error(er); html = '<p class="prog-avis">No s’ha pogut mostrar la pestanya: ' + esc(er && er.message || er) + '. Proveu una altra pestanya o torneu a carregar la pàgina; si es repeteix, envieu aquest missatge.</p>'; }
     var t0 = $('gsTaula'); t0.className = 'gs-des gs-hor'; t0.innerHTML = '<div id="gsHorCos">' + html + '<p class="prog-avis" id="gsHorErr" hidden></p></div>';
     ajustaAlcada();
@@ -6861,6 +6861,88 @@
     });
   }
 
+  // ================================================================== PAS 117b · OCUPACIÓ PER NIVELL (consulta)
+  // Hores de classe de cada recurs d'alumnat (grup-classe o itinerari) amb les dades desades (horaris_exporta), amb el mateix
+  // càlcul del validador del generador (horaris/valida.py, apartat 4): les parts d'un bloc simultani ocupen els seus grups una
+  // sola vegada (hores de la primera part); la codocència va amb la principal i el suport a l'aula no ocupa el grup; les classes
+  // d'un itinerari només ocupen aquell itinerari i les d'un altre subgrup, els itineraris marcats (cap = tots).
+  function ocupacioNivells(D) {
+    var itin = {}, sg = {}, out = {};
+    (D.subgrups || []).forEach(function (x) { if (x.nom) sg[x.nom] = x; if (x.tipus === 'itinerari' && (x.grups_classe || []).length === 1 && x.nom) (itin[x.grups_classe[0]] = itin[x.grups_classe[0]] || []).push(x.nom); });
+    var recursos = function (classes, sub) {
+      if (sub && sub.tipus === 'itinerari') return classes.map(function (gc) { return gc + '#' + sub.nom; });
+      var lim = (sub && sub.itineraris) || [], o = [];
+      classes.forEach(function (gc) { var its = itin[gc]; if (!its) return o.push(gc); var sel = its.filter(function (i) { return lim.indexOf(i) >= 0; }); (sel.length ? sel : its).forEach(function (i) { o.push(gc + '#' + i); }); });
+      return o;
+    };
+    var assig = (D.assignacions || []).map(function (a) {
+      var gcs = a.grups_classe || [], parts = a.parts && a.parts.length ? a.parts : [{ id: 'P1', grup: gcs.length === 1 && !a.multinivell ? gcs[0] : '', grup_tipus: gcs.length === 1 ? 'classe' : '', hores: a.hores }];
+      return Object.assign({}, a, { parts: parts, gcs: gcs }); });
+    var classesPart = function (a, p) { if (p.grup_tipus === 'subgrup') { var x = sg[p.grup] || {}; return recursos(x.grups_classe || [], x); } return recursos(p.grup ? [p.grup] : a.gcs, null); };
+    var perId = {}, enBloc = {}; assig.forEach(function (a) { perId[a.id] = a; });
+    (D.blocs_simultanis || []).forEach(function (b) { (b.parts || []).forEach(function (x) { enBloc[x.id_assignacio + '|' + x.part] = b; }); });
+    var codo = {}; assig.forEach(function (a) { if ((Number(a.docents_aula) || 1) > 1 && a.id_materia) (codo[a.id_materia + '|' + a.num_grup] = codo[a.id_materia + '|' + a.num_grup] || []).push(a); });
+    var suport = {}, companys = {}, nPlenes = {};
+    Object.keys(codo).forEach(function (k) { var ll = codo[k], plenes = ll.filter(function (a) { return Math.abs((Number(a.hores) || 0) - ((Number(a.hores_a) || 0) + (Number(a.hores_b) || 0))) < 0.01; });
+      if (plenes.length) ll.forEach(function (a) { if (plenes.indexOf(a) < 0) suport[a.id] = 1; });
+      plenes.forEach(function (a) { companys[a.id] = plenes.filter(function (x) { return x !== a; }).map(function (x) { return x.id; }); nPlenes[a.id] = plenes.length; }); });
+    assig.forEach(function (a) { if (a.suport_de) suport[a.id] = 1; });
+    var posa = function (r, it) { (out[r] = out[r] || []).push(it); };
+    assig.forEach(function (a) {
+      if (suport[a.id] || a.multinivell) return;
+      a.parts.forEach(function (p) {
+        if (enBloc[a.id + '|' + p.id] || (companys[a.id] || []).some(function (c) { return enBloc[c + '|' + p.id]; })) return;
+        var h = (Number(p.hores) || 0) / Math.max(1, nPlenes[a.id] || Number(a.docents_aula) || 1); if (!h) return;
+        var sub = p.grup_tipus === 'subgrup' ? sg[p.grup] || {} : null;
+        var cat = !sub && (p.grup || a.gcs.length === 1) ? 'grup' : sub && sub.tipus === 'itinerari' ? 'itin' : 'solt';
+        classesPart(a, p).forEach(function (r) { posa(r, { cat: cat, nom: a.materia, det: sub ? p.grup : (p.grup || a.grup || ''), h: h }); });
+      });
+    });
+    (D.blocs_simultanis || []).forEach(function (b) {
+      var ps = (b.parts || []).map(function (x) { var a = perId[x.id_assignacio]; var q = a && a.parts.filter(function (y) { return y.id === x.part; })[0]; return q ? [a, q] : null; }).filter(Boolean);
+      if (!ps.length) return; var h = Number(ps[0][1].hores) || 0, rs = {};
+      ps.forEach(function (aq) { classesPart(aq[0], aq[1]).forEach(function (r) { rs[r] = 1; }); });
+      Object.keys(rs).forEach(function (r) { posa(r, { cat: 'bloc', nom: b.nom || b.id, det: ps.filter(function (aq) { return classesPart(aq[0], aq[1]).indexOf(r) >= 0; }).map(function (aq) { return aq[0].materia; }).filter(function (m, i, l) { return l.indexOf(m) === i; }).join(' · '), h: h }); });
+    });
+    var M = D.marc_horari || { dies: [], franges: [] }, lect = (M.franges || []).filter(function (f) { return !f.esbarjo; }).length * (M.dies || []).length;
+    var nivells = {}; Object.keys(D.grups_classe || {}).forEach(function (niv) {
+      nivells[niv] = { disponibles: lect - ((M.no_lectives || {})[niv] || []).length, recursos: [] };
+      (D.grups_classe[niv] || []).forEach(function (gc) { recursos([gc], null).forEach(function (r) {
+        var l = out[r] || [], tot = l.reduce(function (t, x) { return t + x.h; }, 0);
+        nivells[niv].recursos.push({ id: r, gc: gc, itinerari: r.indexOf('#') >= 0 ? r.split('#')[1] : '', items: l, total: Math.round(tot * 100) / 100 }); }); });
+    });
+    return nivells;
+  }
+  var COLORS_OCU = { grup: ['Grup sencer', 'gs-ocn--grup'], bloc: ['Bloc simultani', 'gs-ocn--bloc'], itin: ['Matèria de l’itinerari', 'gs-ocn--itin'], solt: ['Subgrup sense bloc', 'gs-ocn--solt'] };
+  function htmlOcupacioNivell() {
+    if (!S.horOcu) {
+      if (!S.horOcuCarrega) { S.horOcuCarrega = true; api('horaris_exporta', {}, 'Calculant l’ocupació…').then(function (r) { S.horOcuCarrega = false;
+        if (!r.ok) { S.horOcu = { error: r.error }; } else S.horOcu = { niv: ocupacioNivells(r.dades), quan: new Date() };
+        if (S.horTab === 'ocupacio' && S.modul && S.modul.id === 'horaris') pintaHoraris(); }); }
+      return '<p class="gs-gris">Calculant…</p>';
+    }
+    if (S.horOcu.error) return '<p class="prog-avis">' + esc(S.horOcu.error === 'sense_permis' ? 'Cal permís d’edició del planificador per calcular l’ocupació.' : text(S.horOcu.error)) + '</p>';
+    var N = S.horOcu.niv, nivs = Object.keys(N), niv = N[S.horNiv] ? S.horNiv : nivs[0], Q = N[niv] || { recursos: [], disponibles: 0 };
+    var fh = function (h) { return String(Math.round(h * 100) / 100).replace('.', ','); };
+    var brut = Object.keys(S.horBrut || {}).some(function (k) { return S.horBrut[k]; });
+    var cap = '<div class="gs-nivells" role="group" aria-label="Nivell">' + nivs.map(function (x) { var mal = N[x].recursos.some(function (r) { return Math.abs(r.total - N[x].disponibles) > 0.01; });
+        return '<button type="button" class="gs-nivells__btn' + (x === niv ? ' is-actiu' : '') + '" data-accio="hor-ocu-niv" data-niv="' + esc(x) + '">' + esc(x) + (mal ? ' <span class="gs-ocn__mal" title="Algun grup no quadra">⚠</span>' : '') + '</button>'; }).join('') +
+      ' <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-accio="hor-ocu-act" title="Torna a calcular amb les dades desades">⟳ Torna a calcular</button></div>' +
+      (brut ? '<p class="prog-avis">Hi ha canvis sense desar: aquesta vista fa servir les dades desades.</p>' : '') +
+      '<p class="gs-ocn__lleg">' + Object.keys(COLORS_OCU).map(function (k) { return '<span><i class="' + COLORS_OCU[k][1] + '"></i>' + COLORS_OCU[k][0] + '</span>'; }).join('') + '<span class="gs-gris">· ' + Q.disponibles + ' franges lectives per setmana · calculat a les ' + esc(String(S.horOcu.quan.toTimeString()).slice(0, 5)) + '</span></p>';
+    var cols = Q.recursos.map(function (r) {
+      var d = r.total - Q.disponibles, est = Math.abs(d) < 0.01 ? 'ok' : d > 0 ? 'mes' : 'menys';
+      var ordre = { grup: 0, bloc: 1, itin: 2, solt: 3 }, items = r.items.slice().sort(function (a, b) { return ordre[a.cat] - ordre[b.cat] || a.nom.localeCompare(b.nom, 'ca'); });
+      var esc100 = Math.max(Q.disponibles, r.total) || 1;
+      return '<section class="gs-ocn__col gs-ocn__col--' + est + '"><h4>' + esc(r.gc) + (r.itinerari ? '<small>itinerari ' + esc(r.itinerari) + '</small>' : '') + '</h4>' +
+        '<p class="gs-ocn__tot"><b>' + fh(r.total) + ' h</b> de ' + Q.disponibles + (est === 'ok' ? ' <span class="gs-ocn__ok">✓</span>' : ' <span class="gs-ocn__ko">' + (d > 0 ? '+' : '') + fh(d) + ' h</span>') + '</p>' +
+        '<div class="gs-ocn__barra" aria-hidden="true">' + items.map(function (x) { return '<i class="' + COLORS_OCU[x.cat][1] + '" style="height:' + (x.h / esc100 * 100) + '%" title="' + esc(x.nom + ' · ' + fh(x.h) + ' h') + '"></i>'; }).join('') +
+          (r.total > Q.disponibles ? '<b class="gs-ocn__limit" style="bottom:' + (Q.disponibles / esc100 * 100) + '%"></b>' : '') + '</div>' +
+        '<ul class="gs-ocn__llista">' + items.map(function (x) { return '<li><i class="' + COLORS_OCU[x.cat][1] + '"></i><span>' + esc(x.nom) + (x.det && x.det !== x.nom && x.cat !== 'grup' ? ' <small class="gs-gris">' + esc(x.det) + '</small>' : '') + '</span><b>' + fh(x.h) + '</b></li>'; }).join('') + '</ul></section>';
+    }).join('');
+    return cap + '<div class="gs-ocn">' + (cols || '<p class="gs-gris">Cap grup-classe en aquest nivell.</p>') + '</div>' +
+      '<p class="gs-ajuda">Com es compta: cada <b>bloc simultani</b> compta les hores de la primera part una sola vegada per a tots els seus grups; les matèries d’un <b>itinerari</b> només ocupen l’itinerari i el motor les pot posar a la mateixa hora que les dels altres itineraris del grup, en qualsevol combinació. Una matèria de <b>subgrup sense bloc</b> (taronja) compta com a hores a part: si el total passa de les franges, potser li falta un bloc o un itinerari. La codocència compta una vegada i el suport a l’aula no ocupa el grup.</p>';
+  }
   // --- Pestanya Sessions lectives
   function htmlSessions(ed) {
     var R = S.hor, niv = S.horNiv, dis = ed ? '' : ' disabled', BD = blocDe();
@@ -7248,7 +7330,7 @@
     if (!pend.length) return toast('No hi ha canvis.');
     for (var i = 0; i < pend.length; i++) { var e = pend[i][1](); if (e.length) { S.horTab = pend[i][0]; pintaHoraris(); return toast('Hi ha errors: ' + e[0], true); } }
     var seg = function (k) {
-      if (k >= pend.length) { S.brut = false; S.horBrut.blocs = false; if (S.horRecarrega) { S.horRecarrega = false; carregaHoraris(); } else pintaHoraris(); return toast('Desat: ' + pend.map(function (p) { return { marc: 'marc horari', aules: 'aules', regles: 'regles i blocs', subgrups: 'subgrups i blocs simultanis', guardies: 'guàrdies', reunions: 'reunions', sessions: 'sessions lectives', professorat: 'professorat' }[p[0]]; }).join(', ') + '.'); }
+      if (k >= pend.length) { S.brut = false; S.horBrut.blocs = false; S.horOcu = null; if (S.horRecarrega) { S.horRecarrega = false; carregaHoraris(); } else pintaHoraris(); return toast('Desat: ' + pend.map(function (p) { return { marc: 'marc horari', aules: 'aules', regles: 'regles i blocs', subgrups: 'subgrups i blocs simultanis', guardies: 'guàrdies', reunions: 'reunions', sessions: 'sessions lectives', professorat: 'professorat' }[p[0]]; }).join(', ') + '.'); }
       var p = pend[k];
       api(p[2], p[3](), 'Desant…').then(function (r) {
         if (!r.ok) { S.horTab = p[0]; pintaHoraris(); return toast(r.errors ? r.errors.join(' ') : text(r.error), true); }
@@ -8157,7 +8239,9 @@
       case 'cur-carrecs': carrecsCurriculum(); break;   // PAS 89
       case 'hor-desa': desaHoraris(); break;
       case 'hor-json': baixaJson(marcNet(), 'marc_horari.json'); break;
-      case 'hor-tab': S.horTab = b.dataset.tab; pintaHoraris(); break;
+      case 'hor-tab': S.horTab = b.dataset.tab; if (S.horTab === 'ocupacio') S.horOcu = null; pintaHoraris(); break;
+      case 'hor-ocu-niv': S.horNiv = b.dataset.niv; pintaHoraris(); break;   // PAS 117b
+      case 'hor-ocu-act': S.horOcu = null; pintaHoraris(); break;
       case 'hor-exporta': exportaHorarisWeb(); break;
       case 'mod-actualitza':   // PAS 72: ocupació i editor
         (S.brut ? pregunta('Actualitza', '<p>Hi ha canvis sense desar. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {

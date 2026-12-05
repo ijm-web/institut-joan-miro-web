@@ -1037,3 +1037,18 @@ body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
 /* PAS 117 · Sancions: selector de curs (a sota del títol) */
 .gs-san__curs{ flex: 1 0 100%; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
 .gs-san__curs select{ font: inherit; font-size: 14px; font-weight: 700; color: #1C0CBC; padding: 6px 10px; border: 1px solid #D5D9E6; border-radius: 8px; background: #fff; }
+/* PAS 117b · Planificador › Ocupació per nivell */
+.gs-ocn{ display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 10px 0 14px; }
+.gs-ocn__col{ border: 1px solid #E1E5EE; border-radius: 12px; padding: 10px 12px; background: #fff; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto 1fr; column-gap: 10px; }
+.gs-ocn__col--mes{ border-color: #E2A6A0; background: #FFF8F7; } .gs-ocn__col--menys{ border-color: #EAD39B; background: #FFFCF3; }
+.gs-ocn__col h4{ grid-column: 1 / -1; margin: 0; font-size: 15px; color: #1C0CBC; } .gs-ocn__col h4 small{ display: block; font-weight: 500; color: #5B6275; font-size: 12px; }
+.gs-ocn__tot{ grid-column: 1 / -1; margin: 2px 0 8px; font-size: 13px; } .gs-ocn__ok{ color: #1F7A3F; font-weight: 700; } .gs-ocn__ko{ color: #B42318; font-weight: 700; }
+.gs-ocn__barra{ position: relative; height: 260px; border: 1px solid #D5D9E6; border-radius: 6px; display: flex; flex-direction: column-reverse; overflow: hidden; background: #F6F7FC; }
+.gs-ocn__barra i{ display: block; border-top: 1px solid #fff; flex: none; }
+.gs-ocn__limit{ position: absolute; left: 0; right: 0; border-top: 2px dashed #B42318; }
+.gs-ocn__llista{ list-style: none; margin: 0; padding: 0; font-size: 12.5px; max-height: 260px; overflow: auto; }
+.gs-ocn__llista li{ display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: baseline; padding: 2px 0; border-bottom: 1px solid #F0F1F6; }
+.gs-ocn__llista li i, .gs-ocn__lleg i{ display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.gs-ocn__lleg{ display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 8px 0 0; } .gs-ocn__lleg span{ display: inline-flex; align-items: center; gap: 6px; }
+.gs-ocn--grup{ background: #C9CEDB; } .gs-ocn--bloc{ background: #5DCAA5; } .gs-ocn--itin{ background: #7F77DD; } .gs-ocn--solt{ background: #EF9F27; }
+.gs-ocn__mal{ color: #B42318; }
