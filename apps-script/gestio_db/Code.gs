@@ -1,4 +1,4 @@
-// PAS 117 · 05/12/2026 · versió del Code.gs (Sancions: dades dels avisos de retards i amonestacions, i fets i PDF de les amonestacions)
+// PAS 119 · 06/12/2026 · versió del Code.gs (Categoria Ocult: mòduls en desenvolupament només per al desenvolupador; còpia de la base de dades per als mòduls 2)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -669,6 +669,8 @@ function doPost(e) {
       if (!t) return json_({ ok: false, error: 'com_a_invalid' });
       if (!esLecturaComA_(req) && req.com_a_confirmat !== true) return json_({ ok: false, error: 'com_a_cal_confirmar' });
       ctx = context_(t.email);
+      // PAS 119: amb «Entra com a» mai no es veuen els mòduls en desenvolupament (categoria «Ocult»)
+      ctx.dev = false; const niv0 = ctx.nivell; ctx.nivell = (m) => (IDS_OCULTS_.indexOf(m) >= 0 ? '' : niv0(m));
       ctx.comA = { id: t.id, nom: nomCognoms_(t), email_real: email };
       COM_A_ = { real: email, docent: String(t.email).toLowerCase() };
     } else ctx = context_(email);
@@ -737,6 +739,7 @@ function doPost(e) {
       case 'sancio_esborra': return json_(sancioEsborra_(ctx, req));
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
+      case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
       case 'calendari_dades': return json_(calendariDades_(ctx));
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
@@ -853,7 +856,9 @@ function context_(email) {
   const eqs = meus.filter((id) => equipsActius.indexOf(id) >= 0);
   const perms = B.perm.filter((r) => eqs.indexOf(r.id_equip) >= 0);
   const global = admins.indexOf(email) >= 0 || perms.some((r) => r.id_modul === '*' && norm_(r.nivell) === 'admin');
+  const dev = esDesenvolupador_(email);   // PAS 119
   const nivell = (modul) => {
+    if (IDS_OCULTS_.indexOf(modul) >= 0) return dev ? 'admin' : '';   // PAS 119: ni els admins globals ni «*»
     if (modul === 'curriculum_grups') modul = 'curriculum';   // PAS 39: les dues vistes del currículum tenen el mateix permís
     if (global) return 'admin';
     if (modul === 'equips') return '';   // equips i permisos: només admins globals
@@ -874,7 +879,79 @@ function context_(email) {
     const g = {}; rel.forEach((r) => grupsEq[r.id_equip].forEach((x) => { g[x] = 1; }));
     return Object.keys(g);
   };
-  return { email: email, persona: p, equips: eqs, global: global, nivell: nivell, abast: abast, nomesPropies: nomesPropies, cfg: cfg };
+  return { email: email, persona: p, equips: eqs, global: global, nivell: nivell, abast: abast, nomesPropies: nomesPropies, cfg: cfg, dev: dev };
+}
+// ---------------------------------------------------------------------------------------------
+// PAS 119 · MÒDULS EN DESENVOLUPAMENT (categoria «Ocult»)
+// Només els veu i els fa servir el desenvolupador: el correu (o correus, separats per comes) de la propietat de l'script
+// GESTIO_DESENVOLUPADOR (Apps Script › Configuració del projecte › Propietats de l'script; no és al codi ni al full config,
+// i cap administrador de GESTIO no la pot canviar). Sempre amb l'inici de sessió de Google, com la resta de GESTIO: no hi
+// ha cap altra entrada. No són a la pestanya «moduls» ni a la matriu de permisos; amb «Entra com a» no surten.
+const MODULS_OCULTS_ = [
+  ['curriculum2', 'Currículum 2', 'En desenvolupament. Currículum per fases (EC0–EC3): matèries i agrupaments, càrrecs, especialitats, professorat.', 901],
+  ['desiderata2', 'Desiderata 2', 'En desenvolupament. El cap de departament/àmbit assigna professorat a les entitats de la seva especialitat (sense grup concret).', 902],
+  ['horaris2', 'Horaris · planificador 2', 'En desenvolupament. Espais (EC4), sessions i blocs a partir del Currículum 2.', 903]];
+const IDS_OCULTS_ = MODULS_OCULTS_.map((m) => m[0]);
+function esDesenvolupador_(email) {
+  const v = String(PropertiesService.getScriptProperties().getProperty('GESTIO_DESENVOLUPADOR') || '').toLowerCase();
+  return !!email && v.split(/[,;\s]+/).filter(Boolean).indexOf(String(email).toLowerCase()) >= 0;
+}
+// Còpia de la base de dades per als mòduls 2: un full de càlcul a part (gestio_dev_db) amb els fulls del Currículum, la
+// Desiderata i el Planificador i les claus de config d'aquests mòduls. El professorat, l'alumnat i la resta NO es copien
+// (els mòduls 2 els llegeixen del nucli, sense escriure-hi). Propietats de l'script:
+//   GESTIO_DB_DEV     = id de la còpia (la posa copiaDbDesenvolupament)
+//   GESTIO_MODULS2_DB = «copia» (per defecte) o «real»: a quina base apunten els mòduls 2. El dia que substitueixin els
+//                       mòduls actuals, només cal posar «real».
+const FULLS_DEV_ = [FULL.cur, FULL.curg, FULL.des, FULL.dep, FULL.subg, FULL.hses, FULL.hprof];
+const CLAUS_CONFIG_DEV_ = /^(curs|horaris_.*|curriculum.*|desiderata.*|carrecs.*)$/;
+function ssModuls2_() {
+  const P = PropertiesService.getScriptProperties();
+  if (String(P.getProperty('GESTIO_MODULS2_DB') || 'copia').trim().toLowerCase() === 'real') return SpreadsheetApp.getActive();
+  const id = String(P.getProperty('GESTIO_DB_DEV') || '').trim();
+  if (!id) return null;
+  return SS_OBERTS_['dev:' + id] || (SS_OBERTS_['dev:' + id] = SpreadsheetApp.openById(id));
+}
+// La fa servir el desenvolupador des de l'editor d'Apps Script (un sol cop). Si la còpia ja existeix, no fa res: per
+// tornar-la a omplir amb les dades reals (es perden els canvis de la còpia) feu refrescaDbDesenvolupament().
+function copiaDbDesenvolupament() {
+  const P = PropertiesService.getScriptProperties();
+  if (P.getProperty('GESTIO_DB_DEV')) { Logger.log('La còpia ja existeix (GESTIO_DB_DEV). Per tornar-la a omplir: refrescaDbDesenvolupament().'); return; }
+  const orig = SpreadsheetApp.getActive(), dev = SpreadsheetApp.create('gestio_dev_db (còpia de desenvolupament)');
+  try { const pares = DriveApp.getFileById(orig.getId()).getParents(); if (pares.hasNext()) DriveApp.getFileById(dev.getId()).moveTo(pares.next()); } catch (e) { /* queda a l'arrel del Drive */ }
+  P.setProperty('GESTIO_DB_DEV', dev.getId());
+  ompleDbDev_(orig, dev);
+  Logger.log('Còpia creada: ' + dev.getUrl());
+}
+function refrescaDbDesenvolupament() {
+  const id = PropertiesService.getScriptProperties().getProperty('GESTIO_DB_DEV');
+  if (!id) { Logger.log('Encara no hi ha còpia: copiaDbDesenvolupament().'); return; }
+  ompleDbDev_(SpreadsheetApp.getActive(), SpreadsheetApp.openById(id));
+  Logger.log('Còpia tornada a omplir amb les dades reals.');
+}
+function ompleDbDev_(orig, dev) {
+  const posa = (nom, vals) => {
+    let sh = dev.getSheetByName(nom); if (!sh) sh = dev.insertSheet(nom); sh.clearContents();
+    if (vals.length && vals[0].length) sh.getRange(1, 1, vals.length, vals[0].length).setValues(vals);
+    sh.setFrozenRows(1); if (vals.length) sh.getRange(1, 1, 1, vals[0].length).setFontWeight('bold');
+  };
+  FULLS_DEV_.forEach((nom) => { const sh = orig.getSheetByName(nom); posa(nom, sh ? sh.getDataRange().getValues() : [CAP[nom] || ['id']]); });
+  const conf = orig.getSheetByName(FULL.conf).getDataRange().getValues();
+  posa(FULL.conf, [conf[0]].concat(conf.slice(1).filter((r) => CLAUS_CONFIG_DEV_.test(String(r[0]).trim()))
+    .concat([['copiat_el', ara_(), 'PAS 119: data de la còpia (copiaDbDesenvolupament / refrescaDbDesenvolupament)']])));
+  const buit = dev.getSheetByName('Full 1') || dev.getSheetByName('Sheet1') || dev.getSheetByName('Hoja 1');
+  if (buit && dev.getSheets().length > 1) dev.deleteSheet(buit);
+}
+// Estat per a la portada dels mòduls 2: on apunten, si hi ha còpia i quantes files té cada full
+function devEstat_(ctx, req) {
+  if (!ctx.dev || IDS_OCULTS_.indexOf(String(req.modul)) < 0) return { ok: false, error: 'sense_permis' };
+  const P = PropertiesService.getScriptProperties(), origen = String(P.getProperty('GESTIO_MODULS2_DB') || 'copia').trim().toLowerCase() === 'real' ? 'real' : 'copia';
+  const ss = ssModuls2_();
+  if (!ss) return { ok: true, modul: req.modul, origen: origen, db: null };
+  const conf = {}; const sc = ss.getSheetByName(FULL.conf);
+  if (sc) llegeixFull_(sc).forEach((r) => { if (r.clau) conf[r.clau] = r.valor; });
+  return { ok: true, modul: req.modul, origen: origen,
+    db: { nom: ss.getName(), url: ss.getUrl(), copiat_el: origen === 'copia' ? String(conf.copiat_el || '') : '',
+      fulls: FULLS_DEV_.map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
 }
 // PAS 58 · Equip «Claustre»: tot el professorat que no és de baixa en forma part sol (a partir de config › claustre_des_de)
 const EQ_CLAUSTRE = 'EQ-CLAUSTRE';
@@ -886,7 +963,8 @@ const obert_ = (ctx) => norm_(ctx.cfg.estat || 'obert') === 'obert' || ctx.globa
 function inici_(ctx) {
   const moduls = llegeix_(FULL.mod).filter((m) => norm_(m.actiu) !== 'no')
     .map((m) => ({ id: m.id_modul, nom: m.nom, descripcio: m.descripcio, ordre: Number(m.ordre) || 50, nivell: ctx.nivell(m.id_modul), grup: String(m.grup || '').trim() || 'Altres' }))
-    .filter((m) => m.nivell)
+    .filter((m) => m.nivell && IDS_OCULTS_.indexOf(m.id) < 0)
+    .concat(ctx.dev ? MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], descripcio: m[2], ordre: m[3], nivell: 'admin', grup: 'Ocult', ocult: true })) : [])   // PAS 119
     .sort((a, b) => a.ordre - b.ordre);
   if (!moduls.length) return { ok: false, error: 'sense_acces' };
   const p = ctx.persona;

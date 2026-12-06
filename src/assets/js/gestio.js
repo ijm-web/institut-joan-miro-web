@@ -414,7 +414,7 @@
   };
   // PAS 49: portada amb els mòduls agrupats (Personal, Alumnat, Organització del curs, Administració…). El grup surt de la
   // pestanya «moduls» (columna grup). Amb més de 4 mòduls, a dalt hi ha pestanyes per veure'n només un grup (es recorda).
-  var ORDRE_GRUPS = ['Personal', 'Alumnat', 'Secretaria', 'Organització del curs', 'Horaris', 'Administració', 'Altres'];   // PAS 95: + Horaris
+  var ORDRE_GRUPS = ['Personal', 'Alumnat', 'Secretaria', 'Organització del curs', 'Horaris', 'Administració', 'Altres', 'Ocult'];   // PAS 95: + Horaris · PAS 119: + Ocult (només el desenvolupador)
   // PAS 98 · Mòduls en l'ordre de la portada: primer per grup (ORDRE_GRUPS) i, dins del grup, en l'ordre de la pestanya «moduls»
   function ordenaModulsGrup(ms) {
     var ix = function (g) { var i = ORDRE_GRUPS.indexOf(g || 'Altres'); return i < 0 ? 50 : i; };
@@ -514,7 +514,7 @@
     $('gsModul').hidden = false; $('gsCrumbModul').hidden = false; $('gsCrumbModulNom').textContent = m.nom;
     $('gsModulKicker').textContent = 'Mòdul'; $('gsModulTitol').textContent = m.nom.toUpperCase();
     $('gsNivell').innerHTML = 'El vostre nivell: <span class="gs-tag gs-tag--' + esc(m.nivell) + '">' + esc(NOM_NIVELL[m.nivell]) + '</span>';
-    $('gsManual').href = '/assets/docs/gestio/manual-' + m.id.replace(/_/g, '-') + '.pdf';
+    $('gsManual').href = '/assets/docs/gestio/manual-' + m.id.replace(/_/g, '-') + '.pdf'; $('gsManual').hidden = !!m.ocult;   // PAS 119: els mòduls en desenvolupament no tenen manual
     tancaAjuda();
     $('gsAvis').hidden = true; $('gsEines').innerHTML = ''; $('gsTaula').innerHTML = ''; $('gsMobil').hidden = true; $('gsBarra').hidden = true;
     destrueixTaula(); clearInterval(vigila.t); amagaAvisCanvis();
@@ -525,6 +525,7 @@
     if (m.id === 'departaments') return carregaDepartaments();   // PAS 75
     if (m.id === 'sancions') return carregaSancions();   // PAS 76
     if (m.id === 'notificacions') return carregaNotificacions();   // PAS 81
+    if (m.ocult) return carregaDev(m);   // PAS 119: mòduls en desenvolupament (categoria «Ocult»)
     if (m.id === 'llibres') return carregaLlibres();   // PAS 88
     if (m.id === 'treball_recerca') return carregaTr();   // PAS 95
     // PAS 97 · Rebuts: la pàgina de rebuts (la de l'aplicació antiga) dins de GESTIO, amb la mateixa sessió i els permisos del mòdul
@@ -5787,6 +5788,40 @@
   // centre o a uns cursos. Només l'administració del mòdul els envia (sense aprovació); en l'idioma en què s'escriuen i a
   // qualsevol hora. L'enviament el fa la funció de Netlify avisos-envia. Subscripcions: només recomptes (cap dada personal).
   var PAGINES_AVIS = ['/calendari-escolar.html', '/noticies.html', '/secretaria-preinscripcio-matricula.html', '/secretaria-beques-ajuts.html', '/avisos.html', '/index.html'];
+  // ================================================================== PAS 119 · MÒDULS EN DESENVOLUPAMENT (categoria «Ocult»)
+  // Només el desenvolupador (propietat de l'script GESTIO_DESENVOLUPADOR) els rep a «inici». De moment, portada amb l'estat
+  // de la base de dades (còpia o real) i el full de ruta per fases (EC0–EC4) acordat als passos 118–119.
+  var FASES_DEV = [
+    { n: 1, t: 'Matèries i agrupaments', ec: ['EC0'], m: 'curriculum2', d: 'Matèries (tipus, hores A/B, especialitat pròpia, codocència) i agrupaments (grups-classe i subgrups en una sola pantalla). Tisores per a la codocència.' },
+    { n: 2, t: 'Càrrecs', ec: [], m: 'curriculum2', d: 'Tots els càrrecs del professorat (tutories a partir dels grups-classe).' },
+    { n: 3, t: 'Especialitats i grups', ec: ['EC1', 'EC2'], m: 'curriculum2', d: 'Especialitat assignada (el departament que la fa) i «Genera grups»: una entitat per hores A i una per grup B, sense professor.' },
+    { n: 4, t: 'Professorat', ec: ['EC3'], m: 'curriculum2 desiderata2', d: 'El cap de departament/àmbit assigna professorat a tantes entitats com té la seva especialitat, sense grup concret (Desiderata 2); «Importa Desiderata».' },
+    { n: 5, t: 'Grups-classe i subgrups', ec: ['EC3'], m: 'curriculum2', d: 'L’administració decideix quin grup concret fa cada docent.' },
+    { n: 6, t: 'Espais i sessions', ec: ['EC4'], m: 'horaris2', d: 'Espai i espais alternatius, sessions, blocs i itineraris; exportació per al motor.' }];
+  var EC_DEV = [['EC0', 'Matèria · nivell · tipus · hores A/B · especialitat pròpia · codocència'], ['EC1', '+ especialitat assignada'], ['EC2', '+ agrupament (Genera grups)'], ['EC3', '+ professor'], ['EC4', '+ espai i alternatius']];
+  function carregaDev(m) {
+    S.d = { files: [], camps: [], nivell: m.nivell, obert: true };
+    $('gsTaula').className = 'gs-dev'; $('gsTaula').innerHTML = '<p class="gs-gris">Carregant…</p>';
+    return api('dev_estat', { modul: m.id }, 'Carregant…').then(function (r) {
+      if (!S.modul || S.modul.id !== m.id) return;
+      if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; $('gsTaula').innerHTML = ''; return; }
+      var db = r.db;
+      var hDb = !db ? '<div class="gs-dev__db gs-dev__db--buit"><b>Encara no hi ha còpia de la base de dades.</b> A l’editor d’Apps Script, executeu <code>copiaDbDesenvolupament()</code>.</div>'
+        : '<div class="gs-dev__db"><span class="gs-dev__origen gs-dev__origen--' + r.origen + '">' + (r.origen === 'real' ? 'Base REAL' : 'Còpia de desenvolupament') + '</span>' +
+          '<b>' + esc(db.nom) + '</b>' + (db.copiat_el ? ' <span class="gs-gris">· copiada el ' + esc(dataVista(String(db.copiat_el).slice(0, 10))) + ' ' + esc(String(db.copiat_el).slice(11, 16)) + '</span>' : '') +
+          ' <a class="prog-btn prog-btn--ghost prog-btn--sm" href="' + esc(db.url) + '" target="_blank" rel="noopener">Obre el full</a>' +
+          '<ul class="gs-dev__fulls">' + db.fulls.map(function (f) { return '<li><span>' + esc(f.nom) + '</span><b>' + (f.files === null ? '—' : f.files) + '</b></li>'; }).join('') + '</ul></div>';
+      $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> En desenvolupament: només el veieu vosaltres (desenvolupador). Les dades són les de la base indicada a sota; el nucli no es modifica.</div>' + hDb +
+        '<h3 class="gs-dev__tit">Entitats curriculars</h3><ol class="gs-dev__ec">' + EC_DEV.map(function (e) { return '<li><b>' + e[0] + '</b><span>' + esc(e[1]) + '</span></li>'; }).join('') + '</ol>' +
+        '<h3 class="gs-dev__tit">Fases</h3><div class="gs-dev__fases">' + FASES_DEV.map(function (f) { var meu = f.m.split(' ').indexOf(m.id) >= 0;
+          return '<article class="gs-dev__fase' + (meu ? ' is-meu' : '') + '"><span class="gs-dev__n">' + f.n + '</span><h4>' + esc(f.t) + '</h4>' + (f.ec.length ? '<p class="gs-dev__ecs">' + f.ec.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</p>' : '') + '<p>' + esc(f.d) + '</p><p class="gs-dev__estat">Pendent</p></article>'; }).join('') + '</div>' +
+        '<h3 class="gs-dev__tit">Decisions</h3><ul class="gs-dev__dec"><li><b>Tipus de matèria</b> · ESO: Comuna, Diversitat, Optativa · BAT: Comuna, Modalitat, Optativa (sense «Comuna-HoresB»: ho diuen les hores B).</li>' +
+        '<li><b>Especialitat pròpia</b> (EC0, qui la pot fer) i <b>especialitat assignada</b> (EC1, qui la fa).</li>' +
+        '<li><b>Hores B</b> · p. ex. Tecnologia 1r ESO A (1 h A + 2 h B): A (1 h) + A_G1 (1 h) + A_G2 (1 h). A la Desiderata 2 surten com un sol bloc; cada part pot tenir un docent diferent.</li>' +
+        '<li><b>Fases</b> amb estat (oberta/tancada), comprovació per passar a la següent i informe del que queda afectat en reobrir-ne una.</li>' +
+        '<li>Cap mòdul assigna matèries a l’alumnat (PAS 113).</li></ul>';
+    });
+  }
   function carregaNotificacions(forca) {
     if (forca) S.notVapid = null;
     return (!forca && S.not && fresc('notificacions') ? Promise.resolve(S.not) : api('notificacions_dades', {}, 'Carregant les notificacions…')).then(function (r) {

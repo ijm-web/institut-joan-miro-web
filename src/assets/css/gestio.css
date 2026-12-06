@@ -1052,3 +1052,26 @@ body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
 .gs-ocn__lleg{ display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 8px 0 0; } .gs-ocn__lleg span{ display: inline-flex; align-items: center; gap: 6px; }
 .gs-ocn--grup{ background: #C9CEDB; } .gs-ocn--bloc{ background: #5DCAA5; } .gs-ocn--itin{ background: #7F77DD; } .gs-ocn--solt{ background: #EF9F27; }
 .gs-ocn__mal{ color: #B42318; }
+/* PAS 119 · Mòduls en desenvolupament (categoria «Ocult») */
+.gs-dev{ max-width: 1100px; }
+.gs-dev__banda{ display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #1C0CBC; color: #fff; font-size: 14px; }
+.gs-dev__xip{ background: #FFD23F; color: #1C0CBC; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+.gs-dev__db{ margin: 14px 0; padding: 12px 14px; border: 1px solid #E1E5EE; border-radius: 12px; background: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gs-dev__db--buit{ border-color: #EAD39B; background: #FFFCF3; }
+.gs-dev__origen{ font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #E1F5EE; color: #085041; }
+.gs-dev__origen--real{ background: #FCEBEB; color: #791F1F; }
+.gs-dev__fulls{ flex: 1 0 100%; list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gs-dev__fulls li{ display: inline-flex; gap: 8px; padding: 4px 10px; border-radius: 8px; background: #F6F7FC; font-size: 13px; } .gs-dev__fulls b{ color: #1C0CBC; }
+.gs-dev__tit{ margin: 18px 0 8px; font-size: 15px; color: #1C0CBC; text-transform: uppercase; letter-spacing: .05em; }
+.gs-dev__ec{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gs-dev__ec li{ display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #EEEDFE; color: #3C3489; font-size: 13px; }
+.gs-dev__ec li b{ background: #534AB7; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 12px; }
+.gs-dev__fases{ display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.gs-dev__fase{ position: relative; padding: 14px 14px 12px; border: 1px solid #E1E5EE; border-radius: 14px; background: #fff; transition: transform .15s, box-shadow .15s; }
+.gs-dev__fase:hover{ transform: translateY(-2px); box-shadow: 0 6px 18px rgba(28, 12, 188, .10); }
+.gs-dev__fase.is-meu{ border: 2px solid #1C0CBC; }
+.gs-dev__fase h4{ margin: 4px 0 6px; font-size: 15px; } .gs-dev__fase p{ margin: 4px 0; font-size: 13px; color: #3D4356; }
+.gs-dev__n{ display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1C0CBC; color: #fff; font-weight: 800; font-size: 13px; }
+.gs-dev__ecs i{ font-style: normal; font-size: 11px; font-weight: 700; background: #EEEDFE; color: #3C3489; border-radius: 6px; padding: 2px 6px; margin-right: 4px; }
+.gs-dev__estat{ display: inline-block; font-size: 11px !important; font-weight: 700; color: #854F0B !important; background: #FAEEDA; border-radius: 999px; padding: 2px 8px; }
+.gs-dev__dec{ margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
