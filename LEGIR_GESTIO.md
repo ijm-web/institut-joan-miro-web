@@ -975,6 +975,11 @@ Desplaçament vertical a totes les vistes sense graella i finestra d'agrupament 
 - **Fase 2 en espera**: avís clar («La fase 2 espera que es tanqui la fase 1…») i botó «Ves a la fase 1» (`.gs-c2__espera`).
 - **Proves**: `e2e124.mjs` (9): scroll i accés a l'últim element a Agrupaments, Esquema, Matèries amb poca alçada i la portada d'un mòdul ocult; finestra dins la pantalla. `e2e120` adaptada (15) i la resta (e2e102, e2e113, e2e114, e2e116, e2e117, e2e117b, e2e119, e2e121, e2e123) continuen correctes.
 
+## PAS 124b
+
+- **«Sense especialitat»** (`C2_SENSE_ESP_`, client `ESP_CAP_C2`) és una especialitat pròpia vàlida de l'EC0 (p. ex. la Tutoria, que la pot fer qualsevol docent). Opció a la finestra i al filtre; a la targeta surt en gris (no com a error). La importació la posa a les matèries que comencen per «Tutoria» i `c2Llegeix_` la posa a les tutories que ja s'havien importat sense especialitat (es desa en desar). Tancar la fase 1 ja no ho marca com a error; una matèria sense res triat sí.
+- **Proves**: `t124b.mjs` (5); `t120`, `t123`, `e2e120`, `e2e123` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -5859,6 +5859,7 @@
   // ================================================================== PAS 120 · CURRÍCULUM 2 · FASE 1 (EC0 i agrupaments)
   // Tauler de targetes a tota l'amplada: columnes per nivell (matèries EC0) i carrils per nivell (agrupaments). Els canvis es
   // fan en memòria i es desen amb «Desa» (el servidor ho comprova tot). Fases amb estat: amb la fase tancada, tot bloquejat.
+  var ESP_CAP_C2 = 'Sense especialitat';   // PAS 124b: especialitat pròpia vàlida (p. ex. la Tutoria)
   var NOM_TIPUS_C2 = { comuna: 'Comuna', diversitat: 'Diversitat', optativa: 'Optativa', modalitat: 'Modalitat' };
   var NOM_TIPUS_SG = { grup_classe: 'Grup-classe', diversitat: 'Diversitat', hores_b: 'Hores B', optativa: 'Optativa', altres: 'Altres', itinerari: 'Itinerari' };
   var NOM_FASES_C2 = ['', 'Matèries i agrupaments', 'Càrrecs', 'Especialitats i grups', 'Codocències', 'Professorat', 'Grups concrets'];   // PAS 122: + Codocències
@@ -5918,7 +5919,7 @@
   function barraC2(brut, quin) {
     return barraNivellsC2(quin) + '<div class="gs-c2__barra">' + (quin === 'agr' ? '<span class="gs-c2__xips">' + ['itinerari', 'diversitat', 'hores_b', 'optativa', 'altres'].map(function (t) { return '<span class="gs-c2__xip gs-c2__xip--lleg gs-c2s--' + t + '">' + NOM_TIPUS_SG[t] + '</span>'; }).join('') + '</span>' : '') + (quin === 'mat' ? '<input type="search" class="gs-c2__cerca" data-c2f="q" placeholder="Cerca una matèria o clau…" value="' + esc(S.c2.f.q) + '">' +
         '<span class="gs-c2__xips">' + ['comuna', 'diversitat', 'optativa', 'modalitat'].map(function (t) { return '<button type="button" class="gs-c2__xip gs-c2t--' + t + (S.c2.f.tipus === t ? ' is-on' : '') + '" data-c2f="tipus" data-v="' + t + '">' + NOM_TIPUS_C2[t] + '</button>'; }).join('') + '</span>' +
-        '<select data-c2f="esp"><option value="">Totes les especialitats</option>' + S.c2.r.especialitats.map(function (e) { return '<option' + (S.c2.f.esp === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' +
+        '<select data-c2f="esp"><option value="">Totes les especialitats</option><option' + (S.c2.f.esp === ESP_CAP_C2 ? ' selected' : '') + '>' + ESP_CAP_C2 + '</option>' + S.c2.r.especialitats.map(function (e) { return '<option' + (S.c2.f.esp === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' +
         '<label class="gs-c2__nv gs-c2__nv--ordre' + (S.c2.f.ordre ? ' is-on' : '') + '" title="Ordena les matèries de cada nivell per nom (si no, l’ordre de la base)"><input type="checkbox" data-c2f="ordre"' + (S.c2.f.ordre ? ' checked' : '') + '> A→Z per nom</label>' : '') +
       '<span class="gs-espai"></span>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
       (c2Tancada() ? '<span class="gs-gris">Fase tancada: només consulta</span>' : '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-c2="desa-' + quin + '">Desa</button>') + '</div>';
@@ -5931,7 +5932,7 @@
       return '<article class="gs-c2__card gs-c2t--' + esc(x.tipus || 'cap') + '"' + (tanc ? '' : ' draggable="true"') + ' data-c2m="' + esc(x.id) + '" tabindex="0">' +
         '<header><b>' + esc(x.materia) + '</b>' + (x.clau ? '<span class="gs-c2__clau" title="Clau de Clickedu">' + esc(x.clau) + '</span>' : '') + '</header>' +
         '<p class="gs-c2__hores">' + (x.hores_a ? '<span class="gs-c2__h">A ' + fh(x.hores_a) + ' h</span>' : '') + (x.hores_b ? '<span class="gs-c2__h gs-c2__h--b">B ' + fh(x.hores_b) + ' h</span>' : '') + (!x.hores_a && !x.hores_b ? '<span class="gs-c2__falta">sense hores</span>' : '') + '</p>' +
-        '<p class="gs-c2__peu"><span class="gs-c2__tipus">' + esc(NOM_TIPUS_C2[x.tipus] || 'sense tipus') + '</span>' + (x.especialitat_propia ? '<span>' + esc(x.especialitat_propia) + '</span>' : '<span class="gs-c2__falta">sense especialitat</span>') + '</p></article>';
+        '<p class="gs-c2__peu"><span class="gs-c2__tipus">' + esc(NOM_TIPUS_C2[x.tipus] || 'sense tipus') + '</span>' + (x.especialitat_propia === ESP_CAP_C2 ? '<span class="gs-c2__cap" title="La pot fer qualsevol docent">Sense especialitat</span>' : x.especialitat_propia ? '<span>' + esc(x.especialitat_propia) + '</span>' : '<span class="gs-c2__falta">falta l’especialitat</span>') + '</p></article>';
     };
     var cols = C.r.nivells.filter(visibleC2).map(function (niv) {
       var ll = C.mat.filter(function (x) { return x.nivell === niv; });
@@ -5993,7 +5994,7 @@
       '<label class="gs-c2__c1">Hores A<input id="c2Ha" type="number" min="0" step="0.5" value="' + (x.hores_a || '') + '"' + dis + '></label>' +
       '<label class="gs-c2__c1">Hores B<input id="c2Hb" type="number" min="0" step="0.5" value="' + (x.hores_b || '') + '"' + dis + '></label>' +
       '<label class="gs-c2__c3">Clau de Clickedu<input id="c2Clau" value="' + esc(x.clau || '') + '" maxlength="20" placeholder="p. ex. 1ESO-MAT"' + dis + '></label>' +
-      '<label class="gs-c2__c8">Especialitat pròpia<select id="c2Esp"' + dis + '><option value="">—</option>' + S.c2.r.especialitats.map(function (e) { return '<option' + (x.especialitat_propia === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="gs-c2__c8">Especialitat pròpia<select id="c2Esp"' + dis + '><option value="">—</option><option' + (x.especialitat_propia === ESP_CAP_C2 ? ' selected' : '') + '>' + ESP_CAP_C2 + '</option>' + S.c2.r.especialitats.map(function (e) { return '<option' + (x.especialitat_propia === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label>' +
       '<label class="gs-c2__c8">Observacions<input id="c2Obs" value="' + esc(x.observacions || '') + '" maxlength="300"' + dis + '></label>' +
       (x.origen ? '<p class="gs-gris gs-c2__c8">Importada de ' + esc(x.origen) + '.</p>' : '') + '</div>';
     var botons = tanc ? [{ t: 'Tanca', valor: 0 }] : [{ t: nova ? 'Afegeix' : 'D’acord', valor: 1 }].concat(nova ? [] : [{ t: 'Esborra', valor: 2, tipus: 'ghost' }], [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }]);

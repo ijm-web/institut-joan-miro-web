@@ -1,4 +1,4 @@
-// PAS 123 · 06/12/2026 · versió del Code.gs (Currículum 2: fase 1 sense codocència i amb clau de Clickedu; fase 2 Càrrecs)
+// PAS 124b · 06/12/2026 · versió del Code.gs (Currículum 2: «Sense especialitat» com a especialitat pròpia, p. ex. la Tutoria)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -961,6 +961,8 @@ const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_cla
 const C2_NIVELLS_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO-BAT']);   // ESO-BAT = multinivell (NIVELL_MULTI, definit més avall)
 const C2_TIPUS_ = { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] };
 const c2TipusNivell_ = (niv) => NIVELLS_BAT.indexOf(niv) >= 0 ? C2_TIPUS_.BAT : NIVELLS_ESO.indexOf(niv) >= 0 ? C2_TIPUS_.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat'];
+// PAS 124b: «Sense especialitat» és una especialitat pròpia vàlida (la Tutoria la pot fer qualsevol docent)
+const C2_SENSE_ESP_ = 'Sense especialitat';
 const C2_FASES_ = [1, 2, 3, 4, 5, 6];   // PAS 122: + 4 Codocències (EC3 = EC2 + codocència)
 function c2Full_(ss, nom, cap) {
   let sh = ss.getSheetByName(nom);
@@ -989,7 +991,9 @@ function c2Llegeix_(ss) {
   // PAS 122: la codocència es crea a la fase 4 (sobre els agrupaments); a la fase 1 només queda «prevista». Les segones parts
   // (codo_de) que s'haguessin fet amb el PAS 120 ja no es llegeixen i desapareixen en desar.
   const mat = (m ? llegeixFullSenseMemo_(m) : []).filter((x) => String(x.id || '').trim() && !String(x.codo_de || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), materia: String(x.materia || ''), tipus: String(x.tipus || ''),
-    hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: String(x.especialitat_propia || ''), clau: String(x.clau_clickedu || ''),
+    hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), clau: String(x.clau_clickedu || ''),
+    // PAS 124b: les tutories importades abans sense especialitat passen a «Sense especialitat» (es desa en desar)
+    especialitat_propia: String(x.especialitat_propia || '') || (/^tutoria\b/i.test(String(x.materia || '').trim()) ? C2_SENSE_ESP_ : ''),
     origen: String(x.origen || ''), observacions: String(x.observacions || '') }));
   const agr = (a ? llegeixFullSenseMemo_(a) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: String(x.nom || ''),
     clau: String(x.clau_clickedu || ''), grups: separa_(x.grups_classe), itineraris: separa_(x.itineraris) }));
@@ -1025,7 +1029,7 @@ function c2ValidaMat_(mat, err, complet) {
     if ((x.tipus || complet) && c2TipusNivell_(x.nivell).indexOf(x.tipus) < 0) err.push(nom + ': el tipus ha de ser ' + c2TipusNivell_(x.nivell).join(', ') + '.');
     if (complet && !(x.hores_a > 0) && !(x.hores_b > 0)) err.push(nom + ': calen hores A o B.');
     if (complet && !x.especialitat_propia) err.push(nom + ': falta l\'especialitat pròpia.');
-    if (x.especialitat_propia && ESPECIALITATS.indexOf(x.especialitat_propia) < 0) err.push(nom + ': especialitat desconeguda (' + x.especialitat_propia + ').');
+    if (x.especialitat_propia && x.especialitat_propia !== C2_SENSE_ESP_ && ESPECIALITATS.indexOf(x.especialitat_propia) < 0) err.push(nom + ': especialitat desconeguda (' + x.especialitat_propia + ').');
     if (x.clau) { const k = x.nivell + '|' + x.clau; if (claus[k]) err.push(nom + ': la clau de Clickedu ' + x.clau + ' ja és de ' + claus[k] + '.'); claus[k] = x.materia; } });
   const dup = {}; mat.forEach((x) => { const k = x.nivell + '|' + normSg_(x.materia); if (dup[k]) err.push(x.materia + ' · ' + x.nivell + ': repetida.'); dup[k] = 1; });
   return err;
@@ -1057,7 +1061,7 @@ function c2_(ctx, req) {
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
     return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, professorat: c2Professorat_(), tipus_carrec: C2_TIPUS_CARREC_,
-      departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS,
+      departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
   }
   if (req.action === 'c2_fase') {
@@ -1082,7 +1086,7 @@ function c2_(ctx, req) {
       const D = c2Llegeix_(ss); if (D.materies.length || D.agrupaments.length) return { ok: false, error: 'c2_ja_importat' };
       const cfg = c2Conf_(ss), cur = ss.getSheetByName(FULL.cur), vells = cur ? llegeixFullSenseMemo_(cur) : [];
       const mat = vells.filter((x) => String(x.id_materia || '').trim() && String(x.materia || '').trim()).map((x, i) => ({ id: 'M' + (i + 1), nivell: String(x.nivell || ''), materia: String(x.materia).trim(),
-        tipus: /^optativa\b/i.test(String(x.materia).trim()) ? 'optativa' : 'comuna', hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: ESPECIALITATS.indexOf(String(x.especialitat || '')) >= 0 ? String(x.especialitat) : '',
+        tipus: /^optativa\b/i.test(String(x.materia).trim()) ? 'optativa' : 'comuna', hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: ESPECIALITATS.indexOf(String(x.especialitat || '')) >= 0 ? String(x.especialitat) : /^tutoria\b/i.test(String(x.materia).trim()) ? C2_SENSE_ESP_ : '',
         clau_clickedu: String(x.clau_clickedu || x.clau || '').trim(), origen: String(x.id_materia), observacions: String(x.observacions || '') }));
       // Agrupaments: grups-classe (config › curriculum_grups_classe, o els de sempre) amb la clau de Clickedu (horaris_subgrups › classes) i el catàleg de subgrups
       const GN = grupsNivell_(cfg); let hs = {}; try { hs = JSON.parse(String(cfg.horaris_subgrups || '{}')) || {}; } catch (e) { hs = {}; }
