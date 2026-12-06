@@ -980,6 +980,17 @@ Desplaçament vertical a totes les vistes sense graella i finestra d'agrupament 
 - **«Sense especialitat»** (`C2_SENSE_ESP_`, client `ESP_CAP_C2`) és una especialitat pròpia vàlida de l'EC0 (p. ex. la Tutoria, que la pot fer qualsevol docent). Opció a la finestra i al filtre; a la targeta surt en gris (no com a error). La importació la posa a les matèries que comencen per «Tutoria» i `c2Llegeix_` la posa a les tutories que ja s'havien importat sense especialitat (es desa en desar). Tancar la fase 1 ja no ho marca com a error; una matèria sense res triat sí.
 - **Proves**: `t124b.mjs` (5); `t120`, `t123`, `e2e120`, `e2e123` continuen correctes.
 
+## PAS 125
+
+Currículum 2 · fase 2 «Càrrecs i Ocupació» (abans «Càrrecs») i tutories per nivell. **Code.gs canviat** (cal enganxar-lo i tornar a desplegar).
+
+- **Pestanyes** «Càrrecs» i «Ocupació» dins la fase 2 (`barraF2C2`, `pintaF2C2`). Es tanquen junts amb «Tanca la fase 2».
+- **Tutories per nivell**: una sola targeta per nivell amb grups-classe («Tutors/es de 1r ESO»), amb tants tutors com grups com a màxim. La finestra té xips per afegir i treure tutors; la reducció és per tutor/a. El grup concret de cada tutor es decideix a la fase 6. `c2_carrecs.id_professor` guarda els docents separats per `|`. Les tutories per grup desades abans (PAS 123) es fusionen automàticament en una per nivell (`c2Llegeix_`).
+- **Ocupació** (tot el que feia el mòdul Ocupació, sobre la còpia): reducció de 55 anys, altres reduccions, guàrdies ordinàries/biblioteca/pati i les 13 reduccions de guàrdia (finestra). Calcula, per docent, **classe per repartir = lectives (18 × jornada) − reduccions** (càrrecs + 55 anys + altres) i les guàrdies respecte de l'objectiu, amb semàfor. Filtres (cerca, especialitat, «només els que no quadren»), resum per especialitat, Excel i PDF (amb logo). «Importa l'ocupació actual» copia del nucli (només lectura) els valors dels docents que encara no en tenen. Full nou `c2_ocupacio`; accions `c2_ocupacio_desa`, `c2_ocupacio_importa`.
+- **Tancar la fase 2** comprova: tots els càrrecs amb docent, cada nivell amb tots els tutors, i que cap docent tingui més reducció lectiva que hores lectives.
+- **Pantalles baixes**: si la capçalera del mòdul no deixa prou espai (< 280 px), la pàgina torna a fer scroll (`body.gs-scroll-pagina`) i res no queda tallat.
+- **Proves**: `t125.mjs` (14), `e2e125.mjs` (19, inclou alçades 800/640/600/520); `t123` i `e2e123` adaptades a les tutories per nivell; `t119`, `t120`, `t124b`, `e2e117`, `e2e117b`, `e2e119`, `e2e120`, `e2e121`, `e2e124` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

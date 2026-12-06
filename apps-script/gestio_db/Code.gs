@@ -1,4 +1,4 @@
-// PAS 124b · 06/12/2026 · versió del Code.gs (Currículum 2: «Sense especialitat» com a especialitat pròpia, p. ex. la Tutoria)
+// PAS 125 · 06/12/2026 · versió del Code.gs (Currículum 2: fase 2 «Càrrecs i Ocupació»; tutories per nivell)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -740,7 +740,7 @@ function doPost(e) {
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
       case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
-      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_carrecs_importa': return json_(c2_(ctx, req));   // PAS 120: Currículum 2
+      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_carrecs_importa': case 'c2_ocupacio_desa': case 'c2_ocupacio_importa': return json_(c2_(ctx, req));   // PAS 120: Currículum 2
       case 'calendari_dades': return json_(calendariDades_(ctx));
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
@@ -957,6 +957,13 @@ const CAP_C2_MAT_ = ['id', 'nivell', 'materia', 'tipus', 'hores_a', 'hores_b', '
 const C2_CAR_ = 'c2_carrecs';
 const CAP_C2_CAR_ = ['id', 'tipus', 'nom', 'ambit', 'id_professor', 'reduccio', 'observacions', 'ordre', 'data', 'desat_per'];
 const C2_TIPUS_CARREC_ = ['directiu', 'coordinacio', 'cap_departament', 'tutoria', 'altres'];
+// PAS 125 · Tutories per nivell (a la fase 2 encara no se sap quin grup concret fa cada tutor/a; es concreta a la fase 6):
+// una fila per nivell (ambit = nivell) amb els docents a id_professor separats per «|». La reducció és per docent.
+// Ocupació (fase 2): una fila per docent amb les reduccions que no venen dels càrrecs, les guàrdies i les reduccions de guàrdia
+const C2_OCU_ = 'c2_ocupacio';
+function REDUCCIONS_GUARDIA_CLAUS_() { return ['rg_diversitat', 'rg_convivencia', 'rg_digital', 'rg_genere', 'rg_linguistica', 'rg_erasmus', 'rg_comp_lectora', 'rg_intercanvis', 'rg_families', 'rg_coordinacio', 'rg_55', 'rg_consell', 'rg_altres']; }
+const C2_CAMPS_OCU_ = ['red_55', 'red_altres', 'guardies_o', 'guardies_b', 'guardies_p'].concat(REDUCCIONS_GUARDIA_CLAUS_());
+const CAP_C2_OCU_ = ['id_professor'].concat(C2_CAMPS_OCU_, ['observacions', 'data', 'desat_per']);
 const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_classe', 'itineraris', 'ordre', 'data', 'desat_per'];
 const C2_NIVELLS_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO-BAT']);   // ESO-BAT = multinivell (NIVELL_MULTI, definit més avall)
 const C2_TIPUS_ = { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] };
@@ -986,6 +993,7 @@ function c2Escriu_(ss, nom, cap, files, email) {
   if (v.length) sh.getRange(2, 1, v.length, cap.length).setValues(v);
 }
 const c2Num_ = (x) => { const n = numCur_(x); return n > 0 ? Math.round(n * 10) / 10 : 0; };
+const c2Num0_ = (x) => { const n = Number(String(x == null ? '' : x).replace(',', '.')); return isNaN(n) || n < 0 ? 0 : Math.round(n * 100) / 100; };
 function c2Llegeix_(ss) {
   const m = ss.getSheetByName(C2_MAT_), a = ss.getSheetByName(C2_AGR_);
   // PAS 122: la codocència es crea a la fase 4 (sobre els agrupaments); a la fase 1 només queda «prevista». Les segones parts
@@ -998,26 +1006,50 @@ function c2Llegeix_(ss) {
   const agr = (a ? llegeixFullSenseMemo_(a) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: String(x.nom || ''),
     clau: String(x.clau_clickedu || ''), grups: separa_(x.grups_classe), itineraris: separa_(x.itineraris) }));
   const c = ss.getSheetByName(C2_CAR_);
-  const car = (c ? llegeixFullSenseMemo_(c) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), tipus: String(x.tipus || ''), nom: String(x.nom || ''), ambit: String(x.ambit || ''),
-    id_professor: String(x.id_professor || ''), reduccio: c2Num_(x.reduccio), observacions: String(x.observacions || '') }));
-  return { materies: mat, agrupaments: agr, carrecs: car };
+  const car0 = (c ? llegeixFullSenseMemo_(c) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), tipus: String(x.tipus || ''), nom: String(x.nom || ''), ambit: String(x.ambit || ''),
+    profs: separa_(x.id_professor), reduccio: c2Num_(x.reduccio), observacions: String(x.observacions || '') }));
+  // PAS 125: les tutories per grup-classe (PAS 123) passen a una per nivell (es desa en desar)
+  const car = [], perNiv = {};
+  car0.forEach((x) => {
+    if (x.tipus !== 'tutoria') return car.push(x);
+    const niv = C2_NIVELLS_.indexOf(x.ambit) >= 0 ? x.ambit : x.ambit.replace(/\s+\S+$/, '');
+    if (!perNiv[niv]) { perNiv[niv] = Object.assign({}, x, { ambit: niv, nom: 'Tutors/es de ' + niv, profs: [] }); car.push(perNiv[niv]); }
+    const T = perNiv[niv]; x.profs.forEach((p) => { if (T.profs.indexOf(p) < 0) T.profs.push(p); }); T.reduccio = Math.max(T.reduccio, x.reduccio); });
+  const o = ss.getSheetByName(C2_OCU_), ocu = {};
+  (o ? llegeixFullSenseMemo_(o) : []).forEach((x) => { const id = String(x.id_professor || '').trim(); if (!id) return;
+    ocu[id] = { observacions: String(x.observacions || '') }; C2_CAMPS_OCU_.forEach((k) => { ocu[id][k] = c2Num0_(x[k]); }); });
+  return { materies: mat, agrupaments: agr, carrecs: car, ocupacio: ocu };
 }
 // Professorat (del nucli, només lectura) per triar qui té cada càrrec
 function c2Professorat_() {
-  try { return actiusPlanificacio_().map((p) => ({ id: String(p.id_professor), nom: [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom, especialitat: String(p.especialitat || '') }))
+  try { return actiusPlanificacio_().map((p) => ({ id: String(p.id_professor), nom: [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom, especialitat: String(p.especialitat || ''), jornada: String(p.jornada || 'Sencera') }))
     .sort((a, b) => a.nom.localeCompare(b.nom, 'ca')); } catch (e) { return []; }
 }
 function c2ValidaCar_(car, agr, prof, err, complet) {
   const ids = {}; prof.forEach((p) => { ids[p.id] = p; });
-  const gcs = agr.filter((x) => x.tipus === 'grup_classe').map((x) => x.nivell + ' ' + x.nom), tut = {}, noms = {};
-  car.forEach((x) => { const nom = x.nom || '(sense nom)';
+  const gcsNiv = {}; agr.filter((x) => x.tipus === 'grup_classe').forEach((x) => { gcsNiv[x.nivell] = (gcsNiv[x.nivell] || 0) + 1; });
+  const tut = {}, noms = {};
+  car.forEach((x) => { const nom = x.nom || '(sense nom)', P = x.profs || [];
     if (!x.nom) err.push('Un càrrec no té nom.');
     if (C2_TIPUS_CARREC_.indexOf(x.tipus) < 0) err.push(nom + ': tipus desconegut.');
-    if (x.id_professor && prof.length && !ids[x.id_professor]) err.push(nom + ': el docent no és al professorat actiu.');
+    P.forEach((id) => { if (prof.length && !ids[id]) err.push(nom + ': un docent no és al professorat actiu (' + id + ').'); });
+    if (P.length !== P.filter((v, i, a) => a.indexOf(v) === i).length) err.push(nom + ': un docent hi surt dues vegades.');
+    if (x.tipus !== 'tutoria' && P.length > 1) err.push(nom + ': només un docent (les tutories en poden tenir diversos).');
     if (!(x.reduccio >= 0 && x.reduccio <= 20)) err.push(nom + ': la reducció ha de ser entre 0 i 20 h.');
-    if (x.tipus === 'tutoria') { if (gcs.indexOf(x.ambit) < 0) err.push(nom + ': el grup-classe «' + x.ambit + '» no és als agrupaments.'); else if (tut[x.ambit]) err.push(x.ambit + ': dues tutories.'); tut[x.ambit] = 1; }
+    if (x.tipus === 'tutoria') {
+      if (!gcsNiv[x.ambit]) err.push(nom + ': el nivell «' + x.ambit + '» no té grups-classe.');
+      else { if (tut[x.ambit]) err.push(x.ambit + ': dues targetes de tutoria.'); tut[x.ambit] = 1;
+        if (P.length > gcsNiv[x.ambit]) err.push(x.ambit + ': ' + P.length + ' tutors per a ' + gcsNiv[x.ambit] + ' grups-classe.');
+        else if (complet && P.length < gcsNiv[x.ambit]) err.push(x.ambit + ': falten ' + (gcsNiv[x.ambit] - P.length) + ' tutors (' + P.length + ' de ' + gcsNiv[x.ambit] + ').'); } }
     const k = normSg_(x.nom + '|' + x.ambit); if (noms[k]) err.push(nom + ': repetit.'); noms[k] = 1; });
-  if (complet) gcs.forEach((g) => { if (!tut[g]) err.push(g + ': falta la tutoria.'); });
+  if (complet) Object.keys(gcsNiv).forEach((n) => { if (!tut[n]) err.push(n + ': falta la tutoria.'); });
+  return err;
+}
+// PAS 125 · En tancar la fase 2: cap docent amb més reduccions lectives que hores lectives (en proporció a la jornada)
+function c2ValidaOcu_(D, prof, err) {
+  const red = {}; D.carrecs.forEach((x) => (x.profs || []).forEach((id) => { red[id] = (red[id] || 0) + (Number(x.reduccio) || 0); }));
+  prof.forEach((p) => { const o = D.ocupacio[p.id] || {}, f = FACTOR_JORNADA[p.jornada] || 1, r = (red[p.id] || 0) + (o.red_55 || 0) + (o.red_altres || 0);
+    if (r > OBJECTIU_OCUPACIO.lectives * f + 0.001) err.push(p.nom + ': ' + r + ' h de reducció lectiva i només ' + Math.round(OBJECTIU_OCUPACIO.lectives * f * 100) / 100 + ' h lectives.'); });
   return err;
 }
 // Comprovació de la fase 1: en desar, només l'estructura; en tancar la fase (complet), també hores, tipus i especialitat
@@ -1060,7 +1092,8 @@ function c2_(ctx, req) {
   const fases = c2Fases_(ss), email = ctx.email;
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
-    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, professorat: c2Professorat_(), tipus_carrec: C2_TIPUS_CARREC_,
+    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, ocupacio: D.ocupacio, professorat: c2Professorat_(), tipus_carrec: C2_TIPUS_CARREC_,
+      ocu: { objectiu: OBJECTIU_OCUPACIO, factor: FACTOR_JORNADA, tipus_guardia: TIPUS_GUARDIA, reduccions_guardia: REDUCCIONS_GUARDIA.map((x) => ({ clau: x[0], nom: x[1], codi: x[2] })) },
       departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
   }
@@ -1070,14 +1103,14 @@ function c2_(ctx, req) {
       if (n < C2_FASES_.length && fases[n + 1] === 'tancada') return { ok: false, error: 'c2_fase_posterior_tancada' };   // PAS 123: primer s'ha de reobrir la següent
       fases[n] = 'oberta'; c2PosaConf_(ss, 'c2_fases', JSON.stringify(fases)); historial_(email, 'c2_fase_obre', 'c2', String(n), ''); return { ok: true, fases: fases, afectades: [] }; }
     if (n > 1 && fases[n - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
-    const D = c2Llegeix_(ss), err = n === 1 ? c2ValidaAgr_(D.agrupaments, c2ValidaMat_(D.materies, [], true)) : n === 2 ? c2ValidaCar_(D.carrecs, D.agrupaments, c2Professorat_(), [], true) : [];
+    const D = c2Llegeix_(ss), err = n === 1 ? c2ValidaAgr_(D.agrupaments, c2ValidaMat_(D.materies, [], true)) : n === 2 ? c2ValidaOcu_(D, c2Professorat_(), c2ValidaCar_(D.carrecs, D.agrupaments, c2Professorat_(), [], true)) : [];
     if (n === 1 && !D.materies.length) err.push('Cap matèria.');
     if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
     fases[n] = 'tancada'; c2PosaConf_(ss, 'c2_fases', JSON.stringify(fases)); historial_(email, 'c2_fase_tanca', 'c2', String(n), '');
     return { ok: true, fases: fases };
   }
   // PAS 123: la fase 1 es desa amb la fase 1 oberta; la 2 (càrrecs), amb la 1 tancada i la 2 oberta
-  const faseAccio = /^c2_carrecs_/.test(req.action) ? 2 : 1;
+  const faseAccio = /^c2_(carrecs|ocupacio)_/.test(req.action) ? 2 : 1;
   if (fases[faseAccio] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
   if (faseAccio > 1 && fases[faseAccio - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -1129,18 +1162,39 @@ function c2_(ctx, req) {
         ent = D.carrecs.slice(); const ja = {}; ent.forEach((x) => { ja[normSg_(x.nom + '|' + x.ambit)] = 1; });
         prof.forEach((p) => { const r = tots.filter((y) => String(y.id_professor) === p.id)[0] || {};
           partsCarrec_(r.carrec).forEach((c) => { let m, o;
-            if ((m = /^tutor\/?a?\s+(.+)$/i.exec(c))) { if (gcs.indexOf(m[1].trim()) < 0) return; o = { tipus: 'tutoria', nom: 'Tutor/a ' + m[1].trim(), ambit: m[1].trim() }; }
+            if ((m = /^tutor\/?a?\s+(.+)$/i.exec(c))) { if (gcs.indexOf(m[1].trim()) < 0) return;   // PAS 125: a la targeta del nivell
+              const niv = m[1].trim().replace(/\s+\S+$/, ''); let T = ent.filter((y) => y.tipus === 'tutoria' && y.ambit === niv)[0];
+              if (!T) { T = { id: 'n' + ent.length, tipus: 'tutoria', nom: 'Tutors/es de ' + niv, ambit: niv, profs: [], reduccio: 0, observacions: '' }; ent.push(T); }
+              if (T.profs.indexOf(p.id) < 0) T.profs.push(p.id); return; }
             else if ((m = /^cap de\s+(.+)$/i.exec(c)) && deps.indexOf(m[1].trim()) >= 0) o = { tipus: 'cap_departament', nom: c, ambit: m[1].trim() };
             else o = { tipus: dir.test(c) ? 'directiu' : /coordina/i.test(c) ? 'coordinacio' : 'altres', nom: c, ambit: '' };
             const k = normSg_(o.nom + '|' + o.ambit); if (ja[k]) return; ja[k] = 1;
-            ent.push(Object.assign(o, { id: 'n' + ent.length, id_professor: p.id, reduccio: 0, observacions: '' })); }); });
+            ent.push(Object.assign(o, { id: 'n' + ent.length, profs: [p.id], reduccio: 0, observacions: '' })); }); });
       }
       const nou = codiSeg_(ent, 'C');
       const ll = ent.slice(0, 500).map((x) => ({ id: nou(x), tipus: String(x.tipus || ''), nom: String(x.nom || '').trim().slice(0, 80), ambit: String(x.ambit || '').trim().slice(0, 60),
-        id_professor: String(x.id_professor || ''), reduccio: Math.round((Number(String(x.reduccio || 0).replace(',', '.')) || 0) * 10) / 10, observacions: String(x.observacions || '').slice(0, 300) }));
+        profs: (Array.isArray(x.profs) ? x.profs : separa_(x.id_professor)).map(String).filter(Boolean), reduccio: Math.round((Number(String(x.reduccio || 0).replace(',', '.')) || 0) * 10) / 10, observacions: String(x.observacions || '').slice(0, 300) }));
       const err = c2ValidaCar_(ll, D.agrupaments, prof, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
-      c2Escriu_(ss, C2_CAR_, CAP_C2_CAR_, ll, email); historial_(email, req.action, 'c2', '', ll.length + ' càrrecs');
+      c2Escriu_(ss, C2_CAR_, CAP_C2_CAR_, ll.map((x) => Object.assign({}, x, { id_professor: x.profs.join('|') })), email); historial_(email, req.action, 'c2', '', ll.length + ' càrrecs');
       return Object.assign(c2_(ctx, { action: 'c2_dades' }), { importats: ll.length - D.carrecs.length });
+    }
+    // PAS 125 · Ocupació (fase 2): desa la llista sencera de docents (només els del professorat actiu)
+    if (req.action === 'c2_ocupacio_desa' || req.action === 'c2_ocupacio_importa') {
+      const D = c2Llegeix_(ss), prof = c2Professorat_(), ids = {}; prof.forEach((p) => { ids[p.id] = 1; });
+      let ent = req.ocupacio || {};
+      if (req.action === 'c2_ocupacio_importa') {   // de l'Ocupació actual (nucli, només lectura): guàrdies, reduccions de guàrdia i reducció de 55 anys
+        ent = Object.assign({}, D.ocupacio);
+        ocupacioDocents_(c2Conf_(ss)).forEach((d) => { if (!ids[d.id] || ent[d.id]) return;
+          const o = { red_55: c2Num0_(d.valors.red_lectiva_55), red_altres: 0, guardies_o: c2Num0_(d.guardies.o), guardies_b: c2Num0_(d.guardies.b), guardies_p: c2Num0_(d.guardies.p), observacions: '' };
+          REDUCCIONS_GUARDIA_CLAUS_().forEach((k) => { o[k] = c2Num0_(d.valors[k]); }); ent[d.id] = o; });
+      }
+      const err = [], files = [];
+      Object.keys(ent).forEach((id) => { if (!ids[id]) return; const x = ent[id] || {}, f = { id_professor: id, observacions: String(x.observacions || '').slice(0, 300) };
+        C2_CAMPS_OCU_.forEach((k) => { const v = Number(String(x[k] == null || x[k] === '' ? 0 : x[k]).replace(',', '.')); if (isNaN(v) || v < 0 || v > 40) err.push(id + ': valor no vàlid (' + k + ').'); f[k] = isNaN(v) ? 0 : Math.round(v * 100) / 100; });
+        files.push(f); });
+      if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+      c2Escriu_(ss, C2_OCU_, CAP_C2_OCU_, files, email); historial_(email, req.action, 'c2', '', files.length + ' docents');
+      return Object.assign(c2_(ctx, { action: 'c2_dades' }), { importats: files.length - Object.keys(D.ocupacio).length });
     }
   } finally { lock.releaseLock(); }
   return { ok: false, error: 'accio_desconeguda' };
@@ -1155,7 +1209,7 @@ function devEstat_(ctx, req) {
   if (sc) llegeixFull_(sc).forEach((r) => { if (r.clau) conf[r.clau] = r.valor; });
   return { ok: true, modul: req.modul, origen: origen,
     db: { nom: ss.getName(), url: ss.getUrl(), copiat_el: origen === 'copia' ? String(conf.copiat_el || '') : '',
-      fulls: FULLS_DEV_.concat([C2_MAT_, C2_AGR_, C2_CAR_]).map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
+      fulls: FULLS_DEV_.concat([C2_MAT_, C2_AGR_, C2_CAR_, C2_OCU_]).map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
 }
 // PAS 58 · Equip «Claustre»: tot el professorat que no és de baixa en forma part sol (a partir de config › claustre_des_de)
 const EQ_CLAUSTRE = 'EQ-CLAUSTRE';

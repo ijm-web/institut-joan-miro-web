@@ -489,8 +489,11 @@
   var esMobil = function () { return window.matchMedia('(max-width: 760px)').matches; };
   function alcada() {
     if (esMobil() || !document.body.classList.contains('gs-en-modul')) return 'min(72vh, 760px)';
-    var top = $('gsTaula').getBoundingClientRect().top + window.scrollY;
-    return Math.max(280, Math.floor(window.innerHeight - top - 14)) + 'px';
+    var top = $('gsTaula').getBoundingClientRect().top + window.scrollY, lliure = Math.floor(window.innerHeight - top - 14);
+    // PAS 125: si la capçalera del mòdul (fases, pestanyes, filtres…) no deixa prou espai, la pàgina torna a fer scroll
+    // (si no, amb el mínim de 280 px la part de sota quedava tallada en pantalles baixes)
+    document.body.classList.toggle('gs-scroll-pagina', lliure < 280);
+    return Math.max(280, lliure) + 'px';
   }
   function ajustaAlcada() {
     var h = alcada();
@@ -5803,7 +5806,7 @@
   // PAS 122: nova fase 4 «Codocències» (EC3 = EC2 + codocència) després de generar els agrupaments
   var FASES_DEV = [
     { n: 1, t: 'Matèries i agrupaments', ec: ['EC0'], m: 'curriculum2', d: 'Matèries (tipus, hores A/B, especialitat pròpia, clau de Clickedu) i agrupaments (grups-classe i subgrups en una sola pantalla).' },
-    { n: 2, t: 'Càrrecs', ec: [], m: 'curriculum2', d: 'Tots els càrrecs del professorat i la reducció de cadascun: equip directiu, coordinacions, caps de departament i una tutoria per grup-classe.' },
+    { n: 2, t: 'Càrrecs i Ocupació', ec: [], m: 'curriculum2', d: 'Càrrecs del professorat (equip directiu, coordinacions, caps, tutors/es de cada nivell) amb la reducció, i l’ocupació de cada docent: reduccions, guàrdies i hores de classe per repartir.' },
     { n: 3, t: 'Especialitats i grups', ec: ['EC1', 'EC2'], m: 'curriculum2', d: 'Especialitat assignada (el departament que la fa) i «Genera grups»: una entitat per hores A i una per grup B, sense professor.' },
     { n: 4, t: 'Codocències', ec: ['EC3'], m: 'curriculum2', d: 'Amb els agrupaments ja creats: ✂ per afegir la codocència (o cotutoria) a l’agrupament concret, amb les hores i l’especialitat de la segona part.' },
     { n: 5, t: 'Professorat', ec: ['EC4'], m: 'curriculum2 desiderata2', d: 'El cap de departament/àmbit assigna professorat a tantes entitats com té la seva especialitat, sense grup concret (Desiderata 2); «Importa Desiderata».' },
@@ -5812,7 +5815,7 @@
   var EC_DEV = [['EC0', 'Matèria · nivell · tipus · hores A/B · especialitat pròpia · clau de Clickedu'], ['EC1', '+ especialitat assignada'], ['EC2', '+ agrupament (Genera grups)'], ['EC3', '+ codocència'], ['EC4', '+ professor'], ['EC5', '+ espai i alternatius']];
   // PAS 122 · L'esquema del xat (fases → entitats), en SVG dins del mòdul
   function svgEsquemaDev() {
-    var F = [['Fase 1', 'Matèries', 'EC0', 'matèria'], ['Fase 2', 'Càrrecs', 'Càrrecs', 'i tutories'], ['Fase 3', 'Especialitats', 'EC1 · EC2', 'esp. + grups'], ['Fase 4', 'Codocències', 'EC3', '+ codocència'],
+    var F = [['Fase 1', 'Matèries', 'EC0', 'matèria'], ['Fase 2', 'Càrrecs i ocup.', 'Càrrecs', 'i ocupació'], ['Fase 3', 'Especialitats', 'EC1 · EC2', 'esp. + grups'], ['Fase 4', 'Codocències', 'EC3', '+ codocència'],
       ['Fase 5', 'Professorat', 'EC4', '+ professor'], ['Fase 6', 'Grup concret', 'EC4', '+ grup'], ['Fase 7', 'Espais', 'EC5', '+ espai']];
     var W = 112, G = 14, X0 = 22, x = function (i) { return X0 + i * (W + G); }, cx = function (i) { return x(i) + W / 2; };
     var caixa = function (i, y, a, b, cl) { return '<g class="' + cl + '"><rect x="' + x(i) + '" y="' + y + '" width="' + W + '" height="58" rx="10"/><text x="' + cx(i) + '" y="' + (y + 24) + '" class="gs-esq__t">' + esc(a) + '</text><text x="' + cx(i) + '" y="' + (y + 43) + '" class="gs-esq__s">' + esc(b) + '</text></g>'; };
@@ -5862,7 +5865,7 @@
   var ESP_CAP_C2 = 'Sense especialitat';   // PAS 124b: especialitat pròpia vàlida (p. ex. la Tutoria)
   var NOM_TIPUS_C2 = { comuna: 'Comuna', diversitat: 'Diversitat', optativa: 'Optativa', modalitat: 'Modalitat' };
   var NOM_TIPUS_SG = { grup_classe: 'Grup-classe', diversitat: 'Diversitat', hores_b: 'Hores B', optativa: 'Optativa', altres: 'Altres', itinerari: 'Itinerari' };
-  var NOM_FASES_C2 = ['', 'Matèries i agrupaments', 'Càrrecs', 'Especialitats i grups', 'Codocències', 'Professorat', 'Grups concrets'];   // PAS 122: + Codocències
+  var NOM_FASES_C2 = ['', 'Matèries i agrupaments', 'Càrrecs i Ocupació', 'Especialitats i grups', 'Codocències', 'Professorat', 'Grups concrets'];   // PAS 122: + Codocències
   var nouC2 = 0;
   function tipusNivellC2(niv) { var T = (S.c2 && S.c2.r.tipus) || { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] }; return /BAT$/.test(niv) && niv !== 'ESO-BAT' ? T.BAT : /ESO$/.test(niv) ? T.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat']; }
   function carregaC2(forca) {
@@ -5874,8 +5877,8 @@
         $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; $('gsTaula').innerHTML = ''; return; }
       var vell = S.c2 || {};
       S.c2 = { r: r, mat: r.materies.map(function (x) { return Object.assign({}, x); }), agr: r.agrupaments.map(function (x) { return Object.assign({}, x); }),
-        car: (r.carrecs || []).map(function (x) { return Object.assign({}, x); }), fase: vell.fase || (r.fases[1] === 'tancada' ? 2 : 1), fc: vell.fc || '',
-        vista: vell.vista || 'materies', f: vell.f || { q: '', tipus: '', esp: '', nivs: [], ordre: false }, brutM: false, brutA: false, brutC: false };
+        car: (r.carrecs || []).map(function (x) { return Object.assign({}, x, { profs: (x.profs || []).slice() }); }), ocu: JSON.parse(JSON.stringify(r.ocupacio || {})), v2: vell.v2 || 'carrecs', fo: vell.fo || '', foEsp: vell.foEsp || '', foMal: !!vell.foMal, fase: vell.fase || (r.fases[1] === 'tancada' ? 2 : 1), fc: vell.fc || '',
+        vista: vell.vista || 'materies', f: vell.f || { q: '', tipus: '', esp: '', nivs: [], ordre: false }, brutM: false, brutA: false, brutC: false, brutO: false };
       S.d = { files: [], camps: [], nivell: 'admin', obert: true };
       pintaC2();
     });
@@ -5902,7 +5905,7 @@
     }
     if (C.vista === 'esquema') { $('gsTaula').innerHTML = htmlEsquemaDev('curriculum2'); return; }
     C.vistaAnt = C.vista;
-    if (nf === 2) return pintaCarC2();   // PAS 123
+    if (nf === 2) return pintaF2C2();   // PAS 123 · PAS 125: Càrrecs i Ocupació
     if (C.vista === 'agrupaments') return pintaAgrC2();
     pintaMatC2();
   }
@@ -6061,73 +6064,171 @@
       S.c2.brutA = true; S.brut = true; pintaAgrC2();
     });
   }
-  // ================================================================== PAS 123 · CURRÍCULUM 2 · FASE 2 CÀRRECS
+  // ================================================================== PAS 123–125 · CURRÍCULUM 2 · FASE 2 CÀRRECS I OCUPACIÓ
   var NOM_TIPUS_CAR = { directiu: 'Equip directiu', coordinacio: 'Coordinacions', cap_departament: 'Caps de departament', tutoria: 'Tutories', altres: 'Altres' };
-  var nomProfC2 = function (id) { var p = (S.c2.r.professorat || []).filter(function (x) { return x.id === id; })[0]; return p ? p.nom : ''; };
-  var gcsC2 = function () { return S.c2.agr.filter(function (x) { return x.tipus === 'grup_classe'; }).map(function (x) { return x.nivell + ' ' + x.nom; }); };
+  var profC2 = function (id) { return (S.c2.r.professorat || []).filter(function (x) { return x.id === id; })[0]; };
+  var nomProfC2 = function (id) { var p = profC2(id); return p ? p.nom : ''; };
+  var nivellsAmbGrupsC2 = function () { var o = {}; S.c2.agr.forEach(function (x) { if (x.tipus === 'grup_classe') o[x.nivell] = (o[x.nivell] || 0) + 1; }); return o; };
+  // PAS 125: tutories per nivell (el grup concret es decideix a la fase 6); caps per departament
   function generaCarC2(tipus) {
-    var ja = {}, n = 0; S.c2.car.forEach(function (x) { if (x.tipus === tipus) ja[x.ambit] = 1; });
-    (tipus === 'tutoria' ? gcsC2() : (S.c2.r.departaments || [])).forEach(function (a) { if (ja[a]) return;
-      S.c2.car.push({ id: 'n' + (++nouC2), tipus: tipus, nom: (tipus === 'tutoria' ? 'Tutor/a ' : 'Cap de ') + a, ambit: a, id_professor: '', reduccio: 0, observacions: '' }); n++; });
+    var ja = {}, n = 0, G = nivellsAmbGrupsC2(); S.c2.car.forEach(function (x) { if (x.tipus === tipus) ja[x.ambit] = 1; });
+    (tipus === 'tutoria' ? S.c2.r.nivells.filter(function (v) { return G[v]; }) : (S.c2.r.departaments || [])).forEach(function (a) { if (ja[a]) return;
+      S.c2.car.push({ id: 'n' + (++nouC2), tipus: tipus, nom: (tipus === 'tutoria' ? 'Tutors/es de ' : 'Cap de ') + a, ambit: a, profs: [], reduccio: 0, observacions: '' }); n++; });
     return n;
   }
+  function vistaF2C2() { return S.c2.v2 || 'carrecs'; }
+  function barraF2C2(brut, quin) {
+    var C = S.c2, tanc = c2Tancada(), espera = C.r.fases[1] !== 'tancada';
+    var pest = '<div class="gs-pestanyes" role="tablist">' + [['carrecs', 'Càrrecs'], ['ocupacio', 'Ocupació']].map(function (v) { return '<button type="button" role="tab" data-c2="v2" data-v="' + v[0] + '" aria-selected="' + (vistaF2C2() === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>';
+    return { pest: pest, dreta: '<span class="gs-espai"></span>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
+      (tanc ? '<span class="gs-gris">' + (espera ? 'Espera la fase 1' : 'Fase tancada: només consulta') + '</span>' : '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-c2="' + (quin === 'car' ? 'desa-car' : 'desa-ocu') + '">Desa</button>'),
+      avis: espera ? '<div class="gs-c2__espera"><b>La fase 2 espera que es tanqui la fase 1.</b> Les tutories surten dels grups-classe, i els càrrecs i l’ocupació només es poden fer quan les matèries i els agrupaments són definitius. Reviseu la fase 1 i premeu «Tanca la fase 1».' +
+        ' <button type="button" class="prog-btn prog-btn--sm" data-c2="fase" data-n="1">Ves a la fase 1</button></div>' : '' };
+  }
+  function pintaF2C2() { return vistaF2C2() === 'ocupacio' ? pintaOcuC2() : pintaCarC2(); }
   function pintaCarC2() {
-    var C = S.c2, tanc = c2Tancada(), q = plega(C.fc || ''), espera = C.r.fases[1] !== 'tancada';
-    var passa = function (x) { return !q || plega(x.nom + ' ' + x.ambit + ' ' + nomProfC2(x.id_professor)).indexOf(q) >= 0; };
-    var sense = C.car.filter(function (x) { return !x.id_professor; }).length, red = C.car.reduce(function (t, x) { return t + (Number(x.reduccio) || 0); }, 0);
-    var perProf = {}; C.car.forEach(function (x) { if (x.id_professor) perProf[x.id_professor] = (perProf[x.id_professor] || 0) + 1; });
-    var falten = gcsC2().filter(function (g) { return !C.car.some(function (x) { return x.tipus === 'tutoria' && x.ambit === g; }); }).length;
-    var barra = '<div class="gs-c2__fila1"><span class="gs-c2__titf">Càrrecs</span><span class="gs-c2__kpis"><span><b>' + C.car.length + '</b> càrrecs</span><span' + (sense ? ' class="is-av"' : '') + '><b>' + sense + '</b> sense docent</span><span><b>' + fh(red) + ' h</b> de reducció</span><span' + (falten ? ' class="is-av"' : '') + '><b>' + falten + '</b> grups sense tutoria</span></span></div>' +
+    var C = S.c2, tanc = c2Tancada(), q = plega(C.fc || ''), G = nivellsAmbGrupsC2();
+    var passa = function (x) { return !q || plega(x.nom + ' ' + x.ambit + ' ' + (x.profs || []).map(nomProfC2).join(' ')).indexOf(q) >= 0; };
+    var sense = C.car.filter(function (x) { return !(x.profs || []).length; }).length, red = C.car.reduce(function (t, x) { return t + (Number(x.reduccio) || 0) * Math.max(1, (x.profs || []).length); }, 0);
+    var perProf = {}; C.car.forEach(function (x) { (x.profs || []).forEach(function (id) { perProf[id] = (perProf[id] || 0) + 1; }); });
+    var faltenTut = Object.keys(G).reduce(function (t, n) { var T = C.car.filter(function (x) { return x.tipus === 'tutoria' && x.ambit === n; })[0]; return t + Math.max(0, G[n] - (T ? T.profs.length : 0)); }, 0);
+    var B = barraF2C2(C.brutC, 'car');
+    var barra = '<div class="gs-c2__fila1">' + B.pest + '<span class="gs-c2__kpis"><span><b>' + C.car.length + '</b> càrrecs</span><span' + (sense ? ' class="is-av"' : '') + '><b>' + sense + '</b> sense docent</span><span><b>' + fh(red) + ' h</b> de reducció</span><span' + (faltenTut ? ' class="is-av"' : '') + '><b>' + faltenTut + '</b> tutors per triar</span></span></div>' +
       '<div class="gs-c2__barra"><input type="search" class="gs-c2__cerca" data-c2f="qc" placeholder="Cerca un càrrec o un docent…" value="' + esc(C.fc || '') + '">' +
       (tanc ? '' : '<button type="button" class="prog-btn prog-btn--ghost" data-c2="car-importa" title="Afegeix els càrrecs que el professorat té ara (camp Càrrec del professorat), amb el docent">Importa els càrrecs actuals</button>' +
-        '<button type="button" class="prog-btn prog-btn--ghost" data-c2="car-tutories" title="Una tutoria per a cada grup-classe que encara no en tingui">Genera les tutories</button>' +
-        '<button type="button" class="prog-btn prog-btn--ghost" data-c2="car-caps" title="Un cap per a cada departament/àmbit que encara no en tingui">Genera els caps</button>') +
-      '<span class="gs-espai"></span>' + (C.brutC ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
-      (tanc ? '<span class="gs-gris">' + (espera ? 'Tanqueu la fase 1 per editar els càrrecs (les tutories surten dels grups-classe)' : 'Fase tancada: només consulta') + '</span>' : '<button type="button" class="prog-btn"' + (C.brutC ? '' : ' disabled') + ' data-c2="desa-car">Desa</button>') + '</div>';
+        '<button type="button" class="prog-btn prog-btn--ghost" data-c2="car-tutories" title="Una targeta de tutoria per a cada nivell que encara no en tingui">Genera les tutories</button>' +
+        '<button type="button" class="prog-btn prog-btn--ghost" data-c2="car-caps" title="Un cap per a cada departament/àmbit que encara no en tingui">Genera els caps</button>') + B.dreta + '</div>';
+    var ordNiv = function (amb) { var n = C.r.nivells.indexOf(amb); return n < 0 ? 99 : n; };
     var cols = C.r.tipus_carrec.map(function (t) {
-      var ordNiv = function (amb) { var n = C.r.nivells.indexOf(String(amb).replace(/\s+\S+$/, '')); return n < 0 ? 99 : n; };   // tutories: per nivell (1r ESO … 2n BAT) i lletra
-      var ll = C.car.filter(function (x) { return x.tipus === t; }).sort(function (a, b) { return t === 'tutoria' ? ordNiv(a.ambit) - ordNiv(b.ambit) || a.ambit.localeCompare(b.ambit, 'ca') : 0; }), vis = ll.filter(passa);
-      var h = ll.reduce(function (s2, x) { return s2 + (Number(x.reduccio) || 0); }, 0);
-      return '<section class="gs-c2__col gs-c2__col--car"><h4>' + esc(NOM_TIPUS_CAR[t]) + '<small>' + ll.length + ' càrrecs · ' + fh(h) + ' h de reducció</small></h4><div class="gs-c2__cards">' +
-        vis.map(function (x) { var nom = nomProfC2(x.id_professor);
-          return '<article class="gs-c2__card gs-c2c--' + t + '"' + (tanc ? '' : ' draggable="true"') + ' data-c2c="' + esc(x.id) + '" tabindex="0"><header><b>' + esc(x.nom) + '</b>' + (x.reduccio ? '<span class="gs-c2__h">−' + fh(x.reduccio) + ' h</span>' : '') + '</header>' +
-            '<p class="gs-c2__peu">' + (nom ? '<span class="gs-c2__doc">' + esc(nom) + (perProf[x.id_professor] > 1 ? ' <small title="Té més d’un càrrec">×' + perProf[x.id_professor] + '</small>' : '') + '</span>' : '<span class="gs-c2__falta">sense docent</span>') + '</p></article>'; }).join('') +
-        (vis.length ? '' : '<p class="gs-gris">—</p>') + '</div>' + (tanc ? '' : '<button type="button" class="gs-c2__afegeix" data-c2="car-nou" data-tipus="' + t + '">+ Càrrec</button>') + '</section>';
+      var ll = C.car.filter(function (x) { return x.tipus === t; }).sort(function (a, b) { return t === 'tutoria' ? ordNiv(a.ambit) - ordNiv(b.ambit) : 0; }), vis = ll.filter(passa);
+      var h = ll.reduce(function (s2, x) { return s2 + (Number(x.reduccio) || 0) * Math.max(1, (x.profs || []).length); }, 0);
+      return '<section class="gs-c2__col gs-c2__col--car"><h4>' + esc(NOM_TIPUS_CAR[t]) + '<small>' + ll.length + (t === 'tutoria' ? ' nivells' : ' càrrecs') + ' · ' + fh(h) + ' h de reducció</small></h4><div class="gs-c2__cards">' +
+        vis.map(function (x) { var P = x.profs || [], tut = t === 'tutoria', cal = tut ? (G[x.ambit] || 0) : 1;
+          return '<article class="gs-c2__card gs-c2c--' + t + '"' + (tanc ? '' : ' draggable="true"') + ' data-c2c="' + esc(x.id) + '" tabindex="0"><header><b>' + esc(x.nom) + '</b>' + (x.reduccio ? '<span class="gs-c2__h" title="Reducció lectiva' + (tut ? ' per tutor/a' : '') + '">−' + fh(x.reduccio) + ' h</span>' : '') + '</header>' +
+            (tut ? '<p class="gs-c2__peu"><span class="gs-c2__compte' + (P.length === cal ? ' is-ok' : '') + '">' + P.length + ' de ' + cal + ' tutors</span></p>' : '') +
+            '<ul class="gs-c2__docs">' + (P.length ? P.map(function (id) { return '<li>' + esc(nomProfC2(id) || id) + (perProf[id] > 1 ? ' <small title="Té més d’un càrrec">×' + perProf[id] + '</small>' : '') + '</li>'; }).join('') : '<li class="gs-c2__falta">sense docent</li>') + '</ul></article>'; }).join('') +
+        (vis.length ? '' : '<p class="gs-gris">—</p>') + '</div>' + (tanc || t === 'tutoria' ? '' : '<button type="button" class="gs-c2__afegeix" data-c2="car-nou" data-tipus="' + t + '">+ Càrrec</button>') + '</section>';
     }).join('');
-    var avisEspera = espera ? '<div class="gs-c2__espera"><b>La fase 2 espera que es tanqui la fase 1.</b> Les tutories surten dels grups-classe, i els càrrecs només es poden crear quan les matèries i els agrupaments són definitius. Reviseu la fase 1 i premeu «Tanca la fase 1»; aleshores podreu importar els càrrecs actuals i generar les tutories i els caps.' +
-      ' <button type="button" class="prog-btn prog-btn--sm" data-c2="fase" data-n="1">Ves a la fase 1</button></div>' : '';
-    $('gsTaula').innerHTML = barra + avisEspera + '<div class="gs-c2__tauler gs-c2__tauler--car" title="Clic: edita · arrossegueu un càrrec a la paperera per esborrar-lo">' + cols + '</div>' + (tanc ? '' : htmlPapereraC2('un càrrec'));
+    $('gsTaula').innerHTML = barra + B.avis + '<div class="gs-c2__tauler gs-c2__tauler--car" title="Clic: edita · arrossegueu un càrrec a la paperera per esborrar-lo">' + cols + '</div>' + (tanc ? '' : htmlPapereraC2('un càrrec'));
     lligaDragC2(); ajustaAlcadaC2();
   }
   function editaCarC2(x, nou) {
-    var tanc = c2Tancada(), dis = tanc ? ' disabled' : '';
-    var opAmbit = function (t) { var L = t === 'tutoria' ? gcsC2() : t === 'cap_departament' ? (S.c2.r.departaments || []) : null;
+    var tanc = c2Tancada(), dis = tanc ? ' disabled' : '', tut = x.tipus === 'tutoria', G = nivellsAmbGrupsC2(), sel = (x.profs || []).slice();
+    var opAmbit = function (t) { var L = t === 'tutoria' ? S.c2.r.nivells.filter(function (v) { return G[v]; }) : t === 'cap_departament' ? (S.c2.r.departaments || []) : null;
       return L ? '<select id="c2CAmb"' + dis + '><option value="">—</option>' + L.map(function (a) { return '<option' + (x.ambit === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' : '<input id="c2CAmb" value="' + esc(x.ambit || '') + '" maxlength="60" placeholder="(opcional)"' + dis + '>'; };
+    var opProf = function (buit) { return '<option value="">' + buit + '</option>' + (S.c2.r.professorat || []).map(function (p) { return '<option value="' + esc(p.id) + '"' + (!tut && sel[0] === p.id ? ' selected' : '') + '>' + esc(p.nom + (p.especialitat ? ' · ' + p.especialitat : '')) + '</option>'; }).join(''); };
+    var xipsTut = function () { return sel.map(function (id) { return '<span class="gs-c2__xd">' + esc(nomProfC2(id) || id) + (tanc ? '' : '<button type="button" data-treu="' + esc(id) + '" aria-label="Treu">×</button>') + '</span>'; }).join('') || '<span class="gs-gris">Cap tutor/a triat.</span>'; };
     var html = '<div class="gs-c2__fm">' +
-      '<label class="gs-c2__c3">Tipus<select id="c2CTip"' + dis + '>' + S.c2.r.tipus_carrec.map(function (t) { return '<option value="' + t + '"' + (x.tipus === t ? ' selected' : '') + '>' + esc(NOM_TIPUS_CAR[t]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="gs-c2__c3">Tipus<select id="c2CTip"' + (tut || dis ? ' disabled' : '') + '>' + S.c2.r.tipus_carrec.filter(function (t) { return tut || t !== 'tutoria'; }).map(function (t) { return '<option value="' + t + '"' + (x.tipus === t ? ' selected' : '') + '>' + esc(NOM_TIPUS_CAR[t]) + '</option>'; }).join('') + '</select></label>' +
       '<label class="gs-c2__c5">Càrrec<input id="c2CNom" list="c2CCat" value="' + esc(x.nom || '') + '" maxlength="80"' + dis + '><datalist id="c2CCat">' + (S.c2.r.cataleg_carrecs || []).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist></label>' +
-      '<label class="gs-c2__c4" id="c2CAmbL">Àmbit' + opAmbit(x.tipus) + '</label>' +
-      '<label class="gs-c2__c2">Reducció (h)<input id="c2CRed" type="number" min="0" max="20" step="0.5" value="' + (x.reduccio || '') + '"' + dis + '></label>' +
+      '<label class="gs-c2__c4" id="c2CAmbL">' + (tut ? 'Nivell' : 'Àmbit') + opAmbit(x.tipus) + '</label>' +
+      '<label class="gs-c2__c2">Reducció (h)' + (tut ? ' per tutor/a' : '') + '<input id="c2CRed" type="number" min="0" max="20" step="0.5" value="' + (x.reduccio || '') + '"' + dis + '></label>' +
       '<label class="gs-c2__c2"> </label>' +
-      '<label class="gs-c2__c8">Docent<select id="c2CProf"' + dis + '><option value="">— sense docent —</option>' + (S.c2.r.professorat || []).map(function (p) { return '<option value="' + esc(p.id) + '"' + (x.id_professor === p.id ? ' selected' : '') + '>' + esc(p.nom + (p.especialitat ? ' · ' + p.especialitat : '')) + '</option>'; }).join('') + '</select></label>' +
+      (tut ? '<div class="gs-c2__c8"><p class="gs-c2__etq">Tutors i tutores del nivell <span id="c2CCompte"></span> · el grup concret es decideix a la fase 6</p><div class="gs-c2__xds" id="c2CXips">' + xipsTut() + '</div>' +
+          (tanc ? '' : '<div class="gs-c2__afeg"><select id="c2CProf">' + opProf('— afegeix un tutor/a —') + '</select></div>') + '</div>'
+        : '<label class="gs-c2__c8">Docent<select id="c2CProf"' + dis + '>' + opProf('— sense docent —') + '</select></label>') +
       '<label class="gs-c2__c8">Observacions<input id="c2CObs" value="' + esc(x.observacions || '') + '" maxlength="300"' + dis + '></label></div>';
     var botons = tanc ? [{ t: 'Tanca', valor: 0 }] : [{ t: nou ? 'Afegeix' : 'D’acord', valor: 1 }].concat(nou ? [] : [{ t: 'Esborra', valor: 2, tipus: 'ghost' }], [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }]);
     var obre = pregunta(nou ? 'Nou càrrec' : x.nom, html, botons, false);
-    $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--c2');
-    $('c2CTip').addEventListener('change', function () { x.ambit = ''; $('c2CAmbL').innerHTML = 'Àmbit' + opAmbit($('c2CTip').value);
-      var t = $('c2CTip').value; if (t === 'tutoria' || t === 'cap_departament') $('c2CAmb').addEventListener('change', function () { $('c2CNom').value = (t === 'tutoria' ? 'Tutor/a ' : 'Cap de ') + $('c2CAmb').value; }); });
-    if (x.tipus === 'tutoria' || x.tipus === 'cap_departament') $('c2CAmb').addEventListener('change', function () { if (!$('c2CNom').value || /^(Tutor\/a|Cap de) /.test($('c2CNom').value)) $('c2CNom').value = (x.tipus === 'tutoria' ? 'Tutor/a ' : 'Cap de ') + $('c2CAmb').value; });
+    var caixa = $('gsModalText').closest('.prog-modal__box'); caixa.classList.add('gs-modal--c2');
+    var compte = function () { if ($('c2CCompte')) $('c2CCompte').textContent = '(' + sel.length + ' de ' + (G[$('c2CAmb').value] || 0) + ')'; };
+    var refesXips = function () { $('c2CXips').innerHTML = xipsTut(); compte(); };
+    if (tut) { compte(); $('c2CAmb').addEventListener('change', function () { $('c2CNom').value = 'Tutors/es de ' + $('c2CAmb').value; compte(); });
+      if ($('c2CProf')) $('c2CProf').addEventListener('change', function () { var v = this.value; if (v && sel.indexOf(v) < 0) sel.push(v); this.value = ''; refesXips(); });
+      $('c2CXips').addEventListener('click', function (e) { var b = e.target.closest('[data-treu]'); if (!b) return; sel = sel.filter(function (id) { return id !== b.dataset.treu; }); refesXips(); }); }
+    else {
+      $('c2CTip').addEventListener('change', function () { x.ambit = ''; $('c2CAmbL').innerHTML = 'Àmbit' + opAmbit($('c2CTip').value); var t = $('c2CTip').value;
+        if (t === 'cap_departament') $('c2CAmb').addEventListener('change', function () { $('c2CNom').value = 'Cap de ' + $('c2CAmb').value; }); });
+      if (x.tipus === 'cap_departament') $('c2CAmb').addEventListener('change', function () { if (!$('c2CNom').value || /^Cap de /.test($('c2CNom').value)) $('c2CNom').value = 'Cap de ' + $('c2CAmb').value; });
+    }
     obre.then(function (v) {
-      $('gsModalText').closest('.prog-modal__box').classList.remove('gs-modal--c2');
+      caixa.classList.remove('gs-modal--c2');
       if (!v) return;
       if (v === 2) S.c2.car = S.c2.car.filter(function (y) { return y !== x; });
       else {
         var nom = $('c2CNom').value.trim(); if (!nom) return toast('Cal el nom del càrrec', true);
-        x.tipus = $('c2CTip').value; x.nom = nom; x.ambit = $('c2CAmb').value.trim(); x.id_professor = $('c2CProf').value; x.reduccio = Number($('c2CRed').value) || 0; x.observacions = $('c2CObs').value.trim();
+        x.tipus = $('c2CTip').value; x.nom = nom; x.ambit = $('c2CAmb').value.trim(); x.profs = tut ? sel : ($('c2CProf').value ? [$('c2CProf').value] : []); x.reduccio = Number($('c2CRed').value) || 0; x.observacions = $('c2CObs').value.trim();
         if (nou) S.c2.car.push(x);
       }
       S.c2.brutC = true; S.brut = true; pintaCarC2();
     });
+  }
+  // --- Ocupació (PAS 125): el que feia el mòdul Ocupació, a la fase 2. Les hores de classe encara no s'han repartit
+  // (fase 5): aquí surten les hores de classe DISPONIBLES de cada docent = lectives − reduccions (càrrecs, 55 anys, altres).
+  var nO = function (x) { var v = Number(String(x == null ? '' : x).replace(',', '.')); return isNaN(v) ? 0 : v; };
+  function filaOcuC2(id) { return S.c2.ocu[id] || (S.c2.ocu[id] = { red_55: 0, red_altres: 0, guardies_o: 0, guardies_b: 0, guardies_p: 0 }); }
+  function calculOcuC2(p) {
+    var O = S.c2.r.ocu, f = O.factor[p.jornada] || 1, x = S.c2.ocu[p.id] || {}, o = {};
+    o.car = S.c2.car.filter(function (c) { return (c.profs || []).indexOf(p.id) >= 0; });
+    o.redCar = o.car.reduce(function (t, c) { return t + (Number(c.reduccio) || 0); }, 0);
+    o.red = Math.round((o.redCar + nO(x.red_55) + nO(x.red_altres)) * 100) / 100;
+    o.objL = Math.round(O.objectiu.lectives * f * 100) / 100; o.objG = Math.round(O.objectiu.guardies * f * 100) / 100;
+    o.classe = Math.round((o.objL - o.red) * 100) / 100;
+    o.g = nO(x.guardies_o) + nO(x.guardies_b) + nO(x.guardies_p); o.rg = O.reduccions_guardia.reduce(function (t, c) { return t + nO(x[c.clau]); }, 0);
+    o.guard = Math.round((o.g + o.rg) * 100) / 100;
+    o.estat = o.classe < 0 ? 'no' : Math.abs(o.guard - o.objG) < 0.01 ? 'ok' : 'reparteix';
+    o.text = o.classe < 0 ? 'Més reduccions (' + o.red + ' h) que hores lectives (' + o.objL + ')' : o.estat === 'ok' ? 'Quadra: ' + o.classe + ' h de classe per repartir i ' + o.guard + ' h de guàrdia'
+      : (o.guard < o.objG ? 'Falten ' + fh(o.objG - o.guard) : 'Sobren ' + fh(o.guard - o.objG)) + ' h de guàrdia (' + o.guard + ' de ' + o.objG + ')';
+    return o;
+  }
+  function docentsOcuC2() {
+    var C = S.c2, q = plega(C.fo || '');
+    return (C.r.professorat || []).filter(function (p) { if (C.foEsp && p.especialitat !== C.foEsp) return false;
+      var o = calculOcuC2(p); if (q && plega(p.nom + ' ' + p.especialitat + ' ' + o.car.map(function (c) { return c.nom; }).join(' ')).indexOf(q) < 0) return false;
+      return !C.foMal || o.estat !== 'ok'; });
+  }
+  function pintaOcuC2() {
+    var C = S.c2, O = C.r.ocu, tanc = c2Tancada(), dis = tanc ? ' disabled' : '', B = barraF2C2(C.brutO, 'ocu');
+    var tots = (C.r.professorat || []).map(function (p) { return { p: p, o: calculOcuC2(p) }; }), mal = tots.filter(function (x) { return x.o.estat !== 'ok'; }).length;
+    var classe = tots.reduce(function (t, x) { return t + Math.max(0, x.o.classe); }, 0);
+    var perEsp = {}; tots.forEach(function (x) { var e = x.p.especialitat || '—'; perEsp[e] = (perEsp[e] || 0) + Math.max(0, x.o.classe); });
+    var esps = Object.keys(perEsp).sort(function (a, b) { return a.localeCompare(b, 'ca'); });
+    var barra = '<div class="gs-c2__fila1">' + B.pest + '<span class="gs-c2__kpis"><span><b>' + tots.length + '</b> docents</span><span><b>' + (tots.length - mal) + '</b> quadren</span><span' + (mal ? ' class="is-av"' : '') + '><b>' + mal + '</b> no quadren</span><span title="Hores lectives menys reduccions: les que es repartiran a la fase 5"><b>' + fh(classe) + ' h</b> de classe per repartir</span></span>' + B.dreta + '</div>' +
+      '<div class="gs-c2__barra"><input type="search" class="gs-c2__cerca" data-c2f="qo" placeholder="Cerca un docent, especialitat o càrrec…" value="' + esc(C.fo || '') + '">' +
+      '<select data-c2f="foEsp"><option value="">Totes les especialitats</option>' + esps.filter(function (e) { return e !== '—'; }).map(function (e) { return '<option' + (C.foEsp === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' +
+      '<label class="gs-c2__nv' + (C.foMal ? ' is-on' : '') + '"><input type="checkbox" data-c2f="foMal"' + (C.foMal ? ' checked' : '') + '> Només els que no quadren (' + mal + ')</label>' +
+      (tanc ? '' : '<button type="button" class="prog-btn prog-btn--ghost" data-c2="ocu-importa" title="Guàrdies, reduccions de guàrdia i reducció de 55 anys del mòdul Ocupació actual (per als docents que encara no en tenen)">Importa l’ocupació actual</button>') +
+      '<button type="button" class="prog-btn prog-btn--ghost" data-c2="ocu-xlsx">Excel</button><button type="button" class="prog-btn prog-btn--ghost" data-c2="ocu-pdf">PDF</button></div>' +
+      '<details class="gs-c2__esps"><summary>Hores de classe per repartir per especialitat</summary><div>' + esps.map(function (e) { return '<span><b>' + fh(perEsp[e]) + ' h</b> ' + esc(e) + '</span>'; }).join('') + '</div></details>';
+    var ll = docentsOcuC2();
+    var inp = function (p, k, tit) { var v = (C.ocu[p.id] || {})[k]; return '<input type="text" inputmode="decimal" class="gs-c2__oi" data-p="' + esc(p.id) + '" data-k="' + k + '" value="' + (v ? esc(String(v).replace('.', ',')) : '') + '" placeholder="0" aria-label="' + esc(tit) + '"' + dis + '>'; };
+    var files = ll.map(function (p) { var o = calculOcuC2(p);
+      return '<tr class="is-' + o.estat + '" data-p="' + esc(p.id) + '"><th scope="row"><b>' + esc(p.nom) + '</b><small>' + esc(p.especialitat || '') + ' · ' + esc(p.jornada) + '</small></th>' +
+        '<td class="gs-c2__ocar">' + (o.car.length ? o.car.map(function (c) { return '<span class="gs-c2__oc gs-c2c--' + c.tipus + '" title="' + esc(c.nom + (c.reduccio ? ' · −' + c.reduccio + ' h' : '')) + '">' + esc(c.nom) + '</span>'; }).join('') : '<span class="gs-gris">—</span>') + '</td>' +
+        '<td class="gs-c2__on">' + fh(o.redCar) + '</td><td>' + inp(p, 'red_55', 'Reducció de 55 anys') + '</td><td>' + inp(p, 'red_altres', 'Altres reduccions lectives') + '</td>' +
+        '<td class="gs-c2__ot"><b class="gs-c2__big' + (o.classe < 0 ? ' is-mal' : '') + '">' + fh(o.classe) + '</b><small>de ' + fh(o.objL) + '</small></td>' +
+        '<td>' + inp(p, 'guardies_o', 'Guàrdies ordinàries') + '</td><td>' + inp(p, 'guardies_b', 'Guàrdies de biblioteca') + '</td><td>' + inp(p, 'guardies_p', 'Guàrdies de pati') + '</td>' +
+        '<td class="gs-c2__on"><button type="button" class="gs-enllac" data-c2="ocu-rg" data-p="' + esc(p.id) + '" title="Reduccions de guàrdia, una per una">' + fh(o.rg) + '</button></td>' +
+        '<td class="gs-c2__ot"><b>' + fh(o.guard) + '</b><small>de ' + fh(o.objG) + '</small></td>' +
+        '<td class="gs-c2__oe"><span class="gs-ocu__sem gs-ocu__sem--' + o.estat + '" title="' + esc(o.text) + '"></span><span>' + esc(o.estat === 'ok' ? 'Quadra' : o.classe < 0 ? 'Reduccions' : (o.guard < o.objG ? '−' : '+') + fh(Math.abs(o.objG - o.guard)) + ' g.') + '</span></td></tr>'; }).join('');
+    $('gsTaula').innerHTML = barra + B.avis + '<div class="gs-c2__otaula"><table><thead><tr><th rowspan="2">Docent</th><th rowspan="2">Càrrecs</th><th colspan="3" class="gs-c2__og">Reduccions lectives</th><th rowspan="2" class="gs-c2__og2" title="Lectives − reduccions: les hores que es repartiran a la fase 5 (Professorat)">Classe per repartir</th><th colspan="3" class="gs-c2__og">Guàrdies</th><th rowspan="2" title="Reduccions de guàrdia (clic: una per una)">Red. guàrdia</th><th rowspan="2" class="gs-c2__og2">Total guàrdies</th><th rowspan="2">Estat</th></tr>' +
+      '<tr><th title="Suma de les reduccions dels seus càrrecs (pestanya Càrrecs)">Càrrecs</th><th>55 anys</th><th>Altres</th><th>' + esc(O.tipus_guardia.o) + '</th><th>' + esc(O.tipus_guardia.b) + '</th><th>' + esc(O.tipus_guardia.p) + '</th></tr></thead><tbody>' +
+      (files || '<tr><td colspan="12" class="gs-gris">Cap docent amb aquests filtres.</td></tr>') + '</tbody></table></div>' +
+      '<p class="gs-ajuda">Objectiu: ' + O.objectiu.lectives + ' h lectives + ' + O.objectiu.guardies + ' h de guàrdia = ' + O.objectiu.total + ' h, en proporció a la jornada. Les reduccions dels càrrecs surten soles de la pestanya Càrrecs; les hores de classe es reparteixen a la fase 5.</p>';
+  }
+  function dialegRgC2(p) {
+    var O = S.c2.r.ocu, tanc = c2Tancada(), x = S.c2.ocu[p.id] || {}, vals = {};
+    var html = '<p><b>' + esc(p.nom) + '</b> · reduccions de guàrdia (hores per setmana)</p><div class="gs-c2__fm">' + O.reduccions_guardia.map(function (c) {
+      return '<label class="gs-c2__c4">' + esc(c.nom) + ' <small class="gs-gris">(' + esc(c.codi) + ')</small><input type="text" inputmode="decimal" class="c2Rg" data-k="' + c.clau + '" value="' + (x[c.clau] ? esc(String(x[c.clau]).replace('.', ',')) : '') + '" placeholder="0"' + (tanc ? ' disabled' : '') + '></label>'; }).join('') + '</div>';
+    var obre = pregunta('Reduccions de guàrdia', html, tanc ? [{ t: 'Tanca', valor: 0 }] : [{ t: 'D’acord', valor: 1, abans: function () { [].forEach.call(document.querySelectorAll('.c2Rg'), function (i) { vals[i.dataset.k] = i.value.trim(); }); } }, { t: 'Cancel·la', tipus: 'ghost', valor: 0 }], false);
+    var caixa = $('gsModalText').closest('.prog-modal__box'); caixa.classList.add('gs-modal--c2');
+    obre.then(function (v) { caixa.classList.remove('gs-modal--c2'); if (!v) return; var f = filaOcuC2(p.id); Object.keys(vals).forEach(function (k) { f[k] = nO(vals[k]); }); S.c2.brutO = true; S.brut = true; pintaOcuC2(); });
+  }
+  function filesExpOcuC2() {
+    return docentsOcuC2().map(function (p) { var o = calculOcuC2(p), x = S.c2.ocu[p.id] || {};
+      return [p.nom, p.especialitat || '', p.jornada, o.car.map(function (c) { return c.nom; }).join(' · '), o.redCar, nO(x.red_55), nO(x.red_altres), o.classe, nO(x.guardies_o), nO(x.guardies_b), nO(x.guardies_p), o.rg, o.guard, o.text]; });
+  }
+  var CAP_EXP_OCU_C2 = ['Docent', 'Especialitat', 'Jornada', 'Càrrecs', 'Red. càrrecs', 'Red. 55', 'Red. altres', 'Classe per repartir', 'Guàrdies ord.', 'Guàrdies bibl.', 'Guàrdies pati', 'Red. guàrdia', 'Total guàrdies', 'Estat'];
+  function xlsxOcuC2() {
+    carregaScript(LIBS.xlsx).then(function () { var wb = XLSX.utils.book_new(), sh = XLSX.utils.aoa_to_sheet([CAP_EXP_OCU_C2].concat(filesExpOcuC2()));
+      sh['!cols'] = CAP_EXP_OCU_C2.map(function (c, i) { return { wch: i === 0 ? 30 : i === 3 ? 40 : i === 13 ? 50 : 11 }; });
+      XLSX.utils.book_append_sheet(wb, sh, 'Ocupació'); XLSX.writeFile(wb, 'curriculum2-ocupacio-' + new Date().toISOString().slice(0, 10) + '.xlsx'); });
+  }
+  function pdfOcuC2() {
+    var files = filesExpOcuC2().map(function (f) { return [f[0], f[2], f[3], f[4], f[5] + f[6], f[7], f[8] + f[9] + f[10], f[11], f[12], f[13]]; });
+    if (!files.length) return toast('Cap docent per posar al PDF.', true);
+    return pdfInforme('Currículum 2 · Ocupació', 'Objectiu 18 + 4 = 22 h (en proporció a la jornada) · classe per repartir = lectives − reduccions', ['Docent', 'Jornada', 'Càrrecs', 'Red. càrrecs', 'Altres red.', 'Classe', 'Guàrdies', 'Red. guàrdia', 'Total guàrdies', 'Estat'], files, 'curriculum2-ocupacio',
+      { columnes: { 0: { cellWidth: 44, halign: 'left' }, 2: { cellWidth: 56, halign: 'left' }, 9: { cellWidth: 56, halign: 'left' } }, estils: { lineColor: [70, 72, 90], lineWidth: 0.25 } });
   }
   function errorsC2(r) {
     if (r.error === 'c2_comprovacio') { $('gsAvis').innerHTML = '<b>Cal revisar ' + r.n + (r.n === 1 ? ' punt' : ' punts') + ':</b><ul class="gs-c2__errs">' + r.detalls.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>'; $('gsAvis').hidden = false; return; }
@@ -6149,15 +6250,22 @@
         if (a === 'desfes') { S.brut = false; return carregaC2(); }
         if (a === 'desa-mat') return api('c2_materies_desa', { materies: S.c2.mat }, 'Desant les matèries…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Matèries desades'); carregaC2(); });
         if (a === 'desa-agr') return api('c2_agrupaments_desa', { agrupaments: S.c2.agr }, 'Desant els agrupaments…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Agrupaments desats'); carregaC2(); });
-        if (a === 'fase') { if (S.c2.brutM || S.c2.brutA || S.c2.brutC) return toast('Primer deseu (o desfeu) els canvis', true); S.c2.fase = Number(b.dataset.n); if (S.c2.vista === 'esquema') S.c2.vista = S.c2.vistaAnt || 'materies'; window.scrollTo(0, 0); return pintaC2(); }
+        if (a === 'fase') { if (S.c2.brutM || S.c2.brutA || S.c2.brutC || S.c2.brutO) return toast('Primer deseu (o desfeu) els canvis', true); S.c2.fase = Number(b.dataset.n); if (S.c2.vista === 'esquema') S.c2.vista = S.c2.vistaAnt || 'materies'; window.scrollTo(0, 0); return pintaC2(); }
         if (a === 'tanca' || a === 'obre') {
-          if (S.c2.brutM || S.c2.brutA || S.c2.brutC) return toast('Primer deseu (o desfeu) els canvis', true);
+          if (S.c2.brutM || S.c2.brutA || S.c2.brutC || S.c2.brutO) return toast('Primer deseu (o desfeu) els canvis', true);
           var nf = S.c2.fase, impacte = nf === 1 && S.c2.car.length ? 'La fase 2 té ' + S.c2.car.length + ' càrrecs: queda en espera fins que torneu a tancar la fase 1. Si canvieu grups-classe, reviseu-ne les tutories.' : 'Encara no hi ha res fet a les fases posteriors: no queda res afectat.';
           return (a === 'obre' ? pregunta('Reobre la fase ' + nf, '<p>La fase ' + nf + ' tornarà a ser editable. ' + impacte + '</p>', [{ t: 'Reobre', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {
             if (!v) return; api('c2_fase', { fase: nf, obre: a === 'obre' }, a === 'obre' ? 'Reobrint…' : 'Comprovant la fase ' + nf + '…').then(function (r) { if (!r.ok) return errorsC2(r); toast(a === 'obre' ? 'Fase ' + nf + ' oberta' : 'Fase ' + nf + ' tancada: tot correcte'); if (a === 'tanca' && nf < 2) S.c2.fase = nf + 1; carregaC2(); }); }); }   // PAS 123: en tancar, passa a la fase següent (si ja és feta)
         // PAS 123 · Fase 2 Càrrecs
         if (a === 'car-nou') return editaCarC2({ id: 'n' + (++nouC2), tipus: b.dataset.tipus || 'altres', nom: '', ambit: '', id_professor: '', reduccio: 0, observacions: '' }, true);
-        if (a === 'car-tutories' || a === 'car-caps') { var nous = generaCarC2(a === 'car-tutories' ? 'tutoria' : 'cap_departament'); if (!nous) return toast('No en falta cap'); S.c2.brutC = true; S.brut = true; pintaCarC2(); return toast(nous + (nous === 1 ? ' càrrec nou' : ' càrrecs nous') + ' (sense docent): deseu per guardar-los'); }
+        if (a === 'car-tutories' || a === 'car-caps') { var nous = generaCarC2(a === 'car-tutories' ? 'tutoria' : 'cap_departament'); if (!nous) return toast('No en falta cap'); S.c2.brutC = true; S.brut = true; pintaCarC2(); return toast(nous + (a === 'car-tutories' ? (nous === 1 ? ' nivell nou' : ' nivells nous') + ' de tutoria' : (nous === 1 ? ' càrrec nou' : ' càrrecs nous')) + ' (sense docent): deseu per guardar-los'); }
+        // PAS 125 · Ocupació
+        if (a === 'v2') { if (S.c2.brutC || S.c2.brutO) return toast('Primer deseu (o desfeu) els canvis', true); S.c2.v2 = b.dataset.v; return pintaF2C2(); }
+        if (a === 'ocu-importa') return api('c2_ocupacio_importa', {}, 'Important l’ocupació actual…').then(function (r) { if (!r.ok) return errorsC2(r); toast(r.importats + ' docents importats de l’Ocupació'); carregaC2(); });
+        if (a === 'desa-ocu') return api('c2_ocupacio_desa', { ocupacio: S.c2.ocu }, 'Desant l’ocupació…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Ocupació desada'); carregaC2(); });
+        if (a === 'ocu-rg') { var pr = profC2(b.dataset.p); if (pr) dialegRgC2(pr); return; }
+        if (a === 'ocu-xlsx') return xlsxOcuC2();
+        if (a === 'ocu-pdf') return pdfOcuC2();
         if (a === 'car-importa') return api('c2_carrecs_importa', {}, 'Important els càrrecs actuals…').then(function (r) { if (!r.ok) return errorsC2(r); toast(r.importats + ' càrrecs importats del professorat'); carregaC2(); });
         if (a === 'desa-car') return api('c2_carrecs_desa', { carrecs: S.c2.car }, 'Desant els càrrecs…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Càrrecs desats'); carregaC2(); });
         return;
@@ -6168,6 +6276,14 @@
     });
     $('gsModul').addEventListener('click', function (e) { if (!actiu()) return; var g = e.target.closest('[data-c2a]'); if (!g) return; var x = S.c2.agr.filter(function (y) { return y.id === g.dataset.c2a; })[0]; if (x) editaAgrC2(x, false); });
     $('gsModul').addEventListener('keydown', function (e) { if (!actiu() || e.key !== 'Enter') return; var m = e.target.closest && e.target.closest('[data-c2m], [data-c2c]'); if (m) m.click(); });
+    // PAS 125 · Ocupació: cerca, especialitat, «només els que no quadren» i valors de la graella
+    $('gsModul').addEventListener('input', function (e) { if (!actiu() || !e.target.dataset || e.target.dataset.c2f !== 'qo') return; S.c2.fo = e.target.value; var pos = e.target.selectionStart; pintaOcuC2(); var c = document.querySelector('[data-c2f="qo"]'); c.focus(); try { c.setSelectionRange(pos, pos); } catch (er) { /* */ } });
+    $('gsModul').addEventListener('change', function (e) { if (!actiu()) return; var el = e.target;
+      if (el.dataset && el.dataset.c2f === 'foEsp') { S.c2.foEsp = el.value; return pintaOcuC2(); }
+      if (el.dataset && el.dataset.c2f === 'foMal') { S.c2.foMal = el.checked; return pintaOcuC2(); }
+      if (el.classList && el.classList.contains('gs-c2__oi')) { var v = el.value.trim().replace(',', '.'); if (v && (isNaN(Number(v)) || Number(v) < 0 || Number(v) > 40)) { el.value = ''; return toast('Valor no vàlid (0–40)', true); }
+        filaOcuC2(el.dataset.p)[el.dataset.k] = Number(v) || 0; S.c2.brutO = true; S.brut = true; var sc = $('gsTaula').scrollTop; pintaOcuC2(); $('gsTaula').scrollTop = sc;
+        var seg = document.querySelector('.gs-c2__oi[data-p="' + el.dataset.p + '"][data-k="' + el.dataset.k + '"]'); if (seg) { var ins = [].slice.call(document.querySelectorAll('.gs-c2__oi')), i = ins.indexOf(seg); if (ins[i + 1]) ins[i + 1].focus(); } } });
     $('gsModul').addEventListener('input', function (e) { if (actiu() && e.target.dataset && e.target.dataset.c2f === 'qc') { S.c2.fc = e.target.value; var pos = e.target.selectionStart; pintaCarC2(); var c = document.querySelector('[data-c2f="qc"]'); c.focus(); try { c.setSelectionRange(pos, pos); } catch (er) { /* */ } } });
     var filtre = function (e) { if (!actiu()) return; var el = e.target.closest('[data-c2f]'); if (!el) return; var k = el.dataset.c2f;
       if (k === 'tipus') S.c2.f.tipus = S.c2.f.tipus === el.dataset.v ? '' : el.dataset.v; else if (k === 'ordre') S.c2.f[k] = el.checked;
