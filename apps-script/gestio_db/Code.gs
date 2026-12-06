@@ -1,4 +1,4 @@
-// PAS 119 · 06/12/2026 · versió del Code.gs (Categoria Ocult: mòduls en desenvolupament només per al desenvolupador; còpia de la base de dades per als mòduls 2)
+// PAS 120 · 06/12/2026 · versió del Code.gs (Currículum 2 · fase 1: EC0, codocència, agrupaments i estat de les fases, a la base dels mòduls 2)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -740,6 +740,7 @@ function doPost(e) {
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
       case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
+      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': return json_(c2_(ctx, req));   // PAS 120: Currículum 2
       case 'calendari_dades': return json_(calendariDades_(ctx));
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
@@ -941,6 +942,149 @@ function ompleDbDev_(orig, dev) {
   const buit = dev.getSheetByName('Full 1') || dev.getSheetByName('Sheet1') || dev.getSheetByName('Hoja 1');
   if (buit && dev.getSheets().length > 1) dev.deleteSheet(buit);
 }
+// ---------------------------------------------------------------------------------------------
+// PAS 120 · CURRÍCULUM 2 · FASE 1 (EC0 i agrupaments). Tot a la base dels mòduls 2 (ssModuls2_: la còpia, per defecte):
+//   c2_materies      una fila per EC0 (matèria de nivell); codo_de = l'EC0 de la qual és la segona part de codocència (✂)
+//   c2_agrupaments   grups-classe (tipus grup_classe, nom = lletra) i subgrups (tipus de TIPUS_SUBGRUP, grups_classe = lletres)
+//   config › c2_fases  JSON {"1": "oberta"|"tancada", …}
+// Tipus de matèria: ESO Comuna/Diversitat/Optativa; BAT Comuna/Modalitat/Optativa (PAS 119). Només el desenvolupador.
+const C2_MAT_ = 'c2_materies', C2_AGR_ = 'c2_agrupaments';
+const CAP_C2_MAT_ = ['id', 'nivell', 'materia', 'tipus', 'hores_a', 'hores_b', 'especialitat_propia', 'codocencia', 'codo_de', 'origen', 'observacions', 'ordre', 'data', 'desat_per'];
+const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_classe', 'itineraris', 'ordre', 'data', 'desat_per'];
+const C2_NIVELLS_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO-BAT']);   // ESO-BAT = multinivell (NIVELL_MULTI, definit més avall)
+const C2_TIPUS_ = { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] };
+const c2TipusNivell_ = (niv) => NIVELLS_BAT.indexOf(niv) >= 0 ? C2_TIPUS_.BAT : NIVELLS_ESO.indexOf(niv) >= 0 ? C2_TIPUS_.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat'];
+const C2_FASES_ = [1, 2, 3, 4, 5];
+function c2Full_(ss, nom, cap) {
+  let sh = ss.getSheetByName(nom);
+  if (!sh) { sh = ss.insertSheet(nom); sh.getRange(1, 1, 1, cap.length).setValues([cap]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function c2Conf_(ss) { const o = {}; const sh = ss.getSheetByName(FULL.conf); if (sh) llegeixFullSenseMemo_(sh).forEach((r) => { if (r.clau) o[r.clau] = r.valor; }); return o; }
+function c2PosaConf_(ss, clau, valor) {
+  const sh = c2Full_(ss, FULL.conf, ['clau', 'valor', 'descripcio']), vals = sh.getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) if (String(vals[i][0]).trim() === clau) { sh.getRange(i + 1, 2).setValues([[valor]]); return; }
+  sh.appendRow([clau, valor, 'PAS 120']);
+}
+function c2Fases_(ss) { let o = {}; try { o = JSON.parse(String(c2Conf_(ss).c2_fases || '{}')) || {}; } catch (e) { o = {}; } const r = {}; C2_FASES_.forEach((n) => { r[n] = o[n] === 'tancada' ? 'tancada' : 'oberta'; }); return r; }
+function c2Escriu_(ss, nom, cap, files, email) {
+  const sh = c2Full_(ss, nom, cap), ara = ara_();
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(cap.length, sh.getLastColumn())).clearContent();
+  const v = files.map((x, i) => cap.map((k) => k === 'ordre' ? i + 1 : k === 'data' ? ara : k === 'desat_per' ? email : (x[k] == null ? '' : x[k])));
+  if (v.length) sh.getRange(2, 1, v.length, cap.length).setValues(v);
+}
+const c2Num_ = (x) => { const n = numCur_(x); return n > 0 ? Math.round(n * 10) / 10 : 0; };
+function c2Llegeix_(ss) {
+  const m = ss.getSheetByName(C2_MAT_), a = ss.getSheetByName(C2_AGR_);
+  const mat = (m ? llegeixFullSenseMemo_(m) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), materia: String(x.materia || ''), tipus: String(x.tipus || ''),
+    hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: String(x.especialitat_propia || ''), codocencia: norm_(x.codocencia) === 'si' ? 'si' : '', codo_de: String(x.codo_de || ''),
+    origen: String(x.origen || ''), observacions: String(x.observacions || '') }));
+  const agr = (a ? llegeixFullSenseMemo_(a) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: String(x.nom || ''),
+    clau: String(x.clau_clickedu || ''), grups: separa_(x.grups_classe), itineraris: separa_(x.itineraris) }));
+  return { materies: mat, agrupaments: agr };
+}
+// Comprovació de la fase 1: en desar, només l'estructura; en tancar la fase (complet), també hores, tipus i especialitat
+function c2ValidaMat_(mat, err, complet) {
+  const ids = {}; mat.forEach((x) => { ids[x.id] = x; });
+  const fills = {};
+  mat.forEach((x) => { const nom = (x.materia || '(sense nom)') + ' · ' + (x.nivell || '?');
+    if (C2_NIVELLS_.indexOf(x.nivell) < 0) err.push(nom + ': nivell desconegut.');
+    if (!x.materia) err.push('Una matèria de ' + (x.nivell || '?') + ' no té nom.');
+    if ((x.tipus || complet) && c2TipusNivell_(x.nivell).indexOf(x.tipus) < 0) err.push(nom + ': el tipus ha de ser ' + c2TipusNivell_(x.nivell).join(', ') + '.');
+    if (complet && !(x.hores_a > 0) && !(x.hores_b > 0)) err.push(nom + ': calen hores A o B.');
+    if (complet && !x.especialitat_propia) err.push(nom + ': falta l\'especialitat pròpia.');
+    if (x.especialitat_propia && ESPECIALITATS.indexOf(x.especialitat_propia) < 0) err.push(nom + ': especialitat desconeguda (' + x.especialitat_propia + ').');
+    if (x.codo_de) { const p = ids[x.codo_de];
+      if (!p) err.push(nom + ': és part de codocència d\'una matèria que no hi és.');
+      else { if (p.codo_de) err.push(nom + ': una part de codocència no es pot tornar a dividir.'); if (p.codocencia !== 'si') err.push(nom + ': la matèria original no té codocència.');
+        if (p.nivell !== x.nivell) err.push(nom + ': ha de ser del mateix nivell que la matèria original.'); fills[x.codo_de] = (fills[x.codo_de] || 0) + 1; } } });
+  Object.keys(fills).forEach((k) => { if (fills[k] > 1) err.push((ids[k].materia || k) + ': com a màxim dos docents en codocència (una sola divisió).'); });
+  const dup = {}; mat.filter((x) => !x.codo_de).forEach((x) => { const k = x.nivell + '|' + normSg_(x.materia); if (dup[k]) err.push(x.materia + ' · ' + x.nivell + ': repetida.'); dup[k] = 1; });
+  return err;
+}
+function c2ValidaAgr_(agr, err) {
+  const gc = {}, noms = {}, claus = {}, itin = {};
+  agr.forEach((x) => { if (x.tipus === 'grup_classe') (gc[x.nivell] = gc[x.nivell] || []).push(x.nom); if (x.tipus === 'itinerari') itin[x.id] = x; });
+  NIVELLS_ESO.concat(NIVELLS_BAT).forEach((n) => { if (!(gc[n] || []).length) err.push(n + ': cap grup-classe.'); });
+  agr.forEach((x) => { const nom = (x.tipus === 'grup_classe' ? x.nivell + ' ' + x.nom : x.nom) || '(sense nom)';
+    if (NIVELLS_ESO.concat(NIVELLS_BAT).indexOf(x.nivell) < 0) err.push(nom + ': nivell desconegut.');
+    if (x.tipus !== 'grup_classe' && TIPUS_SUBGRUP.indexOf(x.tipus) < 0) err.push(nom + ': tipus desconegut.');
+    if (x.tipus === 'grup_classe' && !/^[A-Z0-9]{1,4}$/.test(x.nom)) err.push(x.nivell + ': el grup-classe «' + x.nom + '» ha de ser una lletra o un codi curt (A, B, C…).');
+    if (x.tipus !== 'grup_classe') {
+      if (!x.nom) err.push('Un subgrup de ' + x.nivell + ' no té nom.');
+      const L = gc[x.nivell] || []; if (!x.grups.length) err.push(nom + ': cal almenys un grup-classe.');
+      x.grups.forEach((g) => { if (L.indexOf(g) < 0) err.push(nom + ': el grup-classe ' + g + ' no és de ' + x.nivell + '.'); });
+      if (x.tipus === 'itinerari' && x.grups.length !== 1) err.push(nom + ': un itinerari és d\'un sol grup-classe.');
+      x.itineraris.forEach((i) => { if (!itin[i] || itin[i].nivell !== x.nivell) err.push(nom + ': itinerari desconegut (' + i + ').'); }); }
+    const kn = x.nivell + '|' + normSg_(x.tipus === 'grup_classe' ? 'GC ' + x.nom : x.nom); if (noms[kn]) err.push(nom + ': repetit.'); noms[kn] = 1;
+    if (x.clau) { if (claus[x.clau]) err.push('Clau de Clickedu ' + x.clau + ' repetida (' + claus[x.clau] + ' i ' + nom + ').'); claus[x.clau] = nom; } });
+  const perGc = {}; agr.filter((x) => x.tipus === 'itinerari').forEach((x) => { const k = x.nivell + ' ' + x.grups[0]; perGc[k] = (perGc[k] || 0) + 1; });
+  Object.keys(perGc).forEach((k) => { if (perGc[k] < 2) err.push(k + ': calen almenys dos itineraris.'); });
+  return err;
+}
+function c2_(ctx, req) {
+  if (!ctx.dev) return { ok: false, error: 'sense_permis' };
+  const ss = ssModuls2_(); if (!ss) return { ok: false, error: 'c2_sense_base' };
+  const fases = c2Fases_(ss), email = ctx.email;
+  if (req.action === 'c2_dades') {
+    const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
+    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS,
+      importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
+  }
+  if (req.action === 'c2_fase') {
+    const n = Number(req.fase); if (C2_FASES_.indexOf(n) < 0) return { ok: false, error: 'peticio_invalida' };
+    if (req.obre) { fases[n] = 'oberta'; c2PosaConf_(ss, 'c2_fases', JSON.stringify(fases)); historial_(email, 'c2_fase_obre', 'c2', String(n), ''); return { ok: true, fases: fases, afectades: [] }; }
+    if (n > 1 && fases[n - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
+    const D = c2Llegeix_(ss), err = n === 1 ? c2ValidaAgr_(D.agrupaments, c2ValidaMat_(D.materies, [], true)) : [];
+    if (n === 1 && !D.materies.length) err.push('Cap matèria.');
+    if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+    fases[n] = 'tancada'; c2PosaConf_(ss, 'c2_fases', JSON.stringify(fases)); historial_(email, 'c2_fase_tanca', 'c2', String(n), '');
+    return { ok: true, fases: fases };
+  }
+  if (fases[1] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (req.action === 'c2_importa') {
+      const D = c2Llegeix_(ss); if (D.materies.length || D.agrupaments.length) return { ok: false, error: 'c2_ja_importat' };
+      const cfg = c2Conf_(ss), cur = ss.getSheetByName(FULL.cur), vells = cur ? llegeixFullSenseMemo_(cur) : [];
+      const mat = vells.filter((x) => String(x.id_materia || '').trim() && String(x.materia || '').trim()).map((x, i) => ({ id: 'M' + (i + 1), nivell: String(x.nivell || ''), materia: String(x.materia).trim(),
+        tipus: /^optativa\b/i.test(String(x.materia).trim()) ? 'optativa' : 'comuna', hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: ESPECIALITATS.indexOf(String(x.especialitat || '')) >= 0 ? String(x.especialitat) : '',
+        codocencia: numCur_(x.docents) >= 2 ? 'si' : '', codo_de: '', origen: String(x.id_materia), observacions: String(x.observacions || '') }));
+      // Agrupaments: grups-classe (config › curriculum_grups_classe, o els de sempre) amb la clau de Clickedu (horaris_subgrups › classes) i el catàleg de subgrups
+      const GN = grupsNivell_(cfg); let hs = {}; try { hs = JSON.parse(String(cfg.horaris_subgrups || '{}')) || {}; } catch (e) { hs = {}; }
+      const classes = hs.classes || {}, agr = [];
+      Object.keys(GN).forEach((niv) => GN[niv].forEach((g) => { const c = classes[g] || {}; agr.push({ id: 'G' + (agr.length + 1), nivell: niv, tipus: 'grup_classe', nom: g.slice(niv.length).trim(), clau_clickedu: String(c.clau || ''), grups_classe: '', itineraris: '' }); }));
+      const sgSh = ss.getSheetByName(FULL.subg), sgs = sgSh ? llegeixFullSenseMemo_(sgSh).filter((x) => String(x.id_subgrup || '').trim()) : [];
+      sgs.forEach((x) => agr.push({ id: String(x.id_subgrup), nivell: String(x.nivell || ''), tipus: TIPUS_SUBGRUP.indexOf(String(x.tipus)) >= 0 ? String(x.tipus) : 'altres', nom: String(x.nom || ''),
+        clau_clickedu: String(x.clau_clickedu || ''), grups_classe: separa_(x.grups_classe).join('|'), itineraris: separa_(x.itineraris).join('|') }));
+      c2Escriu_(ss, C2_MAT_, CAP_C2_MAT_, mat, email); c2Escriu_(ss, C2_AGR_, CAP_C2_AGR_, agr, email);
+      historial_(email, 'c2_importa', 'c2', '', mat.length + ' matèries, ' + agr.length + ' agrupaments');
+      return Object.assign(c2_(ctx, { action: 'c2_dades' }), { importades: { materies: mat.length, agrupaments: agr.length } });
+    }
+    if (req.action === 'c2_materies_desa') {
+      const nou = codiSeg_(req.materies || [], 'M'), mapa = {};
+      const ll = (req.materies || []).slice(0, 2000).map((x) => { const id = nou(x); mapa[String(x.id || '')] = id; return { id: id, _id: String(x.id || ''), nivell: String(x.nivell || ''), materia: String(x.materia || '').trim().slice(0, 80),
+        tipus: String(x.tipus || ''), hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: String(x.especialitat_propia || ''), codocencia: x.codocencia === 'si' ? 'si' : '',
+        codo_de: String(x.codo_de || ''), origen: String(x.origen || '').slice(0, 20), observacions: String(x.observacions || '').slice(0, 300) }; });
+      ll.forEach((x) => { if (x.codo_de && mapa[x.codo_de]) x.codo_de = mapa[x.codo_de]; });
+      const err = c2ValidaMat_(ll, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+      c2Escriu_(ss, C2_MAT_, CAP_C2_MAT_, ll, email); historial_(email, 'c2_materies_desa', 'c2', '', ll.length + ' matèries');
+      return Object.assign(c2_(ctx, { action: 'c2_dades' }), { ids: mapa });
+    }
+    if (req.action === 'c2_agrupaments_desa') {
+      const nouG = codiSeg_((req.agrupaments || []).filter((x) => x.tipus === 'grup_classe'), 'G'), nouS = codiSeg_((req.agrupaments || []).filter((x) => x.tipus !== 'grup_classe'), 'S'), mapa = {};
+      const ll = (req.agrupaments || []).slice(0, 1000).map((x) => { const gc = x.tipus === 'grup_classe', id = gc ? nouG(x) : nouS(x); mapa[String(x.id || '')] = id;
+        return { id: id, nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: gc ? String(x.nom || '').trim().toUpperCase().slice(0, 4) : String(x.nom || '').trim().slice(0, 40), clau: String(x.clau || '').trim().slice(0, 20),
+          grups: gc ? [] : (Array.isArray(x.grups) ? x.grups : []).map((g) => String(g).toUpperCase()).filter((g, i, a) => a.indexOf(g) === i), itineraris: gc ? [] : (Array.isArray(x.itineraris) ? x.itineraris : []).map(String) }; });
+      ll.forEach((x) => { x.itineraris = x.itineraris.map((i) => mapa[i] || i); });
+      const err = c2ValidaAgr_(ll, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+      c2Escriu_(ss, C2_AGR_, CAP_C2_AGR_, ll.map((x) => ({ id: x.id, nivell: x.nivell, tipus: x.tipus, nom: x.nom, clau_clickedu: x.clau, grups_classe: x.grups.join('|'), itineraris: x.itineraris.join('|') })), email);
+      historial_(email, 'c2_agrupaments_desa', 'c2', '', ll.length + ' agrupaments');
+      return Object.assign(c2_(ctx, { action: 'c2_dades' }), { ids: mapa });
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: false, error: 'accio_desconeguda' };
+}
 // Estat per a la portada dels mòduls 2: on apunten, si hi ha còpia i quantes files té cada full
 function devEstat_(ctx, req) {
   if (!ctx.dev || IDS_OCULTS_.indexOf(String(req.modul)) < 0) return { ok: false, error: 'sense_permis' };
@@ -951,7 +1095,7 @@ function devEstat_(ctx, req) {
   if (sc) llegeixFull_(sc).forEach((r) => { if (r.clau) conf[r.clau] = r.valor; });
   return { ok: true, modul: req.modul, origen: origen,
     db: { nom: ss.getName(), url: ss.getUrl(), copiat_el: origen === 'copia' ? String(conf.copiat_el || '') : '',
-      fulls: FULLS_DEV_.map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
+      fulls: FULLS_DEV_.concat([C2_MAT_, C2_AGR_]).map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
 }
 // PAS 58 · Equip «Claustre»: tot el professorat que no és de baixa en forma part sol (a partir de config › claustre_des_de)
 const EQ_CLAUSTRE = 'EQ-CLAUSTRE';

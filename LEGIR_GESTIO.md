@@ -919,6 +919,17 @@ Redisseny Currículum2 / Desiderata2 / Planificador2: decisions acordades (respo
 - **Proves**: `t119.mjs` (20) i `e2e119.mjs` (7). `t106`, `t101`, `t4` continuen correctes.
 - **Què ha de fer el desenvolupador**: Apps Script › Configuració del projecte › Propietats de l'script › `GESTIO_DESENVOLUPADOR` = el seu correu; executar `copiaDbDesenvolupament()`; desplegar.
 
+## PAS 120
+
+Currículum 2 · fase 1 (pas 118b del pla): matèries (EC0), codocència amb ✂ i agrupaments, tot a la base dels mòduls 2 (`ssModuls2_`, la còpia per defecte). Només el desenvolupador.
+
+- **Fulls nous a la base dels mòduls 2**: `c2_materies` (id, nivell, materia, tipus, hores_a, hores_b, especialitat_propia, codocencia, codo_de, origen, observacions, ordre…) i `c2_agrupaments` (id, nivell, tipus = grup_classe o un de `TIPUS_SUBGRUP`, nom, clau_clickedu, grups_classe = lletres, itineraris…). Estat de les fases a config › `c2_fases`. L'historial es continua escrivint al nucli.
+- **Accions** (també a l'ACCIONS de Netlify): `c2_dades`, `c2_importa` (una sola vegada, amb els fulls buits: matèries del `curriculum` de la còpia, tipus «Comuna» o «Optativa» si el nom comença per «Optativa», codocència si «Docents a l'aula» ≥ 2; grups-classe de `curriculum_grups_classe` amb la clau de `horaris_subgrups.classes`; subgrups del full `subgrups`), `c2_materies_desa`, `c2_agrupaments_desa` (llista sencera; ids nous M/G/S), `c2_fase` (tanca amb comprovació completa o reobre). Amb la fase 1 tancada no es desa res.
+- **Comprovacions** (`c2ValidaMat_`, `c2ValidaAgr_`): nivell; tipus segons el nivell (ESO Comuna/Diversitat/Optativa, BAT Comuna/Modalitat/Optativa); en tancar, hores A o B i especialitat pròpia; codocència: com a màxim una divisió, del mateix nivell, l'original amb codocència; repetides; grups-classe (lletra), subgrups amb grups-classe del nivell, itinerari d'un sol grup-classe i almenys dos per grup, claus de Clickedu úniques.
+- **Client** (`carregaC2`, `pintaC2`, `pintaMatC2`, `pintaAgrC2`, `editaMatC2`, `editaAgrC2`, `lligaC2`): passos de fase, pestanyes Matèries · EC0 / Agrupaments / Esquema (`htmlEsquemaDev`), tauler de 7 columnes a tota l'amplada (cada columna amb el seu desplaçament), filtres (cerca, tipus, especialitat, codocència), targetes de color per tipus, ✂ (segona part sagnada, ⨯ per unir), arrossegar entre nivells, carrils d'agrupaments amb grups-classe i subgrups. «Desa» / «Desfés» amb l'avís de canvis. CSS `.gs-c2*`.
+- **Proves**: `t120.mjs` (24) i `e2e120.mjs` (14). `t119` i `e2e119` continuen correctes.
+- **Pendent sense número al Doc**: Sancions (Mesura «Altres» i les 4 propostes) i l'actualització de documents.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
