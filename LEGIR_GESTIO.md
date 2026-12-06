@@ -930,6 +930,17 @@ Currículum 2 · fase 1 (pas 118b del pla): matèries (EC0), codocència amb ✂
 - **Proves**: `t120.mjs` (24) i `e2e120.mjs` (14). `t119` i `e2e119` continuen correctes.
 - **Pendent sense número al Doc**: Sancions (Mesura «Altres» i les 4 propostes) i l'actualització de documents.
 
+## PAS 121
+
+Currículum 2 · fase 1: ajustos de la pantalla. Sense canvis al Code.gs.
+
+- **Fora l'arrossegar entre nivells** (una EC0 no canvia de nivell arrossegant-la). Per canviar-la de nivell, cal editar-la.
+- **Paperera** (`#gsC2Paperera`, fixa a baix a la dreta, només a Matèries i amb la fase oberta): deixar-hi una targeta l'esborra (amb la seva part de codocència); deixar-hi una part de codocència = unir. Es pot recuperar amb «Desfés» fins que es desa. Mentre s'arrossega, `body.gs-c2-arrossega` la ressalta.
+- **Nivells visibles** (`barraNivellsC2`, `S.c2.f.nivs`; cap marcat = «Tots»): xips amb casella a Matèries i a Agrupaments (comparteixen la tria).
+- **A→Z per nom** (`S.c2.f.ordre`, per defecte desmarcat = l'ordre de la base).
+- **Disposició**: el tauler fa servir `repeat(auto-fill, minmax(230px, 1fr))` (les columnes passen a la fila següent, sense desplaçament horitzontal) i cada columna té el seu desplaçament vertical; els carrils d'agrupaments posen la capçalera, els grups-classe i els subgrups un sota l'altre.
+- **Proves**: `e2e121.mjs` (16): sense desbordament a 1280 i 900 px, cap targeta retallada, paperera, nivells i ordre. `e2e120` adaptada (13), `t120` continua correcta.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
