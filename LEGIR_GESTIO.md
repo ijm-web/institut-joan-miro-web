@@ -965,6 +965,16 @@ Currículum 2: fase 1 sense codocència i amb la clau de Clickedu; fase 2 Càrre
 - **Client fase 2**: les fases fetes (1 i 2) es trien a la capçalera (la 2 «Espera la fase 1»); «Tanca/Reobre la fase N» segons la triada (en tancar, es passa a la següent; en reobrir la 1, avís de l'impacte a la fase 2). Tauler de 5 columnes per tipus (tutories per nivell i lletra), indicadors (càrrecs, sense docent, hores de reducció, grups sense tutoria), cerca per càrrec o docent, «Importa els càrrecs actuals», «Genera les tutories», «Genera els caps», finestra de càrrec (tipus, nom amb el catàleg, àmbit, reducció, docent, observacions), paperera.
 - **Proves**: `t123.mjs` (21) i `e2e123.mjs` (13); `t120` (25), `e2e120` (15), `e2e121` (20), `t119`, `e2e119` i `e2e116` continuen correctes.
 
+## PAS 124
+
+Desplaçament vertical a totes les vistes sense graella i finestra d'agrupament compacta. Sense canvis al Code.gs.
+
+- **Causa**: dins d'un mòdul la pàgina no fa scroll (`body.gs-en-modul { overflow: hidden }`, des del PAS 28); les graelles (Tabulator) en tenen de pròpia, però les vistes fetes a mà (Currículum 2, portades dels mòduls ocults…) quedaven tallades a sota.
+- **Regla general** (`ajustaAlcada`): si `#gsTaula` no té graella, rep `max-height` = l'alçada disponible i `overflow-y: auto`. Un `MutationObserver` torna a ajustar-ho cada vegada que en canvia el contingut. Així ja no cal recordar-ho a cada vista nova (punt 3 del pas).
+- **Finestra d'agrupament** (`editaAgrC2`): la mateixa graella compacta que la de matèries (`.gs-c2__fm` dins `.gs-modal--c2`); grups-classe i itineraris amb xips. Les finestres `.gs-modal--c2` tenen desplaçament propi si no hi caben.
+- **Fase 2 en espera**: avís clar («La fase 2 espera que es tanqui la fase 1…») i botó «Ves a la fase 1» (`.gs-c2__espera`).
+- **Proves**: `e2e124.mjs` (9): scroll i accés a l'últim element a Agrupaments, Esquema, Matèries amb poca alçada i la portada d'un mòdul ocult; finestra dins la pantalla. `e2e120` adaptada (15) i la resta (e2e102, e2e113, e2e114, e2e116, e2e117, e2e117b, e2e119, e2e121, e2e123) continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

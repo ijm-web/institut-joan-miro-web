@@ -501,7 +501,14 @@
     var ds = document.querySelector('#gsTaula.gs-des'); if (ds) { ds.style.maxHeight = h; ds.style.overflowY = 'auto'; }
     // PAS 57: el calendari i l'ocupació també tenen el seu desplaçament vertical (abans no es veia tot)
     var cl = document.querySelector('#gsTaula.gs-cal, #gsTaula.gs-ocu'); if (cl) { cl.style.maxHeight = h; cl.style.overflowY = 'auto'; }
+    // PAS 124: qualsevol pantalla que no és una graella (Currículum 2, mòduls ocults, informes…) té el seu desplaçament
+    // vertical: dins d'un mòdul la pàgina no fa scroll (body overflow hidden) i, si no, la informació quedava tallada
+    var t = $('gsTaula');
+    if (t && !S.taula && !esMobil() && document.body.classList.contains('gs-en-modul') && t.innerHTML) { t.style.maxHeight = alcada(); t.style.overflowY = 'auto'; }
   }
+  // PAS 124: cada vegada que canvia el contingut del contenidor (sense graella), es torna a ajustar l'alçada
+  var tempsObs = 0;
+  if (window.MutationObserver) new MutationObserver(function () { if (S.taula) return; clearTimeout(tempsObs); tempsObs = setTimeout(ajustaAlcada, 30); }).observe($('gsTaula'), { childList: true });
   var tempsResize = 0;
   window.addEventListener('resize', function () { clearTimeout(tempsResize); tempsResize = setTimeout(ajustaAlcada, 120); });
 
@@ -6028,13 +6035,18 @@
     var tanc = c2Tancada(), dis = tanc ? ' disabled' : '', gc = x.tipus === 'grup_classe';
     var L = S.c2.agr.filter(function (y) { return y.nivell === x.nivell && y.tipus === 'grup_classe'; }).map(function (y) { return y.nom; });
     var its = S.c2.agr.filter(function (y) { return y.nivell === x.nivell && y.tipus === 'itinerari' && y.id !== x.id; });
-    var html = '<div class="gs-c2__form">' + (gc ? '<label>Grup-classe (lletra)<input id="c2Nom" value="' + esc(x.nom || '') + '" maxlength="4"' + dis + '></label>'
-        : '<label class="gs-c2__ample">Nom<input id="c2Nom" value="' + esc(x.nom || '') + '" maxlength="40"' + dis + '></label><label>Tipus<select id="c2Tip"' + dis + '>' + S.c2.r.tipus_subgrup.map(function (t) { return '<option value="' + t + '"' + (x.tipus === t ? ' selected' : '') + '>' + esc(NOM_TIPUS_SG[t] || t) + '</option>'; }).join('') + '</select></label>') +
-      '<label>Clau de Clickedu<input id="c2Clau" value="' + esc(x.clau || '') + '" maxlength="20"' + dis + '></label>' +
-      (gc ? '' : '<fieldset class="gs-c2__ample"><legend>Grups-classe d’on surt l’alumnat</legend>' + L.map(function (g) { return '<label class="gs-check"><input type="checkbox" data-c2g="' + esc(g) + '"' + ((x.grups || []).indexOf(g) >= 0 ? ' checked' : '') + dis + '> ' + esc(x.nivell + ' ' + g) + '</label>'; }).join('') + '</fieldset>' +
-        (its.length ? '<fieldset class="gs-c2__ample"><legend>Itineraris (en blanc = de tots)</legend>' + its.map(function (t) { return '<label class="gs-check"><input type="checkbox" data-c2i="' + esc(t.id) + '"' + ((x.itineraris || []).indexOf(t.id) >= 0 ? ' checked' : '') + dis + '> ' + esc(t.nom) + '</label>'; }).join('') + '</fieldset>' : '')) + '</div>';
+    // PAS 124: finestra compacta (graella de 8) i caselles en forma de xip
+    var html = '<div class="gs-c2__fm">' + (gc ? '<label class="gs-c2__c2">Grup-classe<input id="c2Nom" value="' + esc(x.nom || '') + '" maxlength="4" placeholder="A"' + dis + '></label>'
+        : '<label class="gs-c2__c5">Nom<input id="c2Nom" value="' + esc(x.nom || '') + '" maxlength="40"' + dis + '></label><label class="gs-c2__c3">Tipus<select id="c2Tip"' + dis + '>' + S.c2.r.tipus_subgrup.map(function (t) { return '<option value="' + t + '"' + (x.tipus === t ? ' selected' : '') + '>' + esc(NOM_TIPUS_SG[t] || t) + '</option>'; }).join('') + '</select></label>') +
+      '<label class="gs-c2__c3">Clau de Clickedu<input id="c2Clau" value="' + esc(x.clau || '') + '" maxlength="20"' + dis + '></label>' +
+      (gc ? '' : '<fieldset class="gs-c2__c8 gs-c2__xset"><legend>Grups-classe d’on surt l’alumnat</legend>' + L.map(function (g) { var on = (x.grups || []).indexOf(g) >= 0; return '<label class="gs-c2__nv' + (on ? ' is-on' : '') + '"><input type="checkbox" data-c2g="' + esc(g) + '"' + (on ? ' checked' : '') + dis + '> ' + esc(x.nivell + ' ' + g) + '</label>'; }).join('') + '</fieldset>' +
+        (its.length ? '<fieldset class="gs-c2__c8 gs-c2__xset"><legend>Itineraris (cap marcat = de tots)</legend>' + its.map(function (t) { var on = (x.itineraris || []).indexOf(t.id) >= 0; return '<label class="gs-c2__nv' + (on ? ' is-on' : '') + '"><input type="checkbox" data-c2i="' + esc(t.id) + '"' + (on ? ' checked' : '') + dis + '> ' + esc(t.nom) + '</label>'; }).join('') + '</fieldset>' : '')) + '</div>';
     var botons = tanc ? [{ t: 'Tanca', valor: 0 }] : [{ t: nou ? 'Afegeix' : 'D’acord', valor: 1 }].concat(nou ? [] : [{ t: 'Esborra', valor: 2, tipus: 'ghost' }], [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }]);
-    pregunta((nou ? 'Nou ' + (gc ? 'grup-classe' : 'subgrup') : (gc ? 'Grup-classe ' + x.nivell + ' ' + x.nom : x.nom)) + ' · ' + x.nivell, html, botons, false).then(function (v) {
+    var obreA = pregunta((nou ? 'Nou ' + (gc ? 'grup-classe' : 'subgrup') : (gc ? 'Grup-classe ' + x.nivell + ' ' + x.nom : x.nom)) + ' · ' + x.nivell, html, botons, false);
+    var caixa = $('gsModalText').closest('.prog-modal__box'); caixa.classList.add('gs-modal--c2');
+    [].forEach.call(document.querySelectorAll('.gs-c2__xset input'), function (c) { c.addEventListener('change', function () { c.closest('label').classList.toggle('is-on', c.checked); }); });
+    obreA.then(function (v) {
+      caixa.classList.remove('gs-modal--c2');
       if (!v) return;
       if (v === 2) esborraAgrC2(x);
       else {
@@ -6081,7 +6093,9 @@
             '<p class="gs-c2__peu">' + (nom ? '<span class="gs-c2__doc">' + esc(nom) + (perProf[x.id_professor] > 1 ? ' <small title="Té més d’un càrrec">×' + perProf[x.id_professor] + '</small>' : '') + '</span>' : '<span class="gs-c2__falta">sense docent</span>') + '</p></article>'; }).join('') +
         (vis.length ? '' : '<p class="gs-gris">—</p>') + '</div>' + (tanc ? '' : '<button type="button" class="gs-c2__afegeix" data-c2="car-nou" data-tipus="' + t + '">+ Càrrec</button>') + '</section>';
     }).join('');
-    $('gsTaula').innerHTML = barra + '<div class="gs-c2__tauler gs-c2__tauler--car" title="Clic: edita · arrossegueu un càrrec a la paperera per esborrar-lo">' + cols + '</div>' + (tanc ? '' : htmlPapereraC2('un càrrec'));
+    var avisEspera = espera ? '<div class="gs-c2__espera"><b>La fase 2 espera que es tanqui la fase 1.</b> Les tutories surten dels grups-classe, i els càrrecs només es poden crear quan les matèries i els agrupaments són definitius. Reviseu la fase 1 i premeu «Tanca la fase 1»; aleshores podreu importar els càrrecs actuals i generar les tutories i els caps.' +
+      ' <button type="button" class="prog-btn prog-btn--sm" data-c2="fase" data-n="1">Ves a la fase 1</button></div>' : '';
+    $('gsTaula').innerHTML = barra + avisEspera + '<div class="gs-c2__tauler gs-c2__tauler--car" title="Clic: edita · arrossegueu un càrrec a la paperera per esborrar-lo">' + cols + '</div>' + (tanc ? '' : htmlPapereraC2('un càrrec'));
     lligaDragC2(); ajustaAlcadaC2();
   }
   function editaCarC2(x, nou) {
