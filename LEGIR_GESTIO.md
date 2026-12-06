@@ -952,6 +952,19 @@ Currículum 2: nova fase **Codocències** i pantalla més compacta.
 - **Targetes tallades**: `ajustaAlcadaC2()` fa que cada columna de la primera fila acabi just a baix de la finestra (amb lloc per a «+ Matèria»), també en canviar la mida de la finestra.
 - **Proves**: `e2e121` (19), `e2e120` (14), `e2e119` (7), `t120` (24), `t119` (20).
 
+## PAS 123
+
+Currículum 2: fase 1 sense codocència i amb la clau de Clickedu; fase 2 Càrrecs.
+
+- **Fase 1 sense codocència** (cada concepte a la seva fase): fora `codocencia` i `codo_de` de `CAP_C2_MAT_`, de la importació, de les comprovacions, de la targeta, de la finestra i dels filtres («Només codocència»). La codocència serà de la fase 4. `c2Escriu_` reescriu la capçalera (els fulls d'una versió anterior perden les columnes velles en desar).
+- **Clau de Clickedu de la matèria** (`clau_clickedu`; única dins del nivell). Surt a la targeta (xip) i es pot cercar.
+- **Finestra de matèria compacta** (`.gs-modal--c2`, graella de 8 columnes): Nivell | Matèria / Tipus | Hores A | Hores B | Clau / Especialitat pròpia / Observacions.
+- **Paperera a Agrupaments** (grups-classe i subgrups; esborrar un grup-classe el treu dels subgrups i esborrar un itinerari el treu dels subgrups que l'usaven: `esborraAgrC2`). Paperera comuna `htmlPapereraC2` + `lligaDragC2` (matèries, agrupaments, càrrecs).
+- **Esquema**: primer la informació (EC, fases, decisions) i, a sota, l'esquema visual del xat (no la substitueix).
+- **Fase 2 Càrrecs** (pas 118c del pla): full `c2_carrecs` (id, tipus = directiu/coordinacio/cap_departament/tutoria/altres, nom, ambit, id_professor, reduccio, observacions). Accions `c2_carrecs_desa` i `c2_carrecs_importa` (dels càrrecs actuals del professorat del nucli, amb el docent; tipus deduït; tutories només si el grup-classe hi és). `c2_dades` porta `carrecs`, `professorat` (nucli, només lectura), `departaments`, `cataleg_carrecs`, `tipus_carrec`. Comprovació (`c2ValidaCar_`): nom, tipus, docent actiu, reducció 0–20 h, una tutoria per grup-classe (en tancar, totes). Fases: es desa la 2 amb la 1 tancada i la 2 oberta; no es pot reobrir una fase amb la següent tancada (`c2_fase_posterior_tancada`).
+- **Client fase 2**: les fases fetes (1 i 2) es trien a la capçalera (la 2 «Espera la fase 1»); «Tanca/Reobre la fase N» segons la triada (en tancar, es passa a la següent; en reobrir la 1, avís de l'impacte a la fase 2). Tauler de 5 columnes per tipus (tutories per nivell i lletra), indicadors (càrrecs, sense docent, hores de reducció, grups sense tutoria), cerca per càrrec o docent, «Importa els càrrecs actuals», «Genera les tutories», «Genera els caps», finestra de càrrec (tipus, nom amb el catàleg, àmbit, reducció, docent, observacions), paperera.
+- **Proves**: `t123.mjs` (21) i `e2e123.mjs` (13); `t120` (25), `e2e120` (15), `e2e121` (20), `t119`, `e2e119` i `e2e116` continuen correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -1172,3 +1172,20 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-esq .is-nova rect{ stroke-width: 2.2; stroke-dasharray: none; }
 .gs-esq__t{ font-size: 14px; font-weight: 700; text-anchor: middle; } .gs-esq__s{ font-size: 12px; text-anchor: middle; opacity: .85; }
 .gs-esq__a{ stroke: #534AB7; stroke-width: 1.4; }
+/* PAS 123 · Currículum 2: finestra compacta, clau de Clickedu, fase 2 Càrrecs */
+.gs-modal--c2{ max-width: 760px !important; }
+.gs-c2__fm{ display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px 12px; }
+.gs-c2__fm label{ display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; min-width: 0; }
+.gs-c2__fm input, .gs-c2__fm select{ width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #D5D9E6; border-radius: 8px; font: inherit; font-weight: 400; }
+.gs-c2__fm p{ margin: 0; }
+.gs-c2__c1{ grid-column: span 1; } .gs-c2__c2{ grid-column: span 2; } .gs-c2__c3{ grid-column: span 3; } .gs-c2__c4{ grid-column: span 4; } .gs-c2__c5{ grid-column: span 5; } .gs-c2__c6{ grid-column: span 6; } .gs-c2__c8{ grid-column: 1 / -1; }
+@media (max-width: 640px){ .gs-c2__fm{ grid-template-columns: repeat(2, 1fr); } .gs-c2__fm label{ grid-column: span 2 !important; } }
+.gs-c2__clau{ flex: none; font-size: 10.5px; font-weight: 700; color: #3C3489; background: #EEEDFE; border-radius: 6px; padding: 1px 6px; }
+.gs-c2__fbtn{ display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.gs-c2__titf{ font-size: 18px; font-weight: 800; color: #1C0CBC; }
+.gs-c2__kpis{ display: flex; flex-wrap: wrap; gap: 6px; }
+.gs-c2__kpis span{ padding: 5px 12px; border-radius: 999px; background: #EEF0F8; font-size: 13px; } .gs-c2__kpis b{ color: #1C0CBC; }
+.gs-c2__kpis span.is-av{ background: #FAEEDA; } .gs-c2__kpis span.is-av b{ color: #854F0B; }
+.gs-c2__tauler--car{ grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.gs-c2__doc{ font-weight: 600; color: #1C2033; } .gs-c2__doc small{ color: #854F0B; font-weight: 800; }
+.gs-c2c--directiu{ border-left-color: #1C0CBC !important; } .gs-c2c--coordinacio{ border-left-color: #534AB7 !important; } .gs-c2c--cap_departament{ border-left-color: #1D9E75 !important; } .gs-c2c--tutoria{ border-left-color: #EF9F27 !important; } .gs-c2c--altres{ border-left-color: #888780 !important; }
