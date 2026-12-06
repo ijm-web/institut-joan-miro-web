@@ -5791,26 +5791,43 @@
   // ================================================================== PAS 119 · MÒDULS EN DESENVOLUPAMENT (categoria «Ocult»)
   // Només el desenvolupador (propietat de l'script GESTIO_DESENVOLUPADOR) els rep a «inici». De moment, portada amb l'estat
   // de la base de dades (còpia o real) i el full de ruta per fases (EC0–EC4) acordat als passos 118–119.
+  // PAS 122: nova fase 4 «Codocències» (EC3 = EC2 + codocència) després de generar els agrupaments
   var FASES_DEV = [
-    { n: 1, t: 'Matèries i agrupaments', ec: ['EC0'], m: 'curriculum2', d: 'Matèries (tipus, hores A/B, especialitat pròpia, codocència) i agrupaments (grups-classe i subgrups en una sola pantalla). Tisores per a la codocència.' },
+    { n: 1, t: 'Matèries i agrupaments', ec: ['EC0'], m: 'curriculum2', d: 'Matèries (tipus, hores A/B, especialitat pròpia, codocència prevista) i agrupaments (grups-classe i subgrups en una sola pantalla).' },
     { n: 2, t: 'Càrrecs', ec: [], m: 'curriculum2', d: 'Tots els càrrecs del professorat (tutories a partir dels grups-classe).' },
     { n: 3, t: 'Especialitats i grups', ec: ['EC1', 'EC2'], m: 'curriculum2', d: 'Especialitat assignada (el departament que la fa) i «Genera grups»: una entitat per hores A i una per grup B, sense professor.' },
-    { n: 4, t: 'Professorat', ec: ['EC3'], m: 'curriculum2 desiderata2', d: 'El cap de departament/àmbit assigna professorat a tantes entitats com té la seva especialitat, sense grup concret (Desiderata 2); «Importa Desiderata».' },
-    { n: 5, t: 'Grups-classe i subgrups', ec: ['EC3'], m: 'curriculum2', d: 'L’administració decideix quin grup concret fa cada docent.' },
-    { n: 6, t: 'Espais i sessions', ec: ['EC4'], m: 'horaris2', d: 'Espai i espais alternatius, sessions, blocs i itineraris; exportació per al motor.' }];
-  var EC_DEV = [['EC0', 'Matèria · nivell · tipus · hores A/B · especialitat pròpia · codocència'], ['EC1', '+ especialitat assignada'], ['EC2', '+ agrupament (Genera grups)'], ['EC3', '+ professor'], ['EC4', '+ espai i alternatius']];
+    { n: 4, t: 'Codocències', ec: ['EC3'], m: 'curriculum2', d: 'Amb els agrupaments ja creats: ✂ per afegir la codocència (o cotutoria) a l’agrupament concret, amb les hores i l’especialitat de la segona part.' },
+    { n: 5, t: 'Professorat', ec: ['EC4'], m: 'curriculum2 desiderata2', d: 'El cap de departament/àmbit assigna professorat a tantes entitats com té la seva especialitat, sense grup concret (Desiderata 2); «Importa Desiderata».' },
+    { n: 6, t: 'Grups concrets', ec: ['EC4'], m: 'curriculum2', d: 'L’administració decideix quin grup concret fa cada docent.' },
+    { n: 7, t: 'Espais i sessions', ec: ['EC5'], m: 'horaris2', d: 'Espai i espais alternatius, sessions, blocs i itineraris; exportació per al motor.' }];
+  var EC_DEV = [['EC0', 'Matèria · nivell · tipus · hores A/B · especialitat pròpia · codocència prevista'], ['EC1', '+ especialitat assignada'], ['EC2', '+ agrupament (Genera grups)'], ['EC3', '+ codocència'], ['EC4', '+ professor'], ['EC5', '+ espai i alternatius']];
+  // PAS 122 · L'esquema del xat (fases → entitats), en SVG dins del mòdul
+  function svgEsquemaDev() {
+    var F = [['Fase 1', 'Matèries', 'EC0', 'matèria'], ['Fase 2', 'Càrrecs', 'Càrrecs', 'tutories…'], ['Fase 3', 'Especialitats', 'EC1 · EC2', 'esp. + grups'], ['Fase 4', 'Codocències', 'EC3', '+ codocència'],
+      ['Fase 5', 'Professorat', 'EC4', '+ professor'], ['Fase 6', 'Grup concret', 'EC4', '+ grup'], ['Fase 7', 'Espais', 'EC5', '+ espai']];
+    var W = 112, G = 14, X0 = 22, x = function (i) { return X0 + i * (W + G); }, cx = function (i) { return x(i) + W / 2; };
+    var caixa = function (i, y, a, b, cl) { return '<g class="' + cl + '"><rect x="' + x(i) + '" y="' + y + '" width="' + W + '" height="58" rx="10"/><text x="' + cx(i) + '" y="' + (y + 24) + '" class="gs-esq__t">' + esc(a) + '</text><text x="' + cx(i) + '" y="' + (y + 43) + '" class="gs-esq__s">' + esc(b) + '</text></g>'; };
+    var ample = x(6) + W + X0;
+    return '<svg class="gs-esq" viewBox="0 0 ' + ample + ' 318" role="img" aria-label="Fases del Currículum 2 i del Planificador 2 i entitats curriculars que produeix cada fase"><defs><marker id="gsEsqF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-linecap="round"/></marker></defs>' +
+      '<rect class="gs-esq__mod" x="' + (X0 - 10) + '" y="12" width="' + (x(5) + W - X0 + 20) + '" height="218" rx="16"/><text class="gs-esq__m" x="' + X0 + '" y="222">Currículum 2</text>' +
+      '<rect class="gs-esq__mod" x="' + (x(6) - 10) + '" y="12" width="' + (W + 20) + '" height="218" rx="16"/><text class="gs-esq__m" x="' + cx(6) + '" y="222" text-anchor="middle">Planificador 2</text>' +
+      F.map(function (f, i) { return caixa(i, 30, f[0], f[1], 'gs-esq__fase' + (i === 3 ? ' is-nova' : '')) + '<line x1="' + cx(i) + '" y1="90" x2="' + cx(i) + '" y2="116" class="gs-esq__a" marker-end="url(#gsEsqF)"/>' +
+        caixa(i, 120, f[2], f[3], i === 1 ? 'gs-esq__carrec' : 'gs-esq__ec' + (i === 3 ? ' is-nova' : '')); }).join('') +
+      '<g class="gs-esq__des"><rect x="' + (cx(4) - 62) + '" y="262" width="124" height="42" rx="10"/><text x="' + cx(4) + '" y="288" class="gs-esq__t">Desiderata 2</text></g><line x1="' + cx(4) + '" y1="260" x2="' + cx(4) + '" y2="182" class="gs-esq__a" marker-end="url(#gsEsqF)"/></svg>';
+  }
   function carregaDev(m) {
     if (m.id === 'curriculum2') { lligaC2(); return carregaC2(true); }   // PAS 120
     return carregaDevPortada(m);
   }
   // PAS 120 · Esquema de les entitats curriculars i de les fases (també a la pestanya «Esquema» del Currículum 2)
   function htmlEsquemaDev(modul) {
-    return '<h3 class="gs-dev__tit">Entitats curriculars</h3><ol class="gs-dev__ec">' + EC_DEV.map(function (e, i) { return '<li><b>' + e[0] + '</b><span>' + esc(e[1]) + '</span></li>' + (i < EC_DEV.length - 1 ? '<li class="gs-dev__fl" aria-hidden="true">→</li>' : ''); }).join('') + '</ol>' +
+    return '<h3 class="gs-dev__tit">Esquema</h3><div class="gs-esq__marc">' + svgEsquemaDev() + '</div><h3 class="gs-dev__tit">Entitats curriculars</h3><ol class="gs-dev__ec">' + EC_DEV.map(function (e, i) { return '<li><b>' + e[0] + '</b><span>' + esc(e[1]) + '</span></li>' + (i < EC_DEV.length - 1 ? '<li class="gs-dev__fl" aria-hidden="true">→</li>' : ''); }).join('') + '</ol>' +
       '<h3 class="gs-dev__tit">Fases</h3><div class="gs-dev__fases">' + FASES_DEV.map(function (f) { var meu = f.m.split(' ').indexOf(modul) >= 0;
         return '<article class="gs-dev__fase' + (meu ? ' is-meu' : '') + '"><span class="gs-dev__n">' + f.n + '</span><h4>' + esc(f.t) + '</h4>' + (f.ec.length ? '<p class="gs-dev__ecs">' + f.ec.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</p>' : '') + '<p>' + esc(f.d) + '</p><p class="gs-dev__estat' + (f.n === 1 ? ' is-fet' : '') + '">' + (f.n === 1 ? 'En marxa' : 'Pendent') + '</p></article>'; }).join('') + '</div>' +
       '<h3 class="gs-dev__tit">Decisions</h3><ul class="gs-dev__dec"><li><b>Tipus de matèria</b> · ESO: Comuna, Diversitat, Optativa · BAT: Comuna, Modalitat, Optativa (sense «Comuna-HoresB»: ho diuen les hores B).</li>' +
       '<li><b>Especialitat pròpia</b> (EC0, qui la pot fer) i <b>especialitat assignada</b> (EC1, qui la fa).</li>' +
       '<li><b>Hores B</b> · p. ex. Tecnologia 1r ESO A (1 h A + 2 h B): A (1 h) + A_G1 (1 h) + A_G2 (1 h). A la Desiderata 2 surten com un sol bloc; cada part pot tenir un docent diferent.</li>' +
+      '<li><b>Codocència</b> (PAS 122) · es crea a la fase 4, quan ja hi ha els agrupaments (EC2): la codocència és d’un agrupament concret (p. ex. només 1r ESO A, o 1 h de 3). A la fase 1 només es marca com a «prevista».</li>' +
       '<li><b>Fases</b> amb estat (oberta/tancada), comprovació per passar a la següent i informe del que queda afectat en reobrir-ne una.</li>' +
       '<li>Cap mòdul assigna matèries a l’alumnat (PAS 113).</li></ul>';
   }
@@ -5834,7 +5851,7 @@
   // fan en memòria i es desen amb «Desa» (el servidor ho comprova tot). Fases amb estat: amb la fase tancada, tot bloquejat.
   var NOM_TIPUS_C2 = { comuna: 'Comuna', diversitat: 'Diversitat', optativa: 'Optativa', modalitat: 'Modalitat' };
   var NOM_TIPUS_SG = { grup_classe: 'Grup-classe', diversitat: 'Diversitat', hores_b: 'Hores B', optativa: 'Optativa', altres: 'Altres', itinerari: 'Itinerari' };
-  var NOM_FASES_C2 = ['', 'Matèries i agrupaments', 'Càrrecs', 'Especialitats i grups', 'Professorat', 'Grups concrets'];
+  var NOM_FASES_C2 = ['', 'Matèries i agrupaments', 'Càrrecs', 'Especialitats i grups', 'Codocències', 'Professorat', 'Grups concrets'];   // PAS 122: + Codocències
   var nouC2 = 0;
   function tipusNivellC2(niv) { var T = (S.c2 && S.c2.r.tipus) || { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] }; return /BAT$/.test(niv) && niv !== 'ESO-BAT' ? T.BAT : /ESO$/.test(niv) ? T.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat']; }
   function carregaC2(forca) {
@@ -5854,19 +5871,20 @@
   function c2Tancada() { return S.c2 && S.c2.r.fases[1] === 'tancada'; }
   function pintaC2() {
     var C = S.c2, R = C.r, tanc = c2Tancada();
-    var fases = '<ol class="gs-c2__fases">' + [1, 2, 3, 4, 5].map(function (n) { var est = R.fases[n], fet = n === 1;
+    var fases = '<ol class="gs-c2__fases">' + [1, 2, 3, 4, 5, 6].map(function (n) { var est = R.fases[n], fet = n === 1;
       return '<li class="gs-c2__fase' + (n === 1 ? ' is-actiu' : '') + (est === 'tancada' ? ' is-tancada' : '') + (fet ? '' : ' is-futur') + '"><span class="gs-c2__fn">' + (est === 'tancada' ? '✓' : n) + '</span><span><b>' + esc(NOM_FASES_C2[n]) + '</b><small>' + (fet ? (est === 'tancada' ? 'Tancada' : 'Oberta') : 'Pendent') + '</small></span></li>'; }).join('') + '</ol>';
-    var vistes = [['materies', 'Matèries · EC0'], ['agrupaments', 'Agrupaments'], ['esquema', 'Esquema']];
-    $('gsEines').innerHTML = '<div class="gs-c2__cap">' + fases + '<div class="gs-c2__accions">' +
+    // PAS 122: «Esquema» a la dreta, sota «Tanca la fase 1» (verd); Matèries/Agrupaments a la fila dels nivells
+    $('gsEines').innerHTML = '<div class="gs-c2__cap">' + fases + '<div class="gs-c2__accions"><div class="gs-c2__acc1">' +
         '<span class="gs-dev__origen gs-dev__origen--' + R.origen + '">' + (R.origen === 'real' ? 'Base REAL' : 'Còpia') + '</span>' +
-        (tanc ? '<button type="button" class="prog-btn prog-btn--ghost" data-c2="obre">Reobre la fase 1</button>' : '<button type="button" class="prog-btn prog-btn--ghost" data-c2="tanca" title="Comprova-ho tot i bloqueja la fase">Tanca la fase 1</button>') + '</div></div>' +
-      '<div class="gs-pestanyes" role="tablist">' + vistes.map(function (v) { return '<button type="button" role="tab" data-c2="vista" data-v="' + v[0] + '" aria-selected="' + (C.vista === v[0]) + '">' + esc(v[1]) + '</button>'; }).join('') + '</div>';
+        (tanc ? '<button type="button" class="prog-btn prog-btn--ghost" data-c2="obre">Reobre la fase 1</button>' : '<button type="button" class="prog-btn prog-btn--ghost" data-c2="tanca" title="Comprova-ho tot i bloqueja la fase">Tanca la fase 1</button>') + '</div>' +
+      '<button type="button" class="gs-c2__esq' + (C.vista === 'esquema' ? ' is-on' : '') + '" data-c2="vista" data-v="' + (C.vista === 'esquema' ? (C.vistaAnt || 'materies') : 'esquema') + '" aria-pressed="' + (C.vista === 'esquema') + '">' + (C.vista === 'esquema' ? '← Torna' : '◈ Esquema') + '</button></div></div>';
     if (R.importable) {
       $('gsTaula').innerHTML = '<div class="gs-c2__buit"><h3>Comencem</h3><p>La base dels mòduls 2 encara no té entitats. Importeu les matèries i els agrupaments del Currículum actual (de la ' + (R.origen === 'real' ? 'base real' : 'còpia') + '): cada matèria serà una EC0 amb tipus «Comuna» (reviseu-lo), i la codocència surt dels «Docents a l’aula».</p>' +
         '<button type="button" class="prog-btn" data-c2="importa">Importa del Currículum actual</button></div>';
       return;
     }
     if (C.vista === 'esquema') { $('gsTaula').innerHTML = htmlEsquemaDev('curriculum2'); return; }
+    C.vistaAnt = C.vista;
     if (C.vista === 'agrupaments') return pintaAgrC2();
     pintaMatC2();
   }
@@ -5875,15 +5893,17 @@
   function visibleC2(niv) { var L = S.c2.f.nivs || []; return !L.length || L.indexOf(niv) >= 0; }
   function barraNivellsC2(quin) {
     var L = S.c2.f.nivs || [];
-    return '<div class="gs-c2__nivs" role="group" aria-label="Nivells visibles"><label class="gs-c2__nv' + (!L.length ? ' is-on' : '') + '"><input type="checkbox" data-c2f="niv" value=""' + (!L.length ? ' checked' : '') + '> Tots</label>' +
+    var pest = '<div class="gs-pestanyes" role="tablist">' + [['materies', 'Matèries · EC0'], ['agrupaments', 'Agrupaments']].map(function (v) { return '<button type="button" role="tab" data-c2="vista" data-v="' + v[0] + '" aria-selected="' + (S.c2.vista === v[0]) + '">' + esc(v[1]) + '</button>'; }).join('') + '</div>';
+    return '<div class="gs-c2__fila1">' + pest + '<div class="gs-c2__nivs" role="group" aria-label="Nivells visibles"><label class="gs-c2__nv' + (!L.length ? ' is-on' : '') + '"><input type="checkbox" data-c2f="niv" value=""' + (!L.length ? ' checked' : '') + '> Tots</label>' +
       nivsC2(quin).map(function (n) { var on = L.indexOf(n) >= 0; return '<label class="gs-c2__nv' + (on ? ' is-on' : '') + '"><input type="checkbox" data-c2f="niv" value="' + esc(n) + '"' + (on ? ' checked' : '') + '> ' + esc(n) + '</label>'; }).join('') +
-      (quin === 'mat' ? '<label class="gs-c2__nv gs-c2__nv--ordre' + (S.c2.f.ordre ? ' is-on' : '') + '" title="Ordena les matèries de cada nivell per nom (si no, l’ordre de la base)"><input type="checkbox" data-c2f="ordre"' + (S.c2.f.ordre ? ' checked' : '') + '> A→Z per nom</label>' : '') + '</div>';
+      '</div></div>';
   }
   function barraC2(brut, quin) {
-    return barraNivellsC2(quin) + '<div class="gs-c2__barra">' + (quin === 'mat' ? '<input type="search" class="gs-c2__cerca" data-c2f="q" placeholder="Cerca una matèria…" value="' + esc(S.c2.f.q) + '">' +
+    return barraNivellsC2(quin) + '<div class="gs-c2__barra">' + (quin === 'agr' ? '<span class="gs-c2__xips">' + ['itinerari', 'diversitat', 'hores_b', 'optativa', 'altres'].map(function (t) { return '<span class="gs-c2__xip gs-c2__xip--lleg gs-c2s--' + t + '">' + NOM_TIPUS_SG[t] + '</span>'; }).join('') + '</span>' : '') + (quin === 'mat' ? '<input type="search" class="gs-c2__cerca" data-c2f="q" placeholder="Cerca una matèria…" value="' + esc(S.c2.f.q) + '">' +
         '<span class="gs-c2__xips">' + ['comuna', 'diversitat', 'optativa', 'modalitat'].map(function (t) { return '<button type="button" class="gs-c2__xip gs-c2t--' + t + (S.c2.f.tipus === t ? ' is-on' : '') + '" data-c2f="tipus" data-v="' + t + '">' + NOM_TIPUS_C2[t] + '</button>'; }).join('') + '</span>' +
         '<select data-c2f="esp"><option value="">Totes les especialitats</option>' + S.c2.r.especialitats.map(function (e) { return '<option' + (S.c2.f.esp === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' +
-        '<label class="gs-check"><input type="checkbox" data-c2f="codo"' + (S.c2.f.codo ? ' checked' : '') + '> Només codocència</label>' : '') +
+        '<label class="gs-c2__nv' + (S.c2.f.codo ? ' is-on' : '') + '" title="Només les matèries amb codocència prevista"><input type="checkbox" data-c2f="codo"' + (S.c2.f.codo ? ' checked' : '') + '> Només codocència</label>' +
+        '<label class="gs-c2__nv gs-c2__nv--ordre' + (S.c2.f.ordre ? ' is-on' : '') + '" title="Ordena les matèries de cada nivell per nom (si no, l’ordre de la base)"><input type="checkbox" data-c2f="ordre"' + (S.c2.f.ordre ? ' checked' : '') + '> A→Z per nom</label>' : '') +
       '<span class="gs-espai"></span>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
       (c2Tancada() ? '<span class="gs-gris">Fase tancada: només consulta</span>' : '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-c2="desa-' + quin + '">Desa</button>') + '</div>';
   }
@@ -5895,11 +5915,11 @@
     var targeta = function (x, fill) {
       var p = fills[x.id];
       return '<article class="gs-c2__card gs-c2t--' + esc(x.tipus || 'cap') + (fill ? ' gs-c2__card--codo' : '') + '"' + (tanc ? '' : ' draggable="true"') + ' data-c2m="' + esc(x.id) + '" tabindex="0">' +
-        '<header><b>' + (fill ? '↳ ' : '') + esc(x.materia) + '</b>' + (x.codocencia === 'si' && !fill && !p && !tanc ? '<button type="button" class="gs-c2__tis" data-c2="talla" data-id="' + esc(x.id) + '" title="✂ Divideix en dues parts de codocència (dos docents)">✂</button>' : '') +
+        '<header><b>' + (fill ? '↳ ' : '') + esc(x.materia) + '</b>' +   /* PAS 122: el ✂ va a la fase 4 (Codocències) */
         (fill && !tanc ? '<button type="button" class="gs-c2__tis" data-c2="uneix" data-id="' + esc(x.id) + '" title="Uneix (treu la segona part)">⨯</button>' : '') + '</header>' +
         '<p class="gs-c2__hores">' + (x.hores_a ? '<span class="gs-c2__h">A ' + fh(x.hores_a) + ' h</span>' : '') + (x.hores_b ? '<span class="gs-c2__h gs-c2__h--b">B ' + fh(x.hores_b) + ' h</span>' : '') + (!x.hores_a && !x.hores_b ? '<span class="gs-c2__falta">sense hores</span>' : '') + '</p>' +
         '<p class="gs-c2__peu"><span class="gs-c2__tipus">' + esc(NOM_TIPUS_C2[x.tipus] || 'sense tipus') + '</span>' + (x.especialitat_propia ? '<span>' + esc(x.especialitat_propia) + '</span>' : '<span class="gs-c2__falta">sense especialitat</span>') +
-          (x.codocencia === 'si' || fill ? '<span class="gs-c2__codo" title="Codocència">👥</span>' : '') + '</p></article>' + (p && passa(p) ? targeta(p, true) : '');
+          (x.codocencia === 'si' || fill ? '<span class="gs-c2__codo" title="Codocència prevista (es concreta a la fase 4)">👥 prevista</span>' : '') + '</p></article>' + (p && passa(p) ? targeta(p, true) : '');
     };
     var cols = C.r.nivells.filter(visibleC2).map(function (niv) {
       var ll = C.mat.filter(function (x) { return x.nivell === niv && !x.codo_de; });
@@ -5910,10 +5930,17 @@
         '<div class="gs-c2__cards">' + vis.map(function (x) { return targeta(x, false); }).join('') + (vis.length ? '' : '<p class="gs-gris">—</p>') + '</div>' +
         (tanc ? '' : '<button type="button" class="gs-c2__afegeix" data-c2="nova" data-niv="' + esc(niv) + '">+ Matèria</button>') + '</section>';
     }).join('');
-    $('gsTaula').innerHTML = barraC2(C.brutM, 'mat') + '<p class="gs-c2__lleg">' + ['comuna', 'diversitat', 'optativa', 'modalitat'].map(function (t) { return '<span><i class="gs-c2t--' + t + '"></i>' + NOM_TIPUS_C2[t] + '</span>'; }).join('') +
-      '<span class="gs-gris">· Clic: edita · ✂: divideix la codocència · arrossegueu una targeta a la paperera per esborrar-la</span></p><div class="gs-c2__tauler">' + (cols || '<p class="gs-gris">Cap nivell triat.</p>') + '</div>' +
+    $('gsTaula').innerHTML = barraC2(C.brutM, 'mat') + '<div class="gs-c2__tauler" title="Clic: edita · arrossegueu una targeta a la paperera per esborrar-la">' + (cols || '<p class="gs-gris">Cap nivell triat.</p>') + '</div>' +
       (tanc ? '' : '<div class="gs-c2__paperera" id="gsC2Paperera" aria-label="Paperera: deixeu-hi una matèria per esborrar-la" title="Deixeu-hi una matèria per esborrar-la (es pot desfer fins que deseu)"><span aria-hidden="true">🗑</span><small>Arrossegueu aquí per esborrar</small></div>');
-    lligaDragC2();
+    lligaDragC2(); ajustaAlcadaC2();
+  }
+  // PAS 122 · Cada columna arriba just fins a baix de la finestra (cap targeta tallada per la vora de la pantalla)
+  function ajustaAlcadaC2() {
+    var ll = document.querySelectorAll('.gs-c2__cards'); if (!ll.length) return;
+    var dalt = Infinity; [].forEach.call(ll, function (c) { dalt = Math.min(dalt, c.getBoundingClientRect().top + window.pageYOffset); });
+    var h = Math.max(240, window.innerHeight - (dalt - window.pageYOffset) - (c2Tancada() ? 22 : 64));   // deixa lloc per a «+ Matèria»
+    [].forEach.call(ll, function (c) { c.style.maxHeight = h + 'px'; });
+    if (!ajustaAlcadaC2.fet) { ajustaAlcadaC2.fet = true; window.addEventListener('resize', function () { if (S.modul && S.modul.id === 'curriculum2' && S.c2 && S.c2.vista === 'materies') ajustaAlcadaC2(); }); }
   }
   var fh = function (h) { return String(Math.round(Number(h || 0) * 10) / 10).replace('.', ','); };
   function lligaDragC2() {
@@ -5947,7 +5974,7 @@
       '<label>Hores A<input id="c2Ha" type="number" min="0" step="0.5" value="' + (x.hores_a || '') + '"' + (fill ? ' disabled' : dis) + '></label>' +
       '<label>Hores B<input id="c2Hb" type="number" min="0" step="0.5" value="' + (x.hores_b || '') + '"' + (fill ? ' disabled' : dis) + '></label>' +
       '<label>Especialitat pròpia<select id="c2Esp"' + dis + '><option value="">—</option>' + S.c2.r.especialitats.map(function (e) { return '<option' + (x.especialitat_propia === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label>' +
-      (fill ? '' : '<label class="gs-check"><input type="checkbox" id="c2Codo"' + (x.codocencia === 'si' ? ' checked' : '') + dis + '> Codocència (dos docents a l’aula)</label>') +
+      (fill ? '' : '<label class="gs-check"><input type="checkbox" id="c2Codo"' + (x.codocencia === 'si' ? ' checked' : '') + dis + '> Codocència prevista (es concreta a la fase 4)</label>') +
       '<label class="gs-c2__ample">Observacions<input id="c2Obs" value="' + esc(x.observacions || '') + '" maxlength="300"' + dis + '></label>' +
       (fill ? '<p class="gs-gris gs-c2__ample">Segona part de codocència: el nivell, el nom, el tipus i les hores són els de la matèria original.</p>' : '') +
       (x.origen ? '<p class="gs-gris gs-c2__ample">Importada de ' + esc(x.origen) + '.</p>' : '') + '</div>';
@@ -5983,8 +6010,7 @@
               '<span class="gs-c2__lletres">' + (s.grups || []).map(function (g) { return '<i>' + esc(g) + '</i>'; }).join('') + '</span>' + (its.length ? '<small>de ' + esc(its.join(', ')) + '</small>' : '') + (s.clau ? '<small>' + esc(s.clau) + '</small>' : '') + '</button>'; }).join('') +
           (tanc ? '' : '<button type="button" class="gs-c2__sg gs-c2__sg--nou" data-c2="nou-sg" data-niv="' + esc(niv) + '">+ Subgrup</button>') + '</div></section>';
     }).join('');
-    $('gsTaula').innerHTML = barraC2(C.brutA, 'agr') + '<p class="gs-c2__lleg">' + ['itinerari', 'diversitat', 'hores_b', 'optativa', 'altres'].map(function (t) { return '<span><i class="gs-c2s--' + t + '"></i>' + NOM_TIPUS_SG[t] + '</span>'; }).join('') +
-      '<span class="gs-gris">· Agrupament = grup-classe o subgrup · clic per editar</span></p><div class="gs-c2__carrils">' + (carrils || '<p class="gs-gris">Cap nivell triat.</p>') + '</div>';
+    $('gsTaula').innerHTML = barraC2(C.brutA, 'agr') + '<div class="gs-c2__carrils" title="Agrupament = grup-classe o subgrup · clic per editar">' + (carrils || '<p class="gs-gris">Cap nivell triat.</p>') + '</div>';
   }
   function editaAgrC2(x, nou) {
     var tanc = c2Tancada(), dis = tanc ? ' disabled' : '', gc = x.tipus === 'grup_classe';
@@ -6024,7 +6050,7 @@
       var b = e.target.closest('[data-c2]');
       if (b) {
         var a = b.dataset.c2; $('gsAvis').hidden = true;
-        if (a === 'vista') { S.c2.vista = b.dataset.v; return pintaC2(); }
+        if (a === 'vista') { S.c2.vista = b.dataset.v; window.scrollTo(0, 0); return pintaC2(); }
         if (a === 'importa') return api('c2_importa', {}, 'Important…').then(function (r) { if (!r.ok) return errorsC2(r); toast(r.importades.materies + ' matèries i ' + r.importades.agrupaments + ' agrupaments importats'); carregaC2(); });
         if (a === 'talla') { var p = S.c2.mat.filter(function (y) { return y.id === b.dataset.id; })[0]; if (!p) return;
           var fill = Object.assign({}, p, { id: 'n' + (++nouC2), codo_de: p.id, origen: '', observacions: '' }); S.c2.mat.splice(S.c2.mat.indexOf(p) + 1, 0, fill);

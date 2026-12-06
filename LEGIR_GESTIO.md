@@ -941,6 +941,17 @@ Currículum 2 · fase 1: ajustos de la pantalla. Sense canvis al Code.gs.
 - **Disposició**: el tauler fa servir `repeat(auto-fill, minmax(230px, 1fr))` (les columnes passen a la fila següent, sense desplaçament horitzontal) i cada columna té el seu desplaçament vertical; els carrils d'agrupaments posen la capçalera, els grups-classe i els subgrups un sota l'altre.
 - **Proves**: `e2e121.mjs` (16): sense desbordament a 1280 i 900 px, cap targeta retallada, paperera, nivells i ordre. `e2e120` adaptada (13), `t120` continua correcta.
 
+## PAS 122
+
+Currículum 2: nova fase **Codocències** i pantalla més compacta.
+
+- **Decisió de disseny**: la codocència (i la cotutoria) es crea a la **fase 4 Codocències**, després de «Genera grups» (fase 3), perquè és d'un agrupament concret (p. ex. només 1r ESO A, o 1 h de 3). Nous nivells: EC0 matèria · EC1 + especialitat assignada · EC2 + agrupament · **EC3 + codocència** · EC4 + professor (abans EC3) · EC5 + espai (abans EC4, Planificador 2). Fases: 1 Matèries i agrupaments · 2 Càrrecs · 3 Especialitats i grups · 4 Codocències · 5 Professorat (Desiderata 2) · 6 Grups concrets · 7 Espais (Planificador 2). A la fase 1 la codocència només és «prevista» (casella de l'EC0, per proposar-la a la fase 4); fora el ✂ de la fase 1.
+- **Code.gs**: `C2_FASES_` = 1–6; `c2Llegeix_` no llegeix les files amb `codo_de` (les segones parts fetes amb el PAS 120) i `c2_materies_desa` no les desa (desapareixen en desar).
+- **Client**: `FASES_DEV`/`EC_DEV`/`NOM_FASES_C2` amb la fase nova; `svgEsquemaDev()` = l'esquema del xat (fases → EC, Desiderata 2 → EC4) a dalt de la pestanya Esquema, amb la fase 4 ressaltada; decisió nova a la llista.
+- **Pantalla (una fila menys)**: «◈ Esquema» és un botó verd a la dreta, sota «Tanca la fase 1» (a l'esquema, «← Torna»); Matèries · EC0 / Agrupaments van a la mateixa fila que els nivells; «Només codocència» i «A→Z per nom» són xips com els dels nivells, l'un al costat de l'altre, a la fila de cerca; fora la línia de llegenda (els xips de tipus ja tenen el color; a Agrupaments, xips de llegenda a la barra).
+- **Targetes tallades**: `ajustaAlcadaC2()` fa que cada columna de la primera fila acabi just a baix de la finestra (amb lloc per a «+ Matèria»), també en canviar la mida de la finestra.
+- **Proves**: `e2e121` (19), `e2e120` (14), `e2e119` (7), `t120` (24), `t119` (20).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

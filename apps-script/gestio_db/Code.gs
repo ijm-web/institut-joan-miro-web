@@ -1,4 +1,4 @@
-// PAS 120 · 06/12/2026 · versió del Code.gs (Currículum 2 · fase 1: EC0, codocència, agrupaments i estat de les fases, a la base dels mòduls 2)
+// PAS 122 · 06/12/2026 · versió del Code.gs (Currículum 2: fase 4 Codocències; a la fase 1 la codocència només és «prevista»)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -943,8 +943,9 @@ function ompleDbDev_(orig, dev) {
   if (buit && dev.getSheets().length > 1) dev.deleteSheet(buit);
 }
 // ---------------------------------------------------------------------------------------------
-// PAS 120 · CURRÍCULUM 2 · FASE 1 (EC0 i agrupaments). Tot a la base dels mòduls 2 (ssModuls2_: la còpia, per defecte):
-//   c2_materies      una fila per EC0 (matèria de nivell); codo_de = l'EC0 de la qual és la segona part de codocència (✂)
+// PAS 120 · CURRÍCULUM 2 · FASE 1 (EC0 i agrupaments). PAS 122: fases 1 Matèries i agrupaments · 2 Càrrecs · 3 Especialitats i
+// grups (EC1, EC2) · 4 Codocències (EC3) · 5 Professorat (EC4) · 6 Grups concrets; Planificador 2 = EC5 (espais). Tot a la base dels mòduls 2 (ssModuls2_: la còpia, per defecte):
+//   c2_materies      una fila per EC0 (matèria de nivell); codocencia = «prevista» (es concreta a la fase 4); codo_de ja no s'usa
 //   c2_agrupaments   grups-classe (tipus grup_classe, nom = lletra) i subgrups (tipus de TIPUS_SUBGRUP, grups_classe = lletres)
 //   config › c2_fases  JSON {"1": "oberta"|"tancada", …}
 // Tipus de matèria: ESO Comuna/Diversitat/Optativa; BAT Comuna/Modalitat/Optativa (PAS 119). Només el desenvolupador.
@@ -954,7 +955,7 @@ const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_cla
 const C2_NIVELLS_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO-BAT']);   // ESO-BAT = multinivell (NIVELL_MULTI, definit més avall)
 const C2_TIPUS_ = { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] };
 const c2TipusNivell_ = (niv) => NIVELLS_BAT.indexOf(niv) >= 0 ? C2_TIPUS_.BAT : NIVELLS_ESO.indexOf(niv) >= 0 ? C2_TIPUS_.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat'];
-const C2_FASES_ = [1, 2, 3, 4, 5];
+const C2_FASES_ = [1, 2, 3, 4, 5, 6];   // PAS 122: + 4 Codocències (EC3 = EC2 + codocència)
 function c2Full_(ss, nom, cap) {
   let sh = ss.getSheetByName(nom);
   if (!sh) { sh = ss.insertSheet(nom); sh.getRange(1, 1, 1, cap.length).setValues([cap]).setFontWeight('bold'); sh.setFrozenRows(1); }
@@ -976,7 +977,9 @@ function c2Escriu_(ss, nom, cap, files, email) {
 const c2Num_ = (x) => { const n = numCur_(x); return n > 0 ? Math.round(n * 10) / 10 : 0; };
 function c2Llegeix_(ss) {
   const m = ss.getSheetByName(C2_MAT_), a = ss.getSheetByName(C2_AGR_);
-  const mat = (m ? llegeixFullSenseMemo_(m) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), materia: String(x.materia || ''), tipus: String(x.tipus || ''),
+  // PAS 122: la codocència es crea a la fase 4 (sobre els agrupaments); a la fase 1 només queda «prevista». Les segones parts
+  // (codo_de) que s'haguessin fet amb el PAS 120 ja no es llegeixen i desapareixen en desar.
+  const mat = (m ? llegeixFullSenseMemo_(m) : []).filter((x) => String(x.id || '').trim() && !String(x.codo_de || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), materia: String(x.materia || ''), tipus: String(x.tipus || ''),
     hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: String(x.especialitat_propia || ''), codocencia: norm_(x.codocencia) === 'si' ? 'si' : '', codo_de: String(x.codo_de || ''),
     origen: String(x.origen || ''), observacions: String(x.observacions || '') }));
   const agr = (a ? llegeixFullSenseMemo_(a) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: String(x.nom || ''),
@@ -1063,7 +1066,7 @@ function c2_(ctx, req) {
     }
     if (req.action === 'c2_materies_desa') {
       const nou = codiSeg_(req.materies || [], 'M'), mapa = {};
-      const ll = (req.materies || []).slice(0, 2000).map((x) => { const id = nou(x); mapa[String(x.id || '')] = id; return { id: id, _id: String(x.id || ''), nivell: String(x.nivell || ''), materia: String(x.materia || '').trim().slice(0, 80),
+      const ll = (req.materies || []).filter((x) => !x.codo_de).slice(0, 2000).map((x) => { const id = nou(x); mapa[String(x.id || '')] = id; return { id: id, _id: String(x.id || ''), nivell: String(x.nivell || ''), materia: String(x.materia || '').trim().slice(0, 80),
         tipus: String(x.tipus || ''), hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: String(x.especialitat_propia || ''), codocencia: x.codocencia === 'si' ? 'si' : '',
         codo_de: String(x.codo_de || ''), origen: String(x.origen || '').slice(0, 20), observacions: String(x.observacions || '').slice(0, 300) }; });
       ll.forEach((x) => { if (x.codo_de && mapa[x.codo_de]) x.codo_de = mapa[x.codo_de]; });

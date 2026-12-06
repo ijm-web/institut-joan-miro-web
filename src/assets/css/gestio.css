@@ -1145,9 +1145,30 @@ body.gs-coma .prog-bar { box-shadow: inset 0 -3px 0 #F2A900; }
 .gs-c2__nv.is-on::before{ border-color: #FFD23F; background: #FFD23F; }
 .gs-c2__nv.is-on::after{ content: ''; position: absolute; left: 13px; top: 50%; width: 4px; height: 8px; margin-top: -6px; border: solid #1C0CBC; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .gs-c2__nv:focus-within{ outline: 2px solid #534AB7; outline-offset: 2px; }
-.gs-c2__nv--ordre{ margin-left: auto; }
+.gs-c2__nv--ordre{ }
 .gs-c2__nv--ordre.is-on{ background: #1D9E75; border-color: #1D9E75; }
 .gs-c2__paperera{ position: fixed; right: 24px; bottom: 24px; z-index: 50; display: grid; place-items: center; gap: 2px; width: 96px; height: 96px; border-radius: 24px; background: #fff; border: 2px dashed #C9CEDB; color: #5B6275; box-shadow: 0 8px 24px rgba(20, 20, 60, .14); transition: transform .15s, background .15s, border-color .15s; }
 .gs-c2__paperera span{ font-size: 40px; line-height: 1; } .gs-c2__paperera small{ font-size: 10px; text-align: center; line-height: 1.2; padding: 0 6px; }
 body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; transform: scale(1.08); }
 .gs-c2__paperera.is-sobre{ background: #FCEBEB; transform: scale(1.18) !important; }
+/* PAS 122 · Currículum 2: una fila menys, Esquema a la dreta (verd), esquema en SVG */
+.gs-c2__accions{ flex-direction: column; align-items: flex-end; gap: 6px; }
+.gs-c2__acc1{ display: flex; align-items: center; gap: 8px; }
+.gs-c2__esq{ border: 0; border-radius: 999px; padding: 7px 16px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; background: #E1F5EE; color: #085041; box-shadow: inset 0 0 0 1.5px #1D9E75; }
+.gs-c2__esq:hover, .gs-c2__esq.is-on{ background: #1D9E75; color: #fff; }
+.gs-c2__fila1{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 6px; }
+.gs-c2__fila1 .gs-pestanyes{ margin: 0; }
+.gs-c2__fila1 .gs-c2__nivs{ margin: 0; }
+.gs-c2__xip--lleg{ cursor: default; }
+.gs-c2__codo{ font-weight: 600; color: #3C3489; }
+.gs-esq__marc{ background: #fff; border: 1px solid #E1E5EE; border-radius: 14px; padding: 10px; overflow-x: auto; }
+.gs-esq{ display: block; width: 100%; min-width: 720px; height: auto; font-family: inherit; }
+.gs-esq__mod{ fill: none; stroke: #9AA0B4; stroke-width: 1; stroke-dasharray: 6 5; }
+.gs-esq__m{ font-size: 12px; fill: #5B6275; }
+.gs-esq__fase rect{ fill: #EEEDFE; stroke: #534AB7; stroke-width: .8; } .gs-esq__fase text{ fill: #3C3489; }
+.gs-esq__ec rect{ fill: #E1F5EE; stroke: #0F6E56; stroke-width: .8; } .gs-esq__ec text{ fill: #085041; }
+.gs-esq__carrec rect{ fill: #F1EFE8; stroke: #888780; stroke-width: .8; } .gs-esq__carrec text{ fill: #444441; }
+.gs-esq__des rect{ fill: #FAECE7; stroke: #D85A30; stroke-width: .8; } .gs-esq__des text{ fill: #712B13; }
+.gs-esq .is-nova rect{ stroke-width: 2.2; stroke-dasharray: none; }
+.gs-esq__t{ font-size: 14px; font-weight: 700; text-anchor: middle; } .gs-esq__s{ font-size: 12px; text-anchor: middle; opacity: .85; }
+.gs-esq__a{ stroke: #534AB7; stroke-width: 1.4; }
