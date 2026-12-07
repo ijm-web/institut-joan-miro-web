@@ -1227,3 +1227,27 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-san__cmp td.is-puja{ color: #B42318; font-weight: 700; } .gs-san__cmp td.is-baixa{ color: #085041; font-weight: 700; }
 /* PAS 127 · Coordinacions de nivell */
 .gs-c2c--coord_nivell{ border-left-color: #D85A30 !important; }
+/* PAS 127b · Currículum 2: fase 2 Agrupaments (EC1) i fase 3 Especialitats (EC2, tisores) */
+.gs-c2__ags{ display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
+.gs-c2__ag{ background: #EEF0F8; border-radius: 14px; padding: 8px 10px 10px; }
+.gs-c2__ag h4{ margin: 2px 4px 8px; color: #1C0CBC; font-size: 15px; } .gs-c2__ag h4 small{ margin-left: 8px; color: #5B6275; font-weight: 400; font-size: 12px; }
+.gs-c2__ag table{ width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 10px; overflow: hidden; font-size: 13px; }
+.gs-c2__ag th, .gs-c2__ag td{ padding: 6px 8px; text-align: left; border-bottom: 1px solid #F0F1F6; vertical-align: top; }
+.gs-c2__ag thead th{ background: #F4F5FA; color: #3C3489; font-size: 12px; font-weight: 700; }
+.gs-c2__ag tbody tr{ cursor: pointer; } .gs-c2__ag tbody tr:hover > *{ background: #F8F8FE; }
+.gs-c2__ag tbody tr.is-mal th{ box-shadow: inset 4px 0 0 #EF9F27; }
+.gs-c2__ag tbody th{ font-weight: 600; min-width: 180px; }
+.gs-c2__e1{ display: inline-block; margin: 1px 4px 2px 0; padding: 1px 8px; border-radius: 999px; background: #EEEDFE; color: #3C3489; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.gs-c2__e1 small{ font-weight: 400; color: #5B6275; }
+.gs-c2__ok{ color: #085041; font-weight: 800; } .gs-c2__av{ color: #854F0B; font-size: 12px; }
+.gs-c2__ae{ min-width: 160px; } .gs-nw{ white-space: nowrap; }
+.gs-c2__e1t{ max-height: min(56vh, 520px); overflow-y: auto; }
+.gs-c2__tis{ flex: none; margin-left: 4px; border: 1px solid #D5D9E6; background: #fff; color: #3C3489; border-radius: 8px; width: 26px; height: 24px; cursor: pointer; font-size: 13px; line-height: 1; }
+.gs-c2__tis:hover{ background: #EEEDFE; }
+.gs-c2__sub{ font-size: 11px; font-weight: 800; color: #fff; background: #534AB7; border-radius: 6px; padding: 1px 6px; }
+.gs-c2__card.is-part{ outline: 1.5px dashed #9B95E0; outline-offset: -2px; }
+.gs-c2__tisops{ display: flex; flex-direction: column; gap: 8px; }
+.gs-c2__tisop{ display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #E1E5EE; border-radius: 12px; cursor: pointer; }
+.gs-c2__tisop small{ display: block; color: #5B6275; margin-top: 2px; }
+.gs-c2__tisop:has(input:checked){ border-color: #534AB7; background: #F4F3FF; }
+.gs-c2__e1{ border-left: 3px solid #9B95E0; }

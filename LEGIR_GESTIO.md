@@ -1069,6 +1069,32 @@ Càrrecs i Ocupació. **Code.gs canviat**.
 - **Organigrama del web**: les dades són a `src/_data/organigrama.json`, escrites a mà; no surten de GESTIO. Vegeu la resposta del PAS 127.
 - **Proves**: `t127.mjs` (12) i `e2e127.mjs` (23). S'ha adaptat `e2e126`. `t126` continua correcte.
 
+## PAS 127b
+
+Currículum 2: s'han tornat a ordenar les fases. **Code.gs canviat**.
+
+- **Per què**: l'especialitat que fa una matèria no es pot triar bé fins que no hi ha tots els agrupaments; per exemple, cada tutoria pot ser d'una especialitat diferent.
+- **Fases**: 1 Matèries i agrupaments (EC0) · **2 Agrupaments** (EC1 = EC0 + agrupament) · **3 Especialitats** (EC2 = EC1 + especialitat) · 4 Codocències (EC3) · 5 Professorat (EC4) · 6 Grups concrets (+ 7 Espais).
+  - La fase «Grups» desapareix: ara és la 2.
+  - Les fases 2 i 3 desades amb el PAS 126 tornen a començar (`c2Fases_`, marca `v: 127`).
+- **Fase 2 · Agrupaments** (full `c2_ec1_agr`: id, id_ec0, id_agr, part A/B, hores):
+  - «Genera agrupaments» (només les que no en tenen, o totes) fa una proposta:
+    - **Comunes**: una EC1 (part A) per grup-classe del nivell. Si la matèria té hores B, una EC1 (part B) per subgrup d'hores B de cada grup-classe, amb les hores B repartides entre els subgrups. Si el grup-classe no té subgrups d'hores B, la part B va al grup-classe sencer, amb un avís.
+    - **Optatives, diversitat i modalitat**: els subgrups del nivell amb el mateix nom que la matèria. Si no n'hi ha cap, la matèria queda per associar a mà.
+  - La taula per nivell mostra els agrupaments de cada EC0 i l'estat: ✓, o ⚠ si les hores no quadren, si no té cap agrupament o si la part B va al grup-classe sencer.
+  - El clic obre una finestra amb tots els agrupaments del nivell (casella, part i hores) i «Proposta automàtica».
+  - Es confirma desant i tancant la fase. Per tancar-la, cap EC0 pot quedar sense EC1.
+- **Fase 3 · Especialitats** (full `c2_ec2_esp`: id_ec1, sub, hores, especialitat, separat, observacions):
+  - Per defecte, l'especialitat que la fa és la pròpia. Si una EC0 en tenia una de desada al PAS 126b (full `c2_ec1`), es fa servir aquella.
+  - Tauler per especialitat. Cada targeta és una matèria amb totes les seves EC1 («N agrupaments») mentre vagin juntes. Arrossegar una targeta o fer-hi clic canvia l'especialitat.
+  - **✂ Tisores**:
+    - **Separa per agrupament**: una targeta per EC1, cadascuna amb la seva especialitat (p. ex. les tutories).
+    - **Divideix en parts**: EC1_S1…Sn, que han de sumar les hores (p. ex. una diversitat repartida entre especialitats).
+    - **Torna a ajuntar** (les parts o la matèria).
+  - Per tancar la fase, cada EC2 ha de tenir una especialitat real (les tutories no poden quedar «Sense especialitat») i les parts de cada EC1 han de sumar les seves hores.
+- **Esquema**: s'han actualitzat les entitats (EC1 = + agrupament, EC2 = + especialitat amb parts), les fases (agafa/genera), les decisions (ordre, tisores, hores B, codocència sobre EC2) i el dibuix.
+- **Proves**: `t127b.mjs` (19) i `e2e127b.mjs` (14). S'han adaptat `t126`, `e2e126` i `e2e127`. `t126b` i `e2e126b` queden obsoletes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
