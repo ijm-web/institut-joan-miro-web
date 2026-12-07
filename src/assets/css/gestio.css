@@ -1257,3 +1257,20 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-c2__web label{ display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
 .gs-c2__org{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; margin-right: 6px; } .gs-c2__org small{ font-size: 11px; }
 @media (max-width: 760px){ .gs-c2__web{ grid-template-columns: 1fr; } }
+/* PAS 128b · Fase 2: títol de la vista i repositori d'agrupaments (panell a la dreta) */
+.gs-c2__titv{ display: inline-flex; align-items: center; gap: 10px; } .gs-c2__titv b{ color: #1C0CBC; font-size: 15px; }
+.gs-c2__repo{ position: fixed; top: 140px; right: 0; bottom: 16px; width: 320px; z-index: 40; transform: translateX(100%); transition: transform .2s; }
+.gs-c2__repo.is-obert{ transform: none; }
+.gs-c2__repot{ position: absolute; left: -38px; top: 50%; transform: translateY(-50%); width: 38px; height: 64px; border: 1px solid #D5D9E6; border-right: 0; border-radius: 12px 0 0 12px; background: #1C0CBC; color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: -4px 2px 12px rgba(28, 12, 188, .18); }
+.gs-c2__repoc{ height: 100%; box-sizing: border-box; overflow-y: auto; background: #fff; border: 1px solid #D5D9E6; border-radius: 14px 0 0 14px; padding: 12px 14px 20px; box-shadow: -8px 0 24px rgba(28, 12, 188, .12); }
+.gs-c2__repoc h4{ margin: 0 0 4px; color: #1C0CBC; } .gs-c2__repoc h5{ margin: 12px 0 6px; font-size: 13px; color: #3C3489; } .gs-c2__repoc h5 small{ margin-left: 6px; font-weight: 400; color: #5B6275; }
+.gs-c2__rags{ display: flex; flex-wrap: wrap; gap: 5px; }
+.gs-c2__rag{ display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #5B6275; background: #fff; border: 1.5px dashed #B8BED0; border-left-width: 3px; cursor: grab; }
+.gs-c2__rag.is-usat{ border-style: solid; background: #EEEDFE; color: #3C3489; } .gs-c2__rag small{ font-weight: 800; color: #1C0CBC; }
+.gs-c2__rag--lleg{ cursor: default; padding: 0 6px; }
+.gs-c2__rag.is-arrossega{ opacity: .5; }
+.gs-c2__repo.is-sobre .gs-c2__repoc{ background: #FCEBEB; }
+body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-offset: -1px; }
+.gs-c2__ag tbody tr.is-sobre > *{ background: #DCD9FF !important; }
+.gs-c2__e1[data-c2x]{ cursor: grab; }
+@media (max-width: 760px){ .gs-c2__repo{ width: 86vw; top: 90px; } }

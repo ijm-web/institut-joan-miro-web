@@ -1109,6 +1109,23 @@ Organigrama publicat des de Càrrecs i Ocupació; atenció individual del Currí
 - **Ocupació**: l'atenció individual també surt del Currículum 2 i no s'edita.
 - **Proves**: `t128.mjs` (11) i `e2e128.mjs` (27). S'han adaptat `t127`, `e2e126` i `e2e127`.
 
+## PAS 128b
+
+Currículum 2: la fase 1 són les matèries i els agrupaments van a la fase 2. **Code.gs canviat**.
+
+- **Fase 1 «Matèries»**: només les EC0. En tancar-la es comproven només les matèries.
+- **Fase 2 «Agrupaments»**:
+  - **⚙ Configuració** mostra el tauler de grups-classe i subgrups, que abans era a la fase 1. Té «← Associacions (EC1)» per tornar.
+  - Els agrupaments es desen amb la fase 1 tancada i la 2 oberta. En tancar la 2 es comproven els agrupaments i les EC1.
+- **Repositori**: panell amagat a la dreta, que s'obre amb «. Hi surten els agrupaments dels nivells triats al selector.
+  - S'**arrosseguen a una matèria** (fila de la taula) per crear una EC1. És part B si el subgrup és d'hores B. Les hores es poden ajustar amb un clic a la matèria.
+  - Un mateix agrupament pot anar a moltes matèries.
+  - Els que no fa servir cap EC1 surten **puntejats**; els altres, plens i amb el nombre d'EC1.
+  - Un xip d'EC1 de la taula arrossegat al repositori es treu.
+  - No es pot posar un agrupament d'un altre nivell ni repetir-ne un a la mateixa matèria.
+- **Esquema**: fase 1 Matèries; fase 2 amb ⚙ Configuració i repositori; nova decisió «Repositori».
+- **Proves**: `t128b.mjs` (7) i `e2e128b.mjs` (14). S'han adaptat `t120`, `e2e120`, `e2e121` i `e2e124`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

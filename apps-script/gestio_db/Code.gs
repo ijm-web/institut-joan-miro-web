@@ -1,4 +1,4 @@
-// PAS 128 · 07/12/2026 · versió del Code.gs (Càrrecs i Ocupació: «Publica l'organigrama» i traduccions; atenció individual del Currículum 2)
+// PAS 128b · 07/12/2026 · versió del Code.gs (Currículum 2: fase 1 «Matèries»; els agrupaments es configuren a la fase 2)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1164,7 +1164,8 @@ function c2_(ctx, req) {
       if (n < C2_FASES_.length && fases[n + 1] === 'tancada') return { ok: false, error: 'c2_fase_posterior_tancada' };   // PAS 123: primer s'ha de reobrir la següent
       fases[n] = 'oberta'; c2DesaFases_(ss, fases); historial_(email, 'c2_fase_obre', 'c2', String(n), ''); return { ok: true, fases: fases, afectades: [] }; }
     if (n > 1 && fases[n - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
-    const D = c2Llegeix_(ss), err = n === 1 ? c2ValidaAgr_(D.agrupaments, c2ValidaMat_(D.materies, [], true)) : n === 2 ? c2ValidaEc1_(D.ec1, D, [], true) : n === 3 ? c2ValidaEc2_(D.ec2, D, [], true) : [];
+    // PAS 128b: la fase 1 només són les matèries; els agrupaments (grups-classe i subgrups) es comproven en tancar la 2
+    const D = c2Llegeix_(ss), err = n === 1 ? c2ValidaMat_(D.materies, [], true) : n === 2 ? c2ValidaEc1_(D.ec1, D, c2ValidaAgr_(D.agrupaments, []), true) : n === 3 ? c2ValidaEc2_(D.ec2, D, [], true) : [];
     if (n === 1 && !D.materies.length) err.push('Cap matèria.');
     if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
     if (n === 3) c2Escriu_(ss, C2_EC2_, CAP_C2_EC2_, D.ec2.map((x) => ({ id_ec1: x.ec1, sub: x.sub, hores: x.hores, especialitat: x.especialitat, separat: x.separat ? 'sí' : '', observacions: x.observacions })), email);   // PAS 127b: les EC2 queden desades
@@ -1173,7 +1174,7 @@ function c2_(ctx, req) {
   }
   // PAS 123: la fase 1 es desa amb la fase 1 oberta; la 2 (PAS 126b), amb la 1 tancada i la 2 oberta. PAS 126: els càrrecs
   // (mòdul Càrrecs i Ocupació) no són cap fase
-  if (req.action !== 'c2_carrecs_desa') { const fa = req.action === 'c2_ec1_desa' ? 2 : req.action === 'c2_ec2_desa' ? 3 : 1;
+  if (req.action !== 'c2_carrecs_desa') { const fa = req.action === 'c2_ec1_desa' || req.action === 'c2_agrupaments_desa' ? 2 : req.action === 'c2_ec2_desa' ? 3 : 1;   // PAS 128b: els agrupaments, a la fase 2
     if (fases[fa] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
     if (fa > 1 && fases[fa - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' }; }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
