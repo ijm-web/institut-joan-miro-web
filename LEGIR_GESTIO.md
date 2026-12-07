@@ -1143,6 +1143,17 @@ Treball de recerca. **Code.gs canviat**.
 - **Documents**: ajuda interactiva i manual en PDF del TR, i la «Guia per als caps de departament/seminari».
 - **Proves**: `t128c.mjs` (63; inclou t95) i `e2e128c.mjs` (8). Continuen correctes: `t95`, `t103`–`t106`, `e2e103`–`e2e106`.
 
+## PAS 128d
+
+**Servidor local (`netlify dev`)**: no arrencava. Donava «Timed out waiting for port '8080'».
+
+- **Causa**: `netlify dev` només espera uns 15 s que Eleventy obri el port 8080. El netlify-cli fa 20 intents, tot i que el límit teòric és de 10 minuts. Amb la descàrrega nova de l'organigrama (PAS 128), Eleventy feia tres crides a l'Apps Script seguides abans de construir, i no hi arribava.
+- **Canvi** a `eleventy.config.js`:
+  - Les tres descàrregues (calendari, departaments i organigrama) es fan alhora.
+  - Al build (Netlify o `npx eleventy`) s'esperen, com abans.
+  - Al servidor local (`--serve`) no s'esperen. El servidor arrenca de seguida amb el que hi hagi a `.cache` (la descàrrega anterior). Quan acaben les descàrregues, el web es reconstrueix sol (es toca `src/_data/organigramaWeb.js`).
+- **Code.gs no canvia.**
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

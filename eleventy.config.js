@@ -6,12 +6,25 @@ module.exports = async function (eleventyConfig) {
     const limit = new Promise((ok) => { t = setTimeout(() => { console.log("[" + nom + "] GESTIO no ha respost en " + ms / 1000 + " s · es continua sense esperar"); ok(); }, ms); });
     return Promise.race([Promise.resolve().then(fn), limit]).finally(() => clearTimeout(t));
   };
-  // PAS 56: calendari publicat des de GESTIO (si n'hi ha), abans de llegir src/_data/calendari.js
-  await ambLimit("calendari", () => require("./lib/calendari-publicat.js").descarrega(), 20000);
-  // PAS 75: departaments/àmbits publicats des de GESTIO (i les seves imatges)
-  await ambLimit("departaments", () => require("./lib/departaments-publicat.js").descarrega(), 40000);
-  // PAS 128: organigrama publicat des de GESTIO › Càrrecs i Ocupació
-  await ambLimit("organigrama", () => require("./lib/organigrama-publicat.js").descarrega(), 20000);
+  // PAS 56 (calendari), PAS 75 (departaments/àmbits i imatges), PAS 128 (organigrama): dades publicades des de GESTIO.
+  // PAS 128d: les tres descàrregues es fan alhora (abans, una darrere l'altra). Al build (Netlify o «npx eleventy») s'esperen.
+  // Al servidor local («netlify dev» o «eleventy --serve») NO s'esperen: netlify dev només espera uns 15 s que s'obri el port
+  // 8080 i, amb tres crides a l'Apps Script seguides, no hi arribava («Timed out waiting for port '8080'»). El servidor arrenca
+  // amb el que hi hagi a .cache (la descàrrega anterior) i, quan acaben les descàrregues, es reconstrueix sol.
+  const descarregues = () => Promise.all([
+    ambLimit("calendari", () => require("./lib/calendari-publicat.js").descarrega(), 20000),
+    ambLimit("departaments", () => require("./lib/departaments-publicat.js").descarrega(), 40000),
+    ambLimit("organigrama", () => require("./lib/organigrama-publicat.js").descarrega(), 20000),
+  ]);
+  if (process.env.ELEVENTY_RUN_MODE === "serve" || process.env.ELEVENTY_RUN_MODE === "watch") {
+    descarregues().then(() => {
+      console.log("[GESTIO] Dades descarregades · es reconstrueix el web");
+      // Tocar un fitxer de dades vigilat fa que Eleventy reconstrueixi el web amb el que s'acaba de desar a .cache
+      try { const f = require("path").join(__dirname, "src", "_data", "organigramaWeb.js"), ara = new Date(); require("fs").utimesSync(f, ara, ara); } catch (e) { /* res */ }
+    });
+  } else {
+    await descarregues();
+  }
 
   eleventyConfig.addPassthroughCopy("src/assets");
   eleventyConfig.addPassthroughCopy({ "rebuts-web": "gestio-rebuts" });   // PAS 97: pàgina de Rebuts dins de GESTIO (fora de src: no es processa com a plantilla)
