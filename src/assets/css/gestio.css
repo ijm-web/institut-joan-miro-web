@@ -941,6 +941,7 @@ tr.is-no .gs-ocu__nom{ box-shadow: inset 3px 0 #D93025; } tr.is-reparteix .gs-oc
 .gs-tr__font { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
 .gs-tr__font label { display: flex; flex: 1 1 420px; align-items: center; gap: 8px; font-weight: 600; font-size: .88rem; }
 .gs-tr__font input { flex: 1; min-width: 0; height: 32px; border: 1px solid #D5D9E6; border-radius: 6px; padding: 0 8px; font: inherit; font-weight: 400; }
+.gs-tr__font select { height: 32px; border: 1px solid #D5D9E6; border-radius: 6px; padding: 0 6px; font: inherit; font-size: .85rem; background: #fff; }   /* PAS 129: tipus d'importació */
 .gs-tr__scroll { overflow-x: auto; border: 1px solid #E1E5EE; border-radius: 8px; }   /* PAS 105: sense desplaçament vertical propi (només el del panell) */
 .gs-tr__taula td { vertical-align: middle; }
 .gs-tr__pref { display: inline-block; margin: 1px 2px; padding: 0 6px; border-radius: 6px; background: #F1F2F8; font-size: .74rem; white-space: nowrap; }

@@ -427,11 +427,12 @@
         {
           "id": "bat-nivell",
           "titol": "Nivell, grups i estat",
-          "claus": "nivell grup estat promociona repeteix extern baixa itinerari",
+          "claus": "nivell grup estat promociona repeteix extern baixa itinerari correu email institutjoanmiro",
           "text": [
             "- **Nivell** (obligatori): 1r BAT o 2n BAT. El grup actual ha de ser del nivell (1r BAT A, B, C…).",
             "- **Estat**: promociona, repeteix 1r BAT / repeteix 2n BAT (només el mateix nivell), alumne extern o baixa. Qui ve del nostre 4t d'ESO és «promociona».",
-            "- **Itinerari**: tecnològic, científic, social o humanístic."
+            "- **Itinerari**: tecnològic, científic, social o humanístic.",
+            "- **Correu institutjoanmiro** (camp **email**): el correu del centre de l'alumne/a. L'omple la importació de preferències del **Treball de recerca** (només el de l'alumnat que encara no en té); després es revisa i es completa a mà com qualsevol altre camp. Els correus finals del Treball de recerca el fan servir."
           ]
         },
         {
@@ -1009,13 +1010,14 @@
         {
           "id": "tr-importa",
           "titol": "2 · Preferències i notes",
-          "claus": "importa formulari preferències notes mitjana trimestre full de càlcul editar corregir nota preferències a mà desa tema professor contactat adreça electrònica correu",
+          "claus": "importa formulari preferències notes mitjana trimestre full de càlcul editar corregir nota preferències a mà desa tema professor contactat adreça electrònica correu incremental completa tipus importació",
           "text": [
-            "Pestanya **Alumnat i assignació** → enganxeu l'enllaç del full de **respostes al formulari** i **Importa**. Columnes: Nom, 1r Cognom, 2n Cognom i «Tria el 1r … 5è àmbit segons les teves preferències». Els noms dels àmbits es tradueixen a especialitats (Psicopedagogia → Orientació, Biologia-Geologia → Biologia, Física-Química → Física i Química, Llatí i Grec → Clàssiques, Socials → Història). Una preferència repetida compta una vegada.",
-            "Del mateix full de preferències també s'importen (PAS 128c), si hi són: el **tema** («Tens algun tema pensat?…»), el **professor contactat** («Pel TR, t'has posat en contacte amb algun professor/a?») i l'**adreça electrònica** de l'alumne/a (només si és del domini del centre; serveix per als correus finals).",
+            "Pestanya **Alumnat i assignació** → enganxeu l'enllaç del full de **respostes al formulari**, trieu el tipus d'importació i premeu **Importa**. Columnes: Nom, 1r Cognom, 2n Cognom i «Tria el 1r … 5è àmbit segons les teves preferències». Els noms dels àmbits es tradueixen a especialitats (Psicopedagogia → Orientació, Biologia-Geologia → Biologia, Física-Química → Física i Química, Llatí i Grec → Clàssiques, Socials → Història). Una preferència repetida compta una vegada.",
+            "Del mateix full de preferències també s'importen, si hi són: el **tema** («Tens algun tema pensat?…»), el **professor contactat** («Pel TR, t'has posat en contacte amb algun professor/a?») i el **correu** de l'alumne/a. El correu, només si és del domini del centre, va al camp **Correu institutjoanmiro** de l'**Alumnat Batxillerat**, i només si l'alumne/a encara no en té (el que hi hagi, també el que s'hagi corregit a mà, no es toca mai). Els correus finals fan servir aquest camp.",
+            "**Dos tipus d'importació** (desplegable al costat de cada enllaç): **Incremental** (per defecte) no toca res del que ja hi ha i només afegeix les dades que falten (preferències, tema, professor contactat o nota de l'alumnat que encara no en té); **Completa** ho reescriu tot amb les dades del full (abans demana confirmació: el que s'hagi corregit a mà es perd, i qui no surt al full queda sense aquestes dades). Cap de les dues toca l'especialitat assignada ni el professor/a. La importació es pot fer en qualsevol moment, també quan l'associació ja és oberta als departaments/àmbits.",
             "Després, el full de les **notes mitjanes del 1r trimestre**: el nom (en columnes o «Cognoms, Nom») i una columna «Nota mitjana» o «Mitjana».",
             "L'alumnat es reconeix pel nom i els cognoms. En acabar surt qui no s'ha trobat i les preferències que no s'han reconegut. El compte que executa GESTIO ha de poder obrir els fulls.",
-            "**Correccions a mà** (PAS 104): després d'importar, la **nota** de cada alumne/a es pot canviar directament a la taula (amb coma o punt, de 0 a 10; en blanc = sense nota) i les **preferències**, amb el botó ✎ (fins a cinc, sense repetir). La fila surt com a «canvi sense desar» fins que premeu **Desa els canvis (N)**, que desa alhora notes, preferències i especialitats. Abans de tornar a **Assignar automàticament**, deseu els canvis. Si torneu a importar un full, sobreescriu les notes o preferències de l'alumnat que hi surt.",
+            "**Correccions a mà** (PAS 104): després d'importar, la **nota** de cada alumne/a es pot canviar directament a la taula (amb coma o punt, de 0 a 10; en blanc = sense nota) i les **preferències**, amb el botó ✎ (fins a cinc, sense repetir). La fila surt com a «canvi sense desar» fins que premeu **Desa els canvis (N)**, que desa alhora notes, preferències i especialitats. Abans de tornar a **Assignar automàticament**, deseu els canvis. Si torneu a importar un full en mode **incremental**, les correccions es mantenen; en mode **completa**, es perden.",
             "**Alumnat de baixa** (PAS 105): l'alumnat del procés surt del mòdul **Batxillerat** (1r BAT, estat diferent de «baixa»). Si un alumne/a es dona de baixa, poseu-li l'estat **baixa** a Batxillerat i premeu **Actualitza** al Treball de recerca: deixa de sortir (quotes, assignació, departaments, consulta i correus). Si només no ha de fer el TR però continua al centre, feu servir **Retira** (Excepcions)."
           ]
         },
@@ -1047,13 +1049,14 @@
         {
           "id": "tr-departaments",
           "titol": "4 · Associació al professorat",
-          "claus": "data límit obre departaments cap associa desa tanca reobre bloqueja vist-i-plau quota diferència alumnat associat tema professor contactat",
+          "claus": "data límit obre departaments cap associa desa tanca reobre bloqueja vist-i-plau quota diferència alumnat associat tema professor contactat informe",
           "text": [
             "El gestor fixa la **data límit** i **Obre als departaments/àmbits** (després ja no es pot tornar a assignar automàticament).",
             "Cada **cap** (pestanya **El meu departament/àmbit**) tria el docent de cada alumne/a: **Desa** tantes vegades com calgui i **Tanca** quan estigui fet. Fins a la data límit, el pot **Reobre** si no està bloquejat.",
             "Els gestors (pestanya **Departaments/àmbits**) veuen l'estat de cadascun i poden **Bloquejar** (el cap ja no pot desar, tancar ni reobrir). Si està bloquejat, el gestor el pot **Tancar**. Un cop tancat, el vist-i-plau es dona a la pestanya **Assignacions**.",
             "A la taula **Estat dels departaments/àmbits** (gestors): **Quota** (suma de les quotes de les seves especialitats), **Alumnat assignat**, **Diferència** (quota − assignat), **Alumnat associat** (amb docent) i **Estat**.",
-            "A la llista d'associació, després de **Professor/a**, surten el **Tema** i el **Professor contactat** que l'alumne/a va escriure al formulari (els veuen el cap i els gestors)."
+            "A la llista d'associació, després de **Professor/a**, surten el **Tema** i el **Professor contactat** que l'alumne/a va escriure al formulari (els veuen el cap i els gestors).",
+            "**Informe** (al costat del nom del departament/àmbit, a sobre de la llista d'associació): l'alumnat del departament/àmbit per ordre alfabètic amb el **grup**, l'**especialitat**, el **tema** i el **professor contactat** (sencers). Amb PDF. El veuen el cap i els gestors."
           ]
         },
         {
@@ -2324,6 +2327,149 @@
             "Premeu **Desa els canvis** (podeu desar tantes vegades com calgui mentre el període és obert).",
             "Quan hàgiu acabat, premeu **He acabat**. Si heu de canviar res després, premeu **Reobre**.",
             "**Informe PDF** us dona el resum del departament/àmbit."
+          ]
+        }
+      ]
+    },
+    "sancions-retards": {
+      "titol": "Sanció per acumulació de retards",
+      "kicker": "Guia · Sancions · Retards",
+      "intro": "Mini guia per al cap d'estudis: com es crea una sanció per acumulació de retards a partir de les entrades del Control d'entrada. Les sancions **mai no es posen soles**: les valora i les crea l'administració al mòdul **Sancions**.",
+      "temes": [
+        {
+          "titol": "Entrar",
+          "text": [
+            "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
+            "Cal ser **administrador** de Sancions, de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
+          ]
+        },
+        {
+          "titol": "Trobar l'alumne/a",
+          "text": [
+            "Aneu a la pestanya **Control d'entrada**.",
+            "El botó **⚠ N alumnes** de l'avís de retards obre la llista de qui arriba al criteri. Premeu **Obre** al costat de l'alumne/a.",
+            "També podeu fer **doble clic** a qualsevol entrada de l'alumne/a a la graella."
+          ]
+        },
+        {
+          "titol": "Crear la sanció",
+          "text": [
+            "S'obre la finestra **Entrades i sancions**: a dalt, les sancions que ja té; a sota, la **Nova sanció**.",
+            "Les entrades **blanques** (lliures) ja surten **marcades**. Desmarqueu les que no hi vulgueu (cal deixar-ne almenys una). Les grogues (justificades) i les d'una altra sanció no es poden triar.",
+            "Reviseu la **data de la sanció**, deixeu l'estat **en tràmit**, escriviu una **descripció** (opcional) i trieu la **mesura**: Tarda(s), Expulsió, Tarda(s) + Expulsió o Altres (amb una descripció). **Signada?** es queda a **No**.",
+            "Premeu **Crea la sanció**. Les entrades marcades passen a **vermell** (sanció en curs)."
+          ]
+        },
+        {
+          "titol": "Comunicar-la a la família",
+          "text": [
+            "A la pestanya **Gestió**, la icona del document (**PDF per a la família**) fa la comunicació amb el logo, les dades, la mesura, les entrades que la motiven i els espais per signar.",
+            "Imprimiu-la i feu-la arribar a la família."
+          ]
+        },
+        {
+          "titol": "Tancar-la",
+          "text": [
+            "Quan torna signada: la icona del llapis (**Edita**) → **Signada? Sí**.",
+            "Quan s'ha complert la mesura: estat **sancionat** (les entrades passen a **verd**).",
+            "Si es deixa sense efecte: **Anul·la** (es conserva i es pot recuperar). Si s'ha fet per error: **Esborra** (paperera)."
+          ]
+        }
+      ]
+    },
+    "sancions-amonestacions": {
+      "titol": "Sanció per amonestacions lleus o per falta greu",
+      "kicker": "Guia · Sancions · Amonestacions i falta greu",
+      "intro": "Mini guia per al cap d'estudis: com es crea una sanció per **acumulació d'amonestacions lleus** o per **ús indegut del mòbil** (a partir de les amonestacions) i una sanció per **falta greu**. Es fa al mòdul **Sancions**; mai no es posen soles.",
+      "temes": [
+        {
+          "titol": "Entrar",
+          "text": [
+            "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
+            "Cal ser **administrador** de Sancions, de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
+          ]
+        },
+        {
+          "titol": "Acumulació d'amonestacions o mòbil",
+          "text": [
+            "Pestanya **Amonestacions lleus**. El botó **⚠ N alumnes** de l'avís (NOFC: ESO 5 · BAT 2 o més) obre la llista; premeu **Obre** al costat de l'alumne/a. També podeu fer **doble clic** a una amonestació seva.",
+            "S'obre **Amonestacions lleus i sancions**: a l'**esquerra**, les sancions i la **Nova sanció**; a la **dreta**, les amonestacions de l'alumne/a (‹ ›) amb els **fets** i el **PDF** de cadascuna, per llegir-les abans de decidir.",
+            "Trieu el **tipus**: **Acumulació d'amonestacions lleus** (les blanques ja surten marcades; cal deixar-ne almenys una) o **Ús indegut del mòbil** (les amonestacions són opcionals: marqueu la que correspongui).",
+            "Data, estat **en tràmit**, **descripció**, **mesura** i **Signada? No**. Premeu **Crea la sanció**: les amonestacions marcades passen a **vermell**."
+          ]
+        },
+        {
+          "titol": "Falta greu",
+          "text": [
+            "A dalt del mòdul, botó **+ Falta greu**. Trieu l'alumne/a.",
+            "S'obre **Amonestacions lleus i sancions** amb el tipus **Falta greu**. Les amonestacions lleus són **opcionals**: només si la falta greu en recull alguna.",
+            "Escriviu una **descripció** clara dels fets (és el que llegirà la família), la data, l'estat **en tràmit** i la **mesura**. Premeu **Crea la sanció**."
+          ]
+        },
+        {
+          "titol": "Comunicar-la i tancar-la",
+          "text": [
+            "Pestanya **Gestió** → icona del document (**PDF per a la família**): imprimiu-la i feu-la signar.",
+            "Quan torna signada: la icona del llapis (**Edita**) → **Signada? Sí**. Quan s'ha complert: estat **sancionat** (verd).",
+            "Sense efecte: **Anul·la** (es pot recuperar). Feta per error: **Esborra** (paperera).",
+            "La pestanya **Informe** dona el resum del curs (pendents de signar, en tràmit des de fa més de 15 dies…), amb PDF."
+          ]
+        }
+      ]
+    },
+    "treball-recerca-caps": {
+      "titol": "Treball de recerca: guia per als caps de departament/àmbit",
+      "kicker": "Guia · Treball de recerca",
+      "intro": "Com associeu l'alumnat de 1r de batxillerat que la coordinació ha assignat a les especialitats del vostre departament/àmbit amb el professorat que el tutoritzarà al treball de recerca (TR). Es fa a GESTIO, mòdul **Treball de recerca**.",
+      "temes": [
+        {
+          "titol": "Què us toca fer i quan",
+          "text": [
+            "La coordinació de batxillerat calcula les quotes, importa les preferències i les notes, i assigna l'alumnat a les especialitats.",
+            "Quan l'assignació és bona, la coordinació **obre l'associació** als departaments/àmbits amb una **data límit**.",
+            "**Vosaltres**, fins a la data límit: trieu el docent de cada alumne/a, **Deseu** i, quan estigui enllestit, **Tanqueu**.",
+            "La coordinació revisa i dona el **vist-i-plau**: cada docent rep un correu amb el seu alumnat."
+          ]
+        },
+        {
+          "titol": "Entrar",
+          "text": [
+            "Obriu **institutjoanmiro.netlify.app/gestio** i entreu amb el compte **@institutjoanmiro.cat**. El mòdul **Treball de recerca** és al grup **Alumnat**.",
+            "N'hi ha prou amb el permís de **consulta** del mòdul: el que us deixa associar és constar com a **cap** del departament/àmbit a GESTIO (si no és així, aviseu la coordinació)."
+          ]
+        },
+        {
+          "titol": "Associar l'alumnat",
+          "text": [
+            "Pestanya **El meu departament/àmbit**. A dalt, l'**estat**, les **especialitats** i la **data límit**.",
+            "La taula té una fila per alumne/a: **Alumne/a**, **Grup**, **Especialitat**, **Professor/a**, **Tema** i **Professor contactat**. El tema i el professor contactat són el que l'alumne/a va escriure al formulari de preferències: us poden ajudar a triar el docent. Passant el ratolí pel tema, es veu sencer.",
+            "**Informe** (al costat del nom del departament/àmbit): la mateixa llista per ordre alfabètic, amb el tema sencer, i en PDF. Va bé per parlar-ne a la reunió de departament.",
+            "Al desplegable **Professor/a** de cada fila, trieu el docent. A sota, **Per docent** diu quants alumnes porta cadascú: repartiu-los de manera equilibrada."
+          ]
+        },
+        {
+          "titol": "Desar i tancar",
+          "text": [
+            "Premeu **Desa**. Podeu desar tantes vegades com calgui. Mentre hi hagi canvis sense desar, no canvieu de pestanya.",
+            "Quan l'associació estigui completa, premeu **Tanca**.",
+            "Si heu de canviar res després de tancar: **Reobre** (fins a la data límit, i mentre la coordinació no l'hagi bloquejat ni n'hagi donat el vist-i-plau), feu els canvis, **Desa** i torneu a **Tanca**."
+          ]
+        },
+        {
+          "titol": "Casos especials",
+          "text": [
+            "- **Un alumne/a no hauria de ser al vostre departament/àmbit**: només la coordinació pot canviar l'especialitat. Aviseu-la i no l'associeu.",
+            "- **Alumnat de 2n de batxillerat**: excepcionalment, la coordinació en pot afegir algun. S'associa igual que la resta.",
+            "- **Un docent no surt al desplegable**: només hi surt el professorat actiu de les especialitats del departament/àmbit. Aviseu la coordinació.",
+            "- **Fora de termini o bloquejat**: ja no hi podeu fer canvis. Demaneu-los a la coordinació."
+          ]
+        },
+        {
+          "titol": "Després del vist-i-plau",
+          "text": [
+            "Cada docent amb alumnat rep un **correu** (de no-reply) amb la llista del seu alumnat, i ho pot consultar a la pestanya **Assignacions** (opció **Només els meus**).",
+            "Quan acaba el procés, la coordinació pot enviar els **correus finals**: cada alumne/a rep el seu tutor/a; cada docent, el seu alumnat amb el tema i el correu; i cada cap, l'associació completa del seu departament/àmbit.",
+            "**Dades personals**: no copieu ni compartiu les llistes fora de GESTIO."
           ]
         }
       ]

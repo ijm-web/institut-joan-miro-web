@@ -1154,6 +1154,37 @@ Treball de recerca. **Code.gs canviat**.
   - Al servidor local (`--serve`) no s'esperen. El servidor arrenca de seguida amb el que hi hagi a `.cache` (la descàrrega anterior). Quan acaben les descàrregues, el web es reconstrueix sol (es toca `src/_data/organigramaWeb.js`).
 - **Code.gs no canvia.**
 
+## PAS 129
+
+**Code.gs canviat.**
+
+- **Mòduls amagats** (categoria «Ocult»): Matrícula, Currículum, Desiderata, Llibres de text, Horaris · planificador, Horaris · editor, Horaris i Notificacions.
+  - Funcionen igual que abans (mateixes dades i pantalles, amb el seu manual), però només els veu el desenvolupador (propietat de l'script `GESTIO_DESENVOLUPADOR`).
+  - No els veuen ni els admins globals ni el permís «*», i no surten amb «Entra com a».
+  - `IDS_AMAGATS_` i `amagat_()` (Currículum inclou `curriculum_grups`).
+  - Els permisos de la matriu es conserven: per tornar a mostrar un mòdul, n'hi ha prou de treure'l de `IDS_AMAGATS_`.
+  - Conseqüència: mentre siguin amagats, el professorat no veu Horaris i els caps no editen Llibres de text ni Desiderata.
+- **Treball de recerca · importació**:
+  - El botó **Importa** hi és sempre per als gestors, també quan l'associació ja és oberta als departaments/àmbits. Abans, desapareixia en publicar.
+  - Desplegable amb el tipus d'importació:
+    - **Incremental** (per defecte): només posa les dades que falten (preferències, tema, professor contactat, nota) i no toca les que ja hi són.
+    - **Completa**: primer buida aquestes dades de tot l'alumnat del procés i després les omple amb les del full. Demana confirmació.
+  - Cap de les dues no toca l'especialitat ni el professor/a.
+  - Resum: alumnes trobats i dades noves (`importacio.nous`, `mode`).
+- **Alumnat Batxillerat › camp `email`** («Correu institutjoanmiro», tipus correu, únic):
+  - La importació de preferències del TR hi posa el correu del formulari, només si és del domini del centre i només a qui encara no en té. El que hi ha no es sobreescriu mai.
+  - El camp s'afegeix sol a la primera importació (`asseguraEmailBat_`) o amb `configura`.
+  - El TR fa servir aquest correu (si no n'hi ha, el de `tr_alumnes`) per als correus finals.
+- **Treball de recerca · Informe del departament/àmbit**: botó al costat del nom, a la llista d'associació. Alumne/a, grup, especialitat, tema i professor contactat, per ordre alfabètic, amb PDF.
+- **Guies** (`gestioAjuda.json › guies`, `python3 lib/gestio/manual.py`):
+  - `guia-sancions-retards.pdf` i `guia-sancions-amonestacions.pdf` (per al cap d'estudis).
+  - `guia-treball-recerca-caps.pdf` (per als caps de departament/àmbit).
+- **Ajuda i manuals**: TR (importació, informe) i Batxillerat (camp Correu).
+- **Proves**:
+  - `t129.mjs` (83; inclou t128c i t95 adaptats) i `e2e129.mjs` (14).
+  - Les proves antigues que fan servir els mòduls amagats posen `GESTIO_DESENVOLUPADOR`.
+  - `t95`, `t128c` i `t88` passen a `proves/obsolets/`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

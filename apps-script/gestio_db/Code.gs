@@ -1,4 +1,4 @@
-// PAS 128c · 07/12/2026 · versió del Code.gs (Treball de recerca: tema, professor contactat i correu de l'alumnat; estat dels departaments; correus finals)
+// PAS 129 · 07/12/2026 · versió del Code.gs (mòduls reals amagats a «Ocult»; TR: importació incremental o completa, també amb l'associació oberta; camp email a l'Alumnat Batxillerat, omplert per la importació)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -386,6 +386,7 @@ const CAMPS_BATXILLERAT = [
   ['nom', 'Nom', 'text', '', 'si', 'no', 'consulta', 'gestio'],
   ['cognom1', '1r cognom', 'text', '', 'si', 'no', 'consulta', 'gestio'],
   ['cognom2', '2n cognom', 'text', '', 'no', 'no', 'consulta', 'gestio'],
+  ['email', 'Correu institutjoanmiro', 'correu', '@institutjoanmiro.cat', 'no', 'si', 'consulta', 'gestio'],   // PAS 129: el correu de l'alumne/a (l'omple la importació del TR)
   ['nivell', 'Nivell', 'llista', NIVELLS_BAT.join('|'), 'si', 'no', 'consulta', 'gestio'],
   ['grup_anterior', 'Grup-Classe 25-26', 'llista', GRUPS_4T.concat(GRUPS_1BAT, GRUPS_2BAT).join('|'), 'no', 'no', 'consulta', 'gestio'],
   ['grup_actual', 'Grup-Classe 26-27', 'llista', GRUPS_1BAT.concat(GRUPS_2BAT).join('|'), 'no', 'no', 'consulta', 'gestio'],
@@ -671,7 +672,7 @@ function doPost(e) {
       if (!esLecturaComA_(req) && req.com_a_confirmat !== true) return json_({ ok: false, error: 'com_a_cal_confirmar' });
       ctx = context_(t.email);
       // PAS 119: amb «Entra com a» mai no es veuen els mòduls en desenvolupament (categoria «Ocult»)
-      ctx.dev = false; const niv0 = ctx.nivell; ctx.nivell = (m) => (IDS_OCULTS_.indexOf(m) >= 0 ? '' : niv0(m));
+      ctx.dev = false; const niv0 = ctx.nivell; ctx.nivell = (m) => (IDS_OCULTS_.indexOf(m) >= 0 || amagat_(m) ? '' : niv0(m));   // PAS 129: ni els amagats
       ctx.comA = { id: t.id, nom: nomCognoms_(t), email_real: email };
       COM_A_ = { real: email, docent: String(t.email).toLowerCase() };
     } else ctx = context_(email);
@@ -862,6 +863,7 @@ function context_(email) {
   const dev = esDesenvolupador_(email);   // PAS 119
   const nivell = (modul) => {
     if (IDS_OCULTS_.indexOf(modul) >= 0) return dev ? 'admin' : '';   // PAS 119: ni els admins globals ni «*»
+    if (amagat_(modul)) return dev ? 'admin' : '';   // PAS 129: mòduls reals amagats (categoria «Ocult»)
     if (modul === 'curriculum_grups') modul = 'curriculum';   // PAS 39: les dues vistes del currículum tenen el mateix permís
     if (global) return 'admin';
     if (modul === 'equips') return '';   // equips i permisos: només admins globals
@@ -898,6 +900,12 @@ const MODULS_OCULTS_ = [
   ['desiderata2', 'Desiderata 2', 'En desenvolupament. El cap de departament/àmbit assigna professorat a les entitats de la seva especialitat (sense grup concret).', 902],
   ['horaris2', 'Horaris · planificador 2', 'En desenvolupament. Espais (EC4), sessions i blocs a partir del Currículum 2.', 903]];
 const IDS_OCULTS_ = MODULS_OCULTS_.map((m) => m[0]);
+// PAS 129 · Mòduls reals AMAGATS (també a la categoria «Ocult»): funcionen igual que abans (mateixes dades i pantalles), però
+// ara només els veu el desenvolupador (GESTIO_DESENVOLUPADOR), com els mòduls en desenvolupament. Ni els admins globals ni «*»
+// ni «Entra com a». Els permisos de la matriu (Equips i permisos) es conserven per quan es tornin a mostrar: n'hi ha prou de
+// treure'ls d'aquesta llista.
+const IDS_AMAGATS_ = ['matricula', 'curriculum', 'desiderata', 'llibres', 'horaris', 'horaris_editor', 'horaris_consulta', 'notificacions'];
+const amagat_ = (modul) => IDS_AMAGATS_.indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0;
 function esDesenvolupador_(email) {
   const v = String(PropertiesService.getScriptProperties().getProperty('GESTIO_DESENVOLUPADOR') || '').toLowerCase();
   return !!email && v.split(/[,;\s]+/).filter(Boolean).indexOf(String(email).toLowerCase()) >= 0;
@@ -1268,7 +1276,7 @@ const obert_ = (ctx) => norm_(ctx.cfg.estat || 'obert') === 'obert' || ctx.globa
 
 function inici_(ctx) {
   const moduls = llegeix_(FULL.mod).filter((m) => norm_(m.actiu) !== 'no')
-    .map((m) => ({ id: m.id_modul, nom: m.nom, descripcio: m.descripcio, ordre: Number(m.ordre) || 50, nivell: ctx.nivell(m.id_modul), grup: String(m.grup || '').trim() || 'Altres' }))
+    .map((m) => ({ id: m.id_modul, nom: m.nom, descripcio: m.descripcio, ordre: Number(m.ordre) || 50, nivell: ctx.nivell(m.id_modul), grup: amagat_(m.id_modul) ? 'Ocult' : String(m.grup || '').trim() || 'Altres' }))   // PAS 129: els amagats, a «Ocult»
     .filter((m) => m.nivell && IDS_OCULTS_.indexOf(m.id) < 0)
     .concat(ctx.dev ? MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], descripcio: m[2], ordre: m[3], nivell: 'admin', grup: 'Ocult', ocult: true })) : [])   // PAS 119
     .sort((a, b) => a.ordre - b.ordre);
@@ -2000,7 +2008,7 @@ function alumnesTr_(E) {
     return { id: String(a.id_alumne), alumne: [a.cognom1, a.cognom2].filter(Boolean).join(' ') + ', ' + a.nom, nom: a.nom, cognom1: a.cognom1, cognom2: a.cognom2, grup: a.grup_actual || '',
       nota: d.nota === '' || d.nota == null ? null : Number(String(d.nota).replace(',', '.')), prefs: [d.pref1, d.pref2, d.pref3, d.pref4, d.pref5].map((x) => String(x || '')).filter(Boolean),
       especialitat: String(d.especialitat || ''), tipus: String(d.tipus || ''), motiu: String(d.motiu || ''), id_professor: String(d.id_professor || ''),
-      tema: String(d.tema || ''), contactat: String(d.contactat || ''), email: String(d.email || ''),   // PAS 128c
+      tema: String(d.tema || ''), contactat: String(d.contactat || ''), email: String(a.email || d.email || '').trim().toLowerCase(),   // PAS 128c · PAS 129: el correu, el de l'Alumnat Batxillerat (si no n'hi ha, el de la importació)
       nivell: a.nivell, extra: !!extra[String(a.id_alumne)], exclos: a.nivell === '1r BAT' && !!excl[String(a.id_alumne)] };   // PAS 103
   }).sort((x, y) => String(x.grup).localeCompare(String(y.grup), 'ca') || normNom_(x.alumne).localeCompare(normNom_(y.alumne), 'ca'));
 }
@@ -2017,6 +2025,22 @@ function escriuTr_(ll, email) {
   const files = ll.map((a) => [a.id, a.alumne, a.grup, a.nota == null || isNaN(a.nota) ? '' : String(a.nota)].concat([0, 1, 2, 3, 4].map((i) => a.prefs[i] || ''), [a.especialitat, a.tipus, a.motiu, a.id_professor, ara, email, a.tema || '', a.contactat || '', a.email || '']));
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, CAP_TR.length).clearContent();
   if (files.length) sh.getRange(2, 1, files.length, CAP_TR.length).setNumberFormat('@').setValues(files.map((f) => f.map((x) => String(x == null ? '' : x))));
+}
+// PAS 129 · Camp «email» de l'Alumnat Batxillerat: si encara no hi és (cal «configura» per a la resta de camps nous), s'hi afegeix
+// sol (definició del camp i columna del full). Després s'omple el correu de l'alumnat que encara no en té (mai no es
+// sobreescriu el que hi ha: el pot haver revisat o corregit l'administració). Torna {posats, ja, buits}.
+function asseguraEmailBat_() {
+  if (llegeix_(FULL.camps).some((c) => c.modul === 'batxillerat') && !llegeix_(FULL.camps).some((c) => c.modul === 'batxillerat' && c.clau === 'email')) sincronitzaCamps_('batxillerat', CAMPS_BATXILLERAT);
+  return fullModul_(MODULS.batxillerat, campsDe_('batxillerat', true));
+}
+function omplCorreusBat_(correus, email) {
+  const ids = Object.keys(correus || {}); if (!ids.length) return { posats: 0, ja: 0 };
+  const sh = asseguraEmailBat_(), v = sh.getDataRange().getValues(), cap = v[0].map(norm_), iId = cap.indexOf('id_alumne'), iM = cap.indexOf('email');
+  if (iId < 0 || iM < 0 || v.length < 2) return { posats: 0, ja: 0 };
+  const col = v.slice(1).map((r) => [String(r[iM] == null ? '' : r[iM])]); let posats = 0, ja = 0;
+  v.slice(1).forEach((r, i) => { const m = correus[String(r[iId])]; if (!m) return; if (col[i][0].trim()) { ja++; return; } col[i][0] = m; posats++; });
+  if (posats) { sh.getRange(2, iM + 1, col.length, 1).setNumberFormat('@').setValues(col); historial_(email, 'batxillerat', FULL.bat, 'email', 'importació del TR: ' + posats + ' correus'); }
+  return { posats: posats, ja: ja };
 }
 // Professorat actiu per especialitat (Psicologia = Orientació)
 function professoratTr_() {
@@ -2062,7 +2086,11 @@ function llegeixFontTr_(url) {
 const clauNomTr_ = (t) => normCap_(t).split(' ').filter(Boolean).sort().join(' ');
 // Índex de l'alumnat per conjunt de paraules del nom (nom + cognoms, en qualsevol ordre; també sense el 2n cognom)
 function indexTr_(ll) { const ix = {}; ll.forEach((a) => { [[a.nom, a.cognom1, a.cognom2], [a.nom, a.cognom1]].forEach((p) => { const k = clauNomTr_(p.filter(Boolean).join(' ')); if (k && !ix[k]) ix[k] = a; }); }); return ix; }
-function importaTr_(ll, tipus, F) {
+// PAS 129 · Dos tipus d'importació: «incremental» (per defecte) només posa les dades que encara no hi són (no toca res del que
+// ja hi ha: preferències, tema, professor contactat, correu o nota) i «completa» ho reescriu tot: primer es buiden aquestes
+// dades de tot l'alumnat del procés i després s'omplen amb les del full. L'especialitat assignada i el professor/a no es toquen mai.
+function importaTr_(ll, tipus, F, mode) {
+  const completa = mode === 'completa';
   const c = F.cap, troba = (re) => c.findIndex((x) => re.test(x));
   const iNom = c.indexOf('nom'), i1 = troba(/^(1r|primer) cognom|^cognom 1$|^cognom1$/), i2 = troba(/^(2n|segon) cognom|^cognom 2$|^cognom2$/), iTot = troba(/^(alumne|alumna|alumne a|nom i cognoms|cognoms i nom|nom complet|cognoms nom|nom alumne)/);
   const ordinal = (x) => { const m = /\b(1|2|3|4|5)(r|n|t|e)?\b.*(ambit|especialitat|preferencia)|(ambit|especialitat|preferencia)\s*(1|2|3|4|5)\b/.exec(x); return m ? Number(m[1] || m[5]) : 0; };
@@ -2072,7 +2100,11 @@ function importaTr_(ll, tipus, F) {
   const iTema = troba(/tens algun tema pensat/), iCont = troba(/posat en contacte amb algun professor/), iMail = troba(/^adreca (de )?correu|^adreca electronica|^correu electronic|^email/);
   if ((iNom < 0 || i1 < 0) && iTot < 0) return { error: 'tr_full_sense_columnes' };
   if (tipus === 'preferencies' ? iPref[0] < 0 : iNota < 0) return { error: 'tr_full_sense_columnes' };
-  const ix = indexTr_(ll), noTrobats = [], dubtes = {}; let n = 0;
+  const ix = indexTr_(ll), noTrobats = [], dubtes = {}, correus = {}; let n = 0, nous = 0;
+  if (completa) ll.forEach((a) => { if (tipus === 'preferencies') { a.prefs = []; a.tema = ''; a.contactat = ''; } else a.nota = null; });
+  const posa = (a, k, v) => { if (v == null || v === '' || (Array.isArray(v) && !v.length)) return; const ara = a[k];
+    if (!completa && !(ara == null || ara === '' || (Array.isArray(ara) && !ara.length))) return;   // incremental: el que ja hi és no es toca
+    if (JSON.stringify(ara) !== JSON.stringify(v)) nous++; a[k] = v; };
   F.files.forEach((f) => {
     const nomTot = iTot >= 0 && !(iNom >= 0 && f[iNom]) ? f[iTot] : [f[iNom], f[i1], i2 >= 0 ? f[i2] : ''].filter(Boolean).join(' ');
     if (!String(nomTot).trim()) return;
@@ -2080,14 +2112,15 @@ function importaTr_(ll, tipus, F) {
     if (!a) { noTrobats.push(String(nomTot).trim()); return; }
     if (tipus === 'preferencies') {
       const p = []; iPref.forEach((i) => { if (i < 0) return; const t = f[i], e = espTr_(t); if (!String(t || '').trim()) return; if (!e) { dubtes[String(t).trim()] = 1; return; } if (p.indexOf(e) < 0) p.push(e); });
-      a.prefs = p.slice(0, 5);
-      if (iTema >= 0) a.tema = String(f[iTema] || '').trim().slice(0, 2000);
-      if (iCont >= 0) a.contactat = String(f[iCont] || '').trim().slice(0, 300);
-      if (iMail >= 0) { const m = String(f[iMail] || '').trim().toLowerCase(); if (/^[^\s@]+@([a-z0-9-]+\.)*institutjoanmiro\.cat$/.test(m)) a.email = m; }
-    } else { const v = Number(String(f[iNota] || '').replace(',', '.')); a.nota = String(f[iNota] || '').trim() === '' || isNaN(v) ? null : v; }
+      posa(a, 'prefs', p.slice(0, 5));
+      if (iTema >= 0) posa(a, 'tema', String(f[iTema] || '').trim().slice(0, 2000));
+      if (iCont >= 0) posa(a, 'contactat', String(f[iCont] || '').trim().slice(0, 300));
+      // PAS 129: el correu va a l'Alumnat Batxillerat (camp email; vegeu omplCorreusBat_), només si és del domini del centre
+      if (iMail >= 0) { const m = String(f[iMail] || '').trim().toLowerCase(); if (/^[^\s@]+@([a-z0-9-]+\.)*institutjoanmiro\.cat$/.test(m)) correus[a.id] = m; }
+    } else { const t = String(f[iNota] || '').trim(), v = Number(t.replace(',', '.')); if (t !== '' && !isNaN(v)) posa(a, 'nota', v); }
     n++;
   });
-  return { trobats: n, no_trobats: noTrobats.slice(0, 200), dubtes: Object.keys(dubtes).slice(0, 50) };
+  return { trobats: n, nous: nous, mode: completa ? 'completa' : 'incremental', correus: correus, no_trobats: noTrobats.slice(0, 200), dubtes: Object.keys(dubtes).slice(0, 50) };
 }
 const avuiTr_ = () => partsMadrid_().data;
 function depsAmbEsp_() { const o = {}; departaments_().forEach((d) => { d.especialitats.forEach((e) => { o[e] = d; }); }); return o; }
@@ -2151,13 +2184,15 @@ function treballRecercaAccio_(ctx, req) {
     if (op === 'quotes_vistiplau') { if (!Object.keys(E.quotes || {}).length) return { ok: false, error: 'tr_estat_invalid' }; E.quotes_vistiplau = { qui: ctx.email, quan: ara_() }; return desa(); }
     if (op === 'quotes_treu_vistiplau') { if (E.publicada) return { ok: false, error: 'tr_estat_invalid' }; E.quotes_vistiplau = null; return desa(); }
     if (op === 'importa') {
-      if (E.publicada) return { ok: false, error: 'tr_estat_invalid' };
-      const tipus = req.tipus === 'notes' ? 'notes' : 'preferencies', F = llegeixFontTr_(req.url);
+      // PAS 129: també quan l'associació ja és oberta als departaments (l'especialitat i el professor/a no es toquen mai)
+      const tipus = req.tipus === 'notes' ? 'notes' : 'preferencies', F = llegeixFontTr_(req.url), mode = req.mode === 'completa' ? 'completa' : 'incremental';
       if (!F) return { ok: false, error: 'tr_full_inaccessible' };
       const tots = alumnesTr_(E), ll = actiusTr_(tots); if (!ll.length) return { ok: false, error: 'tr_sense_alumnat' };
-      const r = importaTr_(ll, tipus, F); if (r.error) return { ok: false, error: r.error };
+      const r = importaTr_(ll, tipus, F, mode); if (r.error) return { ok: false, error: r.error };
       escriuTr_(tots, ctx.email); E.fonts[tipus] = String(req.url || '').slice(0, 300);
-      return Object.assign(desa(tipus + ': ' + r.trobats), { importacio: Object.assign({ tipus: tipus }, r) });
+      const correus = r.correus; delete r.correus;
+      r.correus_bat = tipus === 'preferencies' ? omplCorreusBat_(correus, ctx.email) : null;   // PAS 129
+      return Object.assign(desa(tipus + ' (' + mode + '): ' + r.trobats + ' · noves dades: ' + r.nous), { importacio: Object.assign({ tipus: tipus }, r) });
     }
     if (op === 'assigna_auto') {
       if (!E.quotes_vistiplau) return { ok: false, error: 'tr_quotes_sense_vistiplau' };
