@@ -1015,6 +1015,25 @@ Càrrecs i ocupació fora del Currículum 2. **Code.gs canviat** (cal enganxar-l
   - El dibuix inclou el mòdul Càrrecs i Ocupació.
 - **Proves**: `t126.mjs` (22) i `e2e126.mjs` (19). S'han adaptat `t119`, `t89` i `e2e124`. `t123`, `t125`, `e2e123` i `e2e125` queden obsoletes. Continuen correctes: `t120`, `t124b`, `e2e117`, `e2e117b`, `e2e119`, `e2e120` i `e2e121`.
 
+## PAS 126b
+
+Currículum 2 · fase 2 **Especialitats** (agafa EC0 i genera EC1). **Code.gs canviat**.
+
+- **EC1** = EC0 + especialitat assignada (qui la fa). Full `c2_ec1` (id_ec0, especialitat, observacions); una fila per EC0. Mentre una EC0 no té EC1 desada, l'assignada és la pròpia («noves»).
+  - Si a la fase 1 s'afegeix una matèria, la seva EC1 surt sola amb la pròpia.
+  - Si se n'esborra una, la seva EC1 desapareix.
+- **Pantalla**: un tauler amb una columna per especialitat (+ «Sense especialitat»).
+  - Cada columna mostra quantes EC1 té i les hores aproximades: (A + B) × grups-classe del nivell.
+  - Les targetes canviades (assignada ≠ pròpia) es marquen en verd i diuen quina era la pròpia.
+  - **Arrossegar** una targeta a una altra columna li canvia l'especialitat. El **clic** obre una finestra amb el desplegable, «Torna a la pròpia» i observacions.
+  - Hi ha filtres de nivell, cerca, «Només les canviades» i «Especialitats buides».
+- **Fases**:
+  - Es desa amb la fase 1 tancada i la 2 oberta. Si la 1 és oberta, surt l'avís d'espera.
+  - En tancar la 1, la pantalla passa a la 2.
+  - Per tancar la 2 cal que cada EC1 tingui una especialitat vàlida. En tancar-la, les EC1 queden desades.
+  - Amb la 2 tancada, la 1 no es pot reobrir.
+- **Proves**: `t126b.mjs` (15) i `e2e126b.mjs` (12, inclou 640 i 560 px d'alçada). Continuen correctes: `t119`, `t120`, `t124b`, `t126`, `e2e119`, `e2e120`, `e2e121`, `e2e124` i `e2e126`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
