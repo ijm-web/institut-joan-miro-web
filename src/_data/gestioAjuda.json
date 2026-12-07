@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "5 de desembre de 2026",
+  "versio": "7 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -208,7 +208,7 @@
             "Si la situació laboral és «Substitut», cal omplir **Substitueix a**.",
             "La data d'arribada al centre es posa sola quan es dona d'alta un docent (des de la graella o des de Nou professor/a).",
             "Si un docent passa a estat **baixa**, en desar surt automàticament de tots els equips i, per tant, ja no té cap permís a GESTIO.",
-            "El camp **Càrrec** no s'edita aquí (surt en gris): es calcula a partir de **Currículum › Assignacions › Càrrecs** (tutor/a de cada grup-classe, cap de departament/àmbit i la resta de càrrecs)."
+            "El camp **Càrrec** no s'edita aquí (surt en gris; el ratolí damunt del camp diu on es gestiona). Surt de **Càrrecs i Ocupació › Càrrecs** (amb la tutoria de cada grup-classe de **Currículum 2 › Grups concrets**, quan hi sigui). Mentre Càrrecs i Ocupació no en tingui cap, es calcula a partir de **Currículum › Assignacions › Càrrecs**."
           ]
         },
         {
@@ -829,10 +829,11 @@
         {
           "id": "am-qui",
           "titol": "Qui hi entra i què veu",
-          "claus": "permisos professorat veure pròpies coordinació tutor",
+          "claus": "permisos professorat veure pròpies coordinació tutor comptador targeta noves avís",
           "text": [
             "Al mòdul hi entra qui hi té permís a **Equips i permisos** (ara, els administradors). Per obrir-lo a tot el professorat: Claustre → Consulta a la columna Amonestacions.",
             "Amb **consulta**, cada docent pot **redactar** amonestacions i veu **les seves**. Si és **tutor/a** d'un grup-classe (es posa a Currículum › Assignacions › Càrrecs › Tutories), també veu les del seu grup-classe; si és **coordinador/a de nivell** (càrrec «Coordinació de nivell 1r ESO»), les del seu nivell.",
+            "**Avís a la targeta** (tutor/a o coordinació de nivell): a la portada de GESTIO, la targeta d'Amonestacions mostra un petit **comptador vermell** amb les amonestacions noves del vostre grup-classe (o nivell) que han redactat altres docents des de la darrera vegada que vau obrir el mòdul (la primera vegada, les del curs). En obrir el mòdul, torna a zero.",
             "Amb **edició** (coordinació) i **administració** (direcció) es veuen totes i es poden esborrar. Només l'**administració** del mòdul pot redactar en nom d'un altre docent.",
             "**Provar-ho amb les fitxes de prova** («Test, Profe», «Test, Tutor», «Test, Coord»): no són al Claustre automàtic. Creeu un equip de prova (p. ex. EQ-PROVA) amb aquests tres membres i Consulta a Amonestacions; poseu a Currículum › Assignacions › Càrrecs el càrrec «Tutor/a 1r ESO A» a Test, Tutor i «Coordinació de nivell 1r ESO» a Test, Coord; entreu amb els seus comptes (finestra privada) i redacteu-ne alguna amb Test, Profe."
           ]
@@ -2094,9 +2095,10 @@
         {
           "id": "sa-avisos",
           "titol": "Avisos de retards i d'amonestacions",
-          "claus": "avís retards amonestacions criteri compta les verdes etiqueta alumnes",
+          "claus": "avís retards amonestacions criteri compta les verdes etiqueta alumnes obre llista botó",
           "text": [
             "Pestanya **Control d'entrada**: el mateix **avís de retards** del mòdul Control d'entrada (N retards o més en un període; compta les verdes; ⚠ N alumnes, que obre la llista). Al costat de l'alumne/a, l'**etiqueta** ⚠ amb els retards del període i quants ja són sancionats.",
+            "A la llista de l'avís (⚠ N alumnes), l'administració té un botó **Obre** a cada alumne/a: obre la seva finestra («Entrades i sancions» o «Amonestacions lleus i sancions») amb els **registres lliures ja marcats**, a punt per crear la sanció.",
             "Pestanya **Amonestacions lleus**: el mateix **avís d'amonestacions** del mòdul Amonestacions (ESO N · BAT N o més en el període; NOFC: ESO 5 · BAT 2). Al costat de l'alumne/a, l'etiqueta ⚠ amb les amonestacions.",
             "El criteri és el mateix dels altres mòduls: només el canvia qui administra el Control d'entrada o les Amonestacions, i val per a tothom. L'avís es compta sempre fins avui (no depèn del curs triat).",
             "L'estat **Res** (blanc) es mostra només amb la boleta blanca."
@@ -2136,11 +2138,12 @@
         {
           "id": "sa-nova",
           "titol": "Nova sanció, edició i icones (administració)",
-          "claus": "nova sanció falta greu edita anul·la recupera esborra mesura signada descripció",
+          "claus": "nova sanció falta greu edita anul·la recupera esborra mesura signada descripció pdf família comunicació signatura altres",
           "text": [
             "Les sancions es creen amb **doble clic** a les pestanyes Control d'entrada (retards) i Amonestacions lleus (mòbil, acumulació d'amonestacions lleus o falta greu). **+ Falta greu**: trieu l'alumne/a; s'obre «Amonestacions lleus i sancions» amb el tipus Falta greu (s'hi poden associar amonestacions lleus). (PAS 117: el botó «+ Nova sanció» ja no hi és.)",
-            "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió o Tarda(s) + Expulsió, amb una descripció) i **Signada?** (per defecte, No). A l'acumulació de retards i d'amonestacions cal marcar almenys un registre; al mòbil i a la falta greu són opcionals. Els d'una altra sanció no es poden triar.",
-            "Icones: ✎ **Edita** · ⊘ **Anul·la** · ↺ **Recupera** (torna a en tràmit) · 🗑 **Esborra**.",
+            "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió, Tarda(s) + Expulsió o **Altres**, amb una descripció) i **Signada?** (per defecte, No). A l'acumulació de retards i d'amonestacions cal marcar almenys un registre; al mòbil i a la falta greu són opcionals. Els d'una altra sanció no es poden triar.",
+            "Icones: ✎ **Edita** · 📄 **PDF per a la família** · ⊘ **Anul·la** · ↺ **Recupera** (torna a en tràmit) · 🗑 **Esborra**.",
+            "**PDF per a la família** (icona del document): la comunicació de la sanció amb el logo, les dades de l'alumne/a, el tipus, la descripció, la **mesura**, els **registres** que la motiven (entrades o amonestacions amb els fets) i espais per a la **signatura** de la família i de la direcció. És el document per retornar signat (després, marqueu **Signada? Sí**).",
             "**Anul·lar o esborrar?** **Anul·lar** = la sanció deixa de comptar però **es conserva** (estat anul·lada, amb la data, la mesura i la signatura): els registres tornen a blanc i es pot **recuperar**. Surt a l'informe com a anul·lada. **Esborrar** = la sanció **desapareix** del full (només en queda una còpia a l'historial): els registres tornen a blanc i no es pot recuperar des de GESTIO. Per a una sanció feta per error, esborreu-la; per a una que es deixa sense efecte, anul·leu-la.",
             "Ho poden fer els administradors dels mòduls Sancions, Control d'entrada o Amonestacions (cal que tinguin accés al mòdul Sancions)."
           ]
@@ -2148,11 +2151,12 @@
         {
           "id": "sa-informe",
           "titol": "Informe",
-          "claus": "informe estadística recomptes nivell grup mes mesures pendents signar reincidents",
+          "claus": "informe estadística recomptes nivell grup mes mesures pendents signar reincidents comparació curs anterior",
           "text": [
             "**Període**: tot el **curs triat a dalt** (per defecte, el curs actual) o data a data dins d'aquest curs (data de la sanció).",
             "**Resum**: sancions (sense les anul·lades), en tràmit, sancionades, anul·lades, **pendents de signar**, alumnes sancionats i alumnes amb 2 o més sancions.",
-            "**Taules**: per tipus i estat, mesures (tardes, expulsions, totes dues, sense mesura), per nivell i per grup-classe (per tipus), per mes (barres), l'alumnat amb 2 o més sancions, les **pendents de signar** i les **en tràmit des de fa més de 15 dies**.",
+            "**Taules**: per tipus i estat, mesures (tardes, expulsions, totes dues, altres, sense mesura), per nivell i per grup-classe (per tipus), per mes (barres), l'alumnat amb 2 o més sancions, les **pendents de signar** i les **en tràmit des de fa més de 15 dies**.",
+            "**Comparació amb el curs anterior** (amb un curs concret i el període «Tot el curs»): sancions, alumnes sancionats, cada tipus i cada mesura del curs anterior i del triat, amb la diferència (i el percentatge). També surt al PDF.",
             "**PDF**: l'informe sencer, amb el logo."
           ]
         }

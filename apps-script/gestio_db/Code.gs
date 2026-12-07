@@ -1,4 +1,4 @@
-// PAS 126b · 07/12/2026 · versió del Code.gs (Currículum 2: fase 2 «Especialitats», EC0 → EC1)
+// PAS 126c · 07/12/2026 · versió del Code.gs (Sancions: mesura «Altres»; avís d'amonestacions noves a la targeta del tutor/a)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -57,7 +57,7 @@ const CAP = {
   permisos: ['id_equip', 'id_modul', 'nivell'],
   camps: ['modul', 'clau', 'nom', 'tipus', 'valors', 'obligatori', 'unic', 'visible_des_de', 'origen', 'ordre', 'actiu'],
   historial: ['data', 'usuari', 'accio', 'taula', 'id', 'detall'],
-  preferencies: ['email', 'destacats', 'data'],   // PAS 85: mòduls destacats de cada persona
+  preferencies: ['email', 'destacats', 'data', 'amon_vist'],   // PAS 85: mòduls destacats de cada persona · PAS 126c: darrera vegada que va obrir les Amonestacions
   // PAS 95: cua de correus (els envia la funció programada de Netlify des de no-reply@). Sense dades de l'alumnat: el cos
   // del missatge es fa en el moment d'enviar-lo
   correus: ['id', 'creat', 'tipus', 'destinatari', 'params', 'estat', 'intents', 'enviat', 'error'],
@@ -1221,7 +1221,8 @@ function inici_(ctx) {
   const p = ctx.persona;
   return { ok: true, email: ctx.email, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', id_persona: p ? p.id : '',
     admin_global: ctx.global, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls),
-    com_a: ctx.comA ? { id: ctx.comA.id, nom: ctx.comA.nom } : null, pot_entrar_com_a: !!(ctx.global || ctx.comA) };   // PAS 106
+    com_a: ctx.comA ? { id: ctx.comA.id, nom: ctx.comA.nom } : null, pot_entrar_com_a: !!(ctx.global || ctx.comA),   // PAS 106
+    avisos: { amonestacions: moduls.some((m) => m.id === 'amonestacions') ? amonNoves_(ctx) : 0 } };   // PAS 126c
 }
 // PAS 85 · DESTACATS: mòduls que cada persona tria per veure'ls a dalt de la portada (pestanya «preferencies» del nucli,
 // una fila per correu). Només es tornen els mòduls als quals encara té accés.
@@ -1230,6 +1231,35 @@ function destacatsDe_(email, moduls) {
   const r = llegeixFull_(sh).filter((x) => String(x.email || '').toLowerCase() === email)[0];
   const ok = {}; (moduls || []).forEach((m) => { ok[m.id] = 1; });
   return String((r && r.destacats) || '').split('|').filter((id) => ok[id]);
+}
+// PAS 126c · AVÍS A LA TARGETA D'AMONESTACIONS: per al tutor/a (o la coordinació de nivell), les amonestacions del seu
+// grup-classe (o nivell) que han redactat altres des de la darrera vegada que va obrir el mòdul (preferencies › amon_vist).
+// Si no l'ha obert mai, les del curs actual. El tutor/a surt dels càrrecs del professorat i del Currículum (tutoriaCoord_);
+// quan els mòduls 2 substitueixin els actuals, sortirà de Currículum 2 › Grups concrets.
+function prefFila_(email) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FULL.pref); if (!sh || sh.getLastRow() < 2) return null;
+  return llegeixFullSenseMemo_(sh).filter((x) => String(x.email || '').toLowerCase() === email)[0] || null;
+}
+function amonNoves_(ctx) {
+  try {
+    if (ctx.comA || !ctx.nivell('amonestacions')) return 0;
+    const tc = tutoriaCoord_(ctx); if (!Object.keys(tc.grups).length && !Object.keys(tc.nivells).length) return 0;
+    const M = MODULS.amonestacions, sh = M.ss().getSheetByName(M.full); if (!sh || sh.getLastRow() < 2) return 0;
+    const pf = prefFila_(ctx.email), vist = String((pf && pf.amon_vist) || ''), curs = cursDeData_(ara_().slice(0, 10));
+    return llegeixFull_(sh).filter((r) => deTutoriaAmon_(tc, r) && !propiaAmon_(ctx, 'amonestacions', r) &&
+      (vist ? String(r.redactat_el || '') > vist : cursDeData_(String(r.data_fets || r.redactat_el || '').slice(0, 10)) === curs)).length;
+  } catch (e) { return 0; }
+}
+function amonVist_(ctx) {
+  if (!ctx.email || ctx.comA) return;
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return;
+  try {
+    const sh = assegura_(FULL.pref), v = sh.getDataRange().getValues(), cap = v[0].map(norm_);
+    let jv = cap.indexOf('amon_vist'); if (jv < 0) { jv = cap.length; sh.getRange(1, jv + 1).setValues([['amon_vist']]); }
+    const je = cap.indexOf('email'), i = v.findIndex((r, k) => k > 0 && String(r[je]).toLowerCase() === ctx.email);
+    if (i > 0) sh.getRange(i + 1, jv + 1).setValues([[ara_()]]);
+    else { const f = []; f[je] = ctx.email; f[jv] = ara_(); for (let k = 0; k <= jv; k++) if (f[k] === undefined) f[k] = ''; sh.appendRow(f); }
+  } catch (e) { /* l'avís no és imprescindible */ } finally { lock.releaseLock(); }
 }
 function destacatsDesa_(ctx, req) {
   if (!ctx.email) return { ok: false, error: 'sense_acces' };
@@ -1260,6 +1290,7 @@ function dades_(ctx, modul) {
   if (!pot_(ctx, modul, 'consulta')) return { ok: false, error: 'sense_permis' };
   // PAS 38: la llista del consell orientador del curs actual es completa amb l'alumnat de 4t d'ESO
   if (modul === 'consell_orientador') sincronitzaConsell_(ctx.cfg);
+  if (modul === 'amonestacions') amonVist_(ctx);   // PAS 126c: el comptador de la targeta torna a zero
   const tots = campsDe_(modul, true);
   let camps = visibles_(ctx, modul, tots.filter((c) => c.actiu));
   // PAS 39: el desplegable del professor/a (currículum › grups) és el professorat actual
@@ -3357,7 +3388,7 @@ function entradaNova_(ctx, req) {
 // d'entrada i les d'amonestacions (lleus o greu) poden agrupar amonestacions. Els registres associats prenen l'estat
 // vermell (sanció en curs) o verd (sancionat); quan en surten, blanc. Full ijm_alumnat_db › sancions.
 const CAP_SANCIONS_ = ['id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'descripcio', 'data', 'estat', 'entrades', 'creat', 'creat_per', 'actualitzat', 'actualitzat_per', 'tipus', 'amonestacions', 'mesura', 'mesura_descripcio', 'signada'];   // PAS 115: data = de la sanció; creat = registre (automàtic)
-const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió' };   // PAS 115
+const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió', altres: 'Altres' };   // PAS 115 · PAS 126c: + Altres
 const ESTATS_SANCIO_ = { 'en tràmit': 'vermell', 'sancionat': 'verd', 'anul·lada': 'blanc' };   // PAS 73: anul·lada = de baixa (els registres queden lliures)
 const TIPUS_SANCIO_ = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d\'amonestacions lleus', greu: 'Falta greu' };   // PAS 76 (PAS 115: «Falta greu»)
 // Mòduls de sancions: qui les gestiona (admin d'algun d'aquests) i qui les veu
@@ -3425,7 +3456,7 @@ function sancioDesa_(ctx, req) {
   // PAS 115: la descripció és opcional; mesura (tarda/expulsió/totes dues, amb descripció) i «signada» (per defecte, no)
   const mesura = req.mesura === undefined ? undefined : String(req.mesura || ''), mesDesc = req.mesura_descripcio === undefined ? undefined : String(req.mesura_descripcio || '').trim().slice(0, 300);
   const signada = req.signada === undefined ? undefined : (req.signada === true || req.signada === 'sí' ? 'sí' : 'no');
-  if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió o totes dues.');
+  if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió, totes dues o altres.');
   // PAS 116: totes les sancions es creen i es gestionen al mòdul Sancions (també les d'acumulació de retards)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) err.push('Cal la data.');
   if (!ESTATS_SANCIO_[estat]) err.push('L\'estat ha de ser «en tràmit», «sancionat» o «anul·lada».');

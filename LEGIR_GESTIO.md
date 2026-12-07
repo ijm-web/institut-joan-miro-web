@@ -1034,6 +1034,30 @@ Currículum 2 · fase 2 **Especialitats** (agafa EC0 i genera EC1). **Code.gs ca
   - Amb la 2 tancada, la 1 no es pot reobrir.
 - **Proves**: `t126b.mjs` (15) i `e2e126b.mjs` (12, inclou 640 i 560 px d'alçada). Continuen correctes: `t119`, `t120`, `t124b`, `t126`, `e2e119`, `e2e120`, `e2e121`, `e2e124` i `e2e126`.
 
+## PAS 126c
+
+Sancions i Amonestacions; documents. **Code.gs canviat**.
+
+- **Mesura «Altres»** (`MESURES_SANCIO_`), també a l'informe i a l'error de validació.
+- **Avís ⚠ N alumnes** (pestanyes Control d'entrada i Amonestacions lleus del mòdul Sancions): un botó **Obre** per alumne/a que obre la seva finestra amb els registres lliures ja marcats (`botonsAvisSan`).
+- **PDF de comunicació a la família** (icona del document a la graella i a la finestra; `pdfComunicacioSancio`): conté
+  - el logo;
+  - l'alumne/a, el grup, la data, el tipus, la descripció i la mesura;
+  - els registres: entrades amb data, hora i retards, o amonestacions amb data i fets;
+  - les signatures de la família i de la direcció.
+
+  No hi surt cap nom de professorat.
+- **Informe**: «Comparació amb el curs anterior» (sancions, alumnes, cada tipus i cada mesura, amb la diferència i el %). Surt amb un curs concret i el període «Tot el curs», i també al PDF.
+- **Comptador d'amonestacions noves** a la targeta, per al tutor/a i la coordinació de nivell (`inici › avisos.amonestacions`, `amonNoves_`):
+  - Compta les amonestacions del seu grup-classe o nivell redactades per altres des de `preferencies › amon_vist`. Si no ha obert mai el mòdul, les del curs.
+  - En obrir el mòdul (`dades_`), es torna a zero (`amonVist_`). Amb «Entra com a» no compta ni es toca.
+  - El tutor/a surt de `tutoriaCoord_` (càrrecs del professorat i Currículum). Quan els mòduls 2 substitueixin els actuals, haurà de sortir de Currículum 2 › Grups concrets (`c2_tutors_grup`).
+- **Documents**:
+  - Ajuda interactiva (`gestioAjuda.json`: Sancions, Amonestacions i el càrrec del Professorat) i manuals en PDF de professorat, amonestacions, sancions i GESTIO.
+  - «GESTIO · Workflow de final de curs» (Càrrecs i Ocupació) i «GESTIO · Guia per al professorat» (càrrec no editable; comptador d'amonestacions).
+  - El manual de l'editor d'horaris no canvia.
+- **Proves**: `t126c.mjs` (9) i `e2e126c.mjs` (9). Continuen correctes: `t115`, `t115b`, `e2e104`, `e2e106`, `e2e115`, `e2e116`, `e2e117`, `e2e117b` i les del PAS 126/126b.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

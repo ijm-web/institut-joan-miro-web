@@ -1221,3 +1221,7 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-c2__canv{ font-size: 11.5px; font-weight: 700; color: #085041; background: #E1F5EE; border-radius: 999px; padding: 1px 8px; }
 .gs-c2__obs{ margin: 2px 0 0; font-size: 11.5px; color: #5B6275; font-style: italic; }
 .gs-c2__kpis span.is-ok{ background: #E1F5EE; } .gs-c2__kpis span.is-ok b{ color: #085041; }
+/* PAS 126c · Avís d'amonestacions noves a la targeta; comparació de cursos a l'informe de sancions */
+.gs-mod{ position: relative; }
+.gs-mod__avis{ position: absolute; top: 8px; left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #E24B4A; color: #fff; font-size: 11.5px; font-weight: 800; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.gs-san__cmp td.is-puja{ color: #B42318; font-weight: 700; } .gs-san__cmp td.is-baixa{ color: #085041; font-weight: 700; }
