@@ -1,11 +1,12 @@
 {#- Organigrama: marcatge comú de les pàgines Equip Directiu / Coordinacions / Tutories.
     Cada pàgina (src/organigrama-*.njk, src/es/…, src/en/…) defineix `lang` i `orgPage`
-    ('directiu' | 'coordinacions' | 'tutories'). Les dades són a src/_data/organigrama.json. -#}
+    ('directiu' | 'coordinacions' | 'tutories'). Les dades són a src/_data/organigrama.json i, des del PAS 128, a sobre hi va
+    el que es publica des de GESTIO › Càrrecs i Ocupació (src/_data/organigramaWeb.js). -#}
 {%- set L = lang | default('ca') -%}
 {%- set P = '' -%}
 {%- if L == 'es' -%}{%- set P = 'es/' -%}{%- elif L == 'en' -%}{%- set P = 'en/' -%}{%- endif -%}
 {%- set tm = i18n[L].menu -%}
-{%- set o = organigrama -%}
+{%- set o = organigramaWeb -%}   {#- PAS 128: organigrama.json + el publicat des de GESTIO -#}
 <div class="org-page">
 
 <div class="qs-hero" id="qsHero">
@@ -25,11 +26,13 @@
 <div class="org-wrap">
   <div class="org-board">
     <h2 class="org-board__label">{{ o.textos.equipDirectiu[L] }}</h2>
+    {%- if o.direccio.directora %}
     <div class="org-card org-card--head">
       <span class="org-card__role">{{ o.direccio.directora.carrec[L] }}</span>
       <span class="org-card__name">{{ o.direccio.directora.nom }}</span>
     </div>
     <div class="org-line" aria-hidden="true"></div>
+    {%- endif %}
     <div class="org-row">
       {%- for p in o.direccio.equip %}
       <div class="org-row__item">
@@ -41,11 +44,13 @@
       {%- endfor %}
     </div>
   </div>
+  {%- if o.direccio.adjunt %}
   <div class="org-link-dashed" aria-hidden="true"></div>
   <div class="org-card org-card--adjunt">
     <span class="org-card__role">{{ o.direccio.adjunt.carrec[L] }}</span>
     <span class="org-card__name">{{ o.direccio.adjunt.nom }}</span>
   </div>
+  {%- endif %}
 </div>
 {%- endif %}
 
@@ -78,7 +83,7 @@
     </div>
     <ul class="org-level__groups">
       {%- for g in n.grups %}
-      <li><span class="org-level__grup">{{ g.grup }}</span><span>{{ g.tutor }}</span></li>
+      <li>{% if g.grup %}<span class="org-level__grup">{{ g.grup }}</span>{% endif %}<span>{{ g.tutor }}</span></li>
       {%- endfor %}
     </ul>
   </section>

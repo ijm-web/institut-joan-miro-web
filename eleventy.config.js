@@ -10,6 +10,8 @@ module.exports = async function (eleventyConfig) {
   await ambLimit("calendari", () => require("./lib/calendari-publicat.js").descarrega(), 20000);
   // PAS 75: departaments/àmbits publicats des de GESTIO (i les seves imatges)
   await ambLimit("departaments", () => require("./lib/departaments-publicat.js").descarrega(), 40000);
+  // PAS 128: organigrama publicat des de GESTIO › Càrrecs i Ocupació
+  await ambLimit("organigrama", () => require("./lib/organigrama-publicat.js").descarrega(), 20000);
 
   eleventyConfig.addPassthroughCopy("src/assets");
   eleventyConfig.addPassthroughCopy({ "rebuts-web": "gestio-rebuts" });   // PAS 97: pàgina de Rebuts dins de GESTIO (fora de src: no es processa com a plantilla)

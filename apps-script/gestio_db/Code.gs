@@ -1,4 +1,4 @@
-// PAS 127b · 07/12/2026 · versió del Code.gs (Currículum 2: fase 2 «Agrupaments» (EC1) i fase 3 «Especialitats» (EC2, tisores))
+// PAS 128 · 07/12/2026 · versió del Code.gs (Càrrecs i Ocupació: «Publica l'organigrama» i traduccions; atenció individual del Currículum 2)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -107,6 +107,7 @@ const CONFIG_PER_DEFECTE = [
   ['logo_pdf', 'https://institutjoanmiro.netlify.app/assets/programacions/logo-ijm.png', 'Logo que surt als PDF que fa l\'Apps Script (amonestacions).'],
   ['calendari_dates', '', 'Calendari › Dates clau (JSON: curs, inici i final de classes, trimestres, festius, lliure disposició, festes locals i vacances). Es canvia des del web; en blanc = les del curs 2026-2027.'],
   ['calendari_publicat', '', 'Calendari › darrera publicació (JSON amb les dates clau i els esdeveniments «General»). La posa el botó «Publica» del web: no la canvieu a mà.'],
+  ['organigrama_publicat', '', 'PAS 128 · Organigrama del web › darrera publicació (JSON). La posa «Publica l\'organigrama» de Càrrecs i Ocupació: no la canvieu a mà.'],
   ['font_calendari', 'https://docs.google.com/spreadsheets/d/1SelRalLXDda9N81vVuMQop1LzwAu_ad2HogWG5UO5GQ/edit', 'Per a importaCalendari: URL del full del calendari del curs (columnes J = data i K = esdeveniment).'],
   ['font_calendari_pestanyes', '1r Trimestre|2n Trimestre-PER REVISAR|3r_Trimestre-PER REVISAR', 'Per a importaCalendari: pestanyes que es llegeixen (separades per |).'],
   ['carrecs', '', 'Currículum › Assignacions › Càrrecs (JSON: llista de noms). Es canvia des del web; en blanc = la llista per defecte. Els de tutoria (Tutor/a 1r ESO A…) i de cap (Cap de …) surten sols.'],
@@ -756,6 +757,7 @@ function doPost(e) {
       case 'matricula_convoca': return json_(matriculaConvoca_(ctx, req));
       case 'horari_editor_desa': return json_(horariEditorDesa_(ctx, req));   // PAS 69
       case 'ocupacio_dades': return json_(ocupacioDades_(ctx));
+      case 'ocupacio_organigrama': return json_(organigramaPublica_(ctx));   // PAS 128
       case 'ocupacio_desa': return json_(ambCarrecs_(ambHerencia_(ocupacioDesa_(ctx, req), true, ctx), true));
       case 'carrecs_dades': return json_(carrecsDades_(ctx));            // PAS 89
       case 'carrecs_desa': return json_(carrecsDesa_(ctx, req));
@@ -958,7 +960,7 @@ const CAP_C2_MAT_ = ['id', 'nivell', 'materia', 'tipus', 'hores_a', 'hores_b', '
 // PAS 123 · Fase 2 Càrrecs: un càrrec per fila (tipus: directiu, coordinacio, cap_departament, tutoria, altres); àmbit = grup-classe
 // (tutoria) o departament (cap); id_professor del nucli (només lectura); hores de reducció lectiva
 const C2_CAR_ = 'c2_carrecs';
-const CAP_C2_CAR_ = ['id', 'tipus', 'nom', 'ambit', 'id_professor', 'reduccio', 'observacions', 'ordre', 'data', 'desat_per'];
+const CAP_C2_CAR_ = ['id', 'tipus', 'nom', 'ambit', 'id_professor', 'reduccio', 'observacions', 'web_ca', 'web_es', 'web_en', 'ordre', 'data', 'desat_per'];   // PAS 128: com surt a l'organigrama (ca, es, en)
 // PAS 127: + «Coordinacions de nivell» (coord_nivell, àmbit = nivell o etapa); «altres» passa a «Altres coordinacions» (coordinacio)
 const C2_TIPUS_CARREC_ = ['directiu', 'coord_nivell', 'tutoria', 'cap_departament', 'coordinacio'];
 const C2_AMBITS_COORD_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO', 'Batxillerat']);
@@ -1025,7 +1027,7 @@ function c2Llegeix_(ss) {
     clau: String(x.clau_clickedu || ''), grups: separa_(x.grups_classe), itineraris: separa_(x.itineraris) }));
   const c = ss.getSheetByName(C2_CAR_);
   const car0 = (c ? llegeixFullSenseMemo_(c) : []).filter((x) => String(x.id || '').trim()).map((x) => ({ id: String(x.id), tipus: String(x.tipus || ''), nom: String(x.nom || ''), ambit: String(x.ambit || ''),
-    profs: separa_(x.id_professor), reduccio: c2Num_(x.reduccio), observacions: String(x.observacions || '') }));
+    profs: separa_(x.id_professor), reduccio: c2Num_(x.reduccio), observacions: String(x.observacions || ''), web_ca: String(x.web_ca || ''), web_es: String(x.web_es || ''), web_en: String(x.web_en || '') }));
   // PAS 125: les tutories per grup-classe (PAS 123) passen a una per nivell (es desa en desar)
   // PAS 127: «altres» → «coordinacio» (Altres coordinacions); les coordinacions de nivell → «coord_nivell» (amb el nivell)
   car0.forEach((x) => {
@@ -1153,7 +1155,7 @@ function c2_(ctx, req) {
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
     return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, ec2: D.ec2, professorat: c2Professorat_(), tipus_carrec: C2_TIPUS_CARREC_,
-      departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
+      departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, organigrama: organigramaEstat_(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
   }
   if (req.action === 'c2_fase') {
@@ -1235,7 +1237,8 @@ function c2_(ctx, req) {
       const ent = req.carrecs || [];
       const nou = codiSeg_(ent, 'C');
       const ll = ent.slice(0, 500).map((x) => ({ id: nou(x), tipus: String(x.tipus || ''), nom: String(x.nom || '').trim().slice(0, 80), ambit: String(x.ambit || '').trim().slice(0, 60),
-        profs: (Array.isArray(x.profs) ? x.profs : separa_(x.id_professor)).map(String).filter(Boolean), reduccio: Math.round((Number(String(x.reduccio || 0).replace(',', '.')) || 0) * 10) / 10, observacions: String(x.observacions || '').slice(0, 300) }));
+        profs: (Array.isArray(x.profs) ? x.profs : separa_(x.id_professor)).map(String).filter(Boolean), reduccio: Math.round((Number(String(x.reduccio || 0).replace(',', '.')) || 0) * 10) / 10, observacions: String(x.observacions || '').slice(0, 300),
+        web_ca: String(x.web_ca || '').trim().slice(0, 80), web_es: String(x.web_es || '').trim().slice(0, 80), web_en: String(x.web_en || '').trim().slice(0, 80) }));
       const err = c2ValidaCar_(ll, D.agrupaments, prof, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
       c2Escriu_(ss, C2_CAR_, CAP_C2_CAR_, ll.map((x) => Object.assign({}, x, { id_professor: x.profs.join('|') })), email); historial_(email, req.action, 'c2', '', ll.length + ' càrrecs');
       return c2_(ctx, { action: 'c2_dades' });
@@ -6435,6 +6438,7 @@ function publics_(quin) {
   }
   if (quin === 'departaments') return depwPublics_();   // PAS 75
   if (quin === 'llibres') return llibresPublics_();       // PAS 88
+  if (quin === 'organigrama') { let o = null; try { o = JSON.parse(llegeixConfig_().organigrama_publicat || 'null'); } catch (e) { o = null; } return o ? Object.assign({ ok: true }, o) : { ok: false, error: 'no_publicat' }; }   // PAS 128
   return { ok: false, error: 'peticio_invalida' };
 }
 // Professorat en actiu (els substituts en lloc de les persones substituïdes), per ordre del primer cognom
@@ -6445,6 +6449,48 @@ function professoratPublic_() {
     email: /@institutjoanmiro\.cat$/i.test(String(p.email || '').trim()) ? String(p.email).trim().toLowerCase() : '',
     ordre: normNom_([p.cognom1, p.cognom2, p.nom].filter(Boolean).join(' '))
   })).sort((a, b) => a.ordre.localeCompare(b.ordre, 'ca')).map((p) => ({ nom: p.nom, especialitat: p.especialitat, email: p.email }));
+}
+
+// PAS 128 · ORGANIGRAMA (El nostre centre › Organigrama). «Publica l'organigrama» (Càrrecs i Ocupació) desa a config ›
+// organigrama_publicat una còpia feta amb els càrrecs (c2_carrecs) i torna a construir el web. Només el nom i el primer cognom
+// del professorat (com ja surt al web). Els textos en castellà i anglès són els de cada càrrec; si no n'hi ha, el build agafa
+// els de src/_data/organigrama.json (o el català). Les seccions sense cap càrrec no es publiquen (el web manté les d'abans).
+const NIVELL_WEB_ = { '1r ESO': '1r ESO', '2n ESO': '2n ESO', '3r ESO': '3r ESO', '4t ESO': '4t ESO', '1r BAT': '1r Batxillerat', '2n BAT': '2n Batxillerat' };
+function organigramaEstat_() { let o = null; try { o = JSON.parse(llegeixConfig_().organigrama_publicat || 'null'); } catch (e) { o = null; } return o && o.publicat ? o.publicat : null; }
+function organigramaDades_() {
+  const ss = ssModuls2_(); if (!ss) return null;
+  const D = c2Llegeix_(ss), P = {};
+  actiusPlanificacio_().forEach((p) => { P[String(p.id_professor)] = [p.nom, p.cognom1].filter(Boolean).join(' '); });
+  const noms = (x) => (x.profs || []).map((id) => P[id]).filter(Boolean).join(' / ');
+  const et = (x, def) => ({ ca: x.web_ca || def, es: x.web_es || '', en: x.web_en || '' });
+  const de = (t) => D.carrecs.filter((x) => x.tipus === t && noms(x));
+  const dir = de('directiu'), cap = dir.filter((x) => /^director/i.test(x.nom))[0], adj = dir.filter((x) => /adjunt/i.test(x.nom) && x !== cap)[0];
+  const direccio = dir.length ? { directora: cap ? { carrec: et(cap, cap.nom), nom: noms(cap) } : null, adjunt: adj ? { carrec: et(adj, adj.nom), nom: noms(adj) } : null,
+    equip: dir.filter((x) => x !== cap && x !== adj).map((x) => ({ carrec: et(x, x.nom), nom: noms(x) })) } : null;
+  const ordNiv = (a) => { const i = C2_AMBITS_COORD_.indexOf(a); return i < 0 ? 99 : i; };
+  const coordinacions = [['coord_nivell', 'Coordinacions de nivell'], ['cap_departament', 'Caps de departament i àmbit'], ['coordinacio', 'Altres coordinacions']].map((g) => {
+    let ll = de(g[0]); if (g[0] === 'coord_nivell') ll = ll.slice().sort((a, b) => ordNiv(a.ambit) - ordNiv(b.ambit));
+    return { titol: { ca: g[1], es: '', en: '' }, persones: ll.map((x) => ({ carrec: et(x, g[0] === 'coord_nivell' ? 'Coord. ' + x.ambit : g[0] === 'cap_departament' ? (x.ambit || x.nom.replace(/^Cap de /, '')) : x.nom.replace(/^Coordinació /, 'Coord. ')), nom: noms(x) })) }; })
+    .filter((g) => g.persones.length);
+  const coordDe = (niv) => { const c = de('coord_nivell'); const x = c.filter((y) => y.ambit === niv)[0] || c.filter((y) => y.ambit === (NIVELLS_BAT.indexOf(niv) >= 0 ? 'Batxillerat' : 'ESO'))[0]; return x ? noms(x) : ''; };
+  const tutories = NIVELLS_ESO.concat(NIVELLS_BAT).map((niv) => {
+    const T = D.carrecs.filter((x) => x.tipus === 'tutoria' && x.ambit === niv)[0]; if (!T || !noms(T)) return null;
+    const tg = D.tutors_grup.filter((t) => t.nivell === niv && T.profs.indexOf(t.id) >= 0), per = {};
+    tg.forEach((t) => { (per[t.grup] = per[t.grup] || []).push(P[t.id]); });
+    const grups = Object.keys(per).sort().map((g) => ({ grup: g, tutor: per[g].filter(Boolean).join(' / ') }))
+      .concat(T.profs.filter((id) => !tg.some((t) => t.id === id)).map((id) => ({ grup: '', tutor: P[id] })).filter((x) => x.tutor));
+    return { nivell: { ca: NIVELL_WEB_[niv], es: '', en: '' }, coordinacio: coordDe(niv), grups: grups };
+  }).filter(Boolean);
+  return { direccio: direccio, coordinacions: coordinacions, tutories: tutories, sense_grup: tutories.filter((n) => n.grups.some((g) => !g.grup)).map((n) => n.nivell.ca) };
+}
+function organigramaPublica_(ctx) {
+  if (!pot_(ctx, 'ocupacio', 'admin')) return { ok: false, error: 'sense_permis' };
+  const O = organigramaDades_(); if (!O) return { ok: false, error: 'c2_sense_base' };
+  if (!O.direccio && !O.coordinacions.length && !O.tutories.length) return { ok: false, error: 'organigrama_buit' };
+  const publicat = { data: ara_(), per: ctx.email };
+  posaConfig_('organigrama_publicat', JSON.stringify({ direccio: O.direccio, coordinacions: O.coordinacions, tutories: O.tutories, publicat: publicat }));
+  historial_(ctx.email, 'organigrama_publica', FULL.conf, 'organigrama_publicat', (O.direccio ? 'direcció · ' : '') + O.coordinacions.length + ' grups de coordinació · ' + O.tutories.length + ' nivells de tutoria');
+  return { ok: true, publicat: publicat, build: llancaBuild_(ctx.cfg), sense_grup: O.sense_grup, resum: { direccio: !!O.direccio, coordinacions: O.coordinacions.reduce((t, g) => t + g.persones.length, 0), tutories: O.tutories.length } };
 }
 
 // PAS 75 · Torna a construir el web (build hook de Netlify), si n'hi ha
@@ -6990,7 +7036,7 @@ function carrecsC2PerDocent_() {
 // s'editen a Càrrecs i Ocupació. La fase 5 encara no existeix: de moment no en torna cap (surten a 0).
 function lectivesC2_() { return {}; }
 // PAS 127: del Currículum 2 només surten les lectives amb alumnat d'ESO i de Bat; la resta (atenció individual i tutories) s'edita aquí
-const LECTIVES_C2_ = ['lectives_eso', 'lectives_bat'];
+const LECTIVES_C2_ = ['lectives_eso', 'lectives_bat', 'atencio_individual'];   // PAS 128: + atenció individual
 function ocupacioDocents_(cfg) {
   const prof = {}; actiusPlanificacio_().forEach((p) => { prof[p.id_professor] = p; });
   const hp = professoratHorarisH_(), gp = {}; hp.forEach((x) => { gp[x.id] = x.guardies; });

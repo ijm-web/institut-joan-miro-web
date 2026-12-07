@@ -1251,3 +1251,9 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-c2__tisop small{ display: block; color: #5B6275; margin-top: 2px; }
 .gs-c2__tisop:has(input:checked){ border-color: #534AB7; background: #F4F3FF; }
 .gs-c2__e1{ border-left: 3px solid #9B95E0; }
+/* PAS 128 · Organigrama: textos del web a la finestra del càrrec i «Publica l'organigrama» */
+.gs-c2__web{ border: 1px solid #E1E5EE; border-radius: 10px; padding: 6px 10px 10px; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gs-c2__web legend{ font-size: 13px; font-weight: 600; padding: 0 4px; }
+.gs-c2__web label{ display: flex; flex-direction: column; font-size: 12px; gap: 2px; }
+.gs-c2__org{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; margin-right: 6px; } .gs-c2__org small{ font-size: 11px; }
+@media (max-width: 760px){ .gs-c2__web{ grid-template-columns: 1fr; } }

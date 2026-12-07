@@ -54,7 +54,7 @@
     com_a_invalid: 'Aquest docent ja no és al professorat actiu (o no té correu).',
     tr_alumne_invalid: 'Aquest alumne/a no es pot afegir, treure ni retirar (comproveu el curs i que no hi sigui ja).',   // PAS 103
     accio_desconeguda: 'El servidor encara no coneix aquesta acció: cal publicar la darrera versió del web (git push) i de l’Apps Script.',
-    carrec_a_carrecs: 'El càrrec es posa a Càrrecs i Ocupació › Càrrecs.', lectives_a_curriculum: 'Les hores lectives amb alumnat surten del Currículum 2: no es canvien aquí.', carrec_desconegut: 'Hi ha un càrrec que no és a la llista.', professor_desconegut: 'Hi ha un docent que no és al professorat actiu.', massa_carrecs: 'Massa càrrecs a la llista (màxim 200).',
+    carrec_a_carrecs: 'El càrrec es posa a Càrrecs i Ocupació › Càrrecs.', organigrama_buit: 'No hi ha cap càrrec amb docent per publicar.', lectives_a_curriculum: 'Les hores lectives amb alumnat surten del Currículum 2: no es canvien aquí.', carrec_desconegut: 'Hi ha un càrrec que no és a la llista.', professor_desconegut: 'Hi ha un docent que no és al professorat actiu.', massa_carrecs: 'Massa càrrecs a la llista (màxim 200).',
     llibres_sense_escriptura: 'GESTIO no pot escriure al full joanmiro_db. Compartiu-lo amb permís d’edició amb el compte que executa l’Apps Script de GESTIO i, si la pestanya «materies» o «llibres» està protegida, afegiu-hi aquest compte com a editor.',
     llibres_no_configurat: 'Els llibres encara no estan connectats: cal posar l’adreça del full joanmiro_db a config › db_llibres i executar configura.', llibres_tancat: 'El període per indicar llibres està tancat.', curs_nomes_lectura: 'Aquest curs és només de consulta.', departament_sense_materies: 'Aquest departament/àmbit no té matèries en aquest curs.',
     notificacions_no_configurat: 'Les notificacions encara no estan configurades: cal posar l’adreça del full notificacions_db a config › db_notificacions i executar configura.', vapid_no_configurat: 'Falten les claus de les notificacions (VAPID_PUBLIC i VAPID_PRIVATE) a les variables d’entorn de Netlify.', vapid_no_coincideixen: 'Les claus VAPID_PUBLIC i VAPID_PRIVATE de Netlify no fan parella (són de dues generacions diferents o una està mal copiada). Genereu-ne un parell nou, poseu-les totes dues, torneu a publicar i torneu a activar els avisos als dispositius.', vapid_invalid: 'Una de les claus VAPID de Netlify no és vàlida (mal copiada?). Genereu-ne un parell nou amb «npx web-push generate-vapid-keys».', cap_destinatari: 'Cap dispositiu subscrit no rebria aquest avís (ningú no ha triat aquests cursos).', avis_invalid: 'Reviseu l’avís.', massa_subscripcions: 'S’ha arribat al màxim de subscripcions.', avis_en_curs: 'Hi ha un avís que no s’ha acabat d’enviar: continueu-lo o atureu-lo abans d’enviar-ne un altre.', no_en_curs: 'Aquest avís ja no s’està enviant.',
@@ -6366,9 +6366,12 @@
   var grupTutC2 = function (id, niv) { var t = (S.c2.r.tutors_grup || []).filter(function (x) { return x.id === id && x.nivell === niv; })[0]; return t ? t.grup : ''; };
   var nivellsAmbGrupsC2 = function () { var o = {}; S.c2.agr.forEach(function (x) { if (x.tipus === 'grup_classe') o[x.nivell] = (o[x.nivell] || 0) + 1; }); return o; };
   // PAS 126 · Càrrecs (mòdul Càrrecs i Ocupació): sense fases ni pestanyes pròpies (les del mòdul són a la barra d'eines)
+  // PAS 128 · Text per defecte del càrrec a l'organigrama (el mateix que posa el servidor si no se n'escriu cap)
+  function etWebC2(x) { return x.tipus === 'coord_nivell' ? 'Coord. ' + (x.ambit || '…') : x.tipus === 'cap_departament' ? (x.ambit || String(x.nom || '').replace(/^Cap de /, '')) : x.tipus === 'coordinacio' ? String(x.nom || '').replace(/^Coordinació /, 'Coord. ') : (x.nom || ''); }
   function barraCarC2(brut) {
-    var tanc = c2Tancada();
-    return '<span class="gs-espai"></span>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
+    var tanc = c2Tancada(), O = S.c2.r.organigrama;
+    return '<span class="gs-espai"></span>' + (tanc ? '' : '<span class="gs-c2__org"><button type="button" class="prog-btn prog-btn--ghost" data-c2="org-publica" title="Desa l’organigrama del web (Equip directiu, Coordinacions i Tutories) amb aquests càrrecs i torna a construir el web">Publica l’organigrama</button>' +
+      '<small class="gs-gris">' + (O ? 'Publicat el ' + esc(dataVista(String(O.data).slice(0, 10))) + ' a les ' + esc(String(O.data).slice(11, 16)) : 'Encara no publicat') + '</small></span>') + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
       (tanc ? '<span class="gs-gris">Només consulta</span>' : '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-c2="desa-car">Desa</button>');
   }
   function pintaCarC2() {
@@ -6408,7 +6411,10 @@
       (tut ? '<div class="gs-c2__c8"><p class="gs-c2__etq">Tutors i tutores del nivell <span id="c2CCompte"></span> · el grup-classe de cadascú es decideix a Currículum 2 › Grups concrets</p><div class="gs-c2__xds" id="c2CXips">' + xipsTut() + '</div>' +
           (tanc ? '' : '<div class="gs-c2__afeg"><select id="c2CProf">' + opProf('— afegeix un tutor/a —') + '</select></div>') + '</div>'
         : '<label class="gs-c2__c8">Docent<select id="c2CProf"' + dis + '>' + opProf('— sense docent —') + '</select></label>') +
-      '<label class="gs-c2__c8">Observacions<input id="c2CObs" value="' + esc(x.observacions || '') + '" maxlength="300"' + dis + '></label></div>';
+      '<label class="gs-c2__c8">Observacions<input id="c2CObs" value="' + esc(x.observacions || '') + '" maxlength="300"' + dis + '></label>' +
+      // PAS 128: com surt a l'organigrama del web (les tutories surten per nivell, sense text propi)
+      (tut ? '' : '<fieldset class="gs-c2__c8 gs-c2__web"><legend>Organigrama (web)</legend><label>Català<input id="c2CWca" value="' + esc(x.web_ca || '') + '" maxlength="80" placeholder="' + esc(etWebC2(x)) + '"' + dis + '></label>' +
+        '<label>Castellano<input id="c2CWes" value="' + esc(x.web_es || '') + '" maxlength="80" placeholder="(el del web, si n’hi ha)"' + dis + '></label><label>English<input id="c2CWen" value="' + esc(x.web_en || '') + '" maxlength="80" placeholder="(el del web, si n’hi ha)"' + dis + '></label></fieldset>') + '</div>';
     var botons = tanc ? [{ t: 'Tanca', valor: 0 }] : [{ t: nou ? 'Afegeix' : 'D’acord', valor: 1 }].concat(nou ? [] : [{ t: 'Esborra', valor: 2, tipus: 'ghost' }], [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }]);
     var obre = pregunta(nou ? 'Nou càrrec' : x.nom, html, botons, false);
     var caixa = $('gsModalText').closest('.prog-modal__box'); caixa.classList.add('gs-modal--c2');
@@ -6431,6 +6437,7 @@
       else {
         var nom = $('c2CNom').value.trim(); if (!nom) return toast('Cal el nom del càrrec', true);
         x.tipus = $('c2CTip').value; x.nom = nom; x.ambit = $('c2CAmb').value.trim(); x.profs = tut ? sel : ($('c2CProf').value ? [$('c2CProf').value] : []); x.reduccio = Number($('c2CRed').value) || 0; x.observacions = $('c2CObs').value.trim();
+        if ($('c2CWca')) { x.web_ca = $('c2CWca').value.trim(); x.web_es = $('c2CWes').value.trim(); x.web_en = $('c2CWen').value.trim(); }   // PAS 128
         if (nou) S.c2.car.push(x);
       }
       S.c2.brutC = true; S.brut = true; pintaCarC2();
@@ -6470,6 +6477,13 @@
         if (a === 'desa-ec2') return api('c2_ec2_desa', { ec2: S.c2.ec2 }, 'Desant les especialitats…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Especialitats desades'); carregaC2(); });
         if (a === 'genera-ec1') return generaEc1Dialeg();
         if (a === 'tis') { var tc = cartaEc2(b.dataset.k); if (tc) tisoresC2(tc); return; }
+        if (a === 'org-publica') {   // PAS 128
+          if (S.c2.brutC) return toast('Primer deseu (o desfeu) els canvis dels càrrecs', true);
+          return pregunta('Publica l’organigrama', '<p>Es publicaran a <b>El nostre centre › Organigrama</b> l’equip directiu, les coordinacions (de nivell, caps i altres) i les tutories de cada nivell, amb el nom i el primer cognom.</p><p class="gs-ajuda">Les seccions sense cap càrrec no es toquen. Els textos en castellà i anglès que no hàgiu escrit es prenen dels que ja hi ha al web (o el català). Mentre la tutoria de cada grup-classe no es decideixi (Currículum 2 › Grups concrets), els tutors surten sense grup.</p>',
+            [{ t: 'Publica', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (!v) return;
+            api('ocupacio_organigrama', {}, 'Publicant l’organigrama…').then(function (r) { if (!r.ok) return toast(textError(r), true);
+              S.c2.r.organigrama = r.publicat; pintaCarC2();
+              toast('Organigrama publicat' + (r.build === 'iniciat' ? ': el web es torna a construir i sortirà en uns minuts.' : r.build === 'sense_hook' ? '. Sortirà al web a la propera construcció (no hi ha build hook a config).' : '. No s’ha pogut tornar a construir el web (' + r.build + ').') + (r.sense_grup && r.sense_grup.length ? ' Tutors sense grup: ' + r.sense_grup.join(', ') + '.' : '')); }); }); }
         if (a === 'desa-car') return api('c2_carrecs_desa', { carrecs: S.c2.car }, 'Desant els càrrecs…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Càrrecs desats'); if (S.ocu) S.ocu.recarrega = true; carregaC2(); });
         return;
       }
@@ -6893,7 +6907,7 @@
   var COL_OCU_RED = { red_tutoria_eso12: 'Tutoria 1r ESO', carrec_directiu: 'Càrrec directiu', coordinacio_lectiu: 'Coordinació', red_coord_nivell: 'Reunió nivell', red_lectiva_55: '55 anys' };
   var AUTO_OCU = { red_tutoria_eso12: 'tutor/a de 1r o 2n d’ESO (la reducció de la targeta de tutoria; si no en té, 1 h a 1r)', red_coord_nivell: 'tutor/a o coordinació de nivell (reunió setmanal)',
     carrec_directiu: 'reducció dels càrrecs de l’equip directiu (pestanya Càrrecs)', coordinacio_lectiu: 'reducció de les coordinacions, caps i altres càrrecs (pestanya Càrrecs)' };   // PAS 58: la de 55 anys s'entra a mà · PAS 126: + càrrecs
-  var TIT_LECT_C2 = 'Les hores lectives amb alumnat d’ESO i de Bat es gestionen al Currículum 2 (fase 5 · Professorat) i surten aquí soles: no es poden modificar des de Càrrecs i Ocupació.';
+  var TIT_LECT_C2 = 'Les hores lectives amb alumnat d’ESO i de Bat i l’atenció individual es gestionen al Currículum 2 (fase 5 · Professorat) i surten aquí soles: no es poden modificar des de Càrrecs i Ocupació.';
   function carregaOcupacio() {
     S.ocu = S.ocu || { tab: 'carrecs', q: '', esp: '', nomesMal: false };   // PAS 126: Càrrecs i Ocupació
     return api('ocupacio_dades', {}, 'Carregant l’ocupació…').then(function (r) {
@@ -6943,7 +6957,7 @@
         '<button type="button" class="prog-btn prog-btn--ghost" data-ocu="xlsx">Excel</button><button type="button" class="prog-btn prog-btn--ghost" data-ocu="pdf">PDF</button>' : '') +
       (tab === 'docents' && ed ? '<button type="button" class="prog-btn" data-ocu="desa"' + (brut ? '' : ' disabled') + '>' + (brut ? 'Desa (' + brut + ')' : 'Desat') + '</button>' : '') +
       '<p class="gs-ajuda gs-cal__ajuda">' + (tab === 'docents' ? 'Objectiu: <b>' + R.objectiu.lectives + '</b> lectives (amb alumnat + reduccions) + <b>' + R.objectiu.guardies + '</b> de guàrdia (guàrdies + reduccions de guàrdia) = <b>' + R.objectiu.total + '</b> hores fixes, en proporció a la jornada (½ = 11, ⅔ ≈ 14,67). ' +
-        'Les <b>lectives amb alumnat d’ESO i de Bat</b> surten soles del <b>Currículum 2</b> (no s’editen aquí; l’atenció individual i les tutories, sí) i els <b>càrrecs</b>, de la pestanya Càrrecs. Un clic al títol d’una secció la plega o la desplega. Les reduccions en <i>cursiva</i> són automàtiques (dels càrrecs, la tutoria de 1r/2n d’ESO i la reunió de nivell, amb la casella buida): s’hi pot escriure un altre valor, i 0 per treure-la.'
+        'Les <b>lectives amb alumnat d’ESO i de Bat</b> i l’<b>atenció individual</b> surten soles del <b>Currículum 2</b> (no s’editen aquí; les tutories, sí) i els <b>càrrecs</b>, de la pestanya Càrrecs. Un clic al títol d’una secció la plega o la desplega. Les reduccions en <i>cursiva</i> són automàtiques (dels càrrecs, la tutoria de 1r/2n d’ESO i la reunió de nivell, amb la casella buida): s’hi pot escriure un altre valor, i 0 per treure-la.'
         : 'Càrrecs del professorat. Les <b>tutories</b> són <b>una targeta per nivell</b> amb els tutors i tutores; quin grup-classe fa cadascú es decideix a <b>Currículum 2 › Grups concrets</b> (quan hi sigui, surt al costat del nom). Clic: edita · arrossegueu una targeta a la paperera per esborrar-la.') + '</p>';
     var t = $('gsTaula');
     if (tab === 'carrecs') { if (S.c2 && S.c2.r) { t.className = 'gs-c2'; pintaCarC2(); } else carregaC2(true); return ajustaAlcada(); }   // PAS 126
@@ -6956,7 +6970,7 @@
   function plegaOcu() { if (!S.ocu.plega) S.ocu.plega = guarda.llegeix('ocupacio_plega') || { rg: true }; return S.ocu.plega; }
   function colsOcu() {
     var R = S.ocu.r;
-    return { alu: R.lectives.map(function (c) { return { k: c.clau, t: COL_OCU_ALU[c.clau] || c.nom, n: c.nom, cur: R.lectives_origen === 'curriculum2' && (R.lectives_c2 || ['lectives_eso', 'lectives_bat']).indexOf(c.clau) >= 0 }; }),   // PAS 127: només ESO i Bat
+    return { alu: R.lectives.map(function (c) { return { k: c.clau, t: COL_OCU_ALU[c.clau] || c.nom, n: c.nom, cur: R.lectives_origen === 'curriculum2' && (R.lectives_c2 || ['lectives_eso', 'lectives_bat', 'atencio_individual']).indexOf(c.clau) >= 0 }; }),   // PAS 127: ESO i Bat · PAS 128: + atenció individual
       red: R.reduccions.map(function (c) { return { k: c.clau, t: COL_OCU_RED[c.clau] || c.nom, n: c.nom, auto: true }; }),
       g: ['o', 'b', 'p'].map(function (k) { return { k: 'guardies_' + k, t: R.tipus_guardia[k].slice(0, 4) + '.', n: 'Guàrdies ' + R.tipus_guardia[k].toLowerCase() }; }),
       rg: R.reduccions_guardia.map(function (c) { return { k: c.clau, t: c.nom.replace(/^R\. /, ''), n: c.nom + ' (' + c.codi + ')' }; }) };

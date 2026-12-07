@@ -1095,6 +1095,20 @@ Currículum 2: s'han tornat a ordenar les fases. **Code.gs canviat**.
 - **Esquema**: s'han actualitzat les entitats (EC1 = + agrupament, EC2 = + especialitat amb parts), les fases (agafa/genera), les decisions (ordre, tisores, hores B, codocència sobre EC2) i el dibuix.
 - **Proves**: `t127b.mjs` (19) i `e2e127b.mjs` (14). S'han adaptat `t126`, `e2e126` i `e2e127`. `t126b` i `e2e126b` queden obsoletes.
 
+## PAS 128
+
+Organigrama publicat des de Càrrecs i Ocupació; atenció individual del Currículum 2. **Code.gs canviat**.
+
+- **«Publica l'organigrama»** (pestanya Càrrecs, amb la data i l'hora de la darrera publicació):
+  - Desa a `config › organigrama_publicat` una còpia feta amb els càrrecs (`organigramaDades_`): equip directiu (directora, equip i adjunt), coordinacions (de nivell, caps i altres) i tutories per nivell, amb la coordinació i els tutors.
+  - Els noms surten amb el nom i el primer cognom.
+  - Després torna a construir el web (build hook).
+  - Mentre la tutoria de cada grup-classe no estigui decidida, els tutors surten sense grup, i l'avís ho diu.
+- **Traduccions**: cada càrrec (menys les tutories) té «Organigrama (web)» en català, castellano i English (`web_ca`, `web_es`, `web_en` a `c2_carrecs`). Si el text en català és buit, s'hi posa el per defecte («Coord. 1r ESO», el nom del departament…). Els textos en castellà i anglès buits s'agafen dels que ja eren a `organigrama.json` amb el mateix text en català; si no n'hi ha cap, es fa servir el català.
+- **Web**: `lib/organigrama-publicat.js` (descàrrega al build), `src/_data/organigramaWeb.js` (combina `organigrama.json` amb la publicació: cada secció publicada substitueix la del fitxer) i `organigrama.njk` (fa servir `organigramaWeb`, i la directora, l'adjunt i el grup són opcionals). Sense publicació, el web surt com fins ara.
+- **Ocupació**: l'atenció individual també surt del Currículum 2 i no s'edita.
+- **Proves**: `t128.mjs` (11) i `e2e128.mjs` (27). S'han adaptat `t127`, `e2e126` i `e2e127`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
