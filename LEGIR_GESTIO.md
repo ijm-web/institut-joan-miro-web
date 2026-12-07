@@ -991,6 +991,30 @@ Currículum 2 · fase 2 «Càrrecs i Ocupació» (abans «Càrrecs») i tutories
 - **Pantalles baixes**: si la capçalera del mòdul no deixa prou espai (< 280 px), la pàgina torna a fer scroll (`body.gs-scroll-pagina`) i res no queda tallat.
 - **Proves**: `t125.mjs` (14), `e2e125.mjs` (19, inclou alçades 800/640/600/520); `t123` i `e2e123` adaptades a les tutories per nivell; `t119`, `t120`, `t124b`, `e2e117`, `e2e117b`, `e2e119`, `e2e120`, `e2e121`, `e2e124` continuen correctes.
 
+## PAS 126
+
+Càrrecs i ocupació fora del Currículum 2. **Code.gs canviat** (cal enganxar-lo i tornar a desplegar).
+
+- **Mòdul «Càrrecs i Ocupació»** (abans «Ocupació»): ara és **ocult** (categoria Ocult, només el desenvolupador; `MODULS_OCULTS_`). Té dues pestanyes:
+  - **Càrrecs**: la pantalla de càrrecs que hi havia a Currículum 2 (fase 2). Es desa a `c2_carrecs` (base dels mòduls 2) i ja no depèn de cap fase. S'han tret «Importa els càrrecs actuals», «Genera les tutories» i «Genera els caps»: les targetes es fan a mà. Les tutories es creen amb «+ Tutoria d'un nivell».
+  - **Ocupació**: la graella del mòdul Ocupació de sempre. El càrrec ve de la pestanya Càrrecs (clic → hi porta). Les reduccions dels càrrecs hi surten automàticament: equip directiu → «Càrrec directiu»; coordinacions, caps i altres → «Coordinació»; tutoria de 1r/2n ESO → «Tutoria».
+  - **Lectives amb alumnat**: surten del **Currículum 2**, no s'editen (hover que ho explica) i el servidor no les desa (`lectives_a_curriculum`). La fase 5 encara no existeix: de moment surten a 0 (`lectivesC2_`).
+  - Fora «Carrega des del Currículum».
+- **Tutories**: dues dades.
+  - La de **nivell** (targeta de tutoria, Càrrecs i Ocupació).
+  - La de **grup-classe** (full `c2_tutors_grup`: id_professor, nivell, grup), que es decidirà a Currículum 2 › Grups concrets.
+  - Quan la segona existeix, Càrrecs i Ocupació i Professorat mostren «Tutor/a 1r ESO A».
+- **Professorat**: el càrrec que es veu és el de Càrrecs i Ocupació (`carrecsC2PerDocent_`; el nucli no es toca). No es pot canviar, i el hover diu on es gestiona.
+- **Currículum 2**:
+  - Fases noves: 1 Matèries i agrupaments · 2 Especialitats · 3 Grups · 4 Codocències · 5 Professorat · 6 Grups concrets (+ 7 Espais al Planificador 2).
+  - L'estat desat de les fases antigues es converteix sol (`c2Fases_`, marca `v: 126`).
+  - S'ha tret la pestanya Ocupació del PAS 125 (full `c2_ocupacio`, accions `c2_ocupacio_*` i `c2_carrecs_importa`).
+- **Esquema**:
+  - Cada targeta de fase diu què **agafa** i què **genera**.
+  - Un requadre explica on es gestionen els càrrecs i l'ocupació, i les dues tutories.
+  - El dibuix inclou el mòdul Càrrecs i Ocupació.
+- **Proves**: `t126.mjs` (22) i `e2e126.mjs` (19). S'han adaptat `t119`, `t89` i `e2e124`. `t123`, `t125`, `e2e123` i `e2e125` queden obsoletes. Continuen correctes: `t120`, `t124b`, `e2e117`, `e2e117b`, `e2e119`, `e2e120` i `e2e121`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

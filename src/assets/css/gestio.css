@@ -1197,28 +1197,19 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-c2__xset legend{ font-size: 13px; font-weight: 600; padding: 0 4px; }
 .gs-c2__espera{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; padding: 12px 16px; border-radius: 12px; background: #FAEEDA; border: 1px solid #EF9F27; color: #633806; font-size: 14px; line-height: 1.5; }
 .gs-c2__cap{ color: #5B6275; font-style: italic; }   /* PAS 124b */
-/* PAS 125 · Currículum 2 · fase 2 Càrrecs i Ocupació */
+/* PAS 125 · Càrrecs (PAS 126: mòdul Càrrecs i Ocupació) */
+.gs-c2__gt{ margin-left: 6px; padding: 0 7px; border-radius: 999px; background: #E1F5EE; color: #085041; font-size: 11px; font-weight: 700; }
 .gs-c2__docs{ list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; } .gs-c2__docs li{ padding: 1px 0; font-weight: 600; color: #1C2033; } .gs-c2__docs small{ color: #854F0B; font-weight: 800; }
 .gs-c2__compte{ font-size: 11.5px; font-weight: 700; color: #854F0B; background: #FAEEDA; border-radius: 999px; padding: 1px 8px; } .gs-c2__compte.is-ok{ color: #085041; background: #E1F5EE; }
 .gs-c2__xds{ display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .gs-c2__xd{ display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 10px; border-radius: 999px; background: #EEEDFE; color: #3C3489; font-size: 13px; font-weight: 600; }
 .gs-c2__xd button{ border: 0; background: #fff; color: #3C3489; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; line-height: 1; }
 .gs-c2__afeg select{ width: 100%; padding: 7px 9px; border: 1px dashed #9B95E0; border-radius: 8px; font: inherit; }
-.gs-c2__esps{ margin: 0 0 8px; font-size: 13px; } .gs-c2__esps summary{ cursor: pointer; font-weight: 600; color: #1C0CBC; }
-.gs-c2__esps div{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .gs-c2__esps span{ padding: 3px 10px; border-radius: 999px; background: #EEF0F8; } .gs-c2__esps b{ color: #1C0CBC; }
-.gs-c2__otaula{ border: 1px solid #E1E5EE; border-radius: 12px; background: #fff; }
-.gs-c2__otaula table{ width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.gs-c2__otaula thead th{ position: sticky; top: 0; z-index: 2; background: #F4F5FA; color: #1C0CBC; font-weight: 700; padding: 6px 8px; border-bottom: 1px solid #DDE1EC; text-align: center; white-space: nowrap; }
-.gs-c2__otaula thead tr:nth-child(2) th{ top: 31px; font-weight: 600; font-size: 12px; }
-.gs-c2__otaula .gs-c2__og{ background: #EEEDFE; } .gs-c2__otaula .gs-c2__og2{ background: #E1F5EE; color: #085041; }
-.gs-c2__otaula tbody th{ position: sticky; left: 0; z-index: 1; background: #fff; text-align: left; font-weight: 400; padding: 6px 10px; min-width: 200px; border-bottom: 1px solid #F0F1F6; }
-.gs-c2__otaula tbody th small{ display: block; color: #5B6275; font-size: 11.5px; }
-.gs-c2__otaula tbody td{ padding: 5px 6px; text-align: center; border-bottom: 1px solid #F0F1F6; }
-.gs-c2__otaula tbody tr:hover td, .gs-c2__otaula tbody tr:hover th{ background: #F8F8FE; }
-.gs-c2__otaula tbody tr.is-no th{ box-shadow: inset 4px 0 0 #E24B4A; } .gs-c2__otaula tbody tr.is-reparteix th{ box-shadow: inset 4px 0 0 #EF9F27; } .gs-c2__otaula tbody tr.is-ok th{ box-shadow: inset 4px 0 0 #1D9E75; }
-.gs-c2__oi{ width: 54px; padding: 5px 6px; border: 1px solid #D5D9E6; border-radius: 7px; font: inherit; text-align: center; }
-.gs-c2__oi:focus{ outline: 2px solid #534AB7; border-color: #534AB7; }
-.gs-c2__ocar{ text-align: left !important; max-width: 280px; } .gs-c2__oc{ display: inline-block; margin: 1px 3px 1px 0; padding: 1px 7px; border-radius: 6px; background: #F4F5FA; border-left: 3px solid #888780; font-size: 11.5px; white-space: nowrap; }
-.gs-c2__on{ font-weight: 700; color: #3C3489; } .gs-c2__ot small{ display: block; color: #5B6275; font-size: 11px; }
-.gs-c2__big{ font-size: 17px; color: #085041; } .gs-c2__big.is-mal{ color: #B42318; }
-.gs-c2__oe{ white-space: nowrap; text-align: left !important; } .gs-c2__oe span + span{ margin-left: 6px; font-size: 12px; font-weight: 600; }
+/* PAS 126 · Càrrecs i Ocupació (ocult) i esquema de fases amb el que agafa i el que genera cada fase */
+.gs-ocu__cur{ background: #F4F5FA; color: #3C3489; font-weight: 600; cursor: help; }
+.gs-ocu__taula td.gs-ocu__s[title], .gs-ocu__taula td.gs-ocu__t[title]{ cursor: help; }
+.gs-dev__io{ display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 6px 0 8px; font-size: 12.5px; }
+.gs-dev__io dt{ font-weight: 700; color: #534AB7; text-transform: uppercase; font-size: 10.5px; letter-spacing: .04em; padding-top: 2px; }
+.gs-dev__io dd{ margin: 0; color: #1C2033; }
+.gs-dev__fora{ margin: 14px 0 0; padding: 12px 16px; border-radius: 14px; border: 1px dashed #EF9F27; background: #FFF8EC; font-size: 13.5px; }
+.gs-dev__fora h4{ margin: 0 0 6px; font-size: 14px; color: #854F0B; } .gs-dev__fora p{ margin: 4px 0; }
