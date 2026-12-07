@@ -1225,3 +1225,5 @@ body.gs-c2-arrossega .gs-c2__paperera{ border-color: #E24B4A; color: #A32D2D; tr
 .gs-mod{ position: relative; }
 .gs-mod__avis{ position: absolute; top: 8px; left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #E24B4A; color: #fff; font-size: 11.5px; font-weight: 800; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #fff; }
 .gs-san__cmp td.is-puja{ color: #B42318; font-weight: 700; } .gs-san__cmp td.is-baixa{ color: #085041; font-weight: 700; }
+/* PAS 127 · Coordinacions de nivell */
+.gs-c2c--coord_nivell{ border-left-color: #D85A30 !important; }

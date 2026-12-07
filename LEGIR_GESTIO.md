@@ -1058,6 +1058,17 @@ Sancions i Amonestacions; documents. **Code.gs canviat**.
   - El manual de l'editor d'horaris no canvia.
 - **Proves**: `t126c.mjs` (9) i `e2e126c.mjs` (9). Continuen correctes: `t115`, `t115b`, `e2e104`, `e2e106`, `e2e115`, `e2e116`, `e2e117`, `e2e117b` i les del PAS 126/126b.
 
+## PAS 127
+
+Càrrecs i Ocupació. **Code.gs canviat**.
+
+- **Càrrecs**: cinc categories, en aquest ordre: Equip directiu · **Coordinacions de nivell** (nova; `coord_nivell`, àmbit = nivell, «ESO» o «Batxillerat») · Tutories · Caps de departament · Altres coordinacions (`coordinacio`; abans hi havia «Coordinacions» i «Altres»).
+  - Els càrrecs desats abans es converteixen sols: «altres» passa a `coordinacio`, i les «Coordinació de nivell …» passen a `coord_nivell` amb el nivell.
+  - La coordinació de nivell agafa el nom automàticament («Coordinació de nivell 2n ESO»). A l'Ocupació, li dona la reunió de nivell automàtica, i la seva reducció va a «Coordinació».
+- **Ocupació**: del Currículum 2 només surten les **lectives amb alumnat d'ESO i de Bat** (`LECTIVES_C2_`). L'atenció individual i les tutories (Tut. 1r/2n, 3r/4t, Bat) tornen a ser editables aquí.
+- **Organigrama del web**: les dades són a `src/_data/organigrama.json`, escrites a mà; no surten de GESTIO. Vegeu la resposta del PAS 127.
+- **Proves**: `t127.mjs` (12) i `e2e127.mjs` (23). S'ha adaptat `e2e126`. `t126` continua correcte.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
