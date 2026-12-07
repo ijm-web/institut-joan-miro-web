@@ -1274,3 +1274,8 @@ body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-of
 .gs-c2__ag tbody tr.is-sobre > *{ background: #DCD9FF !important; }
 .gs-c2__e1[data-c2x]{ cursor: grab; }
 @media (max-width: 760px){ .gs-c2__repo{ width: 86vw; top: 90px; } }
+/* PAS 128c · Treball de recerca: tema a l'associació i correus finals */
+.gs-tr__tema{ max-width: 340px; font-size: 12.5px; color: #3A3F55; }
+.gs-tr__finals{ display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 4px; }
+.gs-tr__finals > div{ display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #E1E5EE; border-radius: 12px; background: #fff; }
+.gs-tr__finals small{ font-size: 12px; color: #5B6275; } .gs-tr__finals small.gs-tr__ok{ color: #085041; font-weight: 600; }

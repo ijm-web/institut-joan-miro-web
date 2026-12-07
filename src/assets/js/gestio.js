@@ -45,7 +45,7 @@
     tr_full_sense_columnes: 'El full no té les columnes esperades (nom, cognoms i preferències o nota).',
     tr_departament_tancat: 'Aquest departament/àmbit ja està tancat, bloquejat o fora de termini.',
     tr_no_es_cap: 'Només el cap del departament/àmbit pot associar l’alumnat al professorat.',
-    tr_estat_invalid: 'Aquesta acció no es pot fer en l’estat actual del departament/àmbit.',
+    tr_estat_invalid: 'Aquesta acció no es pot fer en l’estat actual del departament/àmbit.', tr_sense_vistiplau: 'Encara no hi ha cap departament/àmbit amb el vist-i-plau.',
     tr_professor_invalid: 'Hi ha un docent que no és del departament/àmbit.',
     tr_nota_invalida: 'Hi ha una nota que no és vàlida: ha de ser un nombre de 0 a 10 (o en blanc).',   // PAS 104
     com_a_cal_confirmar: 'Per desar en nom d’un altre docent cal confirmar-ho a l’avís.',   // PAS 107
@@ -5146,7 +5146,8 @@
       sec('assignacio', '2 · Assignació a les especialitats', esc(R.alumnes.length + ' alumnes · ' + (sense ? sense + ' sense assignar' : 'tots assignats')), true) + '<p class="gs-ajuda">Per ordre de nota (de més alta a més baixa; sense nota, al final), cada alumne/a va a la primera preferència amb places (quota). Si totes són plenes o no té preferències, queda <b>sense assignar</b> i s’assigna a mà (columna Especialitat). Les assignacions fetes a mà es mantenen quan es torna a assignar automàticament.</p>' +
       '<p class="gs-tr__accions">' + (ed ? '<button type="button" class="prog-btn" data-tr="assigna_auto"' + (E.quotes_vistiplau ? '' : ' disabled title="Primer cal el vist-i-plau de les quotes"') + '>Assigna automàticament</button><button type="button" class="prog-btn' + (nCanvisTr() ? '' : ' prog-btn--ghost') + '" data-tr="assigna_desa"' + (nCanvisTr() ? '' : ' disabled') + '>Desa els canvis' + (nCanvisTr() ? ' (' + nCanvisTr() + ')' : '') + '</button>' : '') +
         (E.assignacio ? '<span class="gs-gris">Assignació automàtica: ' + esc(dataTr(E.assignacio)) + '.</span>' : '') + ' <b class="' + (sense ? 'gs-tr__mal' : 'gs-tr__ok') + '">' + (sense ? sense + ' sense assignar' : 'Tot l’alumnat assignat') + '</b>' +
-        ' <label class="gs-check"><input type="checkbox" data-tr="nomes-sense"' + (S.tr.nomesSense ? ' checked' : '') + '> Només sense assignar</label></p>' +
+        ' <label class="gs-check"><input type="checkbox" data-tr="nomes-sense"' + (S.tr.nomesSense ? ' checked' : '') + '> Només sense assignar</label>' +
+        ' <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-tr="informe-assig" title="Alumne/a i especialitat assignada (per ordre alfabètic) i places lliures de cada especialitat">Informe</button></p>' +   // PAS 128c
       '<div class="gs-tr__scroll"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta gs-tr__taula"><thead><tr>' + thO('alumne', 'Alumne/a') + thO('grup', 'Grup') + thO('nota', 'Nota') + thO('prefs', 'Preferències (1a → 5a)') + thO('especialitat', 'Especialitat') + thO('com', 'Com') + (edTr() ? '<th aria-label="Excepció"></th>' : '') + '</tr></thead><tbody>' +
       ll.map(function (a) { var e = S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat;
         return '<tr' + (e ? '' : ' class="gs-tr__sense"') + '><td>' + esc(a.alumne) + (a.extra ? ' <span class="gs-tr__extra" title="Alumne/a de 2n de batxillerat afegit a mà">2n BAT</span>' : '') + '</td><td>' + esc(a.grup) + '</td><td class="gs-num">' + (ed ? '<input type="text" inputmode="decimal" class="gs-tr__nota' + (S.tr.n[a.id] != null ? ' is-brut' : '') + '" data-trn="' + esc(a.id) + '" value="' + esc(S.tr.n[a.id] != null ? S.tr.n[a.id] : notaTxtTr(a.nota)) + '" placeholder="—" aria-label="Nota">' : (a.nota == null ? '—' : notaTxtTr(a.nota))) + '</td><td>' + (S.tr.p[a.id] || a.prefs || []).map(function (p, i) { return '<span class="gs-tr__pref' + (p === e ? ' is-on' : '') + '">' + (i + 1) + '. ' + esc(p) + '</span>'; }).join(' ') +
@@ -5169,6 +5170,18 @@
       (edTr() ? '<p class="gs-tr__accions"><label>Alumne/a de 2n BAT <select data-trx="2bat"><option value="">— trieu —</option>' + cand.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc((a.grup ? a.grup + ' · ' : '') + a.alumne) + '</option>'; }).join('') + '</select></label><button type="button" class="prog-btn prog-btn--ghost" data-tr="afegeix_2bat"' + (cand.length ? '' : ' disabled') + '>Afegeix al procés</button></p>' : '') +
       (ex.length ? '<p>Retirats del procés (' + ex.length + '): ' + ex.map(function (a) { return '<span class="gs-hor__chip">' + esc(a.alumne) + ' <small class="gs-gris">' + esc(a.grup) + '</small>' + (edTr() ? ' <button type="button" class="gs-enllac" data-tr="reincorpora" data-id="' + esc(a.id) + '" title="Torna’l a incloure al procés">Reincorpora</button>' : '') + '</span>'; }).join(' ') + '</p>' : '<p class="gs-gris">Cap alumne/a retirat del procés.</p>') + '</div>';
   }
+  // PAS 128c · Informe: alumne/a i especialitat assignada (per ordre alfabètic de l'alumne/a) i places lliures de cada especialitat
+  function informeAssigTr() {
+    var R = S.tr.r, esp = function (a) { return S.tr.a[a.id] != null ? S.tr.a[a.id] : a.especialitat; };
+    var ll = R.alumnes.slice().sort(function (x, y) { return x.alumne.localeCompare(y.alumne, 'ca'); });
+    var ass = {}; ll.forEach(function (a) { var e = esp(a); if (e) ass[e] = (ass[e] || 0) + 1; });
+    var lliures = R.quotes.filter(function (q) { return q.quota > 0; }).map(function (q) { return { e: q.especialitat, q: q.quota, a: ass[q.especialitat] || 0 }; });
+    var ambPlaces = lliures.filter(function (x) { return x.q > x.a; }), places = ambPlaces.reduce(function (t, x) { return t + x.q - x.a; }, 0);
+    var files = ll.map(function (a, i) { return [String(i + 1), a.alumne, a.grup, esp(a) || '— sense assignar —']; })
+      .concat([{ s: 'Places lliures: ' + places + ' a ' + ambPlaces.length + (ambPlaces.length === 1 ? ' especialitat' : ' especialitats') }], lliures.map(function (x) { return ['', x.e, 'quota ' + x.q + ' · assignats ' + x.a, x.q > x.a ? (x.q - x.a) + ' lliures' : x.q < x.a ? (x.a - x.q) + ' de més' : 'plena']; }));
+    informe('Treball de recerca · Assignació', ll.length + ' alumnes per ordre alfabètic · ' + ll.filter(function (a) { return !esp(a); }).length + ' sense assignar · ' + ambPlaces.length + ' especialitats amb places lliures (' + places + ' places)' + (nCanvisTr() ? ' · inclou canvis sense desar' : ''),
+      ['', 'Alumne/a', 'Grup', 'Especialitat'], files, 'tr-assignacio', false);
+  }
   function estatTxtTr(st) {
     return (st.vistiplau ? '✓ Vist-i-plau (' + dataTr(st.vistiplau) + ')' : NOM_ESTAT_TR[st.estat] || st.estat) + (st.bloquejat ? ' · bloquejat' : '') + (st.tancat && !st.vistiplau ? ' (' + dataTr(st.tancat) + ')' : '');
   }
@@ -5176,10 +5189,11 @@
     var R = S.tr.r, E = R.estat, h = '';
     if (!E.publicada) return '<p class="gs-ajuda" style="padding:12px">L’associació al professorat encara no s’ha obert als departaments/àmbits.</p>';
     if (R.gestor) {
-      h += '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Estat dels departaments/àmbits</h3><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Departament/àmbit</th><th>Cap</th><th>Alumnat</th><th>Associat</th><th>Estat</th><th></th></tr></thead><tbody>' +
+      h += '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Estat dels departaments/àmbits</h3><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Departament/àmbit</th><th>Cap</th><th>Quota</th><th>Alumnat assignat</th><th>Diferència</th><th>Alumnat associat</th><th>Estat</th><th></th></tr></thead><tbody>' +
         R.departaments.map(function (d) { var st = d.estat, b = function (op, t, tip) { return '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-tr="' + op + '" data-dep="' + esc(d.id) + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + t + '</button>'; };
           var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', 'Treu el vist-i-plau') : (st.bloquejat ? b('dep_desbloqueja', 'Desbloqueja') : b('dep_bloqueja', 'Bloqueja', 'El cap ja no pot desar, tancar ni reobrir')) + (st.estat === 'obert' && st.bloquejat ? b('dep_tanca', 'Tanca') : '') + (st.estat === 'tancat' ? '<span class="gs-gris">vist-i-plau a Assignacions</span>' : '');   // PAS 98: el vist-i-plau és a la pestanya Assignacions
-          return '<tr' + (d.id === S.tr.dep ? ' class="is-actiu"' : '') + '><td><button type="button" class="gs-enllac" data-tr="dep-sel" data-dep="' + esc(d.id) + '">' + esc(d.nom) + '</button></td><td>' + esc(d.cap_nom || '—') + '</td><td class="gs-num">' + d.alumnes + '</td><td class="gs-num">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table>' +
+          return '<tr' + (d.id === S.tr.dep ? ' class="is-actiu"' : '') + '><td><button type="button" class="gs-enllac" data-tr="dep-sel" data-dep="' + esc(d.id) + '">' + esc(d.nom) + '</button></td><td>' + esc(d.cap_nom || '—') + '</td><td class="gs-num">' + (d.quota || 0) + '</td><td class="gs-num">' + d.alumnes + '</td>' +
+            '<td class="gs-num' + ((d.quota || 0) - d.alumnes ? ' gs-tr__mal' : '') + '" title="Quota − alumnat assignat">' + ((d.quota || 0) - d.alumnes > 0 ? '+' : '') + ((d.quota || 0) - d.alumnes) + '</td><td class="gs-num' + (d.associats < d.alumnes ? ' gs-tr__mal' : '') + '">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table>' +   // PAS 128c
         '<p class="gs-ajuda">Ordre: el cap associa i <b>tanca</b> (pot tornar a obrir fins a la data límit si no està bloquejat). Els gestors poden <b>bloquejar</b> un departament/àmbit; si està bloquejat, el poden tancar ells. Un cop tancat, el <b>vist-i-plau</b> es dona a la pestanya <b>Assignacions</b>: el fa visible al professorat i envia a cada docent un correu amb el seu alumnat.</p></section>';
     }
     var deps = depsEditTr(), d = deps.filter(function (x) { return x.id === S.tr.dep; })[0];
@@ -5190,10 +5204,12 @@
     h += '<section class="gs-hor__sec"><h3 class="gs-amon__tit">' + esc(d.nom) + ' <small class="gs-gris">· ' + esc(estatTxtTr(st)) + '</small></h3>' +
       (deps.length > 1 && !R.gestor ? '<p><label>Departament/àmbit <select data-tr="dep">' + deps.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === d.id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></label></p>' : '') +
       '<p class="gs-ajuda">Associeu cada alumne/a al professorat del departament/àmbit (especialitats: ' + esc(d.especialitats.join(', ')) + '). Podeu desar tantes vegades com calgui; quan estigui fet, <b>Tanca</b>. ' + (termini ? 'Data límit: <b>' + esc(dataVista(E.data_limit)) + '</b>.' : '<b>La data límit (' + esc(dataVista(E.data_limit)) + ') ja ha passat.</b>') + '</p>' +
-      '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Alumne/a</th><th>Grup</th><th>Especialitat</th><th>Professor/a</th></tr></thead><tbody>' +
+      '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Alumne/a</th><th>Grup</th><th>Especialitat</th><th>Professor/a</th><th>Tema</th><th>Professor contactat</th></tr></thead><tbody>' +
       ll.map(function (a) { var p = S.tr.d[a.id] != null ? S.tr.d[a.id] : a.id_professor, prof = d.professorat.filter(function (x) { return x.especialitat === a.especialitat; }).concat(d.professorat.filter(function (x) { return x.especialitat !== a.especialitat; }));
-        return '<tr><td>' + esc(a.alumne) + '</td><td>' + esc(a.grup) + '</td><td>' + esc(a.especialitat) + '</td><td>' + (pot ? '<select data-trd="' + esc(a.id) + '"><option value="">—</option>' + prof.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === p ? ' selected' : '') + '>' + esc(x.nom) + (x.especialitat !== a.especialitat ? ' (' + esc(x.especialitat) + ')' : '') + '</option>'; }).join('') + '</select>' : esc(a.professor || '—')) + '</td></tr>'; }).join('') +
-      (ll.length ? '' : '<tr><td colspan="4" class="gs-gris">Cap alumne/a assignat a les especialitats d’aquest departament/àmbit.</td></tr>') + '</tbody></table>' +
+        return '<tr><td>' + esc(a.alumne) + '</td><td>' + esc(a.grup) + '</td><td>' + esc(a.especialitat) + '</td><td>' + (pot ? '<select data-trd="' + esc(a.id) + '"><option value="">—</option>' + prof.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === p ? ' selected' : '') + '>' + esc(x.nom) + (x.especialitat !== a.especialitat ? ' (' + esc(x.especialitat) + ')' : '') + '</option>'; }).join('') + '</select>' : esc(a.professor || '—')) + '</td>' +
+          // PAS 128c: el tema i el professor contactat (del formulari de preferències)
+          '<td class="gs-tr__tema">' + (a.tema ? '<span title="' + esc(a.tema) + '">' + esc(a.tema.length > 140 ? a.tema.slice(0, 140) + '…' : a.tema) + '</span>' : '<span class="gs-gris">—</span>') + '</td><td>' + (a.contactat ? esc(a.contactat) : '<span class="gs-gris">—</span>') + '</td></tr>'; }).join('') +
+      (ll.length ? '' : '<tr><td colspan="6" class="gs-gris">Cap alumne/a assignat a les especialitats d’aquest departament/àmbit.</td></tr>') + '</tbody></table>' +
       (d.professorat.length ? '<p class="gs-ajuda">Per docent: ' + d.professorat.map(function (x) { return esc(x.nom) + ' <b>' + (compte[x.id] || 0) + '</b>'; }).join(' · ') + '</p>' : '') +
       '<p class="gs-tr__accions">' + (pot ? '<button type="button" class="prog-btn' + (Object.keys(S.tr.d).length ? '' : ' prog-btn--ghost') + '" data-tr="associa_desa" data-dep="' + esc(d.id) + '"' + (Object.keys(S.tr.d).length ? '' : ' disabled') + '>Desa</button><button type="button" class="prog-btn prog-btn--ghost" data-tr="dep_tanca" data-dep="' + esc(d.id) + '">Tanca</button>' : '') +
         (edTr() && st.estat === 'tancat' && !st.bloquejat && !st.vistiplau && (R.gestor || termini) ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="dep_reobre" data-dep="' + esc(d.id) + '">Reobre</button>' : '') + '</p></section>';
@@ -5214,7 +5230,16 @@
       '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Departament/àmbit</th><th>Alumnat</th><th>Associat</th><th>Estat</th><th></th></tr></thead><tbody>' +
       R.departaments.map(function (d) { var st = d.estat;
         var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', d, 'Treu el vist-i-plau') : st.estat === 'tancat' ? b('dep_vistiplau', d, 'Dona el vist-i-plau', 'El professorat ho veurà i rebrà un correu amb el seu alumnat', true) : '<span class="gs-gris">el cap encara no l’ha tancat</span>';
-        return '<tr><td>' + esc(d.nom) + '</td><td class="gs-num">' + d.alumnes + '</td><td class="gs-num">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table></section>';
+        return '<tr><td>' + esc(d.nom) + '</td><td class="gs-num">' + d.alumnes + '</td><td class="gs-num">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table>' + htmlCorreusFinalsTr() + '</section>';
+  }
+  // PAS 128c · Correus finals: quan el procés ha acabat, a mà, a l'alumnat, al professorat i als caps (només dels departaments/àmbits amb vist-i-plau)
+  var CORREUS_FINALS_TR = [['alumnat', 'Envia a l’alumnat', 'Cada alumne/a: el seu tutor/a del TR amb el correu del centre.'], ['professorat', 'Envia al professorat', 'Cada docent: l’alumnat que tutoritza, amb el tema (si n’hi ha) i el correu del centre.'], ['caps', 'Envia als caps', 'Cada cap de departament/àmbit: l’associació completa alumnat-professorat amb els correus de l’alumnat.']];
+  function htmlCorreusFinalsTr() {
+    var R = S.tr.r, F = R.estat.correus_finals || {}, vp = R.departaments.filter(function (d) { return d.estat.vistiplau; }).length, senseMail = R.alumnes.filter(function (a) { return a.id_professor && a.te_email === false; }).length;
+    return '<h4 class="gs-amon__tit">Correus finals</h4><p class="gs-ajuda">Quan el procés ha acabat, envieu la informació (des de no-reply@, en uns minuts). Només dels departaments/àmbits amb vist-i-plau (' + vp + ' de ' + R.departaments.length + '). El correu de l’alumnat és el del formulari de preferències (només del domini del centre)' + (senseMail ? ': <b>' + senseMail + ' alumnes no en tenen</b>' : '') + '.</p>' +
+      '<div class="gs-tr__finals">' + CORREUS_FINALS_TR.map(function (c) { var f = F[c[0]];
+        return '<div><button type="button" class="prog-btn' + (f ? ' prog-btn--ghost' : '') + '" data-tr="correus_finals" data-qui="' + c[0] + '"' + (edTr() && vp ? '' : ' disabled') + '>' + c[1] + '</button><small>' + esc(c[2]) + '</small>' +
+          (f ? '<small class="gs-tr__ok">Enviat el ' + esc(dataTr(f)) + ': ' + f.n + ' correus' + (f.sense ? ' (' + f.sense + ' sense correu)' : '') + '</small>' : '') + '</div>'; }).join('') + '</div>';
   }
   function htmlConsultaTr() {
     var R = S.tr.r, ll = filesConsultaTr();
@@ -5300,6 +5325,13 @@
         return pregunta('Tanca', '<p>Es tanca l’associació d’aquest departament/àmbit' + (S.tr.r.gestor ? '' : ' (la podeu tornar a obrir fins a la data límit si la coordinació no l’ha bloquejada)') + '.</p>' + (falten ? '<p class="prog-avis">Hi ha ' + falten + ' alumnes sense professor/a.</p>' : ''), [{ t: 'Tanca', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v) accioTr(op, { dep: dep }); }); }
       if (op === 'dep_vistiplau') return pregunta('Vist-i-plau', '<p>El professorat podrà consultar aquestes associacions i cada docent rebrà un correu (des de no-reply@) amb el seu alumnat.</p>', [{ t: 'Dona el vist-i-plau', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {
         if (v) accioTr(op, { dep: dep }).then(function (r) { if (r && r.correus != null) { toast(r.correus + ' correus a la cua.'); fetch(API + 'correus', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }).catch(function () { /* s'enviaran amb la funció programada */ }); } }); });
+      // PAS 128c · informe d'assignació i correus finals
+      if (op === 'informe-assig') return informeAssigTr();
+      if (op === 'correus_finals') { var cf = CORREUS_FINALS_TR.filter(function (x) { return x[0] === b.dataset.qui; })[0]; if (!cf) return;
+        return pregunta(cf[1], '<p>' + esc(cf[2]) + '</p><p class="gs-ajuda">Només dels departaments/àmbits amb vist-i-plau. S’envien des de no-reply@ en uns minuts.' + ((S.tr.r.estat.correus_finals || {})[cf[0]] ? ' <b>Ja s’havien enviat</b>: es tornaran a enviar.' : '') + '</p>',
+          [{ t: cf[1], valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (!v) return;
+          accioTr(op, { qui: cf[0] }, 'Preparant els correus…').then(function (r) { if (!r) return; toast(r.correus + ' correus a la cua' + (r.sense_correu ? ' · ' + r.sense_correu + ' sense correu del centre' : '') + '.');
+            fetch(API + 'correus', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }).catch(function () { /* s'enviaran amb la funció programada */ }); }); }); }
       if (/^dep_/.test(op)) return accioTr(op, { dep: dep });
     };
     $('gsEines').addEventListener('click', clic); $('gsTaula').addEventListener('click', clic);

@@ -1126,6 +1126,23 @@ Currículum 2: la fase 1 són les matèries i els agrupaments van a la fase 2. *
 - **Esquema**: fase 1 Matèries; fase 2 amb ⚙ Configuració i repositori; nova decisió «Repositori».
 - **Proves**: `t128b.mjs` (7) i `e2e128b.mjs` (14). S'han adaptat `t120`, `e2e120`, `e2e121` i `e2e124`.
 
+## PAS 128c
+
+Treball de recerca. **Code.gs canviat**.
+
+- **Importació del full de preferències**: ara també agafa el **tema** («Tens algun tema pensat?…»), el **professor contactat** («Pel TR, t'has posat en contacte amb algun professor/a?») i l'**adreça electrònica** de l'alumne/a. L'adreça només es desa si és del domini del centre. Van a `tr_alumnes` (columnes noves `tema`, `contactat`, `email`, al final).
+- **Estat dels departaments/àmbits** (gestors): columnes Quota (suma de les quotes de les seves especialitats), Alumnat assignat, Diferència (quota − assignat), Alumnat associat i Estat.
+- **Associació** (cap i gestors): després de Professor/a, les columnes **Tema** (retallat; sencer amb el ratolí) i **Professor contactat**. El professorat no les veu.
+- **Informe** (Alumnat i assignació › 2): l'alumnat per ordre alfabètic amb l'especialitat assignada, i les places lliures de cada especialitat. Amb PDF.
+- **Correus finals** (pestanya Assignacions, gestors; acció manual):
+  - **Envia a l'alumnat**: cada alumne/a rep el seu tutor/a amb el correu del centre.
+  - **Envia al professorat**: cada docent rep l'alumnat que tutoritza, amb el tema i el correu.
+  - **Envia als caps**: cada cap rep l'associació completa amb els correus de l'alumnat.
+  - Només s'envien els dels departaments/àmbits amb vist-i-plau. Es fa amb la cua de correus (tipus `tr_alumne`, `tr_professor`, `tr_cap`; el cos es fa en el moment d'enviar-lo).
+  - Es desa quan i quants se n'han enviat (`tr_estat.correus_finals`).
+- **Documents**: ajuda interactiva i manual en PDF del TR, i la «Guia per als caps de departament/seminari».
+- **Proves**: `t128c.mjs` (63; inclou t95) i `e2e128c.mjs` (8). Continuen correctes: `t95`, `t103`–`t106`, `e2e103`–`e2e106`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

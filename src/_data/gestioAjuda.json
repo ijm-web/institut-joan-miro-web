@@ -1009,9 +1009,10 @@
         {
           "id": "tr-importa",
           "titol": "2 · Preferències i notes",
-          "claus": "importa formulari preferències notes mitjana trimestre full de càlcul editar corregir nota preferències a mà desa",
+          "claus": "importa formulari preferències notes mitjana trimestre full de càlcul editar corregir nota preferències a mà desa tema professor contactat adreça electrònica correu",
           "text": [
             "Pestanya **Alumnat i assignació** → enganxeu l'enllaç del full de **respostes al formulari** i **Importa**. Columnes: Nom, 1r Cognom, 2n Cognom i «Tria el 1r … 5è àmbit segons les teves preferències». Els noms dels àmbits es tradueixen a especialitats (Psicopedagogia → Orientació, Biologia-Geologia → Biologia, Física-Química → Física i Química, Llatí i Grec → Clàssiques, Socials → Història). Una preferència repetida compta una vegada.",
+            "Del mateix full de preferències també s'importen (PAS 128c), si hi són: el **tema** («Tens algun tema pensat?…»), el **professor contactat** («Pel TR, t'has posat en contacte amb algun professor/a?») i l'**adreça electrònica** de l'alumne/a (només si és del domini del centre; serveix per als correus finals).",
             "Després, el full de les **notes mitjanes del 1r trimestre**: el nom (en columnes o «Cognoms, Nom») i una columna «Nota mitjana» o «Mitjana».",
             "L'alumnat es reconeix pel nom i els cognoms. En acabar surt qui no s'ha trobat i les preferències que no s'han reconegut. El compte que executa GESTIO ha de poder obrir els fulls.",
             "**Correccions a mà** (PAS 104): després d'importar, la **nota** de cada alumne/a es pot canviar directament a la taula (amb coma o punt, de 0 a 10; en blanc = sense nota) i les **preferències**, amb el botó ✎ (fins a cinc, sense repetir). La fila surt com a «canvi sense desar» fins que premeu **Desa els canvis (N)**, que desa alhora notes, preferències i especialitats. Abans de tornar a **Assignar automàticament**, deseu els canvis. Si torneu a importar un full, sobreescriu les notes o preferències de l'alumnat que hi surt.",
@@ -1021,13 +1022,14 @@
         {
           "id": "tr-assigna",
           "titol": "3 · Assignació automàtica i manual",
-          "claus": "assigna automàticament nota preferències places plenes sense assignar manual endreçar ordenar columna",
+          "claus": "assigna automàticament nota preferències places plenes sense assignar manual endreçar ordenar columna informe alfabètic places lliures",
           "text": [
             "**Assigna automàticament** recorre l'alumnat per **ordre de nota** (de més alta a més baixa; sense nota, al final) i el posa a la **primera preferència amb places** (una especialitat es pot omplir).",
             "Queda **sense assignar** qui té les preferències plenes o no té preferències: assigneu-lo a mà a la columna **Especialitat** i **Desa els canvis**. **Només sense assignar** filtra la llista.",
             "Les assignacions fetes a mà es mantenen si es torna a assignar automàticament.",
             "La taula de l'alumnat s'**endreça per qualsevol columna** (Alumne/a, Grup, Nota, Preferències, Especialitat i Com): clic al títol; un segon clic n'inverteix l'ordre (▲/▼). La nota s'endreça primer de més alta a més baixa; els buits (sense nota, sense preferències o sense especialitat) van sempre al final. Per defecte, per grup i nom.",
-            "La pestanya **Alumnat i assignació** té les seccions **plegables** (1 · Dades de l'alumnat, 2 · Assignació, Excepcions i 3 · Associació): un clic al títol la mostra o l'amaga, i a la dreta del títol hi ha un resum. Només hi ha un desplaçament vertical (el de la pàgina). Les seccions que tanqueu es queden tancades mentre treballeu al mòdul."
+            "La pestanya **Alumnat i assignació** té les seccions **plegables** (1 · Dades de l'alumnat, 2 · Assignació, Excepcions i 3 · Associació): un clic al títol la mostra o l'amaga, i a la dreta del títol hi ha un resum. Només hi ha un desplaçament vertical (el de la pàgina). Les seccions que tanqueu es queden tancades mentre treballeu al mòdul.",
+            "**Informe** (secció 2): l'alumnat per **ordre alfabètic** amb l'especialitat assignada i, a sota, les **places lliures** de cada especialitat (quota − assignats). Amb PDF."
           ]
         },
         {
@@ -1045,21 +1047,24 @@
         {
           "id": "tr-departaments",
           "titol": "4 · Associació al professorat",
-          "claus": "data límit obre departaments cap associa desa tanca reobre bloqueja vist-i-plau",
+          "claus": "data límit obre departaments cap associa desa tanca reobre bloqueja vist-i-plau quota diferència alumnat associat tema professor contactat",
           "text": [
             "El gestor fixa la **data límit** i **Obre als departaments/àmbits** (després ja no es pot tornar a assignar automàticament).",
             "Cada **cap** (pestanya **El meu departament/àmbit**) tria el docent de cada alumne/a: **Desa** tantes vegades com calgui i **Tanca** quan estigui fet. Fins a la data límit, el pot **Reobre** si no està bloquejat.",
-            "Els gestors (pestanya **Departaments/àmbits**) veuen l'estat de cadascun i poden **Bloquejar** (el cap ja no pot desar, tancar ni reobrir). Si està bloquejat, el gestor el pot **Tancar**. Un cop tancat, el vist-i-plau es dona a la pestanya **Assignacions**."
+            "Els gestors (pestanya **Departaments/àmbits**) veuen l'estat de cadascun i poden **Bloquejar** (el cap ja no pot desar, tancar ni reobrir). Si està bloquejat, el gestor el pot **Tancar**. Un cop tancat, el vist-i-plau es dona a la pestanya **Assignacions**.",
+            "A la taula **Estat dels departaments/àmbits** (gestors): **Quota** (suma de les quotes de les seves especialitats), **Alumnat assignat**, **Diferència** (quota − assignat), **Alumnat associat** (amb docent) i **Estat**.",
+            "A la llista d'associació, després de **Professor/a**, surten el **Tema** i el **Professor contactat** que l'alumne/a va escriure al formulari (els veuen el cap i els gestors)."
           ]
         },
         {
           "id": "tr-vistiplau",
           "titol": "5 · Vist-i-plau, consulta i correus",
-          "claus": "vist-i-plau correu professorat consulta assignacions botó correu enviar assignacions",
+          "claus": "vist-i-plau correu professorat consulta assignacions botó correu enviar assignacions correus finals alumnat professorat caps",
           "text": [
             "Pestanya **Assignacions** (gestors): a dalt, la taula **Vist-i-plau de cada departament/àmbit** amb l'estat de cadascun. Quan el cap l'ha tancat, surt el botó **Dona el vist-i-plau**. **El correu no s'envia sol**: només es posa a la cua quan es prem aquest botó, i s'envia en uns minuts. **Treu el vist-i-plau** el desfà (no esborra els correus ja enviats).",
             "Amb el **vist-i-plau** d'un departament/àmbit, el professorat veu les seves associacions a la pestanya **Assignacions** (casella **Només el meu alumnat**; **Informe / PDF**) i cada docent rep un **correu** des de no-reply@ amb el seu alumnat.",
-            "Les notes i les preferències només les veuen els gestors."
+            "Les notes i les preferències només les veuen els gestors.",
+            "**Correus finals** (pestanya Assignacions, gestors; acció manual quan el procés ha acabat): **Envia a l'alumnat** (cada alumne/a, el seu tutor/a amb el correu del centre), **Envia al professorat** (l'alumnat que tutoritza, amb el tema i el correu) i **Envia als caps** (l'associació completa amb els correus de l'alumnat). Només dels departaments/àmbits amb vist-i-plau; surt la data i quants se n'han enviat. L'alumnat sense correu del centre al formulari no en rep."
           ]
         }
       ]
