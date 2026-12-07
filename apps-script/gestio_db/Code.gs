@@ -1,4 +1,4 @@
-// PAS 130 · 07/12/2026 · versió del Code.gs (Treball de recerca: el professor contactat és el nom de la columna «En cas afirmatiu, escriu el nom del professor/a»)
+// PAS 131 · 07/12/2026 · versió del Code.gs (Treball de recerca: el tema i el professor contactat també es poden escriure o corregir a mà)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -2218,6 +2218,9 @@ function treballRecercaAccio_(ctx, req) {
         if (Object.prototype.hasOwnProperty.call(c, 'nota')) { const t = String(c.nota == null ? '' : c.nota).trim().replace(',', '.'), v = Number(t);
           if (t === '') a.nota = null; else if (isNaN(v) || v < 0 || v > 10) malNota++; else a.nota = Math.round(v * 100) / 100; }
         if (Array.isArray(c.prefs)) a.prefs = c.prefs.map(String).filter((x, i, l) => ESPECIALITATS.indexOf(x) >= 0 && l.indexOf(x) === i).slice(0, 5);
+        // PAS 131: el tema i el professor contactat també es poden escriure o corregir a mà (també amb l'associació oberta)
+        if (Object.prototype.hasOwnProperty.call(c, 'tema')) a.tema = String(c.tema == null ? '' : c.tema).trim().slice(0, 2000);
+        if (Object.prototype.hasOwnProperty.call(c, 'contactat')) a.contactat = String(c.contactat == null ? '' : c.contactat).trim().slice(0, 300);
         if (!Object.prototype.hasOwnProperty.call(c, 'especialitat')) return;
         if (e && ESPECIALITATS.indexOf(e) < 0) return;
         if (e === a.especialitat) return;

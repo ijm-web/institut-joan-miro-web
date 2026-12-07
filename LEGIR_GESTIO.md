@@ -1198,6 +1198,22 @@ Treball de recerca. **Code.gs canviat**.
 - **Documents**: ajuda (tr-importa, tr-departaments), manual del TR i guia per als caps.
 - **Proves**: `e2e130.mjs` (6). Continuen correctes: `t129` i `e2e129`.
 
+## PAS 131
+
+**Code.gs canviat.**
+
+- **Càrrecs i Ocupació › Càrrecs**: botons **PDF** i **XLS** amb la llista de tots els càrrecs (`exportaCarC2`).
+  - Columnes: Tipus, Càrrec, Àmbit, Docent, Grup i Reducció (h). Una fila per docent; si no en té cap, «—».
+  - Segueixen l'ordre del tauler i inclouen els canvis sense desar (el subtítol ho avisa). El PDF porta el logo.
+- **Treball de recerca · tema i professor contactat a mà** (gestors):
+  - Columna nova «Tema i professor contactat» a la llista d'assignació, amb el llapis per escriure'ls o corregir-los.
+  - Es desen amb **Desa els canvis** (`assigna_desa` accepta `tema` i `contactat`).
+  - **Desa els canvis** ara també hi és amb l'associació oberta. Abans només hi era abans de publicar, i aleshores els canvis d'especialitat dels gestors no es podien desar.
+  - Una importació incremental no toca el que s'ha escrit a mà; una de completa, sí.
+- **Dades reals**: els temes de l'alumnat que en Romà ha passat al pas no van a cap fitxer del repositori; s'entren a GESTIO amb aquesta edició.
+- **Documents**: ajuda (tr-assigna) i manual del TR. Càrrecs i Ocupació és ocult i no té ajuda.
+- **Proves**: `e2e131.mjs` (10). Continuen correctes: `t129`, `e2e126`–`e2e130`, `e2e104`–`e2e106`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

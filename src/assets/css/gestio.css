@@ -1286,3 +1286,8 @@ body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-of
 .gs-tr__finals{ display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 4px; }
 .gs-tr__finals > div{ display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #E1E5EE; border-radius: 12px; background: #fff; }
 .gs-tr__finals small{ font-size: 12px; color: #5B6275; } .gs-tr__finals small.gs-tr__ok{ color: #085041; font-weight: 600; }
+/* PAS 131: exportació dels càrrecs (PDF/XLS) i tema + professor contactat a la llista «Alumnat i assignació» */
+.gs-c2__exp{ display: inline-flex; gap: 6px; margin-right: 6px; }
+.gs-informe__taula--compacta td.gs-tr__tema--a{ min-width: 200px; max-width: 320px; }
+.gs-tr__tema--a span[title]{ -webkit-line-clamp: 2; line-clamp: 2; }
+.gs-tr__cont-a{ display: block; color: #6B7085; font-size: 11.5px; margin-top: 2px; }
