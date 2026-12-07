@@ -1,4 +1,4 @@
-// PAS 129 · 07/12/2026 · versió del Code.gs (mòduls reals amagats a «Ocult»; TR: importació incremental o completa, també amb l'associació oberta; camp email a l'Alumnat Batxillerat, omplert per la importació)
+// PAS 130 · 07/12/2026 · versió del Code.gs (Treball de recerca: el professor contactat és el nom de la columna «En cas afirmatiu, escriu el nom del professor/a»)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -2097,13 +2097,18 @@ function importaTr_(ll, tipus, F, mode) {
   const iPref = [1, 2, 3, 4, 5].map((n) => c.findIndex((x) => ordinal(x) === n)), iNota = troba(/mitjana|^nota/);
   // PAS 128c: tema («Tens algun tema pensat?…»), professor contactat («Pel TR, t'has posat en contacte amb algun professor/a?») i
   // correu de l'alumne/a (el que recull el formulari; només del domini del centre)
-  const iTema = troba(/tens algun tema pensat/), iCont = troba(/posat en contacte amb algun professor/), iMail = troba(/^adreca (de )?correu|^adreca electronica|^correu electronic|^email/);
+  // PAS 130: el professor contactat és el NOM («En cas afirmatiu, escriu el nom del professor/a»), no el sí/no de «Pel TR, t'has posat
+  // en contacte…». Només si el formulari no té la columna del nom es fa servir la del sí/no (com abans).
+  const iNomCont = troba(/en cas afirmatiu.*nom del professor/), iSiNo = troba(/posat en contacte amb algun professor/);
+  const iTema = troba(/tens algun tema pensat/), iCont = iNomCont >= 0 ? iNomCont : iSiNo, iMail = troba(/^adreca (de )?correu|^adreca electronica|^correu electronic|^email/);
   if ((iNom < 0 || i1 < 0) && iTot < 0) return { error: 'tr_full_sense_columnes' };
   if (tipus === 'preferencies' ? iPref[0] < 0 : iNota < 0) return { error: 'tr_full_sense_columnes' };
   const ix = indexTr_(ll), noTrobats = [], dubtes = {}, correus = {}; let n = 0, nous = 0;
   if (completa) ll.forEach((a) => { if (tipus === 'preferencies') { a.prefs = []; a.tema = ''; a.contactat = ''; } else a.nota = null; });
+  // PAS 130: un «sí»/«no» desat al professor contactat (importacions anteriors) compta com a buit: el substitueix el nom
+  const buit = (k, x) => x == null || x === '' || (Array.isArray(x) && !x.length) || (k === 'contactat' && iNomCont >= 0 && /^(s[ií]|no)\.?$/i.test(String(x).trim()));
   const posa = (a, k, v) => { if (v == null || v === '' || (Array.isArray(v) && !v.length)) return; const ara = a[k];
-    if (!completa && !(ara == null || ara === '' || (Array.isArray(ara) && !ara.length))) return;   // incremental: el que ja hi és no es toca
+    if (!completa && !buit(k, ara)) return;   // incremental: el que ja hi és no es toca
     if (JSON.stringify(ara) !== JSON.stringify(v)) nous++; a[k] = v; };
   F.files.forEach((f) => {
     const nomTot = iTot >= 0 && !(iNom >= 0 && f[iNom]) ? f[iTot] : [f[iNom], f[i1], i2 >= 0 ? f[i2] : ''].filter(Boolean).join(' ');
@@ -2114,7 +2119,8 @@ function importaTr_(ll, tipus, F, mode) {
       const p = []; iPref.forEach((i) => { if (i < 0) return; const t = f[i], e = espTr_(t); if (!String(t || '').trim()) return; if (!e) { dubtes[String(t).trim()] = 1; return; } if (p.indexOf(e) < 0) p.push(e); });
       posa(a, 'prefs', p.slice(0, 5));
       if (iTema >= 0) posa(a, 'tema', String(f[iTema] || '').trim().slice(0, 2000));
-      if (iCont >= 0) posa(a, 'contactat', String(f[iCont] || '').trim().slice(0, 300));
+      if (iCont >= 0) { const c = String(f[iCont] || '').trim().slice(0, 300);
+        if (c) posa(a, 'contactat', c); else if (iNomCont >= 0 && buit('contactat', a.contactat) && a.contactat) { a.contactat = ''; nous++; } }   // PAS 130: el «sí»/«no» antic sense nom, fora
       // PAS 129: el correu va a l'Alumnat Batxillerat (camp email; vegeu omplCorreusBat_), només si és del domini del centre
       if (iMail >= 0) { const m = String(f[iMail] || '').trim().toLowerCase(); if (/^[^\s@]+@([a-z0-9-]+\.)*institutjoanmiro\.cat$/.test(m)) correus[a.id] = m; }
     } else { const t = String(f[iNota] || '').trim(), v = Number(t.replace(',', '.')); if (t !== '' && !isNaN(v)) posa(a, 'nota', v); }

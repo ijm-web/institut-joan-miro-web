@@ -1185,6 +1185,19 @@ Treball de recerca. **Code.gs canviat**.
   - Les proves antigues que fan servir els mòduls amagats posen `GESTIO_DESENVOLUPADOR`.
   - `t95`, `t128c` i `t88` passen a `proves/obsolets/`.
 
+## PAS 130
+
+Treball de recerca. **Code.gs canviat**.
+
+- **Professor contactat = el nom**:
+  - Ara és la columna «En cas afirmatiu, escriu el nom del professor/a» del formulari (`iNomCont`). Abans era el sí/no de «Pel TR, t'has posat en contacte amb algun professor/a?», que ara només es fa servir si el formulari no té la columna del nom.
+  - En la importació **incremental**, un «Sí»/«No» desat abans compta com a buit: el substitueix el nom (o queda buit si no n'hi ha).
+- **Tema i professor contactat ben visibles** a la llista d'associació:
+  - La taula compacta no partia les línies (`white-space: nowrap`) i el tema trepitjava la columna següent.
+  - Ara totes dues cel·les es parteixen en línies (`.gs-tr__tema`, `.gs-tr__cont`): el tema, tres com a màxim, i el professor contactat, dues. El text sencer surt al títol (ratolí) i a l'Informe.
+- **Documents**: ajuda (tr-importa, tr-departaments), manual del TR i guia per als caps.
+- **Proves**: `e2e130.mjs` (6). Continuen correctes: `t129` i `e2e129`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
