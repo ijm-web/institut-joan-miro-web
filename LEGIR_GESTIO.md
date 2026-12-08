@@ -1311,6 +1311,29 @@ Currículum 2 (mòdul ocult). **Code.gs canviat**.
 - **«N agrupaments»** (targetes de la fase 4): passant-hi el ratolí, o amb el focus, surt la llista d'agrupaments en una bombolla fixa. Hi surten també ① i ② quan hi ha codocència. La fase 3 ja mostra cada agrupament com un xip.
 - **Proves**: `e2e135.mjs` (29) substitueix `e2e134` (passa a `obsolets/`). Continuen correctes: `t134`, `t126`, `e2e133`, `e2e128b` i `e2e126`.
 
+## PAS 136
+
+Currículum 2 (mòdul ocult). **Code.gs canviat**.
+
+- **Fases**: reobrir la fase X reobre automàticament totes les posteriors tancades (abans calia reobrir-les d'una en una, de la darrera cap enrere). El diàleg ho avisa («També es reobriran les fases posteriors tancades (4, 5)»); les dades no es perden. Tancar continua essent d'una en una.
+- **Caixa d'eines**: panell plegable a l'esquerra («»»), com el repositori de la fase 2 (a la dreta). A les finestres baixes té desplaçament i la pestanya sempre es veu.
+  - **Fase 1**: PCC ESO, PCC Batxillerat i ⚙ Configuració franges 4t (ja no són a la barra).
+  - **Fase 4**: Hores per especialitat, Balanç i transferències, Document per especialitat (les eines del Currículum d'abans, ara amb les EC3) i el PDF i l'Excel de la vista. Des d'aquí, el Balanç no té «Desa» (la posició de les caixes no es guarda).
+  - **Fase 5**: Hores per docent i el PDF i l'Excel de la vista.
+- **PCC ESO · blocs simultanis**: cada alumne/a fa una de les matèries del bloc, per tant van a la mateixa fila i compten un sol cop al total (el màxim de les que no són de diversitat).
+  - 1r-3r ESO: la matèria i la seva diversitat («Català / Català (div.)»).
+  - 4t ESO: les matèries (A), (B) i la diversitat corresponent («Matemàtiques (A) / Matemàtiques (B) / Matemàtiques (div.)»). Amb les comunes i les tres franges de 3 h, el total ha de donar 30 h.
+- **Fase 4 · Especialitats**:
+  - Les EC3 iguals excepte l'agrupament (mateixa matèria, codocència i especialitat) van juntes. Un agrupament separat (`separat`) només és una targeta per ell sol mentre és «Sense especialitat»; quan rep una especialitat (clic o arrossegant-lo), s'ajunta amb les altres i perd el `separat`.
+  - Fora el títol flotant del tauler; el text («Clic: canvia l'especialitat · arrossegueu una targeta… · ✂ separa o divideix») és al costat d'«Especialitats buides».
+- **Fase 5 · Professorat (EC4 = EC3 + professor/a)**. Full nou `c2_ec4_prof` (id_ec3 = id de l'EC2 + `|` + part, id_professor, observacions). De moment, a mà; més endavant es carregarà de la Desiderata2.
+  - Es treballa per especialitat (desplegable amb les que en tenen sense docent): «Sense professor/a» i una columna per docent de l'especialitat (amb «Tot el professorat», tots). Capçalera: hores aquí i en total, de les hores lectives de la fitxa (vermell si en passa).
+  - Les targetes ajunten les EC3 iguals excepte l'agrupament. Arrossegada a un docent, li dona totes; clic: un desplegable per agrupament (i «Aplica a tots»).
+  - Les EC3 del Buit no necessiten docent.
+  - Comprovacions (en desar i en tancar): el docent ha de ser del professorat actiu; una codocència necessita dos docents diferents; per tancar la fase 5, totes les EC3 amb docent.
+  - Acció nova `c2_ec4_desa` (Netlify inclosa).
+- **Proves**: `e2e136.mjs` (46) substitueix `e2e135` (passa a `obsolets/`). `t134` (reobrir la 3 reobre la 4) i `e2e133` (el PCC, a la caixa d'eines) adaptats. Continuen correctes: `t126`, `e2e126`, `e2e127`, `e2e128` i `e2e131`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

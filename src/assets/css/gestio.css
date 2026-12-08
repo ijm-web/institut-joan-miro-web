@@ -1275,6 +1275,23 @@ body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-of
 .gs-c2__ag tbody tr.is-sobre > *{ background: #DCD9FF !important; }
 .gs-c2__e1[data-c2x]{ cursor: grab; }
 @media (max-width: 760px){ .gs-c2__repo{ width: 86vw; top: 90px; } }
+/* PAS 136 · Caixa d'eines de cada fase (a l'esquerra, plegable com el repositori: «»») */
+.gs-c2__eines{ position: fixed; top: 140px; left: 0; z-index: 40; width: 272px; max-height: calc(100vh - 160px); display: flex; transform: translateX(-100%); transition: transform .2s; }
+.gs-c2__eines.is-obert{ transform: none; }
+.gs-c2__einest{ position: absolute; right: -38px; top: 24px; width: 38px; height: 64px; border: 1px solid #D5D9E6; border-left: 0; border-radius: 0 12px 12px 0; background: #1C0CBC; color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 4px 2px 12px rgba(28, 12, 188, .18); }
+.gs-c2__einesc{ flex: 1; box-sizing: border-box; overflow-y: auto; background: #fff; border: 1px solid #D5D9E6; border-left: 0; border-radius: 0 14px 14px 0; padding: 12px 14px 16px; box-shadow: 8px 0 24px rgba(28, 12, 188, .12); }
+.gs-c2__einesc h4{ margin: 0 0 8px; color: #1C0CBC; } .gs-c2__einesc h5{ margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5B6275; }
+.gs-c2__eina{ display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px; border: 1px solid #D5D9E6; border-radius: 10px; background: #F7F8FC; color: #1A1D2B; cursor: pointer; font: inherit; }
+.gs-c2__eina b{ display: block; font-size: 13px; color: #1C0CBC; } .gs-c2__eina small{ display: block; font-size: 11.5px; color: #5B6275; line-height: 1.3; margin-top: 2px; }
+.gs-c2__eina:hover, .gs-c2__eina:focus-visible{ background: #EEEDFE; border-color: #AFA9EC; }
+.gs-c2__pista{ font-size: 12px; color: #5B6275; }
+@media (max-width: 760px){ .gs-c2__eines{ width: 86vw; top: 90px; } }
+/* PAS 136 · Fase 5 Professorat (EC4): columnes per docent */
+.gs-c2__col--prof h4 small b{ color: #1C0CBC; } .gs-c2__col--prof h4 .is-sobre-h{ color: #A32D2D; } .gs-c2__col--prof h4 .is-ok-h{ color: #0F7A45; }
+.gs-c2__col--prof.is-altra h4{ background: #F7F6FE; }
+.gs-c2__docesp{ display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 600; color: #5B6275; }
+.gs-c2__prof{ display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #3C3489; }
+.gs-c2__pfila td select{ max-width: 280px; }
 /* PAS 128c · Treball de recerca: tema a l'associació i correus finals */
 /* PAS 130: la taula compacta no parteix les línies (nowrap) i el tema llarg trepitjava la columna següent. Ara el tema i el professor
    contactat es parteixen en línies (el tema, tres com a màxim; sencer al títol i a l'Informe) i les cel·les queden alineades a dalt */
