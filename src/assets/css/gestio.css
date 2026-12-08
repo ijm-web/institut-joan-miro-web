@@ -1318,3 +1318,8 @@ body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-of
 .gs-c2__fit{ display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
 .gs-c2__fit input{ width: 100%; box-sizing: border-box; }
 @media (max-width: 560px){ .gs-c2__fit{ grid-template-columns: 1fr; gap: 2px; } }
+/* PAS 135: «N agrupaments» de les targetes de la fase 4, amb la llista en passar-hi el ratolí o amb el focus */
+.gs-c2__nag{ position: relative; cursor: help; }
+.gs-c2__tip{ display: none; }
+.gs-c2__bombolla{ position: fixed; z-index: 1000; min-width: 140px; max-width: 280px; padding: 6px 10px; border-radius: 8px; background: #1F2140; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.45; box-shadow: 0 8px 20px rgba(20, 20, 60, .25); pointer-events: none; }
+.gs-c2__bombolla[hidden]{ display: none; }

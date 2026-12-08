@@ -1292,6 +1292,25 @@ Currículum 2 (mòdul ocult). **Code.gs canviat**.
   - `t127b` i `e2e127b` (l'antiga fase 3 d'especialitats) passen a `obsolets/`.
   - Continuen correctes: `t119`–`t128b` i `e2e119`–`e2e133`. `t129` té els dos errors de data de la cua de correus que ja hi havia.
 
+## PAS 135
+
+Currículum 2 (mòdul ocult). **Code.gs canviat**.
+
+- **PCC ESO**:
+  - **1r-3r ESO**: cada matèria de diversitat va just a sota de la seva matèria. S'emparellen pel nom sense «(div.)» o «diversitat»; si una no té parella, va al final.
+  - **4t ESO**:
+    - Les hores surten només a la fila de cada franja («Franja 1 · la matèria de l'itinerari — 3»). Les matèries de dins ja no porten hores.
+    - El total compta cada franja un sol cop.
+    - Text del peu revisat: «Optatives de 4t ESO: tres franges de 3 h. A les franges 1 i 2, cada alumne/a cursa la matèria del seu itinerari; a la franja 3, en tria una de les ofertes.»
+- **Fase 4 · ✂ Separa per agrupament**:
+  - Ja no hi ha desplegable d'especialitat.
+  - Els agrupaments de l'especialitat pròpia (N) queden junts. Els M separats queden **cadascun en una targeta**, «Sense especialitat».
+  - Després es tria l'especialitat clicant la targeta o arrossegant-la a una columna.
+  - Camp nou `separat` a `c2_ec3_esp`. Les targetes separades (`s:` + id de l'EC2) no s'ajunten encara que tinguin la mateixa especialitat.
+  - «Torna a ajuntar la matèria» treu el `separat`.
+- **«N agrupaments»** (targetes de la fase 4): passant-hi el ratolí, o amb el focus, surt la llista d'agrupaments en una bombolla fixa. Hi surten també ① i ② quan hi ha codocència. La fase 3 ja mostra cada agrupament com un xip.
+- **Proves**: `e2e135.mjs` (29) substitueix `e2e134` (passa a `obsolets/`). Continuen correctes: `t134`, `t126`, `e2e133`, `e2e128b` i `e2e126`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
