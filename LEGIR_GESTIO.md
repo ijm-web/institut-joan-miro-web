@@ -1236,6 +1236,25 @@ Currículum 2 (mòdul ocult). **Code.gs canviat**.
 - **Esquema**: decisions «PCC» i «Buit».
 - **Proves**: `e2e132.mjs` (18). `e2e120` i `e2e121` ara compten 7 carrils (+ ESO-BAT). Continuen correctes: `t119`–`t129` i `e2e124`–`e2e131`.
 
+## PAS 133
+
+Currículum 2 (mòdul ocult). **Code.gs canviat**.
+
+- **PCC** (fase 1), refet:
+  - Una columna per nivell. Cada cel·la porta les hores A + B, per exemple «2 + 2 B». Abans hi havia una columna per a les hores A i una altra per a les B, que es confonien amb grups-classe.
+  - **ESO**: dues taules.
+    - 1r, 2n i 3r ESO: les optatives van en una sola fila, «Optatives (vegeu la llegenda)», i al peu hi ha la llegenda amb les optatives de cada nivell.
+    - 4t ESO: les optatives, una a una.
+  - **Batxillerat**: dues taules, 1r BAT i 2n BAT.
+  - El total de comunes no compta la diversitat, que substitueix les comunes (la llegenda ho explica).
+  - PDF propi amb diverses taules (`pccC2`, `taulaPccC2`), amb el logo.
+- **Buit = EC1**: el PAS 132 no en creava. Ara la matèria associada al Buit té una EC1 normal (EC0 + Buit, amb les hores de la matèria) i segueix totes les fases fins a la 5 (desiderata).
+  - Les files desades pel PAS 132 amb 0 hores prenen les hores de la matèria.
+  - Una matèria amb el Buit no pot tenir cap altre agrupament (error al client i al servidor).
+- **Finestra de la matèria** (clic a la fila, fase 2): el **Buit** ara hi surt, el primer de la llista i només amb la part A. Abans no hi era. Cal haver-lo creat a ⚙ Configuració (**+ Buit**) per al nivell.
+- **Esquema**: PCC i Buit actualitzats.
+- **Proves**: `e2e133.mjs` (21) substitueix `e2e132` (passa a `obsolets/`). Continuen correctes: `e2e120`, `e2e121`, `e2e124`, `e2e127b`, `e2e128b`, `e2e131` i els `t12x`. `t129` té dos errors de la cua de correus que surten igual sense aquest pas (depenen de la data: informe setmanal).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
