@@ -1,4 +1,4 @@
-// PAS 131 · 07/12/2026 · versió del Code.gs (Treball de recerca: el tema i el professor contactat també es poden escriure o corregir a mà)
+// PAS 132 · 08/12/2026 · versió del Code.gs (Currículum 2: agrupament «Buit» per a les matèries sense alumnat i agrupaments del nivell ESO-BAT)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -988,6 +988,11 @@ const C2_EC1_ = 'c2_ec1_agr', CAP_C2_EC1_ = ['id', 'id_ec0', 'id_agr', 'part', '
 const C2_EC2_ = 'c2_ec2_esp', CAP_C2_EC2_ = ['id_ec1', 'sub', 'hores', 'especialitat', 'separat', 'observacions', 'data', 'desat_per'];
 const CAP_C2_TUTG_ = ['id_professor', 'nivell', 'grup', 'data', 'desat_per'];
 const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_classe', 'itineraris', 'ordre', 'data', 'desat_per'];
+// PAS 132 · Agrupament «Buit» (tipus buit, un per nivell com a màxim): una matèria que s'ofereix però que no ha triat cap alumne.
+// Associada al Buit (fila de c2_ec1_agr amb 0 hores), la matèria queda «buida»: compta com a resolta a la fase 2 però NO és cap
+// EC1 (c2Llegeix_ la separa a «buides»), i a partir de la fase 3 no es té en compte per res.
+// Els agrupaments també poden ser del nivell ESO-BAT (multinivell: Atenció individual, Aula d'acollida…), sense grups-classe.
+const C2_BUIT_ = 'buit';
 const C2_NIVELLS_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO-BAT']);   // ESO-BAT = multinivell (NIVELL_MULTI, definit més avall)
 const C2_TIPUS_ = { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] };
 const c2TipusNivell_ = (niv) => NIVELLS_BAT.indexOf(niv) >= 0 ? C2_TIPUS_.BAT : NIVELLS_ESO.indexOf(niv) >= 0 ? C2_TIPUS_.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat'];
@@ -1055,8 +1060,9 @@ function c2Llegeix_(ss) {
   // PAS 127b: EC1 (agrupaments) i EC2 (especialitats). Les EC1 d'EC0 o agrupaments que ja no hi són, fora.
   const M = {}, A = {}; mat.forEach((x) => { M[x.id] = x; }); agr.forEach((x) => { A[x.id] = x; });
   const e1 = ss.getSheetByName(C2_EC1_);
-  const ec1 = (e1 ? llegeixFullSenseMemo_(e1) : []).filter((x) => M[String(x.id_ec0 || '')] && A[String(x.id_agr || '')])
+  const ec1Tot = (e1 ? llegeixFullSenseMemo_(e1) : []).filter((x) => M[String(x.id_ec0 || '')] && A[String(x.id_agr || '')])
     .map((x) => ({ id: String(x.id), ec0: String(x.id_ec0), agr: String(x.id_agr), part: String(x.part || 'A') === 'B' ? 'B' : 'A', hores: c2Num_(x.hores) }));
+  const ec1 = ec1Tot.filter((x) => A[x.agr].tipus !== C2_BUIT_), buides = ec1Tot.filter((x) => A[x.agr].tipus === C2_BUIT_).map((x) => ({ id: x.id, ec0: x.ec0, agr: x.agr }));   // PAS 132
   const ant = ss.getSheetByName(C2_EC1_ANT_), espAnt = {};
   (ant ? llegeixFullSenseMemo_(ant) : []).forEach((x) => { if (x.id_ec0 && x.especialitat) espAnt[String(x.id_ec0)] = String(x.especialitat); });
   const e2 = ss.getSheetByName(C2_EC2_), E2 = {};
@@ -1066,7 +1072,7 @@ function c2Llegeix_(ss) {
   ec1.forEach((x) => { const L = E2[x.id], m = M[x.ec0];
     if (L && L.length) L.forEach((y) => ec2.push(Object.assign({ ec1: x.id, nou: false }, y)));
     else ec2.push({ ec1: x.id, sub: '', hores: x.hores, especialitat: espAnt[x.ec0] || m.especialitat_propia, separat: false, observacions: '', nou: true }); });
-  return { materies: mat, agrupaments: agr, carrecs: car, tutors_grup: tutg, ec1: ec1, ec2: ec2 };
+  return { materies: mat, agrupaments: agr, carrecs: car, tutors_grup: tutg, ec1: ec1, ec2: ec2, buides: buides };
 }
 // Professorat (del nucli, només lectura) per triar qui té cada càrrec
 function c2Professorat_() {
@@ -1104,7 +1110,12 @@ function c2ValidaEc1_(ec1, D, err, complet) {
     if (m.nivell !== 'ESO-BAT' && a.nivell !== m.nivell) err.push(nom + ': l\'agrupament ' + c2NomAgr_(a) + ' és d\'un altre nivell.');
     if (!(x.hores > 0)) err.push(nom + ' · ' + c2NomAgr_(a) + ': calen hores.');
     const k = x.ec0 + '|' + x.agr + '|' + x.part; if (vist[k]) err.push(nom + ' · ' + c2NomAgr_(a) + ': repetit.'); vist[k] = 1; n[x.ec0] = 1; });
-  if (complet) D.materies.forEach((m) => { if (!n[m.id]) err.push(m.materia + ' · ' + m.nivell + ': sense cap agrupament (EC1).'); });
+  // PAS 132: les matèries associades al Buit (buides) també són resoltes; però no poden tenir, a més, cap EC1
+  const B = {}; (D.buides || []).forEach((x) => { const m = M[x.ec0], a = A[x.agr]; if (!m) return; const nom = m.materia + ' · ' + m.nivell;
+    if (!a || a.tipus !== C2_BUIT_) return err.push(nom + ': agrupament «Buit» desconegut.');
+    if (m.nivell !== 'ESO-BAT' && a.nivell !== m.nivell) err.push(nom + ': el Buit és d\'un altre nivell.');
+    if (n[m.id]) err.push(nom + ': és buida (cap alumne) i alhora té agrupaments. Traieu-ne una de les dues coses.'); B[m.id] = 1; });
+  if (complet) D.materies.forEach((m) => { if (!n[m.id] && !B[m.id]) err.push(m.materia + ' · ' + m.nivell + ': sense cap agrupament (EC1) ni «Buit».'); });
   return err;
 }
 const c2NomAgr_ = (a) => a.tipus === 'grup_classe' ? a.nivell + ' ' + a.nom : a.nom;
@@ -1140,13 +1151,16 @@ function c2ValidaAgr_(agr, err) {
   const gc = {}, noms = {}, claus = {}, itin = {};
   agr.forEach((x) => { if (x.tipus === 'grup_classe') (gc[x.nivell] = gc[x.nivell] || []).push(x.nom); if (x.tipus === 'itinerari') itin[x.id] = x; });
   NIVELLS_ESO.concat(NIVELLS_BAT).forEach((n) => { if (!(gc[n] || []).length) err.push(n + ': cap grup-classe.'); });
-  agr.forEach((x) => { const nom = (x.tipus === 'grup_classe' ? x.nivell + ' ' + x.nom : x.nom) || '(sense nom)';
-    if (NIVELLS_ESO.concat(NIVELLS_BAT).indexOf(x.nivell) < 0) err.push(nom + ': nivell desconegut.');
+  const buits = {};
+  agr.forEach((x) => { const nom = (x.tipus === 'grup_classe' ? x.nivell + ' ' + x.nom : x.nom) || '(sense nom)', multi = x.nivell === 'ESO-BAT';
+    if (NIVELLS_ESO.concat(NIVELLS_BAT).indexOf(x.nivell) < 0 && !multi) err.push(nom + ': nivell desconegut.');
+    if (multi && x.tipus === 'grup_classe') err.push('ESO-BAT no té grups-classe (només subgrups o el Buit).');
+    if (x.tipus === C2_BUIT_) { if (buits[x.nivell]) err.push(x.nivell + ': només hi pot haver un «Buit».'); buits[x.nivell] = 1; return; }   // PAS 132: el Buit no té grups
     if (x.tipus !== 'grup_classe' && TIPUS_SUBGRUP.indexOf(x.tipus) < 0) err.push(nom + ': tipus desconegut.');
     if (x.tipus === 'grup_classe' && !/^[A-Z0-9]{1,4}$/.test(x.nom)) err.push(x.nivell + ': el grup-classe «' + x.nom + '» ha de ser una lletra o un codi curt (A, B, C…).');
     if (x.tipus !== 'grup_classe') {
       if (!x.nom) err.push('Un subgrup de ' + x.nivell + ' no té nom.');
-      const L = gc[x.nivell] || []; if (!x.grups.length) err.push(nom + ': cal almenys un grup-classe.');
+      const L = gc[x.nivell] || []; if (!x.grups.length && !multi) err.push(nom + ': cal almenys un grup-classe.');   // PAS 132: ESO-BAT, sense grups-classe
       x.grups.forEach((g) => { if (L.indexOf(g) < 0) err.push(nom + ': el grup-classe ' + g + ' no és de ' + x.nivell + '.'); });
       if (x.tipus === 'itinerari' && x.grups.length !== 1) err.push(nom + ': un itinerari és d\'un sol grup-classe.');
       x.itineraris.forEach((i) => { if (!itin[i] || itin[i].nivell !== x.nivell) err.push(nom + ': itinerari desconegut (' + i + ').'); }); }
@@ -1162,7 +1176,7 @@ function c2_(ctx, req) {
   const fases = c2Fases_(ss), email = ctx.email;
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
-    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, ec2: D.ec2, professorat: c2Professorat_(), tipus_carrec: C2_TIPUS_CARREC_,
+    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, ec2: D.ec2, buides: D.buides, professorat: c2Professorat_(), tipus_carrec: C2_TIPUS_CARREC_,
       departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, organigrama: organigramaEstat_(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
   }
@@ -1216,7 +1230,7 @@ function c2_(ctx, req) {
     if (req.action === 'c2_agrupaments_desa') {
       const nouG = codiSeg_((req.agrupaments || []).filter((x) => x.tipus === 'grup_classe'), 'G'), nouS = codiSeg_((req.agrupaments || []).filter((x) => x.tipus !== 'grup_classe'), 'S'), mapa = {};
       const ll = (req.agrupaments || []).slice(0, 1000).map((x) => { const gc = x.tipus === 'grup_classe', id = gc ? nouG(x) : nouS(x); mapa[String(x.id || '')] = id;
-        return { id: id, nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: gc ? String(x.nom || '').trim().toUpperCase().slice(0, 4) : String(x.nom || '').trim().slice(0, 40), clau: String(x.clau || '').trim().slice(0, 20),
+        return { id: id, nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: gc ? String(x.nom || '').trim().toUpperCase().slice(0, 4) : x.tipus === C2_BUIT_ ? 'Buit' : String(x.nom || '').trim().slice(0, 40), clau: x.tipus === C2_BUIT_ ? '' : String(x.clau || '').trim().slice(0, 20),
           grups: gc ? [] : (Array.isArray(x.grups) ? x.grups : []).map((g) => String(g).toUpperCase()).filter((g, i, a) => a.indexOf(g) === i), itineraris: gc ? [] : (Array.isArray(x.itineraris) ? x.itineraris : []).map(String) }; });
       ll.forEach((x) => { x.itineraris = x.itineraris.map((i) => mapa[i] || i); });
       const err = c2ValidaAgr_(ll, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
@@ -1225,11 +1239,16 @@ function c2_(ctx, req) {
       return Object.assign(c2_(ctx, { action: 'c2_dades' }), { ids: mapa });
     }
     if (req.action === 'c2_ec1_desa') {   // PAS 127b · Agrupaments (EC1)
-      const D = c2Llegeix_(ss), nou = codiSeg_(req.ec1 || [], 'E');
+      const D = c2Llegeix_(ss), bu = Array.isArray(req.buides) ? req.buides : [], nou = codiSeg_((req.ec1 || []).concat(bu), 'E');
       const ll = (Array.isArray(req.ec1) ? req.ec1 : []).slice(0, 5000).map((x) => ({ id: nou(x), ec0: String(x.ec0 || ''), agr: String(x.agr || ''), part: x.part === 'B' ? 'B' : 'A', hores: c2Num_(x.hores) }));
-      const err = c2ValidaEc1_(ll, D, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
-      c2Escriu_(ss, C2_EC1_, CAP_C2_EC1_, ll.map((x) => ({ id: x.id, id_ec0: x.ec0, id_agr: x.agr, part: x.part, hores: x.hores })), email);
-      historial_(email, 'c2_ec1_desa', 'c2', '', ll.length + ' EC1');
+      // PAS 132: les matèries buides (associades al Buit) es desen al mateix full amb 0 hores, però no són EC1
+      const lb = bu.slice(0, 2000).map((x) => ({ id: nou(x), ec0: String(x.ec0 || ''), agr: String(x.agr || '') })).filter((x, i, l) => l.findIndex((y) => y.ec0 === x.ec0) === i);
+      const Ab = {}; D.agrupaments.forEach((a) => { Ab[a.id] = a; });
+      const err = c2ValidaEc1_(ll.filter((x) => !(Ab[x.agr] && Ab[x.agr].tipus === C2_BUIT_)), Object.assign({}, D, { buides: lb }), []);
+      if (ll.some((x) => Ab[x.agr] && Ab[x.agr].tipus === C2_BUIT_)) err.push('El «Buit» no és cap agrupament de la matèria: deseu-lo com a matèria buida.');
+      if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+      c2Escriu_(ss, C2_EC1_, CAP_C2_EC1_, ll.map((x) => ({ id: x.id, id_ec0: x.ec0, id_agr: x.agr, part: x.part, hores: x.hores })).concat(lb.map((x) => ({ id: x.id, id_ec0: x.ec0, id_agr: x.agr, part: 'A', hores: 0 }))), email);
+      historial_(email, 'c2_ec1_desa', 'c2', '', ll.length + ' EC1 · ' + lb.length + ' buides');
       return c2_(ctx, { action: 'c2_dades' });
     }
     if (req.action === 'c2_ec2_desa') {   // PAS 127b · Especialitats (EC2)

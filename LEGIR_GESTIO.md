@@ -1214,6 +1214,28 @@ Treball de recerca. **Code.gs canviat**.
 - **Documents**: ajuda (tr-assigna) i manual del TR. Càrrecs i Ocupació és ocult i no té ajuda.
 - **Proves**: `e2e131.mjs` (10). Continuen correctes: `t129`, `e2e126`–`e2e130`, `e2e104`–`e2e106`.
 
+## PAS 132
+
+Currículum 2 (mòdul ocult). **Code.gs canviat**.
+
+- **Fase 1 · PCC**: botons **PCC ESO** i **PCC Batxillerat** (`pccC2`) que generen la distribució curricular de l'etapa en PDF, amb el logo.
+  - Una columna per nivell, amb hores A i hores B.
+  - Una fila per matèria: la mateixa matèria de diversos nivells va a la mateixa fila (per nom, sense majúscules ni accents).
+  - Grups:
+    - ESO: Comunes (i diversitat), amb total, i Optatives.
+    - Batxillerat: Comunes, amb total, Modalitat i Optatives.
+    - La modalitat i les optatives són oferta del centre i no sumen total.
+  - Les matèries ESO-BAT no hi surten. Si hi ha canvis sense desar a les matèries, també hi surten.
+- **Fase 2 · Agrupament «Buit»** (`C2_BUIT_`, tipus `buit`):
+  - N'hi pot haver un per nivell. Es crea a ⚙ Configuració (**+ Buit**) i es treu arrossegant-lo a la paperera.
+  - Al repositori, s'arrossega sobre una matèria que s'ofereix però que no ha triat cap alumne. La matèria queda **buida**: es marca «∅ Buida», compta com a resolta i surt al KPI «buides».
+  - Una matèria buida no és cap EC1. Es desa a `c2_ec1_agr` amb 0 hores, i `c2Llegeix_` la separa a `buides`, de manera que a partir de la fase 3 (EC2) no es té en compte.
+  - Una matèria no pot ser buida i tenir agrupaments alhora (error al client i al servidor).
+  - El xip «Buit» arrossegat al repositori es treu. «Genera agrupaments» deixa les buides com són.
+- **Fase 2 · ⚙ Configuració**: nivell **ESO-BAT**, amb subgrups multinivell sense grups-classe (Atenció individual, Aula d'acollida…). `c2ValidaAgr_` ho accepta.
+- **Esquema**: decisions «PCC» i «Buit».
+- **Proves**: `e2e132.mjs` (18). `e2e120` i `e2e121` ara compten 7 carrils (+ ESO-BAT). Continuen correctes: `t119`–`t129` i `e2e124`–`e2e131`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

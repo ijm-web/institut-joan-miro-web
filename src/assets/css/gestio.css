@@ -1291,3 +1291,7 @@ body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-of
 .gs-informe__taula--compacta td.gs-tr__tema--a{ min-width: 200px; max-width: 320px; }
 .gs-tr__tema--a span[title]{ -webkit-line-clamp: 2; line-clamp: 2; }
 .gs-tr__cont-a{ display: block; color: #6B7085; font-size: 11.5px; margin-top: 2px; }
+/* PAS 132: PCC (fase 1) i agrupament «Buit» (fase 2) */
+.gs-c2__pcc{ display: inline-flex; gap: 6px; }
+.gs-c2s--buit{ border-left-color: #8B90A5 !important; border-style: dashed !important; color: #5B6075; background: #F4F5F9 !important; }
+.gs-c2__buida{ color: #5B6075; font-weight: 600; white-space: nowrap; }
