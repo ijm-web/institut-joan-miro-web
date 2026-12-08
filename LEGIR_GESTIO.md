@@ -1255,6 +1255,43 @@ Currículum 2 (mòdul ocult). **Code.gs canviat**.
 - **Esquema**: PCC i Buit actualitzats.
 - **Proves**: `e2e133.mjs` (21) substitueix `e2e132` (passa a `obsolets/`). Continuen correctes: `e2e120`, `e2e121`, `e2e124`, `e2e127b`, `e2e128b`, `e2e131` i els `t12x`. `t129` té dos errors de la cua de correus que surten igual sense aquest pas (depenen de la data: informe setmanal).
 
+## PAS 134
+
+Currículum 2 (mòdul ocult). **Code.gs canviat**.
+
+- **PCC ESO**:
+  - **1r-3r ESO**:
+    - Fora «Total comunes» i el títol «Optatives». Es manté la fila «Optatives (vegeu la llegenda)».
+    - Fila nova **Total (hores setmanals de l'alumne/a)** = comunes (sense diversitat) + una optativa. Cada matèria compta A + B/2, perquè les hores B es reparteixen entre els dos subgrups. Ha de donar 30, i la llegenda ho explica.
+  - **4t ESO**:
+    - Va en un **full nou**, amb totes les comunes.
+    - Les optatives surten de les franges configurades amb el botó **⚙ Franges 4t** (`franges4tC2`, config `c2_pcc_4t`, acció `c2_pcc4_desa`, en qualsevol fase).
+    - Hi ha 3 franges de 3 h. Les franges 1 i 2 es divideixen en els itineraris Tecnològic, Científic, Social, Humanístic i Artístic, amb els noms de les matèries escrits a mà. La franja 3 és una llista de matèries.
+    - Fila Total al final.
+  - El PCC Batxillerat no canvia (es redissenyarà).
+- **Fases 3 i 4 intercanviades**: 3 **Codocències** (EC2 = EC1 + codocència) i 4 **Especialitats** (EC3 = EC2 + especialitat).
+  - Migració de `c2_fases`: v127 → v134. Les fases 3 i 4 tornen a quedar obertes; les dades es conserven.
+- **Fase 3 · Codocències**:
+  - Cada agrupament (EC1) té la icona dels dos ninotets. En clicar-la, l'EC2 es dobla en una parella relacionada (① i ②, dos docents alhora, totes les hores). Tornar-hi a clicar la desfà. Només 2 docents.
+  - Full `c2_ec2_codo` (id_ec1, docents). La 2a EC2 té l'id de l'EC1 + «~2».
+  - Acció `c2_codo_desa`. Filtres: cerca, nivells i «Només amb codocència».
+- **Fase 4 · Especialitats (EC3)**: full `c2_ec3_esp` (id_ec2, sub, hores, especialitat, observacions), acció `c2_ec3_desa`.
+  - Si el full nou encara no existeix, es llegeix el del PAS 127b (`c2_ec2_esp`): el seu `id_ec1` és l'id de la 1a EC2, i les especialitats es conserven.
+  - Targetes: una per matèria i especialitat. Les ② (2n docent de codocència) i les parts van a part.
+  - Cada targeta diu si té codocència («① 1 de 2 amb codocència» / «② 2n docent») i amb quina especialitat. Passant el ratolí per una targeta, es ressalten les relacionades.
+  - **✂ Tisores**:
+    1. **Separa per agrupament**: N agrupaments de l'especialitat pròpia + M d'una altra (les tutories, 0 + 4).
+    2. Un cop separat, en una targeta d'un sol agrupament: **Divideix en parts** (ECX_S1…Sn, que sumen les hores: el mateix alumnat les fa totes, cadascuna amb el seu docent).
+    3. Tornar a ajuntar.
+  - El camp «separat» ja no existeix.
+- **Esquema**: fases, entitats (EC2 codocència, EC3 especialitat), SVG i decisions.
+- **Netlify**: `gestio-api.mjs` canvia `c2_ec2_desa` per `c2_codo_desa`, `c2_ec3_desa` i `c2_pcc4_desa`.
+- **Proves**:
+  - `t134.mjs` (21) i `e2e134.mjs` (21).
+  - Adaptades: `t126` (versió 134), `e2e126`, `e2e127`, `e2e128` (ordre de les fases) i `e2e133` (total).
+  - `t127b` i `e2e127b` (l'antiga fase 3 d'especialitats) passen a `obsolets/`.
+  - Continuen correctes: `t119`–`t128b` i `e2e119`–`e2e133`. `t129` té els dos errors de data de la cua de correus que ja hi havia.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

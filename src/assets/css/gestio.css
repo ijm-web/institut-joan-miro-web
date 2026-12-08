@@ -1295,3 +1295,26 @@ body.gs-c2-repo-arr .gs-c2__ag tbody tr{ outline: 1px dashed #B8BED0; outline-of
 .gs-c2__pcc{ display: inline-flex; gap: 6px; }
 .gs-c2s--buit{ border-left-color: #8B90A5 !important; border-style: dashed !important; color: #5B6075; background: #F4F5F9 !important; }
 .gs-c2__buida{ color: #5B6075; font-weight: 600; white-space: nowrap; }
+/* PAS 134: Currículum 2 · fase 3 Codocències (EC2), relació de codocència a la fase 4 i franges de 4t ESO (PCC) */
+.gs-c2__ico{ width: 18px; height: 12px; fill: currentColor; vertical-align: -1px; }
+.gs-c2__solo, .gs-c2__parell{ display: inline-flex; align-items: center; gap: 2px; margin: 1px 8px 3px 0; }
+.gs-c2__parell{ padding: 2px 4px 2px 2px; border: 1.5px solid #9B95E0; border-radius: 999px; background: #F6F5FF; }
+.gs-c2__parell .gs-c2__e1{ margin: 0 2px 0 0; }
+.gs-c2__ck{ display: inline-block; margin-left: 4px; min-width: 15px; height: 15px; border-radius: 50%; background: #534AB7; color: #fff; font-style: normal; font-size: 10px; line-height: 15px; text-align: center; }
+.gs-c2__codo{ display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 22px; border: 1px solid #D5D9E6; border-radius: 999px; background: #fff; color: #8B90A5; cursor: pointer; padding: 0; }
+.gs-c2__codo:hover{ color: #534AB7; border-color: #9B95E0; }
+.gs-c2__codo.is-on{ background: #534AB7; border-color: #534AB7; color: #fff; }
+.gs-c2__ajudaf{ margin: 4px 0 10px; }
+.gs-c2__ajudaf .gs-c2__ico{ color: #534AB7; }
+.gs-c2__codoinfo{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 0; font-size: 11.5px; color: #3C3489; }
+.gs-c2__codoinfo span{ color: #5B6275; }
+.gs-c2__card.is-codo{ box-shadow: inset 0 0 0 1.5px #B9B3F0, 0 1px 2px rgba(20, 20, 60, .06); }
+.gs-c2__card.is-codo2{ background: #F6F5FF; }
+.gs-c2__card.is-rel{ box-shadow: inset 0 0 0 2px #534AB7, 0 6px 14px rgba(28, 12, 188, .12); }
+.gs-c2__franja{ border: 1px solid #E3E5EE; border-radius: 10px; padding: 8px 12px 10px; margin: 0 0 10px; }
+.gs-c2__franja legend{ font-weight: 700; color: #1C0CBC; padding: 0 4px; }
+.gs-c2__franja legend label{ font-weight: 400; color: #5B6275; }
+.gs-c2__franja legend input{ width: 3.5em; }
+.gs-c2__fit{ display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+.gs-c2__fit input{ width: 100%; box-sizing: border-box; }
+@media (max-width: 560px){ .gs-c2__fit{ grid-template-columns: 1fr; gap: 2px; } }
