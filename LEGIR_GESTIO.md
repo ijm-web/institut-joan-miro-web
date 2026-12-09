@@ -1377,6 +1377,14 @@ Currículum 2 i Desiderata 2 (mòduls ocults). **Code.gs canviat**.
   - El cap només pot editar amb la desiderata visible, oberta i no bloquejada.
 - **Proves**: `e2e138.mjs` (31). `e2e137` adaptat (la vista Resum ara és Desiderata).
 
+## PAS 139
+
+Code.gs **sense canvis**.
+
+- **Document per especialitat** (Currículum 2 › fase 4 i Desiderata 2 › fase 1): la columna «Càrrec» del professorat ara surt del mòdul **Càrrecs i Ocupació** (tutors/es amb el grup, si ja s'ha decidit), i no del camp «Càrrec» de la fitxa del professorat. Aquell camp acumula càrrecs antics i escrits de maneres diferents (p. ex. «Coordinació de riscos laborals» i «Coord. R. Laborals»).
+- **Treball de recerca › Alumnat i assignació**: amb permís d'edició (no cal ser admin global), «Desa els canvis» surt abans i després d'obrir l'associació als departaments (comprovat amb una persona amb permís d'edició). Si GESTIO està tancat (config › estat = «tancat»), només els admins globals poden desar: ara surt un avís que ho explica (abans, simplement no hi havia el botó).
+- **Proves**: `e2e139.mjs` (5) i `e2e138` (33, + el càrrec del document).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

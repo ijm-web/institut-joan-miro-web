@@ -5104,7 +5104,8 @@
       '<p class="gs-ajuda gs-cal__ajuda">' + (R.extra ? esc(R.total_alumnes) + ' alumnes al procés: ' + (R.total_alumnes - R.extra) + ' de 1r de batxillerat i ' + R.extra + ' de 2n afegit' + (R.extra > 1 ? 's' : '') + ' a mà' : esc(R.total_alumnes) + ' alumnes de 1r de batxillerat') + ((R.exclosos || []).length ? ' · ' + R.exclosos.length + ' retirat' + (R.exclosos.length > 1 ? 's' : '') + ' del TR' : '') + (R.estat.curs ? ' · curs ' + esc(R.estat.curs) : '') +
         (R.estat.publicada ? ' · associació per als departaments/àmbits fins al <b>' + esc(dataVista(R.estat.data_limit)) + '</b>' : '') + '.</p>';
     var t = $('gsTaula'); t.className = 'gs-ocu gs-tr';
-    t.innerHTML = tab === 'quotes' ? htmlQuotesTr() : tab === 'assignacio' ? htmlAssignacioTr() : tab === 'departaments' ? htmlDepsTr() : htmlConsultaTr();
+    t.innerHTML = (R.gestor && !R.obert ? '<p class="prog-avis gs-tr__tancat"><b>Ara no es pot desar.</b> GESTIO està tancat (config › estat = «tancat»): només els administradors globals poden desar canvis. Per això no surten els botons «Desa».</p>' : '') +   // PAS 139: abans no es veia per què no hi havia «Desa»
+      (tab === 'quotes' ? htmlQuotesTr() : tab === 'assignacio' ? htmlAssignacioTr() : tab === 'departaments' ? htmlDepsTr() : htmlConsultaTr());
     ajustaAlcada();
   }
   function htmlQuotesTr() {
@@ -6643,7 +6644,18 @@
     var files = C.ec3.map(function (y) { var e2 = E2[y.ec2], e1 = e2 && ec1C2(e2.ec1), m = e1 && matC2(e1.ec0); if (!m) return null;
       return { id_materia: m.id, nivell: m.nivell, materia: m.materia, especialitat: esp(y.especialitat), hores: y.hores, grup: y.ec2 + '|' + (y.sub || '') }; }).filter(Boolean);
     return { files: files, materies: C.mat.map(function (m) { return { id: m.id, nivell: m.nivell, materia: m.materia, especialitat: esp(m.especialitat_propia), hores_a: m.hores_a || '', hores_b: m.hores_b || '', docents: codo[m.id] ? 2 : 1 }; }),
-      professorat_hores: C.r.professorat_hores || [], balanc_posicions: C.r.balanc_posicions || {} };   // PAS 137: la posició desada de les caixes
+      professorat_hores: profHoresCarrecsC2(), balanc_posicions: C.r.balanc_posicions || {} };   // PAS 137: la posició desada de les caixes
+  }
+  // PAS 139: el càrrec de cada docent, del mòdul Càrrecs i Ocupació (Currículum 2), i no del camp «Càrrec» de la fitxa, que
+  // acumula càrrecs antics i escrits de diverses maneres (p. ex. «Coordinació de riscos laborals» i «Coord. R. Laborals»)
+  function carrecsC2PerDocent() {
+    var C = S.c2, tg = {}, o = {}; (C.r.tutors_grup || []).forEach(function (t) { tg[t.id + '|' + t.nivell] = t.grup; });
+    (C.car || []).forEach(function (x) { (x.profs || []).forEach(function (id) { var g = tg[id + '|' + x.ambit], nom = x.tipus === 'tutoria' ? 'Tutor/a ' + (g ? x.ambit + ' ' + g : x.ambit) : x.nom;
+      var l = o[id] = o[id] || []; if (nom && l.indexOf(nom) < 0) l.push(nom); }); });
+    return o;
+  }
+  function profHoresCarrecsC2() { var K = carrecsC2PerDocent();
+    return (S.c2.r.professorat_hores || []).map(function (p) { return Object.assign({}, p, { carrec: (K[String(p.id)] || []).join(' · ') }); });
   }
   function horesEspC2() {
     var C = S.c2, E2 = {}, per = {}; ec2sC2().forEach(function (x) { E2[x.id] = x; });
