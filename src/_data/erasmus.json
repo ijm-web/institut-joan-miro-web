@@ -59,7 +59,12 @@
         "en": "Netherlands"
       },
       "codi": "NL",
-      "href": ""
+      "ciutat": {
+        "ca": "Barcelona – Groningen",
+        "es": "Barcelona – Groninga",
+        "en": "Barcelona – Groningen"
+      },
+      "href": "projectes-erasmus-paisos-baixos.html"
     }
   ],
   "italia": {
@@ -456,6 +461,214 @@
         "en": "Italian translation of the text on this page"
       },
       "heroTitle": "Progetti"
+    }
+  },
+  "paisos-baixos": {
+    "subtitol": {
+      "ca": "Erasmus+ · Països Baixos",
+      "es": "Erasmus+ · Países Bajos",
+      "en": "Erasmus+ · Netherlands"
+    },
+    "kicker": {
+      "ca": "Intercanvi Barcelona – Groningen",
+      "es": "Intercambio Barcelona – Groninga",
+      "en": "Barcelona – Groningen exchange"
+    },
+    "lead": {
+      "ca": "Estudiants de quart d’ESO de l’Institut Joan Miró i del centre neerlandès Augustinuscollege (Groningen) han dut a terme un projecte d’intercanvi emmarcat dins el programa Erasmus+ i centrat en <span class=\"kw\">la igualtat de gènere</span>, un dels objectius fonamentals de l’Agenda 2030. Al llarg de l’estada, els participants han fet servir l’anglès de forma vehicular en contextos quotidians de convivència i d’aprenentatge en equip, fet que els ha permès perfeccionar la seva expressió oral i habilitats comunicatives. El projecte, desenvolupat tant a Barcelona com a la ciutat neerlandesa, ha combinat dinàmiques de grup i sessions de debat sobre la relació entre <span class=\"kw\">Art i Gènere</span>, combinat amb visites als indrets més representatius de cada localitat. D’aquesta manera, els joves han gaudit d’una vivència formativa, intercultural i lingüística de gran valor.",
+      "es": "Estudiantes de cuarto de ESO del Institut Joan Miró y del centro neerlandés Augustinuscollege (Groninga) han llevado a cabo un proyecto de intercambio enmarcado en el programa Erasmus+ y centrado en <span class=\"kw\">la igualdad de género</span>, uno de los objetivos fundamentales de la Agenda 2030. A lo largo de la estancia, los participantes han utilizado el inglés como lengua vehicular en contextos cotidianos de convivencia y de aprendizaje en equipo, lo que les ha permitido perfeccionar su expresión oral y sus habilidades comunicativas. El proyecto, desarrollado tanto en Barcelona como en la ciudad neerlandesa, ha combinado dinámicas de grupo y sesiones de debate sobre la relación entre <span class=\"kw\">Arte y Género</span> con visitas a los lugares más representativos de cada localidad. De este modo, los jóvenes han disfrutado de una vivencia formativa, intercultural y lingüística de gran valor.",
+      "en": "Fourth-year ESO students from Institut Joan Miró and from the Dutch school Augustinuscollege (Groningen) have carried out an Erasmus+ exchange project focused on <span class=\"kw\">gender equality</span>, one of the core goals of the 2030 Agenda. Throughout the stay, participants used English as their working language in everyday situations of living and learning together as a team, which helped them improve their speaking and communication skills. The project, carried out both in Barcelona and in the Dutch city, combined group dynamics and debate sessions on the relationship between <span class=\"kw\">Art and Gender</span> with visits to the most representative places of each city. In this way, the young people enjoyed a highly valuable educational, intercultural and linguistic experience."
+    },
+    "stats": [
+      {
+        "num": "3",
+        "label": {
+          "ca": "ciutats: Barcelona, Amsterdam i Groningen",
+          "es": "ciudades: Barcelona, Ámsterdam y Groninga",
+          "en": "cities: Barcelona, Amsterdam and Groningen"
+        }
+      },
+      {
+        "num": "EN",
+        "label": {
+          "ca": "Llengua vehicular: l’anglès",
+          "es": "Lengua vehicular: el inglés",
+          "en": "Working language: English"
+        }
+      },
+      {
+        "num": "1",
+        "label": {
+          "ca": "eix comú: Art i Gènere",
+          "es": "eje común: Arte y Género",
+          "en": "common theme: Art and Gender"
+        }
+      },
+      {
+        "num": "Erasmus<small>+</small>",
+        "label": {
+          "ca": "intercanvi bilateral amb els Països Baixos",
+          "es": "intercambio bilateral con los Países Bajos",
+          "en": "bilateral exchange with the Netherlands"
+        }
+      }
+    ],
+    "etapes": [
+      {
+        "titol": {
+          "ca": "A Barcelona",
+          "es": "En Barcelona",
+          "en": "In Barcelona"
+        },
+        "activitats": [
+          {
+            "titol": {
+              "ca": "Benvinguda a l’institut",
+              "es": "Bienvenida en el instituto",
+              "en": "Welcome at school"
+            },
+            "text": {
+              "ca": "Els nois i noies neerlandesos arriben a Cornellà i coneixen els seus hostes en una trobada al nostre institut, on compartim un bon esmorzar i les primeres experiències. Els expliquem el projecte sobre Art i Gènere que han de fer durant les visites a Barcelona, Amsterdam i Groningen.",
+              "es": "Los chicos y chicas neerlandeses llegan a Cornellà y conocen a sus anfitriones en un encuentro en nuestro instituto, donde compartimos un buen desayuno y las primeras experiencias. Les explicamos el proyecto sobre Arte y Género que deben realizar durante las visitas a Barcelona, Ámsterdam y Groninga.",
+              "en": "The Dutch students arrive in Cornellà and meet their hosts at a gathering at our school, where we share a good breakfast and our first experiences. We explain the Art and Gender project they will work on during the visits to Barcelona, Amsterdam and Groningen."
+            },
+            "fotos": [
+              {
+                "img": "nl-01",
+                "alt": {
+                  "ca": "Tot el grup de l’intercanvi al pati de l’institut",
+                  "es": "Todo el grupo del intercambio en el patio del instituto",
+                  "en": "The whole exchange group in the school courtyard"
+                }
+              },
+              {
+                "img": "nl-02",
+                "alt": {
+                  "ca": "Presentació del projecte Art i Gènere a la sala d’actes",
+                  "es": "Presentación del proyecto Arte y Género en el salón de actos",
+                  "en": "Presentation of the Art and Gender project in the assembly hall"
+                }
+              }
+            ]
+          },
+          {
+            "titol": {
+              "ca": "Barri Gòtic i Montjuïc",
+              "es": "Barrio Gótico y Montjuïc",
+              "en": "Gothic Quarter and Montjuïc"
+            },
+            "text": {
+              "ca": "A Barcelona, tot el grup fa una ruta pel Barri Gòtic i una altra per Montjuïc, visitant el MNAC, iniciant el projecte d’Art i Gènere i gaudint de les vistes de Barcelona des de les Fonts de Montjuïc.",
+              "es": "En Barcelona, todo el grupo hace una ruta por el Barrio Gótico y otra por Montjuïc, visitando el MNAC, iniciando el proyecto de Arte y Género y disfrutando de las vistas de Barcelona desde las Fuentes de Montjuïc.",
+              "en": "In Barcelona, the whole group follows a route through the Gothic Quarter and another around Montjuïc, visiting the MNAC, starting the Art and Gender project and enjoying the views of Barcelona from the Montjuïc Fountains."
+            },
+            "fotos": [
+              {
+                "img": "nl-03",
+                "alt": {
+                  "ca": "El grup a les escales de Montjuïc",
+                  "es": "El grupo en las escaleras de Montjuïc",
+                  "en": "The group on the steps of Montjuïc"
+                }
+              },
+              {
+                "img": "nl-04",
+                "alt": {
+                  "ca": "Alumnes davant d’un mural de Joan Miró",
+                  "es": "Alumnos ante un mural de Joan Miró",
+                  "en": "Students in front of a Joan Miró mural"
+                }
+              },
+              {
+                "img": "nl-05",
+                "alt": {
+                  "ca": "Foto en rotllana sota la cúpula del MNAC",
+                  "es": "Foto en corro bajo la cúpula del MNAC",
+                  "en": "Group photo in a circle under the MNAC dome"
+                }
+              }
+            ]
+          },
+          {
+            "titol": {
+              "ca": "Castellers de Vilafranca",
+              "es": "Castellers de Vilafranca",
+              "en": "Castellers de Vilafranca"
+            },
+            "text": {
+              "ca": "Els Castellers de Vilafranca ens acullen i expliquen a tot l’alumnat, sobretot als nostres convidats neerlandesos, com fer castells en una jornada que combina la teoria i la pràctica.",
+              "es": "Los Castellers de Vilafranca nos acogen y explican a todo el alumnado, sobre todo a nuestros invitados neerlandeses, cómo hacer castells (torres humanas) en una jornada que combina la teoría y la práctica.",
+              "en": "The Castellers de Vilafranca welcome us and show all the students, especially our Dutch guests, how to build castells (human towers) in a day that combines theory and practice."
+            },
+            "fotos": [
+              {
+                "img": "nl-06",
+                "alt": {
+                  "ca": "Tot el grup al local dels Castellers de Vilafranca",
+                  "es": "Todo el grupo en el local de los Castellers de Vilafranca",
+                  "en": "The whole group at the Castellers de Vilafranca venue"
+                }
+              },
+              {
+                "img": "nl-07",
+                "alt": {
+                  "ca": "Alumnes fent un pilar amb els Castellers de Vilafranca",
+                  "es": "Alumnos haciendo un pilar con los Castellers de Vilafranca",
+                  "en": "Students building a human pillar with the Castellers de Vilafranca"
+                }
+              }
+            ]
+          },
+          {
+            "titol": {
+              "ca": "Festa de comiat",
+              "es": "Fiesta de despedida",
+              "en": "Farewell party"
+            },
+            "text": {
+              "ca": "La darrera nit fem una festa de comiat a l’institut on es fa palès el vincle establert entre els neerlandesos i els catalans. És un comiat breu perquè al cap de poc ens retrobarem a Groningen.",
+              "es": "La última noche celebramos una fiesta de despedida en el instituto, donde se hace patente el vínculo establecido entre los neerlandeses y los catalanes. Es una despedida breve, porque al cabo de poco nos reencontraremos en Groninga.",
+              "en": "On the last night we hold a farewell party at school, where the bond formed between the Dutch and Catalan students is plain to see. It is a short goodbye, because we will meet again in Groningen very soon."
+            },
+            "fotos": [
+              {
+                "img": "nl-08",
+                "alt": {
+                  "ca": "L’alumnat a la festa de comiat",
+                  "es": "El alumnado en la fiesta de despedida",
+                  "en": "Students at the farewell party"
+                }
+              },
+              {
+                "img": "nl-09",
+                "alt": {
+                  "ca": "Ball en rotllana al pati de l’institut",
+                  "es": "Baile en corro en el patio del instituto",
+                  "en": "Circle dance in the school courtyard"
+                }
+              },
+              {
+                "img": "nl-10",
+                "alt": {
+                  "ca": "El pica-pica de la festa de comiat",
+                  "es": "El picoteo de la fiesta de despedida",
+                  "en": "Snacks at the farewell party"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tancament": {
+      "ca": "Intercanvis com aquest permeten a l’alumnat <span class=\"kw\">utilitzar les llengües en contextos reals</span>, conèixer altres cultures i créixer com a ciutadania <span class=\"kw\">oberta al món</span>.",
+      "es": "Intercambios como este permiten al alumnado <span class=\"kw\">utilizar las lenguas en contextos reales</span>, conocer otras culturas y crecer como ciudadanía <span class=\"kw\">abierta al mundo</span>.",
+      "en": "Exchanges like this one let students <span class=\"kw\">use languages in real contexts</span>, get to know other cultures and grow as citizens <span class=\"kw\">open to the world</span>."
+    },
+    "tornar": {
+      "ca": "Erasmus+",
+      "es": "Erasmus+",
+      "en": "Erasmus+"
     }
   }
 }
