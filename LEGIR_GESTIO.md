@@ -1334,6 +1334,27 @@ Currículum 2 (mòdul ocult). **Code.gs canviat**.
   - Acció nova `c2_ec4_desa` (Netlify inclosa).
 - **Proves**: `e2e136.mjs` (46) substitueix `e2e135` (passa a `obsolets/`). `t134` (reobrir la 3 reobre la 4) i `e2e133` (el PCC, a la caixa d'eines) adaptats. Continuen correctes: `t126`, `e2e126`, `e2e127`, `e2e128` i `e2e131`.
 
+## PAS 137
+
+**Web** (pedaç a part, `canvis-2026-12-09-pas-137-web.patch`):
+- Projectes › Erasmus+ › **Països Baixos**: pàgina nova de l'intercanvi Barcelona – Groningen (Augustinuscollege), en català, castellà i anglès. Mateixa plantilla que Itàlia (`erasmus.njk`).
+  - Dades a `src/_data/erasmus.json › paisos-baixos`: text principal, xifres i una etapa «A Barcelona» amb 4 activitats (benvinguda, Barri Gòtic i Montjuïc, Castellers de Vilafranca, festa de comiat), amb les fotos que indicava el document (1-2, 3-5, 6-7 i 8-10).
+  - Fotos a `src/assets/img/erasmus/paisos-baixos/nl-01…10-800.jpg` i `-1600.jpg`.
+  - El botó «Països Baixos» de la llista de mobilitats ja enllaça a la pàgina («Barcelona – Groningen»).
+  - Sense enllaç al web de l'Augustinuscollege (el document no en portava).
+
+Currículum 2 (mòdul ocult). **Code.gs canviat**.
+
+- **Fase 4 · Balanç i transferències**: torna a tenir «Desa». La posició de les caixes es desa a config › `c2_balanc_posicions` (acció nova `c2_balanc_desa`, en qualsevol fase; Netlify inclosa).
+- **Fase 5 · Professorat**: per especialitat, tres vistes. Les EC3 sempre surten **separades** (una targeta per agrupament).
+  - **Per professor**: una columna per docent del departament/àmbit (sense la columna «Sense professor/a»). El **repositori** (panell desplegable a la dreta, com el dels agrupaments) té totes les EC3 de l'especialitat per nivell; les assignades surten més clares. S'arrosseguen a un docent.
+  - **Per nivell**: una columna per nivell amb les EC3 (i el docent de cadascuna). El repositori té targetes amb els docents; un docent arrossegat a una EC3 l'hi assigna.
+  - **Resum**: les columnes per professor i, al repositori, el mateix resum que Desiderata («Docents: hores lectives amb alumnat i hores assignades»).
+  - Una EC3 arrossegada al repositori es queda sense docent. Clic a una EC3: desplegable per triar el docent.
+  - Al costat del nom de cada docent: ✓ gran si completa les hores lectives; +N en verd si encara té N hores per assignar; −N en vermell si en té N de més. Comptadors («aquí» i «total / lectives») amb lletra més gran.
+  - El PDF i l'Excel de la vista segueixen la vista triada (per docent o per nivell).
+- **Proves**: `e2e137.mjs` (56) substitueix `e2e136` (passa a `obsolets/`).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
