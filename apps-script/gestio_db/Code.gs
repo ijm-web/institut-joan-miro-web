@@ -1,4 +1,4 @@
-// PAS 137 · 09/12/2026 · versió del Code.gs (Currículum 2: posició de les caixes del Balanç i transferències de la fase 4, c2_balanc_desa)
+// PAS 138 · 09/12/2026 · versió del Code.gs (Currículum 2: tipologies dels agrupaments per etapa; Desiderata 2 (c2_des2) i el seu tauler a la fase 5)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -742,7 +742,7 @@ function doPost(e) {
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
       case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
-      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
+      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': case 'd2_desa': case 'd2_fase': case 'd2_admin': case 'd2_forca': case 'd2_aplica': case 'd2_compacta': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
       case 'calendari_dades': return json_(calendariDades_(ctx));
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
@@ -998,6 +998,12 @@ const C2_EC3_ = 'c2_ec3_esp', CAP_C2_EC3_ = ['id_ec2', 'sub', 'hores', 'especial
 const C2_EC4_ = 'c2_ec4_prof', CAP_C2_EC4_ = ['id_ec3', 'id_professor', 'observacions', 'data', 'desat_per'];
 const c2ClauEc3_ = (x) => x.ec2 + '|' + (x.sub || '');
 const C2_BAL_ = 'c2_balanc_posicions';   // PAS 137: config › posició de les caixes del Balanç i transferències (fase 4), JSON {especialitat: {x, y}}
+// PAS 138 · DESIDERATA 2 (per especialitat): estat que controla la direcció (visible, obert, bloquejat) i el progrés del cap
+// (revisat = fase 1; tancada2 = repartiment; tancada3 = resum; forcada = tancada per la direcció amb la desiderata
+// bloquejada) i l'esborrany d'EC4 del cap (assignacions [{ec3, prof}], que «Aplica» passa a la fase 5) i les observacions.
+const C2_D2_ = 'c2_des2', CAP_C2_D2_ = ['especialitat', 'estat', 'assignacions', 'observacions', 'aplicada', 'data', 'desat_per'];
+const C2_D2_ESTAT_ = ['visible', 'obert', 'bloquejat', 'revisat', 'tancada2', 'tancada3', 'forcada'];
+const C2_D2_COMP_ = 'c2_des2_compacta';   // config › EC0 (matèria-nivell) amb les hores B compactades a la Desiderata 2 (JSON)
 const C2_PCC4_ = 'c2_pcc_4t';   // PAS 134: config › franges d'optatives de 4t ESO per al PCC (JSON)
 const CAP_C2_TUTG_ = ['id_professor', 'nivell', 'grup', 'data', 'desat_per'];
 const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_classe', 'itineraris', 'ordre', 'data', 'desat_per'];
@@ -1008,6 +1014,10 @@ const CAP_C2_AGR_ = ['id', 'nivell', 'tipus', 'nom', 'clau_clickedu', 'grups_cla
 const C2_BUIT_ = 'buit';
 const C2_NIVELLS_ = NIVELLS_ESO.concat(NIVELLS_BAT, ['ESO-BAT']);   // ESO-BAT = multinivell (NIVELL_MULTI, definit més avall)
 const C2_TIPUS_ = { ESO: ['comuna', 'diversitat', 'optativa'], BAT: ['comuna', 'modalitat', 'optativa'] };
+// PAS 138 · Tipologies dels agrupaments (subgrups) per etapa. ESO: hores B, diversitat, optativa, itinerari, altres; Batxillerat:
+// modalitat, optativa, altres. ESO-BAT (multinivell), qualsevol. A més, sempre: grup-classe i Buit.
+const C2_TIPUS_AGR_ = { ESO: ['hores_b', 'diversitat', 'optativa', 'itinerari', 'altres'], BAT: ['modalitat', 'optativa', 'altres'], MULTI: ['hores_b', 'diversitat', 'optativa', 'itinerari', 'modalitat', 'altres'] };
+const c2TipusAgr_ = (niv) => NIVELLS_BAT.indexOf(niv) >= 0 ? C2_TIPUS_AGR_.BAT : NIVELLS_ESO.indexOf(niv) >= 0 ? C2_TIPUS_AGR_.ESO : C2_TIPUS_AGR_.MULTI;
 const c2TipusNivell_ = (niv) => NIVELLS_BAT.indexOf(niv) >= 0 ? C2_TIPUS_.BAT : NIVELLS_ESO.indexOf(niv) >= 0 ? C2_TIPUS_.ESO : ['comuna', 'diversitat', 'optativa', 'modalitat'];
 // PAS 124b: «Sense especialitat» és una especialitat pròpia vàlida (la Tutoria la pot fer qualsevol docent)
 const C2_SENSE_ESP_ = 'Sense especialitat';
@@ -1179,6 +1189,28 @@ function c2Pcc4Net_(o) {
 }
 function c2BalNet_(o) { const r = {}; Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 200).forEach((k) => { const v = o[k] || {}, x = Number(v.x), y = Number(v.y); if (isFinite(x) && isFinite(y)) r[String(k).slice(0, 80)] = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }; }); return r; }
 function c2Bal_(ss) { try { return c2BalNet_(JSON.parse(String(c2Conf_(ss)[C2_BAL_] || '{}'))); } catch (e) { return {}; } }
+function c2D2Llegeix_(ss, D) {
+  const sh = ss.getSheetByName(C2_D2_), K3 = {}, o = {};
+  if (D) D.ec3.forEach((x) => { K3[c2ClauEc3_(x)] = x.especialitat || C2_SENSE_ESP_; });
+  (sh ? llegeixFullSenseMemo_(sh) : []).forEach((r) => { const e = String(r.especialitat || '').trim(); if (!e) return;
+    let est = {}, as = []; try { est = JSON.parse(String(r.estat || '{}')) || {}; } catch (er) { est = {}; } try { as = JSON.parse(String(r.assignacions || '[]')) || []; } catch (er) { as = []; }
+    const estat = {}; C2_D2_ESTAT_.forEach((k) => { estat[k] = !!est[k]; });
+    const vist = {}; as = (Array.isArray(as) ? as : []).map((x) => ({ ec3: String(x.ec3 || ''), prof: String(x.prof || '').trim() })).filter((x) => x.prof && (!D || K3[x.ec3] === e) && !vist[x.ec3] && (vist[x.ec3] = 1));
+    o[e] = { especialitat: e, estat: estat, assignacions: as, observacions: String(r.observacions || ''), aplicada: String(r.aplicada || ''), data: String(r.data || ''), desat_per: String(r.desat_per || '') }; });
+  return o;
+}
+function c2D2Buit_(e) { const estat = {}; C2_D2_ESTAT_.forEach((k) => { estat[k] = false; }); return { especialitat: e, estat: estat, assignacions: [], observacions: '', aplicada: '', data: '', desat_per: '' }; }
+function c2D2Escriu_(ss, M, email) {
+  const ll = Object.keys(M).sort((a, b) => a.localeCompare(b, 'ca')).map((e) => ({ especialitat: e, estat: JSON.stringify(M[e].estat), assignacions: JSON.stringify(M[e].assignacions), observacions: M[e].observacions, aplicada: M[e].aplicada || '' }));
+  c2Escriu_(ss, C2_D2_, CAP_C2_D2_, ll, email);
+}
+function c2D2Comp_(ss) { try { const a = JSON.parse(String(c2Conf_(ss)[C2_D2_COMP_] || '[]')); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+// Hores que cada docent té a les desiderates 2 de les ALTRES especialitats: {id: [{especialitat, hores}]}
+function c2D2Altres_(M, D, esp) {
+  const H = {}; D.ec3.forEach((x) => { H[c2ClauEc3_(x)] = x.hores || 0; });
+  const o = {}; Object.keys(M).forEach((e) => { if (e === esp) return; M[e].assignacions.forEach((a) => { const h = H[a.ec3] || 0; if (!h) return; const l = o[a.prof] = o[a.prof] || [], y = l.filter((z) => z.especialitat === e)[0]; if (y) y.hores += h; else l.push({ especialitat: e, hores: h }); }); });
+  return o;
+}
 function c2Pcc4_(ss) { let o = null; try { o = JSON.parse(String(c2Conf_(ss)[C2_PCC4_] || 'null')); } catch (e) { o = null; } const r = c2Pcc4Net_(o || {}); r.itineraris = C2_ITINERARIS_4T_; return r; }
 // PAS 134 · Fase 3 (EC2 = EC1 + codocència): les EC1 amb codocència han d'existir (una sola vegada)
 function c2ValidaCodo_(codo, D, err) {
@@ -1209,7 +1241,7 @@ function c2ValidaAgr_(agr, err) {
     if (NIVELLS_ESO.concat(NIVELLS_BAT).indexOf(x.nivell) < 0 && !multi) err.push(nom + ': nivell desconegut.');
     if (multi && x.tipus === 'grup_classe') err.push('ESO-BAT no té grups-classe (només subgrups o el Buit).');
     if (x.tipus === C2_BUIT_) { if (buits[x.nivell]) err.push(x.nivell + ': només hi pot haver un «Buit».'); buits[x.nivell] = 1; return; }   // PAS 132: el Buit no té grups
-    if (x.tipus !== 'grup_classe' && TIPUS_SUBGRUP.indexOf(x.tipus) < 0) err.push(nom + ': tipus desconegut.');
+    if (x.tipus !== 'grup_classe' && c2TipusAgr_(x.nivell).indexOf(x.tipus) < 0) err.push(nom + ' (' + x.nivell + '): el tipus ha de ser ' + c2TipusAgr_(x.nivell).join(', ') + ' (ara: ' + (x.tipus || '—') + ').');   // PAS 138: per etapa
     if (x.tipus === 'grup_classe' && !/^[A-Z0-9]{1,4}$/.test(x.nom)) err.push(x.nivell + ': el grup-classe «' + x.nom + '» ha de ser una lletra o un codi curt (A, B, C…).');
     if (x.tipus !== 'grup_classe') {
       if (!x.nom) err.push('Un subgrup de ' + x.nivell + ' no té nom.');
@@ -1229,9 +1261,9 @@ function c2_(ctx, req) {
   const fases = c2Fases_(ss), email = ctx.email;
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
-    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: D.ec4, pcc4: c2Pcc4_(ss), balanc_posicions: c2Bal_(ss), professorat: c2Professorat_(),
+    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: D.ec4, pcc4: c2Pcc4_(ss), balanc_posicions: c2Bal_(ss), d2: c2D2Llegeix_(ss, D), d2_compacta: c2D2Comp_(ss), departaments_esp: (function () { try { const P = {}; c2Professorat_().forEach((p) => { P[p.id] = p.nom; }); return departaments_().map((d) => ({ nom: d.nom, especialitats: d.especialitats, cap: P[d.cap] || '' })); } catch (e) { return []; } })(), professorat: c2Professorat_(),
       professorat_hores: (function () { try { return professoratHores_().map((p) => ({ id: String(p.id), nom: p.nom, especialitat: p.especialitat, carrec: p.carrec, jornada: p.jornada, hores_lectives: p.hores_lectives })); } catch (e) { return []; } })(),   /* PAS 136: caixa d'eines de la fase 4 i fase 5 */ tipus_carrec: C2_TIPUS_CARREC_,
-      departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, organigrama: organigramaEstat_(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
+      departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, organigrama: organigramaEstat_(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, tipus_agr: C2_TIPUS_AGR_, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
   }
   if (req.action === 'c2_fase') {
@@ -1254,7 +1286,7 @@ function c2_(ctx, req) {
   }
   // PAS 123: la fase 1 es desa amb la fase 1 oberta; la 2 (PAS 126b), amb la 1 tancada i la 2 oberta. PAS 126: els càrrecs
   // (mòdul Càrrecs i Ocupació) no són cap fase
-  if (req.action !== 'c2_carrecs_desa' && req.action !== 'c2_pcc4_desa' && req.action !== 'c2_balanc_desa') {   // PAS 137: la posició de les caixes, en qualsevol fase
+  if (req.action !== 'c2_carrecs_desa' && req.action !== 'c2_pcc4_desa' && req.action !== 'c2_balanc_desa' && !/^d2_/.test(req.action)) {   // PAS 138: la Desiderata 2 té el seu propi estat   // PAS 137: la posició de les caixes, en qualsevol fase
   const fa = req.action === 'c2_ec1_desa' || req.action === 'c2_agrupaments_desa' ? 2 : req.action === 'c2_codo_desa' ? 3 : req.action === 'c2_ec3_desa' ? 4 : req.action === 'c2_ec4_desa' ? 5 : 1;   // PAS 128b: els agrupaments, a la fase 2 · PAS 134: 3 codocències, 4 especialitats
     if (fases[fa] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
     if (fa > 1 && fases[fa - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' }; }
@@ -1330,6 +1362,70 @@ function c2_(ctx, req) {
       historial_(email, 'c2_ec4_desa', 'c2', '', ll.length + ' EC4');
       return c2_(ctx, { action: 'c2_dades' });
     }
+    // ---------------------------------------------------------------------------------------- PAS 138 · DESIDERATA 2
+    if (/^d2_/.test(req.action)) {
+      const D = c2Llegeix_(ss), M = c2D2Llegeix_(ss, D), prof = c2Professorat_(), ids = {}; prof.forEach((p) => { ids[p.id] = 1; });
+      const espsEc3 = {}; D.ec3.forEach((x) => { espsEc3[x.especialitat || C2_SENSE_ESP_] = 1; });
+      const esps = Object.keys(espsEc3).sort((a, b) => a.localeCompare(b, 'ca'));
+      const esp = String(req.especialitat || ''), de = (e) => M[e] || (M[e] = c2D2Buit_(e));
+      const torna = () => Object.assign(c2_(ctx, { action: 'c2_dades' }), { ok: true });
+      if (req.action === 'd2_compacta') {   // la direcció: matèries-nivell amb les hores B compactades (els caps les veuen en una targeta)
+        const valids = {}; D.materies.forEach((m) => { if (m.hores_b > 0) valids[m.id] = 1; });
+        const ll = (Array.isArray(req.compacta) ? req.compacta : []).map(String).filter((id, i, a) => valids[id] && a.indexOf(id) === i);
+        c2PosaConf_(ss, C2_D2_COMP_, JSON.stringify(ll)); historial_(email, 'd2_compacta', 'c2', '', ll.length + ' matèries'); return { ok: true, d2_compacta: ll };
+      }
+      if (req.action === 'd2_admin') {   // la direcció: visible / obert / bloquejat d'una o diverses especialitats
+        const camp = String(req.camp || ''); if (['visible', 'obert', 'bloquejat'].indexOf(camp) < 0) return { ok: false, error: 'peticio_invalida' };
+        const ll = (Array.isArray(req.especialitats) ? req.especialitats : [esp]).map(String).filter((e) => esps.indexOf(e) >= 0);
+        if (!ll.length) return { ok: false, error: 'peticio_invalida' };
+        ll.forEach((e) => { de(e).estat[camp] = !!req.valor; });
+        c2D2Escriu_(ss, M, email); historial_(email, 'd2_admin', 'c2', ll.join(', '), camp + '=' + (req.valor ? 'sí' : 'no')); return torna();
+      }
+      if (esps.indexOf(esp) < 0) return { ok: false, error: 'peticio_invalida' };
+      const X = de(esp), E = X.estat;
+      if (req.action === 'd2_forca') {   // la direcció: amb la desiderata bloquejada, la tanca (fases 2 i 3)
+        if (!E.bloquejat) return { ok: false, error: 'd2_no_bloquejada' };
+        E.revisat = E.tancada2 = E.tancada3 = E.forcada = true; c2D2Escriu_(ss, M, email); historial_(email, 'd2_forca', 'c2', esp, ''); return torna();
+      }
+      if (req.action === 'd2_aplica') {   // la direcció: l'esborrany del cap passa a les EC4 de la fase 5 (només amb la desiderata tancada)
+        if (!E.tancada3) return { ok: false, error: 'd2_no_tancada' };
+        if (fases[4] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
+        if (fases[5] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
+        const K = {}; D.ec3.forEach((x) => { if ((x.especialitat || C2_SENSE_ESP_) === esp) K[c2ClauEc3_(x)] = 1; });
+        const ec4 = D.ec4.filter((x) => !K[x.ec3]).concat(X.assignacions.filter((a) => K[a.ec3]).map((a) => ({ ec3: a.ec3, prof: a.prof, observacions: '' })));
+        const err = c2ValidaEc4_(ec4, D, prof, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+        c2Escriu_(ss, C2_EC4_, CAP_C2_EC4_, ec4.map((x) => ({ id_ec3: x.ec3, id_professor: x.prof, observacions: x.observacions })), email);
+        X.aplicada = ara_(); c2D2Escriu_(ss, M, email); historial_(email, 'd2_aplica', 'c2', esp, X.assignacions.length + ' EC4'); return torna();
+      }
+      // a partir d'aquí, el cap: la desiderata ha de ser visible i oberta, i no bloquejada
+      if (!E.visible) return { ok: false, error: 'd2_amagada' };
+      if (!E.obert) return { ok: false, error: 'd2_tancada_direccio' };
+      if (E.bloquejat) return { ok: false, error: 'd2_bloquejada' };
+      if (req.action === 'd2_fase') {
+        const a = String(req.pas || '');   // («accio» és el nom de l'acció a Netlify)
+        if (a === 'revisat') E.revisat = true;
+        else if (a === 'tanca2') { if (!E.revisat) return { ok: false, error: 'd2_ordre' }; E.tancada2 = true; }
+        else if (a === 'obre2') { E.tancada2 = false; E.tancada3 = false; E.forcada = false; }   // reobrir el repartiment reobre el resum
+        else if (a === 'tanca3') { if (!E.tancada2) return { ok: false, error: 'd2_ordre' }; E.tancada3 = true; }
+        else if (a === 'obre3') { E.tancada3 = false; E.forcada = false; }
+        else return { ok: false, error: 'peticio_invalida' };
+        c2D2Escriu_(ss, M, email); historial_(email, 'd2_fase', 'c2', esp, a); return torna();
+      }
+      if (req.action === 'd2_desa') {
+        if (req.assignacions !== undefined) {
+          if (!E.revisat || E.tancada2) return { ok: false, error: 'd2_ordre' };
+          const K = {}; D.ec3.forEach((x) => { if ((x.especialitat || C2_SENSE_ESP_) === esp) K[c2ClauEc3_(x)] = 1; });
+          const vist = {}, ll = (Array.isArray(req.assignacions) ? req.assignacions : []).slice(0, 5000).map((x) => ({ ec3: String(x.ec3 || ''), prof: String(x.prof || '').trim() }))
+            .filter((x) => K[x.ec3] && x.prof && !vist[x.ec3] && (vist[x.ec3] = 1));
+          const err = []; ll.forEach((x) => { if (prof.length && !ids[x.prof]) err.push('Un docent no és al professorat actiu (' + x.prof + ').'); });
+          if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+          X.assignacions = ll;
+        }
+        if (req.observacions !== undefined) { if (E.tancada3) return { ok: false, error: 'd2_ordre' }; X.observacions = String(req.observacions || '').slice(0, 3000); }
+        c2D2Escriu_(ss, M, email); historial_(email, 'd2_desa', 'c2', esp, X.assignacions.length + ' assignacions'); return torna();
+      }
+      return { ok: false, error: 'peticio_invalida' };
+    }
     if (req.action === 'c2_balanc_desa') {   // PAS 137 · posició de les caixes del Balanç i transferències (fase 4)
       const pos = c2BalNet_(req.posicions); c2PosaConf_(ss, C2_BAL_, JSON.stringify(pos)); historial_(email, 'c2_balanc_desa', 'c2', '', Object.keys(pos).length + ' caixes');
       return { ok: true, posicions: pos };
@@ -1363,7 +1459,7 @@ function devEstat_(ctx, req) {
   if (sc) llegeixFull_(sc).forEach((r) => { if (r.clau) conf[r.clau] = r.valor; });
   return { ok: true, modul: req.modul, origen: origen,
     db: { nom: ss.getName(), url: ss.getUrl(), copiat_el: origen === 'copia' ? String(conf.copiat_el || '') : '',
-      fulls: FULLS_DEV_.concat([C2_MAT_, C2_AGR_, C2_EC1_, C2_CODO_, C2_EC3_, C2_EC4_, C2_CAR_, C2_TUTG_]).map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
+      fulls: FULLS_DEV_.concat([C2_MAT_, C2_AGR_, C2_EC1_, C2_CODO_, C2_EC3_, C2_EC4_, C2_D2_, C2_CAR_, C2_TUTG_]).map((nom) => { const sh = ss.getSheetByName(nom); return { nom: nom, files: sh ? Math.max(0, sh.getLastRow() - 1) : null }; }) } };
 }
 // PAS 58 · Equip «Claustre»: tot el professorat que no és de baixa en forma part sol (a partir de config › claustre_des_de)
 const EQ_CLAUSTRE = 'EQ-CLAUSTRE';

@@ -1355,6 +1355,28 @@ Currículum 2 (mòdul ocult). **Code.gs canviat**.
   - El PDF i l'Excel de la vista segueixen la vista triada (per docent o per nivell).
 - **Proves**: `e2e137.mjs` (56) substitueix `e2e136` (passa a `obsolets/`).
 
+## PAS 138
+
+Currículum 2 i Desiderata 2 (mòduls ocults). **Code.gs canviat**.
+
+- **Tipologies**:
+  - Matèries (EC0; la tipologia és de la matèria, no de l'EC1): ESO comuna, diversitat, optativa · Batxillerat comuna, modalitat, optativa (ja es comprovava en desar i en tancar la fase 1).
+  - Agrupaments (subgrups), nou per etapa (`C2_TIPUS_AGR_`): ESO hores B, diversitat, optativa, itinerari, altres · Batxillerat **modalitat** (nou), optativa, altres · ESO-BAT, qualsevol. Es comprova en desar els agrupaments; l'editor només ofereix els de l'etapa.
+  - **Revisa les tipologies** (caixa d'eines de la fase 1, i avís groc a Matèries i a ⚙ Configuració): llista els tipus no vàlids per a l'etapa i els sospitosos pel nom («(div.)» que no és diversitat, «Optativa: …» que no és optativa, matèries de 4t que surten a les franges però són comunes…).
+- **Fase 5**:
+  - Per professor: al repositori només hi ha les EC3 **sense docent**; en arrossegar-ne una a un docent, desapareix del repositori.
+  - La vista «Resum» passa a ser **Desiderata**: tauler de la Desiderata 2.
+    - «Estat dels departaments/àmbits» (per departament/àmbit i especialitat): esborrany (EC3 amb docent), fases del cap, estat, i les eines **Visible/Amagada**, **Oberta/Tancada**, **Bloquejada/Desbloquejada**, **Força el tancament** (només bloquejada) i **Aplica** (només tancada; l'esborrany substitueix les EC4 de l'especialitat a la fase 5). També «Totes visibles», «Obre-les totes» i «Tanca-les totes».
+    - «Què veu el cap»: el resum de la fase 3 de la Desiderata 2 de l'especialitat triada.
+    - **Hores B: compacta…**: graella matèries × nivells (les que tenen hores B). Compactada: a la Desiderata 2, el grup-classe i els seus subgrups d'hores B surten en una sola targeta (un docent per a tot). A la fase 5 continuen separades.
+- **Desiderata 2** (mòdul `desiderata2`, per al cap; de moment només el veu el desenvolupador). Capçalera amb l'especialitat, el departament/àmbit, el percentatge d'hores assignades i les xifres. Tres fases, amb els mateixos botons que el Currículum 2:
+  1. **Assignacions**: el Document per especialitat a la pantalla (balanç en targetes i taules) i el PDF. Botó **Revisat**: sense revisar, no s'obre la fase 2.
+  2. **Repartiment**: la vista Per professor de la fase 5 amb el repositori (EC3 sense docent; les compactades, amb ⇲). PDF del repartiment, **Desa** i **Tanca/Obre** (sense tancar, no s'obre la fase 3; obrir-lo reobre el resum).
+  3. **Resum**: «Docents: hores lectives amb alumnat i hores assignades» (les hores d'altres especialitats surten de les altres desiderates) i les observacions pedagògiques. **Desa** i **Tanca/Obre**.
+  - Dades al full nou `c2_des2` (especialitat, estat, esborrany d'EC4, observacions, data d'aplicació) i `config › c2_des2_compacta`. Accions noves `d2_desa`, `d2_fase`, `d2_admin`, `d2_forca`, `d2_aplica` i `d2_compacta` (Netlify inclosa).
+  - El cap només pot editar amb la desiderata visible, oberta i no bloquejada.
+- **Proves**: `e2e138.mjs` (31). `e2e137` adaptat (la vista Resum ara és Desiderata).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
