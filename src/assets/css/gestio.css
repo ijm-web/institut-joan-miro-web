@@ -1423,3 +1423,7 @@ body.gs-c2-darr .gs-c2__col--pniv .gs-c2__card{ outline: 1px dashed #B8BED0; out
 .gs-mo__nom{ flex: 1; min-width: 0; } .gs-mo__nom b{ display: block; font-size: 14px; } .gs-mo__nom small{ color: #5B6275; font-size: 11.5px; }
 .gs-mo__tg{ padding: 6px 12px; border-radius: 999px; border: 1px solid #D5D9E6; background: #EEF0F4; color: #5B6275; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .gs-mo__m.is-vis .gs-mo__tg{ background: #0F9D58; border-color: #0F9D58; color: #fff; }
+/* PAS 141 · Alumnat ESO › Importa 4t ESO (informe) */
+.gs-i4__kpis{ display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; } .gs-i4__kpis span{ padding: 6px 12px; border-radius: 12px; background: #F4F5FA; font-size: 13px; } .gs-i4__kpis b{ font-size: 18px; margin-right: 3px; }
+.gs-i4__kpis .is-ok b{ color: #0F7A45; } .gs-i4__kpis .is-av b{ color: #C62828; }
+.gs-i4__det{ margin: 4px 0; } .gs-i4__det summary{ cursor: pointer; font-weight: 700; } .gs-i4__det summary.is-av{ color: #A32D2D; } .gs-i4__det ul{ margin: 4px 0 8px; max-height: 220px; overflow: auto; }

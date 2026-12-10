@@ -1,4 +1,4 @@
-// PAS 140 · 10/12/2026 · versió del Code.gs (mòduls ocults que es poden mostrar des d'Equips i permisos; Desiderata 2 per als caps: d2_dades)
+// PAS 141 · 10/12/2026 · versió del Code.gs (Alumnat ESO: importació de Mates 4t, Català 4t i Castellà 4t del full de registre de 4t; a 4t ESO, sense les columnes Div.)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -300,12 +300,14 @@ const ETAPES = {
 };
 // Camps que només s'omplen en alguns nivells (la resta, a tots). n = 1, 2, 3, 4 dins de l'etapa.
 const QUART_ESO = ['itinerari', 'franja1', 'franja2', 'franja3', 'mates_orientacio', 'mates_pares', 'catala_4t', 'castella_4t'];
+const DIV_ESO_ = ['div_mates', 'div_catala', 'div_castella'];   // PAS 141: de 1r a 3r ESO
 function aplica_(modul, clau, n) {
   if (!n) return true;
   if (modul === 'alumnat') {
     if (clau === 'optativa_2n') return n >= 2;
     if (clau === 'optativa_3r') return n >= 3;
     if (QUART_ESO.indexOf(clau) >= 0) return n === 4;
+    if (DIV_ESO_.indexOf(clau) >= 0) return n <= 3;   // PAS 141: a 4t ESO, Mates 4t, Català 4t i Castellà 4t (A, B o DIV)
   }
   if (modul === 'batxillerat') {
     if (/^m1_/.test(clau)) return n === 1;
@@ -331,7 +333,7 @@ const CAMPS_ALUMNAT = [
   ['franja1', 'Franja 1', 'llista', FRANJA1_4T.join('|'), 'no', 'no', 'consulta', 'gestio'],
   ['franja2', 'Franja 2', 'llista', FRANJA2_4T.join('|'), 'no', 'no', 'consulta', 'gestio'],
   ['franja3', 'Franja 3', 'llista', FRANJA3_4T.join('|'), 'no', 'no', 'consulta', 'gestio'],
-  ['mates_orientacio', 'Orientació mates', 'llista', 'A|B|DIV', 'no', 'no', 'consulta', 'gestio'],
+  ['mates_orientacio', 'Mates 4t', 'llista', 'A|B|DIV', 'no', 'no', 'consulta', 'gestio'],   // PAS 141: abans «Orientació mates»
   ['mates_pares', 'Mates (pares)', 'llista', 'A|B|DIV', 'no', 'no', 'consulta', 'gestio'],
   ['catala_4t', 'Català 4t', 'llista', 'A|B|DIV', 'no', 'no', 'consulta', 'gestio'],
   ['castella_4t', 'Castellà 4t', 'llista', 'A|B|DIV', 'no', 'no', 'consulta', 'gestio'],
@@ -502,7 +504,7 @@ const IMPORTACIO_PROFESSORAT = {
 const IMPORTACIO_ALUMNAT = {
   'optativa 1r': 'optativa_1r', 'optativa 2n': 'optativa_2n', 'optativa 3r': 'optativa_3r', 'pendents': 'pendents', 'pendents 1r bat': 'pendents',
   'mat. soltes': 'materies_soltes', 'itinerari': 'itinerari', 'batxillerat': 'itinerari',
-  'franja1': 'franja1', 'franja2': 'franja2', 'franja3': 'franja3', 'orientació mates': 'mates_orientacio', 'mates pares': 'mates_pares',
+  'franja1': 'franja1', 'franja2': 'franja2', 'franja3': 'franja3', 'orientació mates': 'mates_orientacio', 'mates 4t': 'mates_orientacio', 'mates pares': 'mates_pares',
   'català 4t': 'catala_4t', 'castellà 4t': 'castella_4t',
   'div mates': 'div_mates', 'div català': 'div_catala', 'div castellà': 'div_castella',
   'nouvingut': 'nouvingut', 'data arribada': 'data_arribada', 'pi/psp': 'pi_psp', 'pi': 'pi_psp', 'nese-a': 'nese_a', 'nese-b': 'nese_b', 'nee': 'nee',
@@ -744,6 +746,7 @@ function doPost(e) {
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
       case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
       case 'moduls_ocults': return json_(modulsOcults_(ctx, req));   // PAS 140
+      case 'alumnat_importa_4t': return json_(alumnatImporta4t_(ctx, req));   // PAS 141
       case 'd2_dades': case 'd2_desa': case 'd2_fase': return json_(d2Cap_(ctx, req));   // PAS 140: Desiderata 2 per als caps
       case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': case 'd2_admin': case 'd2_forca': case 'd2_aplica': case 'd2_compacta': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
       case 'calendari_dades': return json_(calendariDades_(ctx));
@@ -3288,7 +3291,7 @@ function configura() {
   const esquema = Number(llegeixConfig_().esquema) || 0;
   const profNou = !llegeix_(FULL.camps).some((c) => c.modul === 'professorat');
   canviaModulsPAS29_();
-  if (llegeix_(FULL.camps).some((c) => c.modul === 'alumnat')) { canviaCampsAlumnatPAS28_(); sincronitzaCamps_('alumnat', CAMPS_ALUMNAT, ['nivell', 'grup_anterior', 'grup_actual', 'estat']); }
+  if (llegeix_(FULL.camps).some((c) => c.modul === 'alumnat')) { canviaCampsAlumnatPAS28_(); sincronitzaCamps_('alumnat', CAMPS_ALUMNAT, ['nivell', 'grup_anterior', 'grup_actual', 'estat']); canviaCampsAlumnatPAS141_(); }
   if (llegeix_(FULL.camps).some((c) => c.modul === 'batxillerat')) sincronitzaCamps_('batxillerat', CAMPS_BATXILLERAT, ['nivell', 'grup_anterior', 'grup_actual', 'estat']);
   canviaOrdreModulsPAS30_();
   treuMembresDeBaixa_();
@@ -4675,6 +4678,69 @@ function importaProfessorat() {
   Logger.log('Importades: ' + noves.length + ' persones. Saltades (correu repetit): ' + saltades + '.');
 }
 
+// PAS 141 · El camp «Orientació mates» passa a dir-se «Mates 4t» (si encara té el nom d'abans) i els tres camps de 4t (Mates,
+// Català i Castellà 4t) són llistes A | B | DIV actives. Les dades no es toquen.
+function canviaCampsAlumnatPAS141_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FULL.camps); if (!sh) return;
+  const v = sh.getDataRange().getValues(), cap = v[0].map(norm_), iM = cap.indexOf('modul'), iC = cap.indexOf('clau'), iN = cap.indexOf('nom'), iV = cap.indexOf('valors'), iA = cap.indexOf('actiu');
+  const NOMS = { mates_orientacio: ['Mates 4t', ['orientació mates', 'orientacio mates']], catala_4t: ['Català 4t', []], castella_4t: ['Castellà 4t', []] };
+  for (let i = 1; i < v.length; i++) { const k = String(v[i][iC]); if (String(v[i][iM]) !== 'alumnat' || !NOMS[k]) continue;
+    if (iN >= 0 && NOMS[k][1].indexOf(norm_(v[i][iN])) >= 0) sh.getRange(i + 1, iN + 1).setValue(NOMS[k][0]);
+    if (iV >= 0 && String(v[i][iV]).replace(/\s/g, '') !== 'A|B|DIV') sh.getRange(i + 1, iV + 1).setValue('A|B|DIV');
+    if (iA >= 0 && norm_(v[i][iA]) === 'no') sh.getRange(i + 1, iA + 1).setValue('si'); }
+}
+// PAS 141 · ALUMNAT ESO › Importa 4t ESO: Mates 4t («orientació Mates»), Català 4t i Castellà 4t (A, B o DIV) del full de
+// registre de 4t (pestanya «Dades», capçalera a la fila de «Cognoms i nom»). Només l'alumnat de 4t ESO del mòdul; la resta de
+// nivells no es toca. Es busca per nom i cognoms (sense accents ni ordre). prova = només l'informe (què canviaria i les incoherències).
+function alumnatImporta4t_(ctx, req) {
+  if (!pot_(ctx, 'alumnat', 'admin')) return { ok: false, error: 'sense_permis' };
+  const id = (String(req.url || '').match(/[-\w]{25,}/) || [''])[0]; if (!id) return { ok: false, error: 'peticio_invalida' };
+  let vals;
+  try { const o = SpreadsheetApp.openById(id), pe = o.getSheetByName('Dades') || o.getSheets()[0]; vals = pe.getDataRange().getDisplayValues(); } catch (e) { return { ok: false, error: 'full_inaccessible' }; }
+  const fc = vals.findIndex((r) => r.some((k) => ['cognoms i nom', 'cognoms nom'].indexOf(normCap_(k)) >= 0));
+  if (fc < 0) return { ok: false, error: 'importa_sense_capcalera' };
+  const cap = vals[fc].map(normCap_), col = (ll) => cap.findIndex((k) => ll.indexOf(k) >= 0);
+  const iNom = col(['cognoms i nom', 'cognoms nom']), iGrup = cap.indexOf(cap.filter((x) => /^grup classe \d{2} \d{2}$/.test(x)).sort().slice(-1)[0] || '#');   // el grup del curs més alt (26-27)
+  const CAMPS = [['mates_orientacio', 'Mates 4t', col(['orientacio mates', 'mates 4t'])], ['catala_4t', 'Català 4t', col(['catala 4t'])], ['castella_4t', 'Castellà 4t', col(['castella 4t'])]];
+  const falten = CAMPS.filter((c) => c[2] < 0).map((c) => c[1]); if (falten.length) return { ok: false, error: 'importa_sense_columnes', detalls: falten };
+  const M = MODULS.alumnat, camps = campsDe_('alumnat', true), sh = fullModul_(M, camps), dades = sh.getDataRange().getValues(), capA = dades[0].map(norm_);
+  const ia = (k) => capA.indexOf(k), clau = (s) => clauNom_(String(s).replace(/,/g, ' '));
+  const perNom = {}; dades.slice(1).forEach((r, i) => { const k = clauNom_([r[ia('nom')], r[ia('cognom1')], r[ia('cognom2')]].join(' ')); if (k) (perNom[k] = perNom[k] || []).push(i + 1); });
+  const valor = (x) => { const t = String(x || '').trim().toUpperCase(); return t === '' ? '' : t === 'A' || t === 'B' ? t : /^DIV\.?$/.test(t) || t === 'DIVERSITAT' ? 'DIV' : null; };
+  const inf = { files: 0, actualitzats: 0, canvis: {}, sense_canvis: 0, no_trobats: [], repetits: [], altre_nivell: [], grup_diferent: [], valors_no_valids: [], buits: [], minuscules: 0, sense_full: [] };
+  CAMPS.forEach((c) => { inf.canvis[c[1]] = 0; });
+  const vistos = {}, escriu = [];
+  vals.slice(fc + 1).forEach((r) => {
+    const nom = String(r[iNom] || '').trim(); if (!nom || !/[a-zà-ÿ]/i.test(nom) || (nom.indexOf(',') < 0 && /^[A-ZÀ-ÚÇ]{4,}(\s|$)/.test(nom))) return;
+    inf.files++;
+    const L = perNom[clau(nom)] || [];
+    if (!L.length) return inf.no_trobats.push(nom);
+    if (L.length > 1) return inf.repetits.push(nom);
+    const fi = L[0], fila = dades[fi]; vistos[fi] = 1;
+    const niv = String(fila[ia('nivell')] || '') || nivellDeGrup_(fila[ia('grup_actual')]) || '';
+    if (niv !== '4t ESO') return inf.altre_nivell.push(nom + ' (' + (niv || 'sense nivell') + ')');
+    const gF = iGrup >= 0 ? String(r[iGrup] || '').trim() : '', gM = String(fila[ia('grup_actual')] || '').trim();
+    if (gF && gM && norm_(gF) !== norm_(gM)) inf.grup_diferent.push(nom + ': ' + gF + ' al full · ' + gM + ' al mòdul');
+    let canvi = false;
+    CAMPS.forEach((c) => { const brut = r[c[2]], v = valor(brut);
+      if (v === null) { inf.valors_no_valids.push(nom + ' · ' + c[1] + ': «' + brut + '»'); return; }
+      if (v === '') { inf.buits.push(nom + ' · ' + c[1]); return; }
+      if (String(brut).trim() !== v && /^[ab]$/.test(String(brut).trim())) inf.minuscules++;
+      const j = ia(c[0]); if (j < 0) return;
+      if (String(fila[j] || '') !== v) { escriu.push([fi + 1, j + 1, v]); inf.canvis[c[1]]++; canvi = true; } });
+    if (canvi) inf.actualitzats++; else inf.sense_canvis++;
+  });
+  dades.slice(1).forEach((f, i) => { const niv = String(f[ia('nivell')] || '') || nivellDeGrup_(f[ia('grup_actual')]); if (niv === '4t ESO' && !vistos[i + 1] && norm_(f[ia('estat')]) !== 'baixa') inf.sense_full.push([f[ia('cognom1')], f[ia('cognom2')]].filter(Boolean).join(' ') + ', ' + f[ia('nom')] + (f[ia('grup_actual')] ? ' (' + f[ia('grup_actual')] + ')' : '')); });
+  if (!req.prova && escriu.length) {
+    const ara = ara_(), iD = ia('data'), iP = ia('desat_per'), files = {};
+    escriu.forEach((w) => { sh.getRange(w[0], w[1]).setValue(w[2]); files[w[0]] = 1; });
+    Object.keys(files).forEach((f) => { if (iD >= 0) sh.getRange(Number(f), iD + 1).setValue(ara); if (iP >= 0) sh.getRange(Number(f), iP + 1).setValue(ctx.email); });
+    historial_(ctx.email, 'alumnat_importa_4t', M.full, '', inf.actualitzats + ' alumnes · ' + escriu.length + ' camps');
+    marcaVersio_('alumnat', ctx.email);
+  }
+  inf.escrits = req.prova ? 0 : escriu.length; inf.prova = !!req.prova;
+  return { ok: true, informe: inf };
+}
 // Execució manual: importa l'alumnat dels fulls de registre de config › font_alumnat (un URL per nivell).
 // - Pestanya config › font_alumnat_pestanya (per defecte «Dades»); la capçalera és la fila que té «Cognoms i nom».
 // - «Cognoms i nom» («Cognom1 Cognom2, Nom») se separa amb la pestanya «Noms» del mateix full si hi és

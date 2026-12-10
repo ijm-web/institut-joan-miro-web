@@ -1401,6 +1401,19 @@ Code.gs **sense canvis**.
 - Ajuda interactiva: entrada nova «Desiderata 2» (fases, xifres de cada docent i què controla la direcció).
 - **Proves**: `e2e140.mjs` (16). Continuen correctes `t129` (83), `e2e129`, `e2e137`, `e2e138`, `e2e139`, `e2e126` i `t134`.
 
+## PAS 141
+
+**Code.gs canviat** (cal executar `configura`: el camp «Orientació mates» passa a dir-se «Mates 4t»).
+
+- **Erasmus+ › Alemanya**: no fet. El missatge no portava el document ni les fotos.
+- **Currículum 2 › Esquema**: botó **PDF** a «Entitats curriculars enniuades» (A4 apaïsat, amb el logo).
+- **Alumnat ESO** (només 4t ESO):
+  - Els camps de 4t són **Mates 4t** (abans «Orientació mates»), **Català 4t** i **Castellà 4t** (A, B o DIV). A 4t ESO ja no s'apliquen **Div. mates, Div. català i Div. castellà** (surten ratllats, com els camps que no són del nivell): els Div. continuen de 1r a 3r. Les dades no es toquen.
+  - Botó nou **Importa 4t ESO** (administració): enganxeu l'enllaç del full de registre i **Comprova**. Es llegeix la pestanya «Dades» (fila de «Cognoms i nom»), les columnes «orientació Mates» (→ Mates 4t), «Català 4t» i «Castellà 4t». Valors: A, B, DIV (també a, b, Div). Només l'alumnat de 4t ESO; es busca per nom i cognoms (sense accents ni ordre).
+  - L'informe (abans d'importar i després) dona els alumnes que canvien, els que ja ho tenien i les incoherències: no trobats al mòdul, noms repetits al mòdul, alumnes que al mòdul no són de 4t (no es toquen), grup 26-27 diferent, valors que no són A, B ni DIV (no s'importen), alumnes de 4t del mòdul que no són al full i cel·les buides (no es toquen). Acció nova `alumnat_importa_4t` (Netlify inclosa).
+  - Ajuda interactiva i manual d'Alumnat ESO actualitzats.
+- **Proves**: `e2e141.mjs` (10).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

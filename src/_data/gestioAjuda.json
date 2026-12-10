@@ -334,7 +334,8 @@
           "text": [
             "Alguns camps només s'omplen en alguns nivells (a la resta surten ratllats):",
             "- Optativa 2n: des de 2n. Optativa 3r: des de 3r.",
-            "- Només a 4t: Itinerari, Franja 1, 2 i 3, Orientació mates, Mates (pares), Català 4t i Castellà 4t (A, B o DIV).",
+            "- Només a 4t: Itinerari, Franja 1, 2 i 3, Mates 4t, Mates (pares), Català 4t i Castellà 4t (A, B o DIV).",
+            "- De 1r a 3r: Div. mates, Div. català i Div. castellà (sí o buit). A 4t no s'usen: ho diuen Mates 4t, Català 4t i Castellà 4t amb el valor DIV.",
             "**Pendents**: text amb els codis de les matèries pendents (p. ex. «MA2, FQ2»). **Observacions**: text lliure."
           ]
         },
@@ -343,9 +344,20 @@
           "titol": "Diversitat i autoritzacions",
           "claus": "diversitat nese nee pi psp nouvingut autorització imatge metge 1a 6a medicaments dies especials",
           "text": [
-            "Diversitats, Nouvingut, PI/PSP, NESE-A, NESE-B i NEE: sí o buit.",
+            "Diversitats (de 1r a 3r), Nouvingut, PI/PSP, NESE-A, NESE-B i NEE: sí o buit.",
             "Autoritzacions (imatge, dies especials, medicaments, sortida amb el metge, sortida a 1a/6a hora): sí, no o buit (= sense resposta).",
             "Data d'arribada: es pot escriure 15/09/2026; es comprova que la data existeixi."
+          ]
+        },
+        {
+          "id": "eso-importa-4t",
+          "titol": "Importar Mates, Català i Castellà de 4t",
+          "claus": "importa importar 4t mates català castellà full registre div",
+          "text": [
+            "Botó **Importa 4t ESO** (administració): enganxeu l'enllaç del full de registre de 4t ESO i premeu **Comprova**.",
+            "Es llegeix la pestanya **Dades** (la fila de «Cognoms i nom») i les columnes **orientació Mates** (→ Mates 4t), **Català 4t** i **Castellà 4t**. Valors: A, B o DIV (també a, b o Div). Només es toca l'alumnat de **4t ESO**; es busca per nom i cognoms.",
+            "L'informe diu quants alumnes canviaran i les incoherències: no trobats al mòdul, noms repetits, alumnes que no són de 4t, grup 26-27 diferent, valors que no són A, B ni DIV, i alumnes de 4t del mòdul que no són al full. Les cel·les buides no es toquen.",
+            "Si tot és correcte, premeu **Importa**."
           ]
         },
         {

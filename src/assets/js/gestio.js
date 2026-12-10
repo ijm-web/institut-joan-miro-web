@@ -42,6 +42,7 @@
     smtp_no_configurat: 'L’enviament de correus no està configurat: falten GESTIO_SMTP_USER i GESTIO_SMTP_PASS a Netlify.',
     tr_sense_alumnat: 'No hi ha alumnat de 1r de batxillerat al mòdul Alumnat Batxillerat.',
     tr_quotes_sense_vistiplau: 'Primer cal donar el vist-i-plau a les quotes de cada especialitat.',
+    full_inaccessible: 'No es pot obrir el full de càlcul: comproveu l’enllaç i que el compte que executa GESTIO hi tingui accés.', importa_sense_capcalera: 'No trobo la fila de capçaleres (cal «Cognoms i nom»).', importa_sense_columnes: 'Al full hi falten columnes',
     tr_full_inaccessible: 'No es pot obrir el full de càlcul: comproveu l’enllaç i que el compte que executa GESTIO hi tingui accés.',
     tr_full_sense_columnes: 'El full no té les columnes esperades (nom, cognoms i preferències o nota).',
     tr_departament_tancat: 'Aquest departament/àmbit ja està tancat, bloquejat o fora de termini.',
@@ -164,6 +165,7 @@
       if (clau === 'optativa_2n') return n >= 2;
       if (clau === 'optativa_3r') return n >= 3;
       if (QUART_ESO.indexOf(clau) >= 0) return n === 4;
+      if (['div_mates', 'div_catala', 'div_castella'].indexOf(clau) >= 0) return n <= 3;   // PAS 141: a 4t ESO, Mates/Català/Castellà 4t (A, B o DIV)
     }
     if (modul === 'batxillerat') {
       if (/^m1_/.test(clau)) return n === 1;
@@ -654,6 +656,7 @@
       // PAS 35: la importació massiva és exclusiva de l'administració del mòdul
       (esAdmin() ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="importa" title="Alta massiva a partir d’un fitxer Excel o CSV">Importa fitxer</button>' : '') +
       (esAlumnat() ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="totals" title="Alumnes per nivell i grup">Nombres totals</button><button type="button" class="prog-btn prog-btn--ghost" data-accio="analisi" title="Comptadors per grup d’un nivell">Anàlisi</button>' : '') +
+      (S.modul.id === 'alumnat' && esAdmin() ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="importa-4t" title="Mates 4t, Català 4t i Castellà 4t (A, B o DIV) del full de registre de 4t ESO">Importa 4t ESO</button>' : '') +   // PAS 141
       (S.modul.id === 'professorat' && ed ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="llistat" title="PDF per recollir signatures en una reunió">Llistat</button>' : '') +
       // PAS 57: «Carrega dades des del Currículum» passa al mòdul Ocupació
       (ed && esAlumnat() && S.d.camps.some(function (c) { return c.clau === 'decisio_final'; }) ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="tancament" title="Promocions, repeticions i baixes de final de curs">Tancament de curs</button>' : '') +
@@ -1200,6 +1203,30 @@
     $('gsSelCamp').addEventListener('change', function () { pintaValors(camps.filter(function (x) { return x.clau === $('gsSelCamp').value; })[0]); });
   }
 
+  // ------------------------------------------------------------------ PAS 141 · ALUMNAT ESO › Importa 4t ESO
+  // Mates 4t («orientació Mates»), Català 4t i Castellà 4t (A, B o DIV) des del full de registre de 4t (pestanya «Dades»).
+  // Primer es comprova (informe: què canvia i les incoherències) i després s'importa. Només l'alumnat de 4t ESO.
+  function importa4t() {
+    var url = '', html = '<p class="gs-ajuda">Enganxeu l’enllaç del full de registre de 4t ESO (Google Sheets). Es llegeix la pestanya <b>Dades</b> (fila de «Cognoms i nom») i les columnes <b>orientació Mates</b> (→ Mates 4t), <b>Català 4t</b> i <b>Castellà 4t</b>. Valors: A, B o DIV (també a, b, Div). Només es toca l’alumnat de <b>4t ESO</b>; es busca per nom i cognoms.</p>' +
+      '<label class="gs-form-fila gs-form-fila--ample">Full de càlcul <input id="gsI4Url" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" value="' + esc(importa4t.url || '') + '"></label><p class="prog-avis" id="gsI4Err" hidden></p>';
+    pregunta('Importa 4t ESO · Mates, Català i Castellà', html, [{ t: 'Comprova', valor: 1, abans: function () { url = $('gsI4Url').value.trim(); if (!/[-\w]{25,}/.test(url)) { $('gsI4Err').textContent = 'Cal l’enllaç del full.'; $('gsI4Err').hidden = false; return false; } } }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false)
+      .then(function (v) { if (!v) return; importa4t.url = url;
+        api('alumnat_importa_4t', { url: url, prova: true }, 'Comprovant el full…').then(function (r) { if (!r.ok) return toast(textError(r) + (r.detalls ? ': ' + r.detalls.join(', ') : ''), true); informe4t(r.informe, url); }); });
+  }
+  function informe4t(I, url) {
+    var llista = function (t, ll, cls) { return ll.length ? '<details class="gs-i4__det"' + (cls ? ' open' : '') + '><summary class="' + (cls || '') + '">' + esc(t) + ' (' + ll.length + ')</summary><ul>' + ll.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : ''; };
+    var nInc = I.no_trobats.length + I.repetits.length + I.altre_nivell.length + I.grup_diferent.length + I.valors_no_valids.length + I.sense_full.length;
+    var html = '<div class="gs-i4__kpis"><span><b>' + I.files + '</b> alumnes al full</span><span class="is-ok"><b>' + I.actualitzats + '</b> ' + (I.prova ? 'canviaran' : 'actualitzats') + '</span><span><b>' + I.sense_canvis + '</b> ja ho tenien</span><span class="' + (nInc ? 'is-av' : 'is-ok') + '"><b>' + nInc + '</b> incoherències</span></div>' +
+      '<p>' + Object.keys(I.canvis).map(function (k) { return '<b>' + esc(k) + '</b>: ' + I.canvis[k] + ' canvis'; }).join(' · ') + (I.minuscules ? ' · ' + I.minuscules + ' valors en minúscula (a, b) es desen en majúscula' : '') + '</p>' +
+      llista('No trobats al mòdul (nom i cognoms)', I.no_trobats, 'is-av') + llista('Amb el mateix nom al mòdul (no s’importen)', I.repetits, 'is-av') + llista('Al mòdul no són de 4t ESO (no es toquen)', I.altre_nivell, 'is-av') +
+      llista('Grup 26-27 diferent al full i al mòdul (s’importa igualment)', I.grup_diferent, 'is-av') + llista('Valors que no són A, B ni DIV (no s’importen)', I.valors_no_valids, 'is-av') +
+      llista('De 4t ESO al mòdul però no al full', I.sense_full, 'is-av') + llista('Cel·les buides al full (no es toquen)', I.buits, '');
+    pregunta(I.prova ? 'Comprovació · Importa 4t ESO' : 'Importació feta · 4t ESO', html, I.prova && I.actualitzats ? [{ t: 'Importa (' + I.actualitzats + ' alumnes)', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }] : [{ t: 'Tanca', valor: 0 }], false).then(function (v) {
+      if (!v) { if (!I.prova) { delete S.cache.alumnat; obreModul(S.modul); } return; }
+      api('alumnat_importa_4t', { url: url, prova: false }, 'Important…').then(function (r) { if (!r.ok) return toast(textError(r), true); toast('Importat: ' + r.informe.actualitzats + ' alumnes de 4t ESO'); informe4t(r.informe, url); });
+    });
+    $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--ample');
+  }
   // ------------------------------------------------------------------ tancament de curs (ALUMNAT) · PAS 28
   // Qui té edició del mòdul. Resum de les decisions per grup; si en falta alguna, no es pot tancar.
   function tancamentCurs() {
@@ -1661,7 +1688,7 @@
       var pre = niv === '1r BAT' ? 'm1_' : 'm2_';
       return [V('itinerari', 'Tipologia de batxillerat (itinerari)'), SI('Matèries', S.d.camps.filter(function (c) { return c.clau.indexOf(pre) === 0; }).map(function (c) { return c.clau; }))];
     }
-    if (niv === '4t ESO') return [V('itinerari'), V('franja1'), V('franja2'), V('franja3'), V('mates_orientacio'), V('mates_pares'), V('catala_4t', 'Català'), V('castella_4t', 'Castellà'),
+    if (niv === '4t ESO') return [V('itinerari'), V('franja1'), V('franja2'), V('franja3'), V('mates_orientacio', 'Mates 4t'), V('mates_pares'), V('catala_4t', 'Català 4t'), V('castella_4t', 'Castellà 4t'),   // PAS 141
       SI('Diversitat i NESE', ['nouvingut', 'pi_psp', 'nee', 'nese_a', 'nese_b'])];
     var opt = { '1r ESO': 'optativa_1r', '2n ESO': 'optativa_2n', '3r ESO': 'optativa_3r' }[niv];
     return [V(opt, 'Optatives'), SI('Diversitat i NESE', ['div_mates', 'div_catala', 'div_castella', 'nouvingut', 'pi_psp', 'nese_a', 'nese_b'])];
@@ -5989,7 +6016,7 @@
     var W = 1080, cap = 58, pad = 22, n = NIU_EC.length, h0 = 128, H = 2 * pad + (n - 1) * (cap + 12) + h0 + (n - 1) * 10;
     var COL = [['#F1F0FE', '#C9C3F5', '#3C3489'], ['#E9E6FD', '#B9B1F2', '#3C3489'], ['#DEDAFC', '#A79DEE', '#2A1BC9'], ['#D2CCFA', '#968AEA', '#2A1BC9'], ['#C5BDF8', '#8272E4', '#1C0CBC'], ['#1C0CBC', '#1C0CBC', '#FFFFFF']];
     var tros = function (ll, max) { var o = [], l = ''; ll.forEach(function (x) { var t = l ? l + '  ·  ' + x : x; if (t.length > max && l) { o.push(l); l = x; } else l = t; }); if (l) o.push(l); return o; };
-    var svg = '<svg class="gs-niu" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Entitats curriculars enniuades: EC5 conté EC4, que conté EC3… fins a EC0, i cadascuna hi afegeix les seves dades">';
+    var svg = '<svg class="gs-niu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" data-w="' + W + '" data-h="' + H + '" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Entitats curriculars enniuades: EC5 conté EC4, que conté EC3… fins a EC0, i cadascuna hi afegeix les seves dades">';
     NIU_EC.forEach(function (e, i) {
       var x = pad + i * pad, y = pad + i * (cap + 12), w = W - 2 * x, c = COL[i], dins = i === n - 1;
       svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (H - pad - i * 10 - y) + '" rx="' + (18 - i) + '" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.5"/>';
@@ -5999,8 +6026,25 @@
     });
     return svg + '</svg>';
   }
+  // PAS 141: l'esquema de les entitats enniuades, en PDF (A4 apaïsat, amb el logo)
+  function pdfNiuEc() {
+    var svg = svgNiuEcDev(), w = Number(/data-w="(\d+)"/.exec(svg)[1]), h = Number(/data-h="(\d+)"/.exec(svg)[1]);
+    svg = svg.replace('width="100%"', 'width="' + w + '" height="' + h + '"');
+    var img = new Image(), crida = new Promise(function (ok, ko) { img.onload = ok; img.onerror = ko; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }).then(function () {
+      var c = document.createElement('canvas'), k = 2; c.width = w * k; c.height = h * k; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.scale(k, k); x.drawImage(img, 0, 0);
+      return logoPdf().then(function (logo) {
+        var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 10;
+        capPdf(doc, logo, 'CURRÍCULUM 2 · ENTITATS CURRICULARS ENNIUADES · Institut Joan Miró', new Date().toLocaleDateString('ca-ES', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · Cada entitat conté l’anterior i hi afegeix les seves dades pròpies', M, PW);
+        var aw = PW - 2 * M, ah = PH - Y_TAULA - 10, sc = Math.min(aw / w, ah / h);
+        doc.addImage(c.toDataURL('image/png'), 'PNG', M + (aw - w * sc) / 2, Y_TAULA + 2, w * sc, h * sc);
+        doc.save('curriculum2-entitats-enniuades.pdf');
+      });
+    });
+    return window.Progres ? Progres.amb(crida, 'Generant el PDF…') : crida;
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-niu-pdf]')) pdfNiuEc(); });
   function htmlEsquemaDev(modul) {
-    return '<h3 class="gs-dev__tit">Entitats curriculars enniuades</h3><p class="gs-ajuda">Cada entitat conté l’anterior i hi afegeix les seves dades pròpies (a cada nivell, les que s’hi decideixen).</p><div class="gs-esq__marc gs-niu__marc">' + svgNiuEcDev() + '</div>' +   // PAS 140
+    return '<h3 class="gs-dev__tit">Entitats curriculars enniuades <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-niu-pdf title="Descarrega l’esquema en PDF">PDF</button></h3><p class="gs-ajuda">Cada entitat conté l’anterior i hi afegeix les seves dades pròpies (a cada nivell, les que s’hi decideixen).</p><div class="gs-esq__marc gs-niu__marc">' + svgNiuEcDev() + '</div>' +   // PAS 140
       '<h3 class="gs-dev__tit">Entitats curriculars</h3><ol class="gs-dev__ec">' + EC_DEV.map(function (e, i) { return '<li><b>' + e[0] + '</b><span>' + esc(e[1]) + '</span></li>' + (i < EC_DEV.length - 1 ? '<li class="gs-dev__fl" aria-hidden="true">→</li>' : ''); }).join('') + '</ol>' +
       '<h3 class="gs-dev__tit">Fases</h3><div class="gs-dev__fases">' + FASES_DEV.map(function (f) { var meu = f.m.split(' ').indexOf(modul) >= 0;
         var fet = f.m === 'curriculum2' && FETES_C2.indexOf(f.n) >= 0;
@@ -9961,6 +10005,7 @@
       case 'nou-cancel': cancelaNouProfessor(); break;
       case 'nou-pdf': pdfNouProfessor(); break;
       case 'tancament': tancamentCurs(); break;
+      case 'importa-4t': if (S.brut) toast('Primer deseu o descarteu els canvis de la graella.', true); else importa4t(); break;   // PAS 141
       case 'aplica-seleccio': aplicaSeleccio(); break;
       case 'treu-seleccio': if (S.taula) S.taula.deselectRow(); break;
       case 'recarrega': if (S.brut) toast('Primer deseu o descarteu els canvis de la graella.', true); else { delete S.cache[S.modul.id]; carregaDades(); } break;
