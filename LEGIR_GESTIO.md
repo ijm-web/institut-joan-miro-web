@@ -1414,6 +1414,23 @@ Code.gs **sense canvis**.
   - Ajuda interactiva i manual d'Alumnat ESO actualitzats.
 - **Proves**: `e2e141.mjs` (10).
 
+## PAS 142
+
+**Code.gs canviat** (no cal `configura`: el full nou `c2_hores_oferides` i la columna `validades` de `c2_des2` es creen sols en desar).
+
+- **Currículum 2 · fases noves** (les dades es conserven; la numeració antiga es migra sola: la 5 nova comença oberta i, per tant, també les posteriors):
+  1 Matèries · 2 Agrupaments · 3 Codocències · 4 Especialitats · **5 Hores lectives** · **6 Tauler de repartiment** (abans 5 Professorat) · **7 Grups concrets** (abans 6).
+- **Fase 5 · Hores lectives**: per especialitat, el professorat amb una casella per a les hores lectives que **ofereix** al repartiment (en gris, les lectives amb alumnat de la fitxa; «Omple amb la fitxa»). Per especialitat: hores a impartir (EC3), hores oferides i si quadra. Per tancar-la, tots els docents de les especialitats amb EC3 han de tenir hores. Full `c2_hores_oferides`; acció `c2_oferides_desa` (Netlify inclosa).
+  - Es veuen a **Desiderata 2 › Assignacions** (columna «Hores oferides») i són la referència de les targetes (✓ / +N / −N, «N / M h en total»).
+- **Fase 6 · Tauler de repartiment**: dues eines.
+  - **Repartiment professorat**: la pantalla de Desiderata 2 › Repartiment per a qualsevol especialitat (ja no hi ha la vista Per nivell).
+  - **Estat dels departaments/àmbits** (abans «Desiderata»). «Aplica» passa a **Valida**: l'esborrany del cap passa a les EC4 i les hores de cada docent es desen (columna `validades` de `c2_des2`) per a **Càrrecs i Ocupació**. Nou **Valida-les totes** (les desiderates tancades; diu les pendents) i **↻ Actualitza** (torna a llegir les desiderates dels caps).
+  - **Què veu el cap** (i Desiderata 2 › Resum): hores oferides, **ESO** i **Batxillerat** d'aquesta especialitat amb la tutoria (Atenció individual i Aula d'acollida = ESO), **d'altres especialitats** (desiderates d'altres especialitats), total (amb les matèries d'altres especialitats que hi ha, p. ex. «inclou 3 h Educació Física») i diferència.
+- **Desiderata 2**: fora el primer comptador de la targeta del docent («N h de <especialitat>»); queda «N / M h en total» (M = hores oferides).
+- **Càrrecs i Ocupació › Ocupació**: les columnes **Tut. 1r/2n, Tut. 3r/4t i Tut. Bat** surten del Currículum 2 (no editables), com ESO, Bat i atenció individual. ESO i Bat **no** compten la tutoria. Totes surten de les desiderates **validades** (`lectivesC2_`; abans no en tornava cap).
+- **Velocitat** (error_servidor · HTTP 500 en obrir Currículum 2): a les accions dels mòduls 2 (`c2_*`, `d2_*`) cada full es llegeix un sol cop per petició, també quan s'escriu (en escriure un full se n'oblida la lectura: `c2Oblida_`). En desar, el client fa servir les dades que torna el servidor (abans en tornava a demanar: dues crides per desar). En tancar una fase, no es tornen a llegir les dades. Proves (dades inventades, `mesura142.mjs`): c2_dades 11 → 4 lectures; desar EC1 15 → 5; d2_admin 18 → 6.
+- **Proves**: `e2e142.mjs` (34). Adaptades a la numeració nova: `e2e137`, `e2e138`, `e2e140`, `e2e126`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
