@@ -1317,6 +1317,43 @@
         }
       ]
     },
+    "desiderata2": {
+      "titol": "Desiderata 2",
+      "graella": false,
+      "intro": "Per als caps de departament/àmbit: quin docent fa cada entitat (agrupament de cada matèria) de les especialitats del departament/àmbit, sense grup concret. Tres fases: Assignacions, Repartiment i Resum. La direcció en controla l'obertura i aplica el resultat al Currículum.",
+      "temes": [
+        {
+          "id": "d2-fases",
+          "titol": "Les tres fases",
+          "claus": "fases assignacions repartiment resum revisat tanca obre",
+          "text": [
+            "**1 · Assignacions**: el document per especialitat (hores de l'especialitat, cedides, assignades d'altres especialitats, professorat i balanç), també en PDF. Quan l'hàgiu revisat, premeu **Revisat**: s'obre la fase 2.",
+            "**2 · Repartiment**: una columna per docent del departament/àmbit i, a la dreta, el **repositori** amb les entitats sense docent. Arrossegueu cada targeta al docent que la farà (o cliqueu-la i trieu el docent). Una targeta arrossegada al repositori es queda sense docent. **Desa** i, quan estigui acabat, **Tanca el repartiment**: s'obre la fase 3.",
+            "**3 · Resum**: hores lectives amb alumnat de cada docent i hores assignades (d'aquesta especialitat i d'altres) i les **observacions pedagògiques**. **Desa** i **Tanca la desiderata**: la direcció ja la pot aplicar.",
+            "Mentre la direcció no l'hagi bloquejada, podeu tornar a obrir el repartiment o el resum (reobrir el repartiment també reobre el resum)."
+          ]
+        },
+        {
+          "id": "d2-docent",
+          "titol": "Les xifres de cada docent",
+          "claus": "hores total lectives verd vermell vist-i-plau",
+          "text": [
+            "«**N h de <especialitat>**»: les hores d'aquesta especialitat que ja hi heu assignat. «**N / M h en total**»: totes les hores assignades (també d'altres especialitats) de les seves M hores lectives (fitxa del professorat).",
+            "Al costat del nom: **✓** si completa les hores lectives; **+N** en verd si encara li falten N hores; **−N** en vermell si en té N de més."
+          ]
+        },
+        {
+          "id": "d2-direccio",
+          "titol": "Què controla la direcció",
+          "claus": "visible oberta bloquejada força aplica hores B",
+          "text": [
+            "La direcció fa **visible** la desiderata i l'**obre**; fins aleshores només en veieu un avís. Si està **bloquejada**, només es pot consultar.",
+            "Les targetes amb ⇲ agrupen un grup-classe i els seus subgrups d'hores B (hores B compactades per la direcció): un sol docent per a tot.",
+            "Amb la desiderata tancada, la direcció l'**aplica** al Currículum."
+          ]
+        }
+      ]
+    },
     "ocupacio": {
       "titol": "Ocupació",
       "graella": false,

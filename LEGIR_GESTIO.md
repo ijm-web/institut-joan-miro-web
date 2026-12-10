@@ -1385,6 +1385,22 @@ Code.gs **sense canvis**.
 - **Treball de recerca › Alumnat i assignació**: amb permís d'edició (no cal ser admin global), «Desa els canvis» surt abans i després d'obrir l'associació als departaments (comprovat amb una persona amb permís d'edició). Si GESTIO està tancat (config › estat = «tancat»), només els admins globals poden desar: ara surt un avís que ho explica (abans, simplement no hi havia el botó).
 - **Proves**: `e2e139.mjs` (5) i `e2e138` (33, + el càrrec del document).
 
+## PAS 140
+
+**Code.gs canviat** (cal executar `configura`: afegeix `config › moduls_visibles`).
+
+- **Currículum 2 › Esquema**: imatge nova «Entitats curriculars enniuades»: EC5 ⊃ EC4 ⊃ EC3 ⊃ EC2 ⊃ EC1 ⊃ EC0, i a cada nivell les dades pròpies (EC0: nivell, matèria, tipus, hores A i B, especialitat pròpia, clau de Clickedu, observacions · EC1: agrupament, part A/B, hores · EC2: codocència ①/② · EC3: especialitat que la fa, parts S1…Sn, separat, observacions · EC4: professor/a, grup concret, tutor/a · EC5: espai, espais alternatius, sessions, blocs).
+- **Comptadors dels docents** (fase 5 i Desiderata 2): «0 h aquí» volia dir les hores d'aquesta especialitat assignades al docent. Ara diu «0 h de Català» i «3 / 18 h en total» (totes les especialitats / hores lectives de la fitxa), amb una explicació en passar-hi el ratolí.
+- **Mòduls ocults** (Equips i permisos › pestanya nova **Mòduls ocults**, només el desenvolupador): mostra o amaga els mòduls de la categoria «Ocult» (en desenvolupament i reals amagats). Es desa a `config › moduls_visibles` (per defecte, `desiderata2`).
+  - Ocult: només el veu el desenvolupador. Visible: com qualsevol altre mòdul (permisos de la matriu; els admins globals, administració) i a la categoria que li toca (Desiderata 2: Organització del curs).
+- **Desiderata 2 fora d'«Ocult»**: la veuen els **caps de departament/àmbit** (edició, automàticament) i els admins globals.
+  - El cap només veu les especialitats del seu departament/àmbit (si no és cap de cap, la de la seva fitxa) i, fins que la direcció no la fa visible, un avís.
+  - Acció nova `d2_dades` (Netlify inclosa); `d2_desa` i `d2_fase` ara les poden fer els caps (només de les seves especialitats). Les eines de la direcció (visible, oberta, bloquejada, força, aplica, hores B) continuen a Currículum 2 › fase 5 › Desiderata.
+  - De les altres especialitats, el cap només rep l'esborrany (per a les hores «d'altres especialitats»), sense observacions.
+  - Les dades són a la base dels mòduls 2 (per defecte, la còpia de desenvolupament).
+- Ajuda interactiva: entrada nova «Desiderata 2» (fases, xifres de cada docent i què controla la direcció).
+- **Proves**: `e2e140.mjs` (16). Continuen correctes `t129` (83), `e2e129`, `e2e137`, `e2e138`, `e2e139`, `e2e126` i `t134`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

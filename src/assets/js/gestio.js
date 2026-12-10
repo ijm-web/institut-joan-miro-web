@@ -5950,7 +5950,7 @@
     { n: 2, t: 'Agrupaments', ec: ['EC1'], m: 'curriculum2', agafa: 'EC0 i els agrupaments (⚙ Configuració: grups-classe i subgrups)', genera: 'EC1 = EC0 + agrupament (part A o B, amb les hores)', d: '⚙ Configuració: els grups-classe i subgrups de cada nivell. «Genera agrupaments» associa cada matèria als seus (comunes: cada grup-classe i els subgrups d’hores B; optatives i diversitat: els subgrups amb el mateix nom); el repositori («) permet arrossegar agrupaments a les matèries. Es revisen (⚠) i es confirmen.' },
     { n: 3, t: 'Codocències', ec: ['EC2'], m: 'curriculum2', agafa: 'EC1', genera: 'EC2 = EC1 + codocència', d: 'La icona dels dos ninotets d’un agrupament el dobla: dues EC2 relacionades (① i ②, dos docents alhora, totes les hores). Tornar-hi a clicar la desfà. Es fa abans de les especialitats perquè cada EC2 de la parella pugui tenir la seva.' },
     { n: 4, t: 'Especialitats', ec: ['EC3'], m: 'curriculum2', agafa: 'EC2', genera: 'EC3 = EC2 + especialitat (qui la fa)', d: 'Per defecte, la pròpia. Les targetes diuen si són de codocència (① / ②) i amb qui. ✂ Tisores: separa per agrupament (N de la pròpia + M d’una altra; p. ex. les tutories, 0 + 4) i, un cop separat, divideix en parts ECX_S1…Sn que sumen les hores (el mateix alumnat amb diferents docents). Les EC3 iguals excepte l’agrupament (mateixa matèria i especialitat) van juntes en una targeta: un separat que torna a una especialitat s’hi ajunta.' },
-    { n: 5, t: 'Professorat', ec: ['EC4'], m: 'curriculum2 desiderata2', agafa: 'EC3 i el professorat (Desiderata 2)', genera: 'EC4 = EC3 + professor (sense grup concret) i les hores lectives de cada docent', d: 'PAS 137: de moment, a mà. Per especialitat, tres vistes amb les EC3 separades (una per agrupament): Per professor (una columna per docent; el repositori de la dreta té les EC3 i s’arrosseguen a un docent), Per nivell (una columna per nivell; el repositori té els docents i s’arrosseguen a una EC3) i Desiderata (PAS 138: tauler de la Desiderata 2: estat de cada especialitat, visible/oberta/bloquejada, força el tancament i Aplica). Al costat del nom: ✓ si completa les lectives, +N (verd) si li falten hores i −N (vermell) si en té de més. Desiderata 2 (cap de departament/àmbit): 1 Assignacions (document per especialitat i Revisat) · 2 Repartiment (Desa i Tanca) · 3 Resum (Desa i Tanca). Més endavant, «Importa Desiderata» (Desiderata 2: el cap de departament/àmbit assigna professorat a tantes entitats com té la seva especialitat).' },
+    { n: 5, t: 'Professorat', ec: ['EC4'], m: 'curriculum2 desiderata2', agafa: 'EC3 i el professorat (Desiderata 2: els caps, PAS 140)', genera: 'EC4 = EC3 + professor (sense grup concret) i les hores lectives de cada docent', d: 'PAS 137: de moment, a mà. Per especialitat, tres vistes amb les EC3 separades (una per agrupament): Per professor (una columna per docent; el repositori de la dreta té les EC3 i s’arrosseguen a un docent), Per nivell (una columna per nivell; el repositori té els docents i s’arrosseguen a una EC3) i Desiderata (PAS 138: tauler de la Desiderata 2: estat de cada especialitat, visible/oberta/bloquejada, força el tancament i Aplica). Al costat del nom: ✓ si completa les lectives, +N (verd) si li falten hores i −N (vermell) si en té de més. Desiderata 2 (cap de departament/àmbit): 1 Assignacions (document per especialitat i Revisat) · 2 Repartiment (Desa i Tanca) · 3 Resum (Desa i Tanca). Més endavant, «Importa Desiderata» (Desiderata 2: el cap de departament/àmbit assigna professorat a tantes entitats com té la seva especialitat).' },
     { n: 6, t: 'Grups concrets', ec: ['EC4'], m: 'curriculum2', agafa: 'EC4 i les tutories de nivell (Càrrecs i Ocupació)', genera: 'Grup concret de cada docent i tutor/a de cada grup-classe', d: 'L’administració decideix quin grup concret fa cada docent i quin tutor/a del nivell té cada grup-classe.' },
     { n: 7, t: 'Espais i sessions', ec: ['EC5'], m: 'horaris2', agafa: 'EC4 amb grup concret', genera: 'EC5 = EC4 + espai i alternatius; exportació per al motor', d: 'Espai i espais alternatius, sessions, blocs i itineraris; exportació per al motor.' }];
   var EC_DEV = [['EC0', 'Matèria · nivell · tipus · hores A/B · especialitat pròpia · clau de Clickedu'], ['EC1', '+ agrupament (grup-classe o subgrup, A/B)'], ['EC2', '+ codocència (① ②)'], ['EC3', '+ especialitat (qui la fa; ✂ parts S1…Sn)'], ['EC4', '+ professor'], ['EC5', '+ espai i alternatius']];   // PAS 127b
@@ -5977,8 +5977,31 @@
     return carregaDevPortada(m);
   }
   // PAS 120 · Esquema de les entitats curriculars i de les fases (també a la pestanya «Esquema» del Currículum 2)
+  // PAS 140 · Les entitats curriculars ENNIUADES: cada EC conté l'anterior i hi afegeix les seves dades pròpies
+  var NIU_EC = [
+    ['EC5', 'Espais i sessions', 'fase 7 · Horaris 2', ['espai', 'espais alternatius', 'sessions (dia i franja)', 'blocs i itineraris paral·lels', 'exportació al motor']],
+    ['EC4', 'Professor/a i grup concret', 'fases 5 i 6 · Desiderata 2', ['professor/a (a mà o Desiderata 2 › Aplica)', 'grup concret (fase 6)', 'tutor/a del grup-classe (fase 6)']],
+    ['EC3', 'Especialitat', 'fase 4', ['especialitat que la fa', 'part S1…Sn amb les seves hores (✂ divideix)', 'separat (✂ separa)', 'observacions']],
+    ['EC2', 'Codocència', 'fase 3', ['① o ② (dos docents alhora; cadascuna fa totes les hores)']],
+    ['EC1', 'Agrupament', 'fase 2', ['agrupament: grup-classe o subgrup (hores B, diversitat, optativa, itinerari, modalitat, altres) o Buit', 'part A o B', 'hores']],
+    ['EC0', 'Matèria de nivell', 'fase 1', ['nivell', 'matèria', 'tipus (ESO: comuna, diversitat, optativa · BAT: comuna, modalitat, optativa)', 'hores A i hores B', 'especialitat pròpia', 'clau de Clickedu', 'observacions']]];
+  function svgNiuEcDev() {
+    var W = 1080, cap = 58, pad = 22, n = NIU_EC.length, h0 = 128, H = 2 * pad + (n - 1) * (cap + 12) + h0 + (n - 1) * 10;
+    var COL = [['#F1F0FE', '#C9C3F5', '#3C3489'], ['#E9E6FD', '#B9B1F2', '#3C3489'], ['#DEDAFC', '#A79DEE', '#2A1BC9'], ['#D2CCFA', '#968AEA', '#2A1BC9'], ['#C5BDF8', '#8272E4', '#1C0CBC'], ['#1C0CBC', '#1C0CBC', '#FFFFFF']];
+    var tros = function (ll, max) { var o = [], l = ''; ll.forEach(function (x) { var t = l ? l + '  ·  ' + x : x; if (t.length > max && l) { o.push(l); l = x; } else l = t; }); if (l) o.push(l); return o; };
+    var svg = '<svg class="gs-niu" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Entitats curriculars enniuades: EC5 conté EC4, que conté EC3… fins a EC0, i cadascuna hi afegeix les seves dades">';
+    NIU_EC.forEach(function (e, i) {
+      var x = pad + i * pad, y = pad + i * (cap + 12), w = W - 2 * x, c = COL[i], dins = i === n - 1;
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + (H - pad - i * 10 - y) + '" rx="' + (18 - i) + '" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.5"/>';
+      svg += '<text x="' + (x + 16) + '" y="' + (y + 24) + '" font-size="15" font-weight="800" fill="' + c[2] + '">' + e[0] + (i < n - 1 ? ' = ' + NIU_EC[i + 1][0] + ' +' : '') + ' ' + esc(e[1].toLowerCase()) + '</text>';
+      svg += '<text x="' + (x + w - 16) + '" y="' + (y + 24) + '" font-size="11.5" font-weight="700" text-anchor="end" fill="' + c[2] + '" opacity=".8">' + esc(e[2]) + '</text>';
+      tros(e[3], Math.floor((w - 40) / 6.4)).forEach(function (l, j) { svg += '<text x="' + (x + 16) + '" y="' + (y + 44 + j * 17) + '" font-size="12" fill="' + c[2] + '"' + (dins ? '' : ' opacity=".92"') + '>' + esc(l) + '</text>'; });
+    });
+    return svg + '</svg>';
+  }
   function htmlEsquemaDev(modul) {
-    return '<h3 class="gs-dev__tit">Entitats curriculars</h3><ol class="gs-dev__ec">' + EC_DEV.map(function (e, i) { return '<li><b>' + e[0] + '</b><span>' + esc(e[1]) + '</span></li>' + (i < EC_DEV.length - 1 ? '<li class="gs-dev__fl" aria-hidden="true">→</li>' : ''); }).join('') + '</ol>' +
+    return '<h3 class="gs-dev__tit">Entitats curriculars enniuades</h3><p class="gs-ajuda">Cada entitat conté l’anterior i hi afegeix les seves dades pròpies (a cada nivell, les que s’hi decideixen).</p><div class="gs-esq__marc gs-niu__marc">' + svgNiuEcDev() + '</div>' +   // PAS 140
+      '<h3 class="gs-dev__tit">Entitats curriculars</h3><ol class="gs-dev__ec">' + EC_DEV.map(function (e, i) { return '<li><b>' + e[0] + '</b><span>' + esc(e[1]) + '</span></li>' + (i < EC_DEV.length - 1 ? '<li class="gs-dev__fl" aria-hidden="true">→</li>' : ''); }).join('') + '</ol>' +
       '<h3 class="gs-dev__tit">Fases</h3><div class="gs-dev__fases">' + FASES_DEV.map(function (f) { var meu = f.m.split(' ').indexOf(modul) >= 0;
         var fet = f.m === 'curriculum2' && FETES_C2.indexOf(f.n) >= 0;
         return '<article class="gs-dev__fase' + (meu ? ' is-meu' : '') + '"><span class="gs-dev__n">' + f.n + '</span><h4>' + esc(f.t) + '</h4>' + (f.ec.length ? '<p class="gs-dev__ecs">' + f.ec.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</p>' : '') +
@@ -6849,8 +6872,9 @@
     var r = Math.round((lec - T) * 10) / 10;
     return Math.abs(r) < 0.05 ? '<span class="gs-c2__pest gs-c2__pest--ok" title="Completa les hores lectives" aria-label="Completa les hores lectives">✓</span>' :
       r > 0 ? '<span class="gs-c2__pest gs-c2__pest--falta" title="Encara li falten ' + fh(r) + ' h per assignar">+' + fh(r) + '</span>' : '<span class="gs-c2__pest gs-c2__pest--sobra" title="Té ' + fh(-r) + ' h més que les seves lectives">−' + fh(-r) + '</span>'; }
-  function comptProfC2(id, aqui, T) { var lec = lectivesC2(id);
-    return '<span class="gs-c2__pcomp"><span><b>' + fh(aqui) + '</b> h aquí</span><span><b>' + fh(T) + '</b>' + (lec == null ? '' : ' / <b>' + fh(lec) + '</b>') + ' h total</span></span>'; }
+  // PAS 140: «aquí» es llegia malament → «h de <especialitat>» (les hores d'aquesta especialitat assignades al docent) i «h en total»
+  function comptProfC2(id, aqui, T) { var lec = lectivesC2(id), esp = (S.c2 && S.c2.fp && S.c2.fp.esp) || '';
+    return '<span class="gs-c2__pcomp"><span title="Hores de ' + esc(esp) + ' assignades a aquest docent"><b>' + fh(aqui) + '</b> h de ' + esc(esp) + '</span><span title="Hores assignades en total (totes les especialitats)' + (lec == null ? '' : ' de les seves ' + fh(lec) + ' hores lectives (fitxa)') + '"><b>' + fh(T) + '</b>' + (lec == null ? '' : ' / <b>' + fh(lec) + '</b>') + ' h en total</span></span>'; }
   function cartaEc4C2(x, conf, ambProf, tanc) {
     var p = x.prof ? profDeC2(x.prof) : null;
     return '<article class="gs-c2__card gs-c2t--' + esc(x.m.tipus || 'cap') + ' is-part' + (x.e2.codo ? ' is-codo' : '') + (x.e2.k === 2 ? ' is-codo2' : '') + (ambProf === 'repo' && x.prof ? ' is-assignada' : '') + '"' + (tanc ? '' : ' draggable="true"') + ' data-c2p="' + esc(x.k) + '" data-c2rel="' + esc(x.m.id) + '" tabindex="0">' +
@@ -7005,7 +7029,8 @@
   // Hores B compactades (graella matèries × nivells): el cap veu el grup-classe i els seus subgrups d'hores B en una targeta.
   var ESTATS_D2 = ['visible', 'obert', 'bloquejat', 'revisat', 'tancada2', 'tancada3', 'forcada'];
   function d2De(e) { var D = ((S.c2 && S.c2.r.d2) || {})[e]; if (D) return D; var est = {}; ESTATS_D2.forEach(function (k) { est[k] = false; }); return { especialitat: e, estat: est, assignacions: [], observacions: '', aplicada: '' }; }
-  function espsD2() { var o = {}; S.c2.ec3.forEach(function (y) { o[y.especialitat || ESP_CAP_C2] = 1; }); return Object.keys(o).sort(function (a, b) { return a.localeCompare(b, 'ca'); }); }
+  function espsD2() { var o = {}; S.c2.ec3.forEach(function (y) { o[y.especialitat || ESP_CAP_C2] = 1; }); var L = Object.keys(o).sort(function (a, b) { return a.localeCompare(b, 'ca'); });
+    return S.c2.r.d2_esps ? L.filter(function (e) { return S.c2.r.d2_esps.indexOf(e) >= 0; }) : L; }   // PAS 140: el cap, només les del seu departament/àmbit
   function depDeEspC2(e) { return (S.c2.r.departaments_esp || []).filter(function (d) { return (d.especialitats || []).indexOf(e) >= 0; })[0] || null; }
   function esborranysC2() { var o = []; Object.keys(S.c2.r.d2 || {}).forEach(function (e) { (S.c2.r.d2[e].assignacions || []).forEach(function (a) { o.push({ ec3: a.ec3, prof: a.prof, observacions: '' }); }); }); return o; }
   function ambEc4C2(ec4, fn) { var a = S.c2.ec4; S.c2.ec4 = ec4; try { return fn(); } finally { S.c2.ec4 = a; } }
@@ -7077,7 +7102,7 @@
   function edD2() { if (!S.c2 || !S.d2) return false; var E = d2De(S.d2.esp).estat; return E.visible && E.obert && !E.bloquejat; }
   function carregaD2(forca) {
     $('gsTaula').className = 'gs-c2 gs-d2'; if (forca || !S.c2) $('gsTaula').innerHTML = '<p class="gs-gris">Carregant…</p>';
-    return api('c2_dades', {}, 'Carregant la Desiderata 2…').then(function (r) {
+    return api('d2_dades', {}, 'Carregant la Desiderata 2…').then(function (r) {   // PAS 140: d2_dades (també per als caps)
       if (!S.modul || S.modul.id !== 'desiderata2') return;
       if (!r.ok) { if (r.error === 'c2_sense_base') { S.c2 = null; return carregaDevPortada(S.modul); } $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; $('gsTaula').innerHTML = ''; return; }
       posaD2(r);
@@ -7111,7 +7136,10 @@
   }
   function pintaD2() {
     var C = S.c2, esp = S.d2.esp, X = d2De(esp), E = X.estat, ed = edD2(), dep = depDeEspC2(esp), esps = espsD2();
-    if (!esp) { $('gsEines').innerHTML = ''; $('gsTaula').innerHTML = '<div class="gs-c2__buit"><h3>Encara no hi ha res a repartir</h3><p>La Desiderata 2 parteix de les EC3 (Currículum 2 › fase 4 Especialitats).</p></div>'; return; }
+    if (!esp) { $('gsEines').innerHTML = ''; $('gsTaula').innerHTML = '<div class="gs-c2__buit"><h3>' + (C.r.d2_admin ? 'Encara no hi ha res a repartir' : 'No hi ha cap especialitat per repartir') + '</h3><p>' + (C.r.d2_admin ? 'La Desiderata 2 parteix de les EC3 (Currículum 2 › fase 4 Especialitats).' : 'La Desiderata 2 és per als caps de departament/àmbit: hi surten les especialitats del vostre departament/àmbit.') + '</p></div>'; return; }
+    if (!E.visible && !C.r.d2_admin) {   // PAS 140: el cap no la veu fins que la direcció no la fa visible
+      $('gsEines').innerHTML = esps.length > 1 ? '<div class="gs-c2__cap"><span></span><div class="gs-c2__accions"><select data-d2f="esp" aria-label="Especialitat">' + esps.map(function (e) { return '<option' + (e === esp ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></div></div>' : '';
+      $('gsTaula').innerHTML = '<div class="gs-d2__hero"><div class="gs-d2__herot"><span class="gs-d2__kicker">Desiderata 2' + (dep ? ' · ' + esc(dep.nom) : '') + '</span><h2>' + esc(esp) + '</h2><p>La direcció encara no ha obert la desiderata d’aquesta especialitat. Quan la faci visible, la podreu revisar i fer el repartiment.</p></div></div>'; return; }
     var f = S.d2.fase; if (f === 2 && !E.revisat) f = 1; if (f === 3 && !E.tancada2) f = E.revisat ? 2 : 1; S.d2.fase = f;
     var F = [[1, 'Assignacions', E.revisat ? 'Revisades' : 'Per revisar', E.revisat, true], [2, 'Repartiment', !E.revisat ? 'Espera la fase 1' : E.tancada2 ? 'Tancada' : 'Oberta', E.tancada2, E.revisat], [3, 'Resum', !E.tancada2 ? 'Espera la fase 2' : E.tancada3 ? 'Tancada' : 'Oberta', E.tancada3, E.tancada2]];
     var fases = '<ol class="gs-c2__fases">' + F.map(function (p) { var cont = '<span class="gs-c2__fn">' + (p[3] ? '✓' : p[0]) + '</span><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>';
@@ -9559,11 +9587,12 @@
     var r = S.d.r, perm = S.vistaEquips === 'permisos';
     destrueixTaula();
     if (S.vistaEquips === 'persona') return pintaPermisosPersona(r);   // PAS 58
+    if (S.vistaEquips === 'moduls') return pintaModulsOcults();   // PAS 140
     $('gsTaula').innerHTML = ''; marcaBrut(false);
     $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist">' +
         '<button type="button" role="tab" data-accio="vista-equips" aria-selected="' + !perm + '">Equips i membres</button>' +
         '<button type="button" role="tab" data-accio="vista-permisos" aria-selected="' + perm + '">Permisos</button>' +
-        '<button type="button" role="tab" data-accio="vista-persona" aria-selected="false">Per persona</button></div>' +
+        '<button type="button" role="tab" data-accio="vista-persona" aria-selected="false">Per persona</button>' + tabModulsOcults(false) + '</div>' +
       (perm ? '<p class="gs-ajuda" style="flex:1 1 100%;margin:0 0 4px">Nivell de cada equip a cada mòdul: <strong>Consulta</strong> (veure i exportar), <strong>Edició</strong> (alta, baixa i modificació) o <strong>Administració</strong> (a més, camps i permisos del mòdul). «Tots els mòduls» dona el nivell a tots alhora. Si un docent és a diversos equips, val el nivell més alt. L’administració global de l’equip directiu no es pot treure des d’aquí.</p>'
         : '<p class="gs-ajuda" style="flex:1 1 100%;margin:0 0 4px">Equips de <strong>gestió</strong> (direcció, coordinacions, secretaria…) i <strong>docents</strong> (equips de nivell, departaments/àmbits…). El tipus només serveix per classificar-los i filtrar-los: tots dos funcionen igual. Els membres poden ser professorat o PAS, i una persona pot ser a diversos equips. <strong>Membres</strong>: cliqueu la cel·la per afegir-ne o treure’n. Els permisos, a la pestanya <strong>Permisos</strong>. Per <strong>modificar</strong> un equip, cliqueu la cel·la (nom, tipus, descripció, actiu, grups) i deseu; el codi no es pot canviar. Per <strong>esborrar-lo</strong>, la paperera (o, per conservar-lo, Actiu = no).</p>' +
           '<span class="gs-espai"></span><button type="button" class="prog-btn" data-accio="nou-equip">+ Afegeix equip</button>') + '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades (p. ex. si algú altre les ha canviat)">Actualitza</button>';
@@ -9598,12 +9627,34 @@
     S.taula.on('cellEdited', function (cell) { cell.getElement().classList.add('gs-canviat'); marcaBrut(true); $('gsEstat').textContent = 'Canvis sense desar als equips'; });
     S.taula.on('tableBuilt', ajustaAlcada);
   }
+  // PAS 140 · MÒDULS OCULTS (només el desenvolupador): mostrar o amagar els mòduls de la categoria «Ocult». Un mòdul mostrat
+  // funciona com qualsevol altre (permisos de la matriu; la Desiderata 2, a més, els caps de departament/àmbit).
+  function tabModulsOcults(actiu) { return S.sessio && S.sessio.dev ? '<button type="button" role="tab" data-accio="vista-moduls" aria-selected="' + !!actiu + '">Mòduls ocults</button>' : ''; }
+  function pintaModulsOcults() {
+    destrueixTaula(); marcaBrut(false);
+    $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist"><button type="button" role="tab" data-accio="vista-equips" aria-selected="false">Equips i membres</button><button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button>' +
+      '<button type="button" role="tab" data-accio="vista-persona" aria-selected="false">Per persona</button>' + tabModulsOcults(true) + '</div>' +
+      '<p class="gs-ajuda" style="flex:1 1 100%;margin:4px 0 0">Mòduls de la categoria «Ocult»: en desenvolupament (mòduls 2) i reals amagats. <b>Ocult</b>: només el veieu vosaltres (desenvolupador). <b>Visible</b>: el veu qui hi tingui permís a la matriu (i els admins globals); la Desiderata 2, a més, els caps de departament/àmbit. Només el pot canviar el desenvolupador.</p>';
+    $('gsTaula').innerHTML = '<p class="gs-gris">Carregant…</p>';
+    var pinta = function (r) {
+      if (!r.ok) { $('gsTaula').innerHTML = ''; $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      var grup = function (t, tit, sub) { var L = r.moduls.filter(function (m) { return m.tipus === t; });
+        return '<section class="gs-mo__sec"><h3>' + tit + '<small>' + sub + '</small></h3><div class="gs-mo__llista">' + L.map(function (m) {
+          return '<div class="gs-mo__m' + (m.visible ? ' is-vis' : '') + '"><span class="gs-mo__nom"><b>' + esc(m.nom) + '</b><small>' + esc(m.id) + '</small></span>' +
+            '<button type="button" class="gs-mo__tg" data-mo="' + esc(m.id) + '" aria-pressed="' + m.visible + '" title="' + (m.visible ? 'Torna’l a amagar' : 'Mostra’l a qui hi tingui permís') + '"><span>' + (m.visible ? '👁 Visible' : 'Ocult') + '</span></button></div>'; }).join('') + '</div></section>'; };
+      $('gsTaula').innerHTML = '<div class="gs-mo">' + grup('desenvolupament', 'En desenvolupament', 'mòduls 2') + grup('amagat', 'Amagats', 'mòduls reals retirats de la portada') + '</div>';
+      [].forEach.call($('gsTaula').querySelectorAll('[data-mo]'), function (b) { b.addEventListener('click', function () {
+        var v = r.moduls.filter(function (m) { return m.id === b.dataset.mo ? !m.visible : m.visible; }).map(function (m) { return m.id; }), nou = v.indexOf(b.dataset.mo) >= 0;
+        api('moduls_ocults', { visibles: v }, 'Desant…').then(function (r2) { pinta(r2); if (r2.ok) toast((r.moduls.filter(function (m) { return m.id === b.dataset.mo; })[0] || {}).nom + (nou ? ': visible' : ': ocult') + '. La portada ho mostrarà en actualitzar la pàgina.'); }); }); });
+    };
+    api('moduls_ocults', {}, 'Carregant…').then(pinta);
+  }
   // PAS 58 · Per persona: a quins equips és una persona i quin nivell té a cada mòdul (i per quin equip)
   function pintaPermisosPersona(r) {
     $('gsTaula').innerHTML = ''; marcaBrut(false);
     var pers = r.persones || [], sel = S.persPerm || '';
     $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist"><button type="button" role="tab" data-accio="vista-equips" aria-selected="false">Equips i membres</button>' +
-      '<button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button><button type="button" role="tab" data-accio="vista-persona" aria-selected="true">Per persona</button></div>' +
+      '<button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button><button type="button" role="tab" data-accio="vista-persona" aria-selected="true">Per persona</button>' + tabModulsOcults(false) + '</div>' +
       '<label class="gs-check">Persona <select id="gsPersPerm"><option value="">— Tria —</option>' + pers.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.nom) + (p.baixa ? ' (baixa)' : '') + ' · ' + esc(p.especialitat || '') + '</option>'; }).join('') + '</select></label>' +
       '<p class="gs-ajuda" style="flex:1 1 100%;margin:4px 0 0">Equips d’una persona i el nivell que té a cada mòdul: el més alt dels seus equips actius. Si tots els permisos d’un mòdul venen d’equips amb grups, només veu l’alumnat d’aquests grups.</p>';
     $('gsPersPerm').addEventListener('change', function () { S.persPerm = this.value; pintaPermisosPersona(r); });
@@ -9917,9 +9968,9 @@
       case 'xlsx': exporta('xlsx'); break;
       case 'pdf': exporta('pdf'); break;
       case 'camps': if (S.brut) toast('Primer deseu o descarteu els canvis de la graella.', true); else editaCamps(); break;
-      case 'vista-equips': case 'vista-permisos': case 'vista-persona':
+      case 'vista-equips': case 'vista-permisos': case 'vista-persona': case 'vista-moduls':
         if (S.brut) { toast('Primer deseu o descarteu els canvis.', true); break; }
-        S.vistaEquips = b.dataset.accio === 'vista-permisos' ? 'permisos' : b.dataset.accio === 'vista-persona' ? 'persona' : 'equips'; pintaVistaEquips(); break;
+        S.vistaEquips = b.dataset.accio === 'vista-permisos' ? 'permisos' : b.dataset.accio === 'vista-persona' ? 'persona' : b.dataset.accio === 'vista-moduls' ? 'moduls' : 'equips'; pintaVistaEquips(); break;
       case 'nou-equip': nouEquip(); break;
     }
   });

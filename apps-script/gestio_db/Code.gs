@@ -1,4 +1,4 @@
-// PAS 138 · 09/12/2026 · versió del Code.gs (Currículum 2: tipologies dels agrupaments per etapa; Desiderata 2 (c2_des2) i el seu tauler a la fase 5)
+// PAS 140 · 10/12/2026 · versió del Code.gs (mòduls ocults que es poden mostrar des d'Equips i permisos; Desiderata 2 per als caps: d2_dades)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -66,6 +66,7 @@ const ESQUEMA = 80;   // versió de l'estructura dels fulls (la desa «configura
 const CONFIG_PER_DEFECTE = [
   ['admins', '', 'Accés d\'emergència: correus (separats per comes) que sempre entren com a admin global, encara que els permisos tinguin un error. Només es canvia aquí.'],
   ['estat', 'obert', 'obert o tancat. Si és tancat, només els admins globals poden desar.'],
+  ['moduls_visibles', 'desiderata2', 'PAS 140: mòduls de la categoria «Ocult» que es mostren a tothom qui hi té permís (separats per comes). Es canvia des del web: Equips i permisos › Mòduls ocults.'],
   ['curs', '2026-2027', 'Curs actual (aaaa-aaaa). El tancament de curs de l\'alumnat el fa avançar i canvia els títols dels grups (Grup-Classe 25-26 / 26-27).'],
   ['font_professorat', '', 'Per a importaProfessorat: ID (o URL) del full amb les dades actuals del professorat.'],
   ['font_professorat_pestanya', '', 'Per a importaProfessorat: nom de la pestanya (en blanc = la primera).'],
@@ -672,7 +673,7 @@ function doPost(e) {
       if (!esLecturaComA_(req) && req.com_a_confirmat !== true) return json_({ ok: false, error: 'com_a_cal_confirmar' });
       ctx = context_(t.email);
       // PAS 119: amb «Entra com a» mai no es veuen els mòduls en desenvolupament (categoria «Ocult»)
-      ctx.dev = false; const niv0 = ctx.nivell; ctx.nivell = (m) => (IDS_OCULTS_.indexOf(m) >= 0 || amagat_(m) ? '' : niv0(m));   // PAS 129: ni els amagats
+      ctx.dev = false; const niv0 = ctx.nivell; ctx.nivell = (m) => (ocultMod_(m) || amagat_(m) ? '' : niv0(m));   // PAS 129: ni els amagats · PAS 140: sí els que es mostren
       ctx.comA = { id: t.id, nom: nomCognoms_(t), email_real: email };
       COM_A_ = { real: email, docent: String(t.email).toLowerCase() };
     } else ctx = context_(email);
@@ -742,7 +743,9 @@ function doPost(e) {
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
       case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
-      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': case 'd2_desa': case 'd2_fase': case 'd2_admin': case 'd2_forca': case 'd2_aplica': case 'd2_compacta': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
+      case 'moduls_ocults': return json_(modulsOcults_(ctx, req));   // PAS 140
+      case 'd2_dades': case 'd2_desa': case 'd2_fase': return json_(d2Cap_(ctx, req));   // PAS 140: Desiderata 2 per als caps
+      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': case 'd2_admin': case 'd2_forca': case 'd2_aplica': case 'd2_compacta': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
       case 'calendari_dades': return json_(calendariDades_(ctx));
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
@@ -862,7 +865,11 @@ function context_(email) {
   const global = admins.indexOf(email) >= 0 || perms.some((r) => r.id_modul === '*' && norm_(r.nivell) === 'admin');
   const dev = esDesenvolupador_(email);   // PAS 119
   const nivell = (modul) => {
-    if (IDS_OCULTS_.indexOf(modul) >= 0) return dev ? 'admin' : '';   // PAS 119: ni els admins globals ni «*»
+    if (ocultMod_(modul)) return dev ? 'admin' : '';   // PAS 119: ni els admins globals ni «*» · PAS 140: llevat que es mostri
+    if (IDS_OCULTS_.indexOf(modul) >= 0 && dev) return 'admin';
+    if (modul === 'desiderata2' && !global && p) { let n0 = -1; perms.forEach((r) => { if (r.id_modul === modul || r.id_modul === '*') n0 = Math.max(n0, NIVELLS.indexOf(norm_(r.nivell))); });
+      try { if (departaments_().some((d) => d.cap && d.cap === String(p.id))) n0 = Math.max(n0, NIVELLS.indexOf('edicio')); } catch (e) { /* sense departaments */ }
+      return n0 >= 0 ? NIVELLS[n0] : ''; }   // PAS 140: els caps de departament/àmbit, edició
     if (amagat_(modul)) return dev ? 'admin' : '';   // PAS 129: mòduls reals amagats (categoria «Ocult»)
     if (modul === 'curriculum_grups') modul = 'curriculum';   // PAS 39: les dues vistes del currículum tenen el mateix permís
     if (global) return 'admin';
@@ -900,12 +907,20 @@ const MODULS_OCULTS_ = [
   ['desiderata2', 'Desiderata 2', 'En desenvolupament. El cap de departament/àmbit assigna professorat a les entitats de la seva especialitat (sense grup concret).', 902],
   ['horaris2', 'Horaris · planificador 2', 'En desenvolupament. Espais (EC4), sessions i blocs a partir del Currículum 2.', 903]];
 const IDS_OCULTS_ = MODULS_OCULTS_.map((m) => m[0]);
+const GRUP_MOD2_ = { desiderata2: 'Organització del curs', curriculum2: 'Organització del curs', ocupacio: 'Organització del curs', horaris2: 'Horaris' };   // PAS 140: on surten quan es mostren
 // PAS 129 · Mòduls reals AMAGATS (també a la categoria «Ocult»): funcionen igual que abans (mateixes dades i pantalles), però
 // ara només els veu el desenvolupador (GESTIO_DESENVOLUPADOR), com els mòduls en desenvolupament. Ni els admins globals ni «*»
 // ni «Entra com a». Els permisos de la matriu (Equips i permisos) es conserven per quan es tornin a mostrar: n'hi ha prou de
 // treure'ls d'aquesta llista.
 const IDS_AMAGATS_ = ['matricula', 'curriculum', 'desiderata', 'llibres', 'horaris', 'horaris_editor', 'horaris_consulta', 'notificacions'];
-const amagat_ = (modul) => IDS_AMAGATS_.indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0;
+// PAS 140 · Els mòduls ocults (en desenvolupament o amagats) es poden MOSTRAR (config › moduls_visibles, des d'Equips i
+// permisos › Mòduls ocults, només el desenvolupador). Mostrat = com qualsevol altre mòdul (permisos de la matriu; els admins
+// globals, administració) i, la Desiderata 2, a més, edició per als caps de departament/àmbit.
+function modulsVisibles_() { const c = CTX_CFG_ || (function () { try { return llegeixConfig_(); } catch (e) { return {}; } })(); const v = c.moduls_visibles;
+  return (v === undefined || v === null ? 'desiderata2' : String(v)).split(/[,;\s]+/).filter(Boolean); }
+const visibleMod_ = (modul) => modulsVisibles_().indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0;
+const ocultMod_ = (modul) => IDS_OCULTS_.indexOf(modul) >= 0 && !visibleMod_(modul);
+const amagat_ = (modul) => IDS_AMAGATS_.indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0 && !visibleMod_(modul);
 function esDesenvolupador_(email) {
   const v = String(PropertiesService.getScriptProperties().getProperty('GESTIO_DESENVOLUPADOR') || '').toLowerCase();
   return !!email && v.split(/[,;\s]+/).filter(Boolean).indexOf(String(email).toLowerCase()) >= 0;
@@ -1255,6 +1270,51 @@ function c2ValidaAgr_(agr, err) {
   Object.keys(perGc).forEach((k) => { if (perGc[k] < 2) err.push(k + ': calen almenys dos itineraris.'); });
   return err;
 }
+// PAS 140 · Mòduls ocults: llista (amb què es mostra) i canvi. Només el desenvolupador.
+function modulsOcults_(ctx, req) {
+  if (!ctx.dev) return { ok: false, error: 'sense_permis' };
+  const tots = MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], tipus: 'desenvolupament' })).concat(IDS_AMAGATS_.map((id) => { const f = MODULS_INICIALS_NOM_(id); return { id: id, nom: f || id, tipus: 'amagat' }; }));
+  if (req.visibles !== undefined) {
+    const ids = tots.map((m) => m.id), v = (Array.isArray(req.visibles) ? req.visibles : []).map(String).filter((x, i, a) => ids.indexOf(x) >= 0 && a.indexOf(x) === i);
+    posaConfig_('moduls_visibles', v.join(',')); invalidaCtx_(); CTX_CFG_ = null;
+    historial_(ctx.email, 'moduls_ocults', 'config', 'moduls_visibles', v.join(', ') || '(cap)');
+  }
+  const vis = req.visibles !== undefined ? (Array.isArray(req.visibles) ? req.visibles.map(String) : []) : modulsVisibles_();
+  return { ok: true, moduls: tots.map((m) => Object.assign(m, { visible: vis.indexOf(m.id) >= 0 })) };
+}
+function MODULS_INICIALS_NOM_(id) { try { const f = llegeix_(FULL.mod).filter((m) => m.id_modul === id)[0]; return f ? f.nom : ''; } catch (e) { return ''; } }
+// PAS 140 · DESIDERATA 2 per als caps de departament/àmbit (i la direcció): dades de les especialitats de cadascú i les
+// accions del cap (d2_desa, d2_fase). Les eines de la direcció (visible, obert, bloquejat, força, aplica, hores B) són a
+// Currículum 2 › fase 5 (c2_).
+function d2EspsCtx_(ctx, D) {
+  const ambEc3 = {}; D.ec3.forEach((x) => { ambEc3[x.especialitat || C2_SENSE_ESP_] = 1; });
+  const totes = Object.keys(ambEc3).sort((a, b) => a.localeCompare(b, 'ca'));
+  if (ctx.dev || ctx.nivell('desiderata2') === 'admin') return totes;
+  const id = ctx.persona ? String(ctx.persona.id || '') : '', s = {};
+  try { departaments_().filter((d) => d.cap && d.cap === id).forEach((d) => d.especialitats.forEach((e) => { s[e] = 1; })); } catch (e) { /* res */ }
+  if (!Object.keys(s).length) { const e = especialitatDe_(ctx); if (e) s[e] = 1; }
+  return totes.filter((e) => s[e]);
+}
+function d2Cap_(ctx, req) {
+  const niv = ctx.nivell('desiderata2'); if (!niv) return { ok: false, error: 'sense_permis' };
+  const ss = ssModuls2_(); if (!ss) return { ok: false, error: 'c2_sense_base' };
+  const D = c2Llegeix_(ss), esps = d2EspsCtx_(ctx, D), admin = ctx.dev || niv === 'admin';
+  if (req.action !== 'd2_dades') {
+    if (esps.indexOf(String(req.especialitat || '')) < 0) return { ok: false, error: 'sense_permis' };
+    if (niv === 'consulta') return { ok: false, error: 'sense_permis' };
+    const r = c2_(Object.assign({}, ctx, { dev: true }), Object.assign({}, req, { _cap: true }));   // mateixes comprovacions (visible, obert, bloquejat, ordre)
+    return r.ok ? d2Cap_(ctx, { action: 'd2_dades' }) : r;
+  }
+  const M = c2D2Llegeix_(ss, D), d2 = {};
+  // de les altres especialitats, només l'esborrany (per a les hores «d'altres especialitats»), sense observacions
+  Object.keys(M).forEach((e) => { d2[e] = esps.indexOf(e) >= 0 ? M[e] : { especialitat: e, estat: M[e].estat, assignacions: M[e].assignacions, observacions: '', aplicada: '' }; });
+  const P = {}; c2Professorat_().forEach((p) => { P[p.id] = p.nom; });
+  return { ok: true, fases: c2Fases_(ss), materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: [],
+    d2: d2, d2_compacta: c2D2Comp_(ss), d2_esps: esps, d2_admin: admin, professorat: c2Professorat_(),
+    professorat_hores: (function () { try { return professoratHores_().map((p) => ({ id: String(p.id), nom: p.nom, especialitat: p.especialitat, carrec: p.carrec, jornada: p.jornada, hores_lectives: p.hores_lectives })); } catch (e) { return []; } })(),
+    departaments_esp: (function () { try { return departaments_().map((d) => ({ nom: d.nom, especialitats: d.especialitats, cap: P[d.cap] || '' })); } catch (e) { return []; } })(),
+    nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_agr: C2_TIPUS_AGR_, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_, balanc_posicions: {}, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
+}
 function c2_(ctx, req) {
   if (!ctx.dev) return { ok: false, error: 'sense_permis' };
   const ss = ssModuls2_(); if (!ss) return { ok: false, error: 'c2_sense_base' };
@@ -1368,7 +1428,7 @@ function c2_(ctx, req) {
       const espsEc3 = {}; D.ec3.forEach((x) => { espsEc3[x.especialitat || C2_SENSE_ESP_] = 1; });
       const esps = Object.keys(espsEc3).sort((a, b) => a.localeCompare(b, 'ca'));
       const esp = String(req.especialitat || ''), de = (e) => M[e] || (M[e] = c2D2Buit_(e));
-      const torna = () => Object.assign(c2_(ctx, { action: 'c2_dades' }), { ok: true });
+      const torna = () => req._cap ? { ok: true } : Object.assign(c2_(ctx, { action: 'c2_dades' }), { ok: true });   // PAS 140: el cap rep d2_dades (d2Cap_)
       if (req.action === 'd2_compacta') {   // la direcció: matèries-nivell amb les hores B compactades (els caps les veuen en una targeta)
         const valids = {}; D.materies.forEach((m) => { if (m.hores_b > 0) valids[m.id] = 1; });
         const ll = (Array.isArray(req.compacta) ? req.compacta : []).map(String).filter((id, i, a) => valids[id] && a.indexOf(id) === i);
@@ -1472,12 +1532,13 @@ function inici_(ctx) {
   const moduls = llegeix_(FULL.mod).filter((m) => norm_(m.actiu) !== 'no')
     .map((m) => ({ id: m.id_modul, nom: m.nom, descripcio: m.descripcio, ordre: Number(m.ordre) || 50, nivell: ctx.nivell(m.id_modul), grup: amagat_(m.id_modul) ? 'Ocult' : String(m.grup || '').trim() || 'Altres' }))   // PAS 129: els amagats, a «Ocult»
     .filter((m) => m.nivell && IDS_OCULTS_.indexOf(m.id) < 0)
-    .concat(ctx.dev ? MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], descripcio: m[2], ordre: m[3], nivell: 'admin', grup: 'Ocult', ocult: true })) : [])   // PAS 119
+    // PAS 119: els mòduls en desenvolupament, només el desenvolupador · PAS 140: els que es mostren, a qui hi tingui permís
+    .concat(MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], descripcio: m[2], ordre: m[3], nivell: ctx.nivell(m[0]), grup: visibleMod_(m[0]) ? (GRUP_MOD2_[m[0]] || 'Altres') : 'Ocult', ocult: true })).filter((m) => m.nivell))
     .sort((a, b) => a.ordre - b.ordre);
   if (!moduls.length) return { ok: false, error: 'sense_acces' };
   const p = ctx.persona;
   return { ok: true, email: ctx.email, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', id_persona: p ? p.id : '',
-    admin_global: ctx.global, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls),
+    admin_global: ctx.global, dev: !!ctx.dev, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls),
     com_a: ctx.comA ? { id: ctx.comA.id, nom: ctx.comA.nom } : null, pot_entrar_com_a: !!(ctx.global || ctx.comA),   // PAS 106
     avisos: { amonestacions: moduls.some((m) => m.id === 'amonestacions') ? amonNoves_(ctx) : 0 } };   // PAS 126c
 }
@@ -3131,7 +3192,7 @@ function norm_(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
 function ara_() { return Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd HH:mm:ss'); }
 // PAS 101 · VELOCITAT: en les accions de només lectura, cada full es llegeix una sola vegada per petició (abans, p. ex.,
 // horaris_dades llegia el Professorat 6 vegades). La memòria dura només la petició; les accions que escriuen no la fan servir.
-const ACCIONS_LECTURA_ = ['inici', 'dades', 'desiderata_dades', 'horaris_dades', 'ocupacio_dades', 'horari_editor_dades', 'horari_consulta_dades',
+const ACCIONS_LECTURA_ = ['inici', 'dades', 'desiderata_dades', 'd2_dades', 'horaris_dades', 'ocupacio_dades', 'horari_editor_dades', 'horari_consulta_dades',
   'departaments_web_dades', 'carrecs_dades', 'calendari_dades', 'matricula_dades', 'sancions_dades'];   // (horari_declaracio_dades i treball_recerca_dades poden escriure: sense memòria)
 let MEMO_FULLS_ = null;
 function clauFull_(full) { try { return full.getParent().getId() + '|' + full.getName(); } catch (e) { return ''; } }
