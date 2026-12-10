@@ -24,7 +24,7 @@
         "en": "Germany"
       },
       "codi": "DE",
-      "href": ""
+      "href": "projectes-erasmus-alemanya.html"
     },
     {
       "id": "franca",
@@ -67,6 +67,236 @@
       "href": "projectes-erasmus-paisos-baixos.html"
     }
   ],
+  "alemanya": {
+    "subtitol": {
+      "ca": "Erasmus+ · Alemanya",
+      "es": "Erasmus+ · Alemania",
+      "en": "Erasmus+ · Germany"
+    },
+    "kicker": {
+      "ca": "Intercanvi Erasmus+ amb Alemanya 2025-2026",
+      "es": "Intercambio Erasmus+ con Alemania 2025-2026",
+      "en": "Erasmus+ exchange with Germany 2025-2026"
+    },
+    "lead": {
+      "ca": "L’alumnat de l’Institut Joan Miró i el seu grup d’intercanvi alemany han compartit una experiència Erasmus+ construïda sobre tres eixos: <span class=\"kw\">la perspectiva de gènere</span>, amb lideratge compartit i corresponsabilitat; <span class=\"kw\">la inclusió</span>, perquè tothom hi pugui participar en igualtat de condicions; i <span class=\"kw\">les eines digitals</span> al servei de la cooperació i la comunicació. Tallers, sortides culturals i convivència diària s’han combinat per fer de l’intercanvi una vivència formativa, intercultural i lingüística per a tot el grup.",
+      "es": "El alumnado del Institut Joan Miró y su grupo de intercambio alemán han compartido una experiencia Erasmus+ construida sobre tres ejes: <span class=\"kw\">la perspectiva de género</span>, con liderazgo compartido y corresponsabilidad; <span class=\"kw\">la inclusión</span>, para que todo el mundo pueda participar en igualdad de condiciones; y <span class=\"kw\">las herramientas digitales</span> al servicio de la cooperación y la comunicación. Talleres, salidas culturales y convivencia diaria se han combinado para hacer del intercambio una vivencia formativa, intercultural y lingüística para todo el grupo.",
+      "en": "Students from Institut Joan Miró and their German exchange group have shared an Erasmus+ experience built on three pillars: <span class=\"kw\">a gender perspective</span>, with shared leadership and co-responsibility; <span class=\"kw\">inclusion</span>, so that everyone can take part on equal terms; and <span class=\"kw\">digital tools</span> at the service of cooperation and communication. Workshops, cultural outings and everyday life together have combined to make the exchange an educational, intercultural and language-learning experience for the whole group."
+    },
+    "stats": [
+      {
+        "num": "3",
+        "label": {
+          "ca": "eixos: gènere, inclusió i eines digitals",
+          "es": "ejes: género, inclusión y herramientas digitales",
+          "en": "pillars: gender, inclusion and digital tools"
+        }
+      },
+      {
+        "num": "100%",
+        "label": {
+          "ca": "de l’alumnat hi participa en igualtat de condicions",
+          "es": "del alumnado participa en igualdad de condiciones",
+          "en": "of students take part on equal terms"
+        }
+      },
+      {
+        "num": "25/26",
+        "label": {
+          "ca": "curs de l’intercanvi",
+          "es": "curso del intercambio",
+          "en": "school year of the exchange"
+        }
+      },
+      {
+        "num": "Erasmus<small>+</small>",
+        "label": {
+          "ca": "intercanvi bilateral amb Alemanya",
+          "es": "intercambio bilateral con Alemania",
+          "en": "bilateral exchange with Germany"
+        }
+      }
+    ],
+    "etapes": [
+      {
+        "titol": {
+          "ca": "Perspectiva de gènere, lideratge compartit i corresponsabilitat",
+          "es": "Perspectiva de género, liderazgo compartido y corresponsabilidad",
+          "en": "Gender perspective, shared leadership and co-responsibility"
+        },
+        "activitats": [
+          {
+            "titol": {
+              "ca": "La ruta de les dones a Sitges",
+              "es": "La ruta de las mujeres en Sitges",
+              "en": "The Women’s Route in Sitges"
+            },
+            "text": {
+              "ca": "Durant l’estada a Sitges, l’alumnat va fer la visita guiada La ruta de les dones, un recorregut que visibilitza el paper fonamental i sovint silenciat de les dones en la història, l’economia i la cultura local.",
+              "es": "Durante la estancia en Sitges, el alumnado realizó la visita guiada La ruta de las mujeres, un recorrido que visibiliza el papel fundamental y a menudo silenciado de las mujeres en la historia, la economía y la cultura local.",
+              "en": "During the stay in Sitges, the students took the guided tour The Women’s Route, a walk that brings to light the essential and often silenced role of women in local history, economy and culture."
+            },
+            "fotos": [
+              {
+                "img": "de-01",
+                "alt": {
+                  "ca": "Grup a Sitges durant la visita guiada La ruta de les dones",
+                  "es": "Grupo en Sitges durante la visita guiada La ruta de las mujeres",
+                  "en": "The group in Sitges during the guided tour The Women’s Route"
+                }
+              }
+            ]
+          },
+          {
+            "titol": {
+              "ca": "Castells sense estereotips",
+              "es": "Castells sin estereotipos",
+              "en": "Human towers without stereotypes"
+            },
+            "text": {
+              "ca": "Aquesta sensibilització es trasllada al dia a dia de l’intercanvi amb dinàmiques que trenquen estereotips: des dels tallers cooperatius a l’aula fins a la construcció de castells, on nois i noies assumeixen rols equitatius.",
+              "es": "Esta sensibilización se traslada al día a día del intercambio con dinámicas que rompen estereotipos: desde los talleres cooperativos en el aula hasta la construcción de castells, donde chicos y chicas asumen roles equitativos.",
+              "en": "This awareness carries over into everyday exchange life through activities that break stereotypes: from cooperative classroom workshops to building human towers (castells), where boys and girls take on equal roles."
+            },
+            "fotos": [
+              {
+                "img": "de-02",
+                "alt": {
+                  "ca": "Assaig casteller mixt",
+                  "es": "Ensayo casteller mixto",
+                  "en": "Mixed human-tower rehearsal"
+                }
+              },
+              {
+                "img": "de-03",
+                "alt": {
+                  "ca": "Assaig casteller mixt",
+                  "es": "Ensayo casteller mixto",
+                  "en": "Mixed human-tower rehearsal"
+                }
+              }
+            ]
+          },
+          {
+            "titol": {
+              "ca": "Corresponsabilitat a la cuina",
+              "es": "Corresponsabilidad en la cocina",
+              "en": "Co-responsibility in the kitchen"
+            },
+            "text": {
+              "ca": "La igualtat també es practica en les tasques de cada dia: en el taller nadalenc de galetes, nois i noies es reparteixen per igual la cuina i la neteja.",
+              "es": "La igualdad también se practica en las tareas de cada día: en el taller navideño de galletas, chicos y chicas se reparten por igual la cocina y la limpieza.",
+              "en": "Equality is also practised in everyday tasks: in the Christmas biscuit workshop, boys and girls share the cooking and cleaning equally."
+            },
+            "fotos": [
+              {
+                "img": "de-04",
+                "alt": {
+                  "ca": "Noi i noia rentant plats plegats a la cuina al taller nadalenc de galetes",
+                  "es": "Chico y chica lavando platos juntos en la cocina en el taller navideño de galletas",
+                  "en": "A boy and a girl washing up together in the kitchen at the Christmas biscuit workshop"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titol": {
+          "ca": "Un intercanvi inclusiu, cohesionador i obert a tothom",
+          "es": "Un intercambio inclusivo, cohesionador y abierto a todo el mundo",
+          "en": "An inclusive, cohesive exchange open to everyone"
+        },
+        "activitats": [
+          {
+            "titol": {
+              "ca": "Igualtat de condicions",
+              "es": "Igualdad de condiciones",
+              "en": "Equal terms for all"
+            },
+            "text": {
+              "ca": "L’accés a experiències internacionals i al diàleg intercultural no ha de dependre de la situació socioeconòmica de les famílies. Gràcies als ajuts disponibles i a desplaçaments en transport públic, tot l’alumnat participa i conviu en plena igualtat de condicions.",
+              "es": "El acceso a experiencias internacionales y al diálogo intercultural no debe depender de la situación socioeconómica de las familias. Gracias a las ayudas disponibles y a desplazamientos en transporte público, todo el alumnado participa y convive en plena igualdad de condiciones.",
+              "en": "Access to international experiences and intercultural dialogue should not depend on families’ socio-economic situation. Thanks to the grants available and travel by public transport, all students take part and live together on fully equal terms."
+            },
+            "fotos": [
+              {
+                "img": "de-05",
+                "alt": {
+                  "ca": "Alumnat amb maletes a l’estació de tren de Colònia (Köln Hbf)",
+                  "es": "Alumnado con maletas en la estación de tren de Colonia (Köln Hbf)",
+                  "en": "Students with their luggage at Cologne railway station (Köln Hbf)"
+                }
+              }
+            ]
+          },
+          {
+            "titol": {
+              "ca": "Dinar de germanor",
+              "es": "Comida de hermandad",
+              "en": "A shared meal"
+            },
+            "text": {
+              "ca": "El programa d’activitats és accessible per a tothom: àpats compartits al centre, sortides culturals gratuïtes i tallers cooperatius amb recursos senzills.",
+              "es": "El programa de actividades es accesible para todo el mundo: comidas compartidas en el centro, salidas culturales gratuitas y talleres cooperativos con recursos sencillos.",
+              "en": "The activity programme is accessible to everyone: shared meals at school, free cultural outings and cooperative workshops using simple resources."
+            },
+            "fotos": [
+              {
+                "img": "de-06",
+                "alt": {
+                  "ca": "Dinar de germanor compartit al centre educatiu",
+                  "es": "Comida de hermandad compartida en el centro educativo",
+                  "en": "A shared meal at the school"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titol": {
+          "ca": "Eines digitals al servei de la cooperació i la comunicació",
+          "es": "Herramientas digitales al servicio de la cooperación y la comunicación",
+          "en": "Digital tools at the service of cooperation and communication"
+        },
+        "activitats": [
+          {
+            "titol": {
+              "ca": "Tecnologia per entendre’s",
+              "es": "Tecnología para entenderse",
+              "en": "Technology to understand each other"
+            },
+            "text": {
+              "ca": "Les noves tecnologies faciliten l’intercanvi abans, durant i després de l’estada. A l’aula, els ordinadors portàtils, els projectors i els suports visuals permeten preparar dinàmiques cooperatives i seguir instruccions en diferents llengües; alhora, les aplicacions de traducció, els mapes digitals per orientar-se en el transport públic i les plataformes de comunicació en línia ajuden l’alumnat a superar les barreres lingüístiques i a documentar el projecte de manera responsable.",
+              "es": "Las nuevas tecnologías facilitan el intercambio antes, durante y después de la estancia. En el aula, los ordenadores portátiles, los proyectores y los soportes visuales permiten preparar dinámicas cooperativas y seguir instrucciones en diferentes lenguas; a la vez, las aplicaciones de traducción, los mapas digitales para orientarse en el transporte público y las plataformas de comunicación en línea ayudan al alumnado a superar las barreras lingüísticas y a documentar el proyecto de manera responsable.",
+              "en": "New technologies support the exchange before, during and after the stay. In the classroom, laptops, projectors and visual aids make it possible to prepare cooperative activities and follow instructions in different languages; meanwhile, translation apps, digital maps for finding the way on public transport and online communication platforms help students overcome language barriers and document the project responsibly."
+            },
+            "fotos": [
+              {
+                "img": "de-07",
+                "alt": {
+                  "ca": "Aula amb el projector en funcionament durant el taller creatiu",
+                  "es": "Aula con el proyector en funcionamiento durante el taller creativo",
+                  "en": "Classroom with the projector on during the creative workshop"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tancament": {
+      "ca": "Intercanvis com aquest permeten a l’alumnat <span class=\"kw\">utilitzar les llengües en contextos reals</span>, conèixer altres cultures i créixer com a ciutadania <span class=\"kw\">oberta al món</span>.",
+      "es": "Intercambios como este permiten al alumnado <span class=\"kw\">utilizar las lenguas en contextos reales</span>, conocer otras culturas y crecer como ciudadanía <span class=\"kw\">abierta al mundo</span>.",
+      "en": "Exchanges like this one let students <span class=\"kw\">use languages in real contexts</span>, get to know other cultures and grow as citizens <span class=\"kw\">open to the world</span>."
+    },
+    "tornar": {
+      "ca": "Erasmus+",
+      "es": "Erasmus+",
+      "en": "Erasmus+"
+    }
+  },
   "italia": {
     "subtitol": {
       "ca": "Erasmus+ · Itàlia",
