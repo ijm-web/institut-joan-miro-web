@@ -6575,8 +6575,14 @@
     var L = S.c2.ec1.filter(function (x) { return x.ec0 === m.id; });
     if (buidaC2(m)) return L.length > 1 ? { ok: false, t: 'Buit i altres agrupaments: traieu-ne una de les dues coses' } : { ok: true, t: 'Buida: s’ofereix però no la fa ningú (EC1 amb el Buit)', buida: true };
     if (!L.length) return { ok: false, t: 'Sense agrupament: associeu-la a mà' };
-    if (m.tipus === 'comuna' && m.nivell !== 'ESO-BAT') { var n = grupsClasseC2(m.nivell).length, sA = 0, sB = 0; L.forEach(function (x) { if (x.part === 'B') sB += x.hores; else sA += x.hores; });
-      if (Math.abs(sA - (m.hores_a || 0) * n) > 0.01 || Math.abs(sB - (m.hores_b || 0) * n) > 0.01) return { ok: false, t: 'Hores: A ' + fh(sA) + ' de ' + fh((m.hores_a || 0) * n) + ' · B ' + fh(sB) + ' de ' + fh((m.hores_b || 0) * n) + ' (' + n + ' grups-classe)' }; }
+    // PAS 144b: les hores es comproven per grup-classe. Un subgrup (p. ex. LC4-AB-A) dona les seves hores a cadascun dels seus
+    // grups-classe (abans se sumaven les hores de les EC1 i s'esperava hores × grups-classe, i un subgrup de 2 grups en comptava 1)
+    if (m.tipus === 'comuna' && m.nivell !== 'ESO-BAT') { var GC = grupsClasseC2(m.nivell), cA = {}, cB = {}, senseG = [];
+      L.forEach(function (x) { var a = agrC2(x.agr); if (!a) return; var gs = a.tipus === 'grup_classe' ? [a.nom] : (a.grups || []); if (!gs.length) { senseG.push(a.nom || a.id); return; }
+        var c = x.part === 'B' ? cB : cA; gs.forEach(function (g) { c[g] = (c[g] || 0) + (Number(x.hores) || 0); }); });
+      if (senseG.length) return { ok: false, t: 'Subgrup sense grups-classe (' + senseG.join(', ') + '): no es poden comprovar les hores' };
+      var mal = GC.filter(function (g) { return Math.abs((cA[g.nom] || 0) - (m.hores_a || 0)) > 0.01 || Math.abs((cB[g.nom] || 0) - (m.hores_b || 0)) > 0.01; });
+      if (mal.length) return { ok: false, t: 'Hores per grup-classe (A ' + fh(m.hores_a || 0) + ' · B ' + fh(m.hores_b || 0) + '): ' + mal.slice(0, 4).map(function (g) { return m.nivell + ' ' + g.nom + ' té A ' + fh(cA[g.nom] || 0) + ' · B ' + fh(cB[g.nom] || 0); }).join('; ') + (mal.length > 4 ? '; …' : '') }; }
     var bSense = L.some(function (x) { var a = agrC2(x.agr); return x.part === 'B' && a && a.tipus === 'grup_classe'; });
     return bSense ? { ok: false, t: 'Hores B sense subgrups (al grup-classe sencer)' } : { ok: true, t: 'Quadra' };
   }

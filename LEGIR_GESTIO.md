@@ -1469,6 +1469,14 @@ Currículum 2 · fase 6 i Càrrecs i Ocupació (resol les dues incongruències d
   desar; la finestra de Valida els mostra. A Càrrecs i Ocupació, etiqueta «Desiderata» (`.gs-c2__od2`).
 - Proves: `e2e144` (nova, 28); `e2e137` adaptada (el tancament de la 6 passa pels esborranys).
 
+## PAS 144b
+
+- Currículum 2 › fase 2 (Agrupaments): l'estat «Hores» d'una matèria comuna es comprova **per grup-classe** (`estatEc1C2`).
+  Un subgrup dona les seves hores a cadascun dels seus grups-classe (p. ex. LC4-AB-A, 3 h, cobreix 4t ESO A i B). Abans se
+  sumaven les hores de les EC1 i s'esperava hores × nombre de grups-classe, i els subgrups de diversos grups donaven un fals avís.
+  Avís nou: «Hores per grup-classe (A n · B n): 4t ESO C té A 0 · B 0» i «Subgrup sense grups-classe». Només client.
+- Prova: `e2e144b` (nova, 5).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
