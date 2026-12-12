@@ -1431,6 +1431,26 @@ Code.gs **sense canvis**.
 - **Velocitat** (error_servidor · HTTP 500 en obrir Currículum 2): a les accions dels mòduls 2 (`c2_*`, `d2_*`) cada full es llegeix un sol cop per petició, també quan s'escriu (en escriure un full se n'oblida la lectura: `c2Oblida_`). En desar, el client fa servir les dades que torna el servidor (abans en tornava a demanar: dues crides per desar). En tancar una fase, no es tornen a llegir les dades. Proves (dades inventades, `mesura142.mjs`): c2_dades 11 → 4 lectures; desar EC1 15 → 5; d2_admin 18 → 6.
 - **Proves**: `e2e142.mjs` (34). Adaptades a la numeració nova: `e2e137`, `e2e138`, `e2e140`, `e2e126`.
 
+## PAS 143
+
+**Code.gs canviat**: cal executar `configura` (afegeix la clau `sancions_signatura` i el groc a l'estat de les amonestacions). Fulls nous o columnes noves es creen sols: `sancions › suspensio`, `c2_hores_oferides › carrec`.
+
+- **Sancions**
+  - **Eines en tres seccions**: 1 · Gestió i informe · 2 · Generació de sancions (Control d'entrada, Amonestacions lleus —amb els avisos— i Falta greu) · 3 · Documents (PDF, Actualitza, Signatura).
+  - **Obsoleta** (groc): a Control d'entrada i Amonestacions lleus, clic a la boleta blanca → obsoleta; un altre clic → blanc. No compten per als avisos ni es poden triar per a cap sanció. Acció `registre_estat` (Netlify inclosa). Al Control d'entrada, el groc «justificat» passa a dir-se «obsoleta» (mateix comportament).
+  - **Document Família** (sanció nova, també la falta greu): crea la sanció i baixa el PDF; després queda desactivat. **Tanca** en lloc de «Cancel·la»; fora «Crea la sanció». Editant: «Desa la sanció».
+  - **Suspensió** (0-5 dies) entre Mesura i Descripció; al PDF per a la família si no és 0; columna a Gestió (boleta blava + dies, o blanca).
+  - **Signatura i segell** al PDF (apartat «La direcció»): imatge a `config › sancions_signatura`, que es puja des de Sancions › Signatura (administració de Sancions). No és al codi ni al web públic.
+  - **Batxillerat**: doble clic a una entrada → «Entrades i amonestació lleu» → **Genera l'amonestació lleu** (acció `entrades_amonestacio`): amonestació lleu amb les dates i hores dels retards als fets (professor/a = qui la genera; PDF com sempre) i entrades sancionades (verd) amb el codi AMO-.
+  - **Dates del registre**: en editar una sanció, les cel·les de data es tornaven a escriure com «Fri Dec 11 2026 …» («Registrada el Fri Dec 11 a les 2026»). Ara es llegeixen i s'escriuen com a text `AAAA-MM-DD HH:MM` (les antigues es corregeixen en llegir i en desar).
+- **Amonestacions › Informes setmanals**: una fila per tipus (tutor/a, coordinació, direcció) amb el seu **dia i hora** a la dreta (config `horari`); «Envia ara (prova)» → **Envia ara**. La darrera setmana enviada es guarda per tipus.
+- **Departaments/àmbits (webs)**: desar, tancar, obrir i la imatge fan servir la memòria de lectures (cada full un cop; el full escrit es torna a llegir); els caps no rellegeixen els departaments per a cada comprovació; les matèries de cada departament es busquen amb un índex (abans es repassava tot el full per a cada departament).
+- **Currículum 2**
+  - **Fase 5 · Hores lectives i càrrecs**: el **Document per especialitat** a pantalla completa (com Desiderata 2 › Assignacions), amb el professorat en una graella: Professor/a, Jornada, **Càrrec (inicial)** (desplegable de Càrrecs i Ocupació; tutories per nivell, «Tutor/a de 1r d'ESO»; per defecte, el que ja té) i **Hores lectives (oferides)** (unitats senceres; per defecte, les de la fitxa). Balanç: ✓ verd (0), +N verd, −N vermell. **Balanç i transferències** i el PDF, amb les hores oferides. Fora de la fase 4 el Document per especialitat i el Balanç.
+  - **Desiderata 2 › Assignacions**: la mateixa graella (només lectura).
+  - **Fase 6**: primer **Estat dels departaments/àmbits**, després **Repartiment professorat**; sense cerca ni «Tot el professorat». «Actualitza» → **Importa Desiderata** (també en obrir el mòdul). El Repartiment professorat és l'**esborrany de la desiderata** (no les EC4): la direcció el pot retocar i desar (acció `d2_repartiment`). **Valida** passa les EC4, les hores i els **càrrecs inicials** a Càrrecs i Ocupació (s'hi afegeixen).
+- **Proves**: `e2e143.mjs` (35, Sancions i Informes), `e2e143b.mjs` (24, Currículum 2), `e2e143c.mjs` (7, webs de departaments). Adaptades: `e2e116`, `e2e117`, `e2e137`, `e2e138`, `e2e142`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

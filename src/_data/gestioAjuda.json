@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "10 de desembre de 2026",
+  "versio": "12 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -780,8 +780,8 @@
             "Les entrades no es modifiquen a la cel·la.",
             "El codi intern de l'alumne no es mostra (GESTIO el fa servir per dins per relacionar les entrades amb l'alumne).",
             "La columna **Estat** sempre surt la primera, encara que tingueu desada una tria de columnes anterior (Visualització camps).",
-            "**Estat** (primera columna): un punt **blanc** = res; **groc** = justificat (p. ex. arriba tard amb una causa justificada: no compta mai per a l'avís); **vermell** = sanció en curs (en tràmit); **verd** = sancionat. Per veure només un estat, feu servir el **filtre de la columna Estat** (a la capçalera, com a qualsevol altra columna).",
-            "Amb el nivell admin, **un clic al punt** d'una entrada blanca la marca com a **justificada** (groc); un altre clic ho treu. Les entrades d'una sanció no es poden justificar."
+            "**Estat** (primera columna): un punt **blanc** = res; **groc** = obsoleta (p. ex. arriba tard amb una causa justificada: no compta mai per a l'avís ni per a cap sanció); **vermell** = sanció en curs (en tràmit); **verd** = sancionat. Per veure només un estat, feu servir el **filtre de la columna Estat** (a la capçalera, com a qualsevol altra columna).",
+            "Amb el nivell admin, **un clic al punt** d'una entrada blanca la marca com a **obsoleta** (groc); un altre clic ho treu. Les entrades d'una sanció no es poden justificar."
           ]
         },
         {
@@ -823,8 +823,8 @@
           "claus": "avís retards quantitat període setmana mes alerta pes hora 9:15 10:15 justificat groc compta retards entrades compta pes hora",
           "text": [
             "**Avís: N retards o més en [període]** (a dalt): el botó ⚠ diu quants alumnes arriben al criteri i obre la llista. Qui administra el mòdul canvia el nombre i el període (val per a tothom).",
-            "**Cada entrada compta segons l'hora d'arribada**: entre 8:15 i 9:15, **0**; entre 9:15 i 10:15, **1**; entre 10:15 i 11:45, **2**; entre 11:45 i 12:45, **3**; entre 12:45 i 13:45, **4**; entre 13:45 i 14:45, **5**. Les entrades **justificades** (grogues) no compten mai.",
-            "Les entrades **justificades** (grogues) **no compten mai**.",
+            "**Cada entrada compta segons l'hora d'arribada**: entre 8:15 i 9:15, **0**; entre 9:15 i 10:15, **1**; entre 10:15 i 11:45, **2**; entre 11:45 i 12:45, **3**; entre 12:45 i 13:45, **4**; entre 13:45 i 14:45, **5**. Les entrades **obsoletes** (grogues) no compten mai.",
+            "Les entrades **obsoletes** (grogues) **no compten mai**.",
             "**compta les verdes**: si no es marca, les entrades ja sancionades (verdes) no compten. Es recorda en aquest navegador.",
             "La llista diu, per a cada alumne/a, els retards comptats i quantes entrades són. A la graella, el nom porta ⚠ N (els retards del període).",
             "**L'etiqueta de l'avís** surt només al costat del nom dels alumnes que compleixen el criteri (**X retards o més en Y**). Diu **⚠ X · Z sanc.**: X = retards del període triat (sense les justificades) i Z = quants d'aquests ja són **sancionats** (verds) o **en tràmit** (vermells). Passant-hi el ratolí s'explica el càlcul.",
@@ -860,7 +860,7 @@
             "**Període** (a dalt a l'esquerra): **Curs actual** (per defecte), **Tots** o **Data a data** (del … al …). Es combina amb els filtres de les columnes.",
             "Les amonestacions no es modifiquen a la cel·la. Una feta per error s'esborra amb la **paperera** (edició): el PDF va a la paperera de Drive i queda una còpia a l'historial.",
             "**Excel** i **PDF** exporten les files que es veuen. L'Excel inclou els fets; el PDF, no (per mida).",
-            "**Estat** (primera columna): un punt **blanc** = res; **vermell** = sanció en curs; **verd** = sancionat. **Només l'administració** el canvia, amb una sanció (doble clic a l'alumne/a). Ni el professorat ni la coordinació de nivell el poden canviar."
+            "**Estat** (primera columna): un punt **blanc** = res; **vermell** = sanció en curs; **verd** = sancionat; **groc** = obsoleta (no compta per a l'avís ni per a cap sanció; es marca al mòdul Sancions). **Només l'administració** el canvia, amb una sanció (doble clic a l'alumne/a). Ni el professorat ni la coordinació de nivell el poden canviar."
           ]
         },
         {
@@ -925,11 +925,11 @@
           "claus": "informes setmanals correu email tutor coordinació nivell direcció cap d'estudis no-reply dia hora",
           "text": [
             "**Informes setmanals** (administració del mòdul) obre la finestra de configuració:",
-            "- **A qui s'envia?** Caselles per activar cada informe: **tutor/a** (només l'alumnat del seu grup-classe), **coordinació de nivell** (tot el seu nivell, per grup-classe) i **direcció** (cap d'estudis i coordinació pedagògica: tot l'alumnat, per grup-classe).",
-            "- **Quan s'envia?** El dia de la setmana i l'hora. L'enviament es comprova cada 15 minuts i es fa una sola vegada per setmana.",
+            "- **A qui s'envia?** Una fila per a cada informe, amb una casella per activar-lo: **tutor/a** (només l'alumnat del seu grup-classe), **coordinació de nivell** (tot el seu nivell, per grup-classe) i **direcció** (cap d'estudis i coordinació pedagògica: tot el centre, per grup-classe).",
+            "- **Quan s'envia?** A la dreta de cada fila, el **dia** i l'**hora** d'aquell informe (cadascun pot anar un dia i una hora diferents). L'enviament es comprova cada 15 minuts i es fa una sola vegada per setmana per a cada tipus.",
             "Cada informe és la llista de les amonestacions **redactades els darrers 7 dies**: alumne/a, data de redacció i professor/a que la redacta. Si no n'hi ha cap, el correu ho diu.",
             "Els destinataris surten dels **càrrecs** del Professorat («Tutor/a 1r ESO A», «Coordinació de nivell 1r ESO», «Cap d'estudis», «Coordinador/a pedagògic/a»); la finestra en mostra la llista. El correu surt de **no-reply@institutjoanmiro.cat**, que no admet respostes.",
-            "**Envia ara (prova)** desa la configuració, posa els informes de la setmana a la cua i els envia de seguida. **Darrers enviaments** mostra l'estat de cada correu (enviat, pendent o error)."
+            "**Envia ara** desa la configuració, posa els informes de la setmana a la cua i els envia de seguida. **Darrers enviaments** mostra l'estat de cada correu (enviat, pendent o error)."
           ]
         }
       ]
@@ -1339,7 +1339,7 @@
           "titol": "Les tres fases",
           "claus": "fases assignacions repartiment resum revisat tanca obre",
           "text": [
-            "**1 · Assignacions**: el document per especialitat (hores de l'especialitat, cedides, assignades d'altres especialitats, professorat i balanç), també en PDF. A la taula del professorat hi ha les **hores oferides** de cada docent: les que la direcció proposa per al repartiment (les assignades poden ser diferents, però el total de l'especialitat es manté). Quan l'hàgiu revisat, premeu **Revisat**: s'obre la fase 2.",
+            "**1 · Assignacions**: el document per especialitat (hores de l'especialitat, cedides, assignades d'altres especialitats, professorat i balanç), també en PDF. A la taula del professorat hi ha el **càrrec** i les **hores lectives oferides inicials** de cada docent: la proposta de la direcció per al repartiment (les assignades poden ser diferents, però el total de l'especialitat es manté). Quan l'hàgiu revisat, premeu **Revisat**: s'obre la fase 2.",
             "**2 · Repartiment**: una columna per docent del departament/àmbit i, a la dreta, el **repositori** amb les entitats sense docent. Arrossegueu cada targeta al docent que la farà (o cliqueu-la i trieu el docent). Una targeta arrossegada al repositori es queda sense docent. **Desa** i, quan estigui acabat, **Tanca el repartiment**: s'obre la fase 3.",
             "**3 · Resum**: per a cada docent, les **hores oferides**, les hores d'**ESO** i de **Batxillerat** d'aquesta especialitat (amb la tutoria; l'Atenció individual i l'Aula d'acollida compten com a ESO), les hores **d'altres especialitats**, el total i la diferència; i les **observacions pedagògiques**. **Desa** i **Tanca la desiderata**: la direcció ja la pot validar.",
             "Mentre la direcció no l'hagi bloquejada, podeu tornar a obrir el repartiment o el resum (reobrir el repartiment també reobre el resum)."
@@ -1361,7 +1361,7 @@
           "text": [
             "La direcció fa **visible** la desiderata i l'**obre**; fins aleshores només en veieu un avís. Si està **bloquejada**, només es pot consultar.",
             "Les targetes amb ⇲ agrupen un grup-classe i els seus subgrups d'hores B (hores B compactades per la direcció): un sol docent per a tot.",
-            "Amb la desiderata tancada, la direcció la **valida**: el repartiment passa al Currículum i les hores de cada docent, a Càrrecs i Ocupació."
+            "Amb la desiderata tancada, la direcció la **valida**: el repartiment passa al Currículum i les hores i els càrrecs de cada docent, a Càrrecs i Ocupació. La direcció també pot veure i retocar el repartiment des del Currículum 2 (Tauler de repartiment)."
           ]
         }
       ]
@@ -2169,18 +2169,20 @@
           "text": [
             "Quatre tipus: **Acumulació de retards** (amb entrades del Control d'entrada), **Ús indegut del mòbil** i **Acumulació d'amonestacions lleus** (amb les amonestacions que s'hi associen) i **Falta greu** (pot portar algunes amonestacions lleus o cap).",
             "Estats: **en tràmit** (sanció en curs: els registres associats queden **vermells**), **sancionat** (**verds**) i **anul·lada** (els registres tornen a **blanc**; la sanció es conserva).",
-            "**Totes les sancions es creen, s'editen i s'esborren aquí** (PAS 116). Al Control d'entrada i a les Amonestacions només es consulten."
+            "**Totes les sancions es creen, s'editen i s'esborren aquí** (PAS 116). Al Control d'entrada i a les Amonestacions només es consulten.",
+            "**Obsoleta** (groc): a les pestanyes Control d'entrada i Amonestacions lleus, **un clic a la boleta blanca** marca el registre com a obsolet; un altre clic el torna a blanc. Els obsolets **no compten** per als avisos ni es poden triar per a cap sanció (com els sancionats). Els que són d'una sanció no es poden marcar."
           ]
         },
         {
           "id": "sa-pestanyes",
-          "titol": "Les quatre pestanyes",
+          "titol": "Les eines del mòdul (tres seccions)",
           "claus": "gestió control d'entrada amonestacions lleus informe pestanyes doble clic",
           "text": [
-            "**Gestió**: les sancions. **Doble clic** a una fila obre la seva finestra per editar-la (segons el tipus: «Entrades i sancions» o «Amonestacions lleus i sancions»).",
-            "**Control d'entrada**: les entrades (aquí no es modifiquen; es fan al mòdul Control d'entrada). **Doble clic** a una entrada obre **Entrades i sancions** de l'alumne/a: les seves entrades i sancions d'acumulació de retards, i la sanció nova amb les entrades marcades (per defecte, les blanques).",
-            "**Amonestacions lleus**: les amonestacions (aquí no es modifiquen; es fan al mòdul Amonestacions). **Doble clic** a una amonestació obre **Amonestacions lleus i sancions** de l'alumne/a, en dues parts: a l'**esquerra**, les seves sancions i la sanció nova; a la **dreta**, les seves amonestacions amb navegació (‹ ›) i el detall de la triada (data, professor/a, estat, curs, **fets** i **PDF**). La sanció nova pot ser (tipus acumulació d'amonestacions lleus, ús indegut del mòbil o falta greu) amb les amonestacions que s'hi associen.",
-            "**Informe**: recomptes del període (vegeu el tema Informe)."
+            "Les eines estan en tres seccions: **1 · Gestió i informe** (**Gestió**: les sancions; **Informe**: recomptes del curs), **2 · Generació de sancions** (**Control d'entrada**, **Amonestacions lleus** —amb els seus avisos— i **Falta greu**) i **3 · Documents** (**PDF** de la graella, **Actualitza** i, per a l'administració de Sancions, **Signatura**).",
+            "**Gestió**: **doble clic** a una fila obre la seva finestra per editar-la (segons el tipus: «Entrades i sancions» o «Amonestacions lleus i sancions»).",
+            "**Control d'entrada**: les entrades. **Doble clic** a una entrada obre **Entrades i sancions** de l'alumne/a. A **batxillerat**, la finestra és **Entrades i amonestació lleu**: les entrades marcades generen una **amonestació lleu** (amb les dates i les hores als fets), que segueix el flux habitual de les amonestacions (llista, PDF, avís i sanció per acumulació); les entrades queden sancionades (verd).",
+            "**Amonestacions lleus**: les amonestacions (es fan al mòdul Amonestacions). **Doble clic** a una amonestació obre **Amonestacions lleus i sancions** de l'alumne/a.",
+            "**Falta greu**: trieu l'alumne/a i s'obre la seva finestra amb el tipus Falta greu."
           ]
         },
         {
@@ -2199,8 +2201,10 @@
           "claus": "nova sanció falta greu edita anul·la recupera esborra mesura signada descripció pdf família comunicació signatura altres",
           "text": [
             "Les sancions es creen amb **doble clic** a les pestanyes Control d'entrada (retards) i Amonestacions lleus (mòbil, acumulació d'amonestacions lleus o falta greu). **+ Falta greu**: trieu l'alumne/a; s'obre «Amonestacions lleus i sancions» amb el tipus Falta greu (s'hi poden associar amonestacions lleus). (PAS 117: el botó «+ Nova sanció» ja no hi és.)",
-            "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió, Tarda(s) + Expulsió o **Altres**, amb una descripció) i **Signada?** (per defecte, No). A l'acumulació de retards i d'amonestacions cal marcar almenys un registre; al mòbil i a la falta greu són opcionals. Els d'una altra sanció no es poden triar.",
+            "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió, Tarda(s) + Expulsió o **Altres**, amb una descripció), la **Suspensió** (0 a 5 dies; surt al document per a la família si no és 0) i **Signada?**. A la graella de Gestió, la columna **Suspensió** (entre Estat i Signada) mostra una boleta **blava** amb els dies o una de **blanca** (0 dies).",
+            "**Sanció nova**: el botó **Document Família** crea la sanció i baixa el PDF per a la família; després queda **desactivat** (no es poden crear dues sancions per error). **Tanca** tanca la finestra. Editant una sanció: **Desa la sanció**.",
             "Icones: ✎ **Edita** · 📄 **PDF per a la família** · ⊘ **Anul·la** · ↺ **Recupera** (torna a en tràmit) · 🗑 **Esborra**.",
+            "El document per a la família porta a l'apartat «La direcció» la **signatura i el segell** del centre, si l'administració de Sancions els ha posat amb **Signatura** (secció Documents): una imatge retallada, que es desa a la configuració (no al web).",
             "**PDF per a la família** (icona del document): la comunicació de la sanció amb el logo, les dades de l'alumne/a, el tipus, la descripció, la **mesura**, els **registres** que la motiven (entrades o amonestacions amb els fets) i espais per a la **signatura** de la família i de la direcció. És el document per retornar signat (després, marqueu **Signada? Sí**).",
             "**Anul·lar o esborrar?** **Anul·lar** = la sanció deixa de comptar però **es conserva** (estat anul·lada, amb la data, la mesura i la signatura): els registres tornen a blanc i es pot **recuperar**. Surt a l'informe com a anul·lada. **Esborrar** = la sanció **desapareix** del full (només en queda una còpia a l'historial): els registres tornen a blanc i no es pot recuperar des de GESTIO. Per a una sanció feta per error, esborreu-la; per a una que es deixa sense efecte, anul·leu-la.",
             "Ho poden fer els administradors dels mòduls Sancions, Control d'entrada o Amonestacions (cal que tinguin accés al mòdul Sancions)."
@@ -2396,7 +2400,7 @@
         {
           "titol": "Trobar l'alumne/a",
           "text": [
-            "Aneu a la pestanya **Control d'entrada**.",
+            "Aneu a **Control d'entrada** (secció 2 · Generació de sancions).",
             "El botó **⚠ N alumnes** de l'avís de retards obre la llista de qui arriba al criteri. Premeu **Obre** al costat de l'alumne/a.",
             "També podeu fer **doble clic** a qualsevol entrada de l'alumne/a a la graella."
           ]
@@ -2405,15 +2409,16 @@
           "titol": "Crear la sanció",
           "text": [
             "S'obre la finestra **Entrades i sancions**: a dalt, les sancions que ja té; a sota, la **Nova sanció**.",
-            "Les entrades **blanques** (lliures) ja surten **marcades**. Desmarqueu les que no hi vulgueu (cal deixar-ne almenys una). Les grogues (justificades) i les d'una altra sanció no es poden triar.",
-            "Reviseu la **data de la sanció**, deixeu l'estat **en tràmit**, escriviu una **descripció** (opcional) i trieu la **mesura**: Tarda(s), Expulsió, Tarda(s) + Expulsió o Altres (amb una descripció). **Signada?** es queda a **No**.",
-            "Premeu **Crea la sanció**. Les entrades marcades passen a **vermell** (sanció en curs)."
+            "Les entrades **blanques** (lliures) ja surten **marcades**. Desmarqueu les que no hi vulgueu (cal deixar-ne almenys una). Les grogues (**obsoletes**) i les d'una altra sanció no es poden triar.",
+            "Reviseu la **data de la sanció**, deixeu l'estat **en tràmit**, escriviu una **descripció** (opcional) i trieu la **mesura**: Tarda(s), Expulsió, Tarda(s) + Expulsió o Altres (amb una descripció), i la **Suspensió** (0 a 5 dies). **Signada?** es queda a **No**.",
+            "Premeu **Document Família**: es crea la sanció i es baixa el PDF per a la família (amb la signatura i el segell, si n'hi ha). El botó queda desactivat. Premeu **Tanca**. Les entrades marcades passen a **vermell** (sanció en curs).",
+            "**Batxillerat**: la finestra és **Entrades i amonestació lleu**. Premeu **Genera l'amonestació lleu**: es crea una amonestació lleu amb els retards i les entrades queden sancionades (verd)."
           ]
         },
         {
           "titol": "Comunicar-la a la família",
           "text": [
-            "A la pestanya **Gestió**, la icona del document (**PDF per a la família**) fa la comunicació amb el logo, les dades, la mesura, les entrades que la motiven i els espais per signar.",
+            "El document ja s'ha baixat en crear la sanció. Es pot tornar a baixar a **Gestió** amb la icona del document (**PDF per a la família**).",
             "Imprimiu-la i feu-la arribar a la família."
           ]
         },
@@ -2442,24 +2447,24 @@
         {
           "titol": "Acumulació d'amonestacions o mòbil",
           "text": [
-            "Pestanya **Amonestacions lleus**. El botó **⚠ N alumnes** de l'avís (NOFC: ESO 5 · BAT 2 o més) obre la llista; premeu **Obre** al costat de l'alumne/a. També podeu fer **doble clic** a una amonestació seva.",
+            "**Amonestacions lleus** (secció 2 · Generació de sancions). El botó **⚠ N alumnes** de l'avís (NOFC: ESO 5 · BAT 2 o més) obre la llista; premeu **Obre** al costat de l'alumne/a. També podeu fer **doble clic** a una amonestació seva.",
             "S'obre **Amonestacions lleus i sancions**: a l'**esquerra**, les sancions i la **Nova sanció**; a la **dreta**, les amonestacions de l'alumne/a (‹ ›) amb els **fets** i el **PDF** de cadascuna, per llegir-les abans de decidir.",
             "Trieu el **tipus**: **Acumulació d'amonestacions lleus** (les blanques ja surten marcades; cal deixar-ne almenys una) o **Ús indegut del mòbil** (les amonestacions són opcionals: marqueu la que correspongui).",
-            "Data, estat **en tràmit**, **descripció**, **mesura** i **Signada? No**. Premeu **Crea la sanció**: les amonestacions marcades passen a **vermell**."
+            "Data, estat **en tràmit**, **descripció**, **mesura**, **Suspensió** (0 a 5 dies) i **Signada? No**. Premeu **Document Família**: es crea la sanció, es baixa el PDF per a la família i el botó queda desactivat. Premeu **Tanca**. Les amonestacions marcades passen a **vermell**."
           ]
         },
         {
           "titol": "Falta greu",
           "text": [
-            "A dalt del mòdul, botó **+ Falta greu**. Trieu l'alumne/a.",
+            "A la secció 2, **Falta greu**. Trieu l'alumne/a.",
             "S'obre **Amonestacions lleus i sancions** amb el tipus **Falta greu**. Les amonestacions lleus són **opcionals**: només si la falta greu en recull alguna.",
-            "Escriviu una **descripció** clara dels fets (és el que llegirà la família), la data, l'estat **en tràmit** i la **mesura**. Premeu **Crea la sanció**."
+            "Escriviu una **descripció** clara dels fets (és el que llegirà la família), la data, l'estat **en tràmit**, la **mesura** i la **Suspensió**. Premeu **Document Família** i després **Tanca**."
           ]
         },
         {
           "titol": "Comunicar-la i tancar-la",
           "text": [
-            "Pestanya **Gestió** → icona del document (**PDF per a la família**): imprimiu-la i feu-la signar.",
+            "El document per a la família es baixa en crear la sanció; es pot tornar a baixar a **Gestió** (icona del document). Imprimiu-lo i feu-lo signar.",
             "Quan torna signada: la icona del llapis (**Edita**) → **Signada? Sí**. Quan s'ha complert: estat **sancionat** (verd).",
             "Sense efecte: **Anul·la** (es pot recuperar). Feta per error: **Esborra** (paperera).",
             "La pestanya **Informe** dona el resum del curs (pendents de signar, en tràmit des de fa més de 15 dies…), amb PDF."

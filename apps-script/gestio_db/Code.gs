@@ -1,4 +1,4 @@
-// PAS 142 · 10/12/2026 · versió del Code.gs (Currículum 2: fase 5 Hores lectives (oferta per docent) i fase 6 Tauler de repartiment (Valida / Valida-les totes cap a Càrrecs i Ocupació); tutories automàtiques a l'Ocupació; lectures d'un sol cop per petició als mòduls 2)
+// PAS 143 · 12/12/2026 · versió del Code.gs (Sancions: obsoletes, suspensió, signatura i segell, amonestació lleu de retards de batxillerat, dates del registre; Informes setmanals per tipus; webs de departaments més ràpides; Currículum 2: fase 5 Hores lectives i càrrecs, fase 6 amb Importa Desiderata)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -136,6 +136,7 @@ const CONFIG_PER_DEFECTE = [
   ['tr_estat', '', 'Treball de recerca › estat de la fase 1 (JSON: quotes, vist-i-plau, data límit i estat de cada departament/àmbit). El canvia el web; sense dades de l\'alumnat.'],
   ['amonestacions_informes', '', 'Amonestacions › Informes setmanals (JSON: tutor, coord, direccio, dia, hora). Es canvia des del web (Informes setmanals).'],
   ['amonestacions_informes_darrer', '', 'Amonestacions › setmana (dilluns, AAAA-MM-DD) del darrer informe setmanal posat a la cua. La posa GESTIO.'],
+  ['sancions_signatura', '', 'Sancions › imatge de la signatura i el segell de la direcció per als PDF de comunicació a la família (data URL). Es canvia des del web (Sancions › Signatura).'],   // PAS 143
   ['db_notificacions', '', 'Notificacions: ID (o URL) del full notificacions_db (subscripcions i avisos enviats). «configura» hi crea les pestanyes.'],   // PAS 81
 ];
 const MODULS_PER_DEFECTE = [
@@ -660,7 +661,7 @@ function doPost(e) {
     if (/^notificacions_(subscriu|baixa|estat)$/.test(req.action)) return json_(notifPublica_(req));
     if (!email) return json_({ ok: false, error: 'peticio_invalida' });
     if (ACCIONS_CTX_.indexOf(req.action) >= 0) invalidaCtx_();
-    MEMO_FULLS_ = ACCIONS_LECTURA_.indexOf(req.action) >= 0 || /^(c2|d2)_/.test(String(req.action)) ? {} : null;   // PAS 101 · PAS 142: també els mòduls 2 (vegeu c2Oblida_)
+    MEMO_FULLS_ = ACCIONS_LECTURA_.indexOf(req.action) >= 0 || /^(c2|d2)_/.test(String(req.action)) || ESCRIPTURES_MEMO_.indexOf(req.action) >= 0 ? {} : null;   // PAS 101 · PAS 142: també els mòduls 2 (vegeu c2Oblida_)
     // PAS 106/107 · «Entra com a»: un administrador (admin global) fa servir GESTIO amb el rol d'un docent, amb tots els seus
     // permisos. Cada escriptura ha d'arribar confirmada (el client mostra l'avís «Esteu desant en nom de…») i a l'historial
     // queda marcada amb els dos correus (vegeu historial_ i COM_A_).
@@ -743,12 +744,15 @@ function doPost(e) {
       case 'sancio_desa':    return json_(sancioDesa_(ctx, req));     // PAS 72
       case 'sancio_esborra': return json_(sancioEsborra_(ctx, req));
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
+      case 'registre_estat': return json_(registreEstat_(ctx, req));   // PAS 143: obsolet (groc) des de Sancions
+      case 'entrades_amonestacio': return json_(entradesAmonestacio_(ctx, req));   // PAS 143: retards de batxillerat → amonestació lleu
+      case 'sancions_signatura': return json_(sancionsSignatura_(ctx, req));   // PAS 143
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
       case 'dev_estat': return json_(devEstat_(ctx, req));             // PAS 119: mòduls en desenvolupament (només el desenvolupador)
       case 'moduls_ocults': return json_(modulsOcults_(ctx, req));   // PAS 140
       case 'alumnat_importa_4t': return json_(alumnatImporta4t_(ctx, req));   // PAS 141
       case 'd2_dades': case 'd2_desa': case 'd2_fase': return json_(d2Cap_(ctx, req));   // PAS 140: Desiderata 2 per als caps
-      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_oferides_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': case 'd2_admin': case 'd2_forca': case 'd2_aplica': case 'd2_compacta': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
+      case 'c2_dades': case 'c2_importa': case 'c2_materies_desa': case 'c2_agrupaments_desa': case 'c2_fase': case 'c2_carrecs_desa': case 'c2_ec1_desa': case 'c2_codo_desa': case 'c2_ec3_desa': case 'c2_ec4_desa': case 'c2_oferides_desa': case 'c2_pcc4_desa': case 'c2_balanc_desa': case 'd2_admin': case 'd2_repartiment': case 'd2_forca': case 'd2_aplica': case 'd2_compacta': return json_(c2_(ctx, req));   // PAS 126: els càrrecs, des del mòdul Càrrecs i Ocupació   // PAS 120: Currículum 2
       case 'calendari_dades': return json_(calendariDades_(ctx));
       case 'horari_editor_dades': return json_(horariEditorDades_(ctx));   // PAS 64
       case 'horari_declaracio_dades': return json_(horariDeclaracioDades_(ctx, req));   // PAS 94
@@ -1017,7 +1021,9 @@ const C2_EC4_ = 'c2_ec4_prof', CAP_C2_EC4_ = ['id_ec3', 'id_professor', 'observa
 const c2ClauEc3_ = (x) => x.ec2 + '|' + (x.sub || '');
 // PAS 142 · Fase 5 Hores lectives: les hores lectives que ofereix cada docent per al repartiment (Desiderata 2). Sovint les
 // assignades no són les oferides, però el total de l'especialitat es manté. L'ocupació real surt de «Valida» (fase 6).
-const C2_OFE_ = 'c2_hores_oferides', CAP_C2_OFE_ = ['id_professor', 'especialitat', 'hores', 'data', 'desat_per'];
+// PAS 143: la fase 5 es diu «Hores lectives i càrrecs»: també el càrrec inicial de cada docent (id d'un càrrec de Càrrecs i
+// Ocupació; les tutories, per nivell). «Valida» (fase 6) el passa a Càrrecs i Ocupació com a definitiu.
+const C2_OFE_ = 'c2_hores_oferides', CAP_C2_OFE_ = ['id_professor', 'especialitat', 'hores', 'carrec', 'data', 'desat_per'];
 const C2_BAL_ = 'c2_balanc_posicions';   // PAS 137: config › posició de les caixes del Balanç i transferències (fase 4), JSON {especialitat: {x, y}}
 // PAS 138 · DESIDERATA 2 (per especialitat): estat que controla la direcció (visible, obert, bloquejat) i el progrés del cap
 // (revisat = fase 1; tancada2 = repartiment; tancada3 = resum; forcada = tancada per la direcció amb la desiderata
@@ -1140,7 +1146,7 @@ function c2Llegeix_(ss) {
   // PAS 142 · Fase 5 Hores lectives (oferta de cada docent)
   const of = ss.getSheetByName(C2_OFE_), oferides = [], vistO = {};
   (of ? llegeixFull_(of) : []).forEach((x) => { const p = String(x.id_professor || '').trim(), h = String(x.hores == null ? '' : x.hores).replace(',', '.').trim();
-    if (!p || vistO[p] || h === '' || isNaN(Number(h))) return; vistO[p] = 1; oferides.push({ prof: p, especialitat: String(x.especialitat || ''), hores: c2Num0_(h) }); });
+    if (!p || vistO[p] || h === '' || isNaN(Number(h))) return; vistO[p] = 1; oferides.push({ prof: p, especialitat: String(x.especialitat || ''), hores: c2Num0_(h), carrec: String(x.carrec || '') }); });
   return { materies: mat, agrupaments: agr, carrecs: car, tutors_grup: tutg, ec1: ec1, codo: codo, ec2: ec2, ec3: ec3, ec4: ec4, oferides: oferides };
 }
 // Professorat (del nucli, només lectura) per triar qui té cada càrrec
@@ -1274,7 +1280,15 @@ function c2D2Valida_(D, ec4Ara, X, esp, prof) {
   const ec4 = ec4Ara.filter((x) => !K[x.ec3]).concat(X.assignacions.filter((a) => K[a.ec3]).map((a) => ({ ec3: a.ec3, prof: a.prof, observacions: '' })));
   const err = c2ValidaEc4_(ec4, D, prof, []); if (err.length) return { ec4: ec4Ara, err: err };
   X.validades = c2HoresDocents_(D, ec4, esp); X.aplicada = ara_();
-  return { ec4: ec4, err: [] };
+  // PAS 143: també els càrrecs inicials (fase 5) dels docents de l'especialitat passen a Càrrecs i Ocupació (s'hi afegeixen)
+  const O = {}; (D.oferides || []).forEach((o) => { O[o.prof] = o; }); let nCar = 0;
+  prof.forEach((p) => { if (p.especialitat !== esp) return; const o = O[p.id]; if (!o || !o.carrec) return;
+    const c = D.carrecs.filter((x) => x.id === o.carrec)[0]; if (c && c.profs.indexOf(p.id) < 0) { c.profs.push(p.id); nCar++; } });
+  return { ec4: ec4, err: [], carrecs: nCar };
+}
+// PAS 143: desa els càrrecs (Càrrecs i Ocupació) després de validar, si n'ha canviat cap
+function c2DesaCarrecsValida_(ss, D, email) {
+  c2Escriu_(ss, C2_CAR_, CAP_C2_CAR_, D.carrecs.map((x) => Object.assign({}, x, { id_professor: x.profs.join('|') })), email);
 }
 // PAS 142 · Fase 5 Hores lectives: per tancar-la, cada docent de les especialitats amb EC3 ha de tenir les hores oferides
 function c2ValidaOfe_(of, D, prof, err, complet) {
@@ -1473,12 +1487,14 @@ function c2_(ctx, req) {
     if (req.action === 'c2_oferides_desa') {   // PAS 142 · Fase 5 Hores lectives (oferta de cada docent)
       const D = c2Llegeix_(ss), prof = c2Professorat_(), P = {}; prof.forEach((p) => { P[p.id] = p; });
       const vist = {}, err = [];
-      const ll = (Array.isArray(req.oferides) ? req.oferides : []).slice(0, 1000).map((x) => ({ prof: String(x.prof || '').trim(), h: String(x.hores == null ? '' : x.hores).replace(',', '.').trim() }))
+      const carIds = {}; D.carrecs.forEach((c) => { carIds[c.id] = 1; });   // PAS 143: el càrrec inicial ha de ser de Càrrecs i Ocupació
+      const ll = (Array.isArray(req.oferides) ? req.oferides : []).slice(0, 1000).map((x) => ({ prof: String(x.prof || '').trim(), h: String(x.hores == null ? '' : x.hores).replace(',', '.').trim(), car: String(x.carrec || '').trim() }))
         .filter((x) => x.prof && x.h !== '' && !vist[x.prof] && (vist[x.prof] = 1));
       ll.forEach((x) => { const n = Number(x.h); if (isNaN(n) || n < 0 || n > 40) err.push((P[x.prof] ? P[x.prof].nom : x.prof) + ': les hores han de ser un número entre 0 i 40.');
+        if (x.car && x.car !== 'cap' && !carIds[x.car]) err.push((P[x.prof] ? P[x.prof].nom : x.prof) + ': el càrrec no és a Càrrecs i Ocupació.');
         if (prof.length && !P[x.prof]) err.push('Un docent no és al professorat actiu (' + x.prof + ').'); });
       if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
-      c2Escriu_(ss, C2_OFE_, CAP_C2_OFE_, ll.map((x) => ({ id_professor: x.prof, especialitat: P[x.prof] ? P[x.prof].especialitat : '', hores: c2Num0_(x.h) })), email);
+      c2Escriu_(ss, C2_OFE_, CAP_C2_OFE_, ll.map((x) => ({ id_professor: x.prof, especialitat: P[x.prof] ? P[x.prof].especialitat : '', hores: c2Num0_(x.h), carrec: x.car })), email);
       historial_(email, 'c2_oferides_desa', 'c2', '', ll.length + ' docents');
       return c2_(ctx, { action: 'c2_dades' });
     }
@@ -1513,12 +1529,13 @@ function c2_(ctx, req) {
       if (req.action === 'd2_aplica' && req.totes) {   // PAS 142 · «Valida-les totes»: les desiderates tancades (les altres es deixen)
         if (fases[5] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
         if (fases[6] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
-        const fetes = [], pendents = [], errs = []; let ec4 = D.ec4.slice();
+        const fetes = [], pendents = [], errs = []; let ec4 = D.ec4.slice(), nCarT = 0;
         esps.forEach((e) => { const Y = M[e]; if (!Y || !Y.estat.tancada3) { pendents.push(e); return; }
-          const r = c2D2Valida_(D, ec4, Y, e, prof); if (r.err.length) { errs.push.apply(errs, r.err.map((t) => e + ': ' + t)); return; } ec4 = r.ec4; fetes.push(e); });
+          const r = c2D2Valida_(D, ec4, Y, e, prof); if (r.err.length) { errs.push.apply(errs, r.err.map((t) => e + ': ' + t)); return; } ec4 = r.ec4; nCarT += r.carrecs || 0; fetes.push(e); });
         if (errs.length) return { ok: false, error: 'c2_comprovacio', detalls: errs.slice(0, 60), n: errs.length };
         if (!fetes.length) return { ok: false, error: 'd2_cap_tancada' };
         c2Escriu_(ss, C2_EC4_, CAP_C2_EC4_, ec4.map((x) => ({ id_ec3: x.ec3, id_professor: x.prof, observacions: x.observacions })), email);
+        if (nCarT) c2DesaCarrecsValida_(ss, D, email);   // PAS 143
         c2D2Escriu_(ss, M, email); historial_(email, 'd2_valida_totes', 'c2', fetes.join(', '), pendents.length ? 'pendents: ' + pendents.join(', ') : '');
         return Object.assign(torna(), { validades: fetes, pendents: pendents });
       }
@@ -1534,7 +1551,20 @@ function c2_(ctx, req) {
         if (fases[6] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
         const r = c2D2Valida_(D, D.ec4, X, esp, prof); if (r.err.length) return { ok: false, error: 'c2_comprovacio', detalls: r.err.slice(0, 60), n: r.err.length };
         c2Escriu_(ss, C2_EC4_, CAP_C2_EC4_, r.ec4.map((x) => ({ id_ec3: x.ec3, id_professor: x.prof, observacions: x.observacions })), email);
+        if (r.carrecs) c2DesaCarrecsValida_(ss, D, email);   // PAS 143
         c2D2Escriu_(ss, M, email); historial_(email, 'd2_aplica', 'c2', esp, X.assignacions.length + ' EC4 (validada)'); return torna();
+      }
+      // PAS 143 · La direcció, des del Tauler de repartiment (fase 6 › Repartiment professorat, «una finestra a la Desiderata»),
+      // canvia l'esborrany de qualsevol especialitat (sense les condicions del cap). Amb la fase 6 oberta.
+      if (req.action === 'd2_repartiment' && !req._cap) {
+        if (fases[5] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
+        if (fases[6] === 'tancada') return { ok: false, error: 'c2_fase_tancada' };
+        const K = {}; D.ec3.forEach((x) => { if ((x.especialitat || C2_SENSE_ESP_) === esp) K[c2ClauEc3_(x)] = 1; });
+        const vist = {}, ll = (Array.isArray(req.assignacions) ? req.assignacions : []).slice(0, 5000).map((x) => ({ ec3: String(x.ec3 || ''), prof: String(x.prof || '').trim() }))
+          .filter((x) => K[x.ec3] && x.prof && !vist[x.ec3] && (vist[x.ec3] = 1));
+        const err = []; ll.forEach((x) => { if (prof.length && !ids[x.prof]) err.push('Un docent no és al professorat actiu (' + x.prof + ').'); });
+        if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+        X.assignacions = ll; c2D2Escriu_(ss, M, email); historial_(email, 'd2_desa_direccio', 'c2', esp, ll.length + ' assignacions'); return torna();
       }
       // a partir d'aquí, el cap: la desiderata ha de ser visible i oberta, i no bloquejada
       if (!E.visible) return { ok: false, error: 'd2_amagada' };
@@ -2209,13 +2239,24 @@ const taulaCorreu_ = (caps, files) => '<table style="border-collapse:collapse;wi
 // per grup-classe) i direcció (cap d'estudis i coordinació pedagògica: tot el centre, per grup-classe). Cada informe: alumne/a,
 // data en què es va redactar l'amonestació i qui la va redactar, de les amonestacions redactades els darrers 7 dies.
 const INFORMES_AMON_DEFECTE = { tutor: false, coord: false, direccio: false, dia: 'divendres', hora: 14 };
+// PAS 143: cada tipus de destinatari té el seu dia i la seva hora (horari: {tutor: {dia, hora}, coord: …, direccio: …}). Les
+// configuracions d'abans (un sol dia i una sola hora) valen per als tres.
+const ROLS_INF_AMON_ = ['tutor', 'coord', 'direccio'];
+const diaInf_ = (d, def) => (DIES_SETMANA_.indexOf(d) >= 0 ? d : def), horaInf_ = (h, def) => { const n = Math.round(Number(h)); return isNaN(n) ? def : Math.max(0, Math.min(23, n)); };
 function informesAmonCfg_(cfg) {
   let o = {}; try { o = JSON.parse(String((cfg || llegeixConfig_()).amonestacions_informes || '{}')) || {}; } catch (e) { o = {}; }
   const r = Object.assign({}, INFORMES_AMON_DEFECTE, o);
   r.tutor = !!r.tutor; r.coord = !!r.coord; r.direccio = !!r.direccio;
-  if (DIES_SETMANA_.indexOf(r.dia) < 0) r.dia = 'divendres';
-  r.hora = Math.max(0, Math.min(23, Math.round(Number(r.hora)) || 0));
+  r.dia = diaInf_(r.dia, 'divendres'); r.hora = horaInf_(r.hora, 14);
+  const H = o.horari && typeof o.horari === 'object' ? o.horari : {};
+  r.horari = {}; ROLS_INF_AMON_.forEach((k) => { const x = H[k] || {}; r.horari[k] = { dia: diaInf_(x.dia, r.dia), hora: horaInf_(x.hora, r.hora) }; });
   return r;
+}
+// Darrera setmana (dilluns) posada a la cua per a cada tipus. Abans era una sola data per als tres.
+function darrersInfAmon_(cfg) {
+  const v = String(cfg.amonestacions_informes_darrer || ''); let o = {};
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) ROLS_INF_AMON_.forEach((k) => { o[k] = v; }); else { try { o = JSON.parse(v || '{}') || {}; } catch (e) { o = {}; } }
+  return o;
 }
 const esDireccioInforme_ = (c) => /^cap d.?estudis$/i.test(c) || /^coordinador\/?a? pedag[oò]gic/i.test(c) || /^coordinaci[oó] pedag[oò]gica$/i.test(c);
 // Destinataris segons els càrrecs del Professorat (Tutor/a <grup>, Coordinació de nivell <nivell>, Cap d'estudis, Coordinador/a pedagògic/a)
@@ -2239,11 +2280,11 @@ function destinatarisInformesAmon_() {
 const partsMadrid_ = (d) => { const t = Utilities.formatDate(d || new Date(), 'Europe/Madrid', 'yyyy-MM-dd HH'); const y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7)), dd = Number(t.slice(8, 10));
   const u = new Date(Date.UTC(y, m - 1, dd)); return { data: t.slice(0, 10), hora: Number(t.slice(11, 13)), dow: u.getUTCDay(), utc: u }; };
 const isoUTC_ = (u) => u.toISOString().slice(0, 10);
-function encuaInformesAmon_(cfg, P) {
+function encuaInformesAmon_(cfg, P, rols) {
   const C = informesAmonCfg_(cfg), fins = P.data, des = isoUTC_(new Date(P.utc.getTime() - 6 * 864e5));
   let n = 0;
   destinatarisInformesAmon_().forEach((d) => {
-    if (!C[d.rol]) return;
+    if (!C[d.rol] || (rols && rols.indexOf(d.rol) < 0)) return;   // PAS 143: només els tipus que toquen
     encuaCorreu_('amon_setmanal', d.email, { rol: d.rol, grups: d.grups || [], nivells: d.nivells || [], des: des, fins: fins, nom: d.nom }); n++;
   });
   return n;
@@ -2251,10 +2292,12 @@ function encuaInformesAmon_(cfg, P) {
 function programaInformesAmon_() {
   const cfg = llegeixConfig_(), C = informesAmonCfg_(cfg);
   if (!C.tutor && !C.coord && !C.direccio) return 0;
-  const P = partsMadrid_(), dilluns = isoUTC_(new Date(P.utc.getTime() - ((P.dow + 6) % 7) * 864e5));
-  if (DIES_SETMANA_[P.dow] !== C.dia || P.hora < C.hora || String(cfg.amonestacions_informes_darrer || '') === dilluns) return 0;
-  posaConfig_('amonestacions_informes_darrer', dilluns);
-  return encuaInformesAmon_(cfg, P);
+  const P = partsMadrid_(), dilluns = isoUTC_(new Date(P.utc.getTime() - ((P.dow + 6) % 7) * 864e5)), D = darrersInfAmon_(cfg);
+  // PAS 143: cada tipus, el seu dia i la seva hora
+  const rols = ROLS_INF_AMON_.filter((k) => C[k] && DIES_SETMANA_[P.dow] === C.horari[k].dia && P.hora >= C.horari[k].hora && D[k] !== dilluns);
+  if (!rols.length) return 0;
+  rols.forEach((k) => { D[k] = dilluns; }); posaConfig_('amonestacions_informes_darrer', JSON.stringify(D));
+  return encuaInformesAmon_(cfg, P, rols);
 }
 const grupClasseAmon_ = (r) => { const g = String(r.grup || '').trim(), n = String(r.nivell || '').trim(); return !g ? n : n && g.indexOf(n) !== 0 ? n + ' ' + g : g; };
 function missatgeInformeAmon_(P) {
@@ -2280,7 +2323,8 @@ function amonestacionsInformes_(ctx, req) {
   if (!pot_(ctx, 'amonestacions', 'admin')) return { ok: false, error: 'sense_permis' };
   const op = String(req.operacio || 'dades'), cfg = ctx.cfg || llegeixConfig_();
   if (op === 'desa') {
-    const x = req.config || {}, C = { tutor: !!x.tutor, coord: !!x.coord, direccio: !!x.direccio, dia: DIES_SETMANA_.indexOf(x.dia) >= 0 ? x.dia : 'divendres', hora: Math.max(0, Math.min(23, Math.round(Number(x.hora)) || 0)) };
+    const x = req.config || {}, H = x.horari || {}, C = { tutor: !!x.tutor, coord: !!x.coord, direccio: !!x.direccio, dia: diaInf_(x.dia, 'divendres'), hora: horaInf_(x.hora, 14), horari: {} };
+    ROLS_INF_AMON_.forEach((k) => { const y = H[k] || {}; C.horari[k] = { dia: diaInf_(y.dia, C.dia), hora: horaInf_(y.hora, C.hora) }; });   // PAS 143
     posaConfig_('amonestacions_informes', JSON.stringify(C));
     historial_(ctx.email, 'amonestacions_informes', FULL.conf, 'amonestacions_informes', JSON.stringify(C));
   } else if (op === 'ara') {
@@ -2291,7 +2335,7 @@ function amonestacionsInformes_(ctx, req) {
   }
   const cfg2 = llegeixConfig_(), C = informesAmonCfg_(cfg2), D = destinatarisInformesAmon_();
   const cua = llegeixFull_(assegura_(FULL.correus)).filter((r) => r.tipus === 'amon_setmanal').slice(-60).reverse().map((r) => ({ creat: r.creat, destinatari: r.destinatari, estat: r.estat, error: r.error, enviat: r.enviat }));
-  return { ok: true, config: C, darrer: String(cfg2.amonestacions_informes_darrer || ''), dies: DIES_SETMANA_.slice(1).concat(['diumenge']),
+  return { ok: true, config: C, darrer: '', darrers: darrersInfAmon_(cfg2), dies: DIES_SETMANA_.slice(1).concat(['diumenge']),
     destinataris: D.map((d) => ({ rol: d.rol, nom: d.nom, abast: d.rol === 'tutor' ? d.grups.join(', ') : d.rol === 'coord' ? d.nivells.join(', ') : 'tot el centre' })), cua: cua };
 }
 // ---------------------------------------------------------------------------------------------
@@ -3273,6 +3317,9 @@ function ara_() { return Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy
 // horaris_dades llegia el Professorat 6 vegades). La memòria dura només la petició; les accions que escriuen no la fan servir.
 const ACCIONS_LECTURA_ = ['inici', 'dades', 'desiderata_dades', 'd2_dades', 'horaris_dades', 'ocupacio_dades', 'horari_editor_dades', 'horari_consulta_dades',
   'departaments_web_dades', 'carrecs_dades', 'calendari_dades', 'matricula_dades', 'sancions_dades'];   // (horari_declaracio_dades i treball_recerca_dades poden escriure: sense memòria)
+// PAS 143: accions que escriuen però que també fan servir la memòria de lectures (cada full es llegeix un cop; el full que
+// s'escriu se n'oblida: filaDepw_). Sense departaments_admin (canvia la configuració i la torna a llegir).
+const ESCRIPTURES_MEMO_ = ['departaments_web_desa', 'departaments_web_imatge', 'departaments_estat'];
 let MEMO_FULLS_ = null;
 function clauFull_(full) { try { return full.getParent().getId() + '|' + full.getName(); } catch (e) { return ''; } }
 function llegeixFull_(full) {
@@ -3399,6 +3446,7 @@ function configura() {
     if (llegeix_(FULL.camps).some((c) => c.modul === 'amonestacions')) sincronitzaCamps_('amonestacions', CAMPS_AMONESTACIONS);   // PAS 76: estat i sanció
     fullModul_(MODULS.amonestacions, campsDe_('amonestacions', true));
     estatsPAS76_();
+    try { actualitzaCamp_('amonestacions', 'estat', { valors: 'blanc|groc|vermell|verd' }); } catch (e) { Logger.log('PAS 143 estat amonestacions: ' + e); }   // PAS 143: groc = obsoleta
     try { const t = transfereixSubstitucions_('configura'); if (t) Logger.log('Substitucions: ' + t + ' assignacions/sessions transferides al substitut.'); } catch (e) { Logger.log('Substitucions: ' + e); }   // PAS 79
     fullModul_(MODULS.amonestacions, campsDe_('amonestacions', true));
     fullModul_(MODULS.consell_orientador, campsDe_('consell_orientador', true));
@@ -3879,7 +3927,7 @@ function entradaNova_(ctx, req) {
 // sola: la valora i la crea l'administració. PAS 76: quatre tipus; la d'acumulació de retards agrupa entrades del Control
 // d'entrada i les d'amonestacions (lleus o greu) poden agrupar amonestacions. Els registres associats prenen l'estat
 // vermell (sanció en curs) o verd (sancionat); quan en surten, blanc. Full ijm_alumnat_db › sancions.
-const CAP_SANCIONS_ = ['id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'descripcio', 'data', 'estat', 'entrades', 'creat', 'creat_per', 'actualitzat', 'actualitzat_per', 'tipus', 'amonestacions', 'mesura', 'mesura_descripcio', 'signada'];   // PAS 115: data = de la sanció; creat = registre (automàtic)
+const CAP_SANCIONS_ = ['id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'descripcio', 'data', 'estat', 'entrades', 'creat', 'creat_per', 'actualitzat', 'actualitzat_per', 'tipus', 'amonestacions', 'mesura', 'mesura_descripcio', 'signada', 'suspensio'];   // PAS 143: + suspensio (dies, 0-5)   // PAS 115: data = de la sanció; creat = registre (automàtic)
 const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió', altres: 'Altres' };   // PAS 115 · PAS 126c: + Altres
 const ESTATS_SANCIO_ = { 'en tràmit': 'vermell', 'sancionat': 'verd', 'anul·lada': 'blanc' };   // PAS 73: anul·lada = de baixa (els registres queden lliures)
 const TIPUS_SANCIO_ = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d\'amonestacions lleus', greu: 'Falta greu' };   // PAS 76 (PAS 115: «Falta greu»)
@@ -3913,6 +3961,19 @@ function estatsPAS76_() {
   const rg = sh.getRange(2, j + 1, sh.getLastRow() - 1, 1), v = rg.getDisplayValues();
   if (v.some((r) => !String(r[0]).trim())) rg.setValues(v.map((r) => [String(r[0]).trim() || 'retards']));
 }
+// PAS 143 · Dates del full de sancions sempre com a text «AAAA-MM-DD HH:MM» (o «AAAA-MM-DD»). Abans, en editar una sanció,
+// les cel·les que el full havia convertit en data es tornaven a escriure com «Fri Dec 11 2026 15:06:27 GMT+0100…» i el
+// registre sortia com «Registrada el Fri Dec 11 a les 2026». Aquí es corregeixen en llegir i en escriure.
+const MESOS_ANG_ = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+function textDataSan_(v) {
+  if (v instanceof Date) { const t = Utilities.formatDate(v, 'Europe/Madrid', 'yyyy-MM-dd HH:mm'); return / 00:00$/.test(t) ? t.slice(0, 10) : t; }
+  const x = String(v == null ? '' : v), m = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})(?: (\d{2}):(\d{2}))?/.exec(x);
+  if (m && MESOS_ANG_[m[1]]) { const d = m[3] + '-' + MESOS_ANG_[m[1]] + '-' + ('0' + m[2]).slice(-2); return m[4] && !(m[4] === '00' && m[5] === '00') ? d + ' ' + m[4] + ':' + m[5] : d; }
+  const e = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{2}))?/.exec(x);   // «11/12/2026 15:06» (format del full)
+  if (e) { const d = e[3] + '-' + ('0' + e[2]).slice(-2) + '-' + ('0' + e[1]).slice(-2); return e[4] ? d + ' ' + ('0' + e[4]).slice(-2) + ':' + e[5] : d; }
+  return x;
+}
+const CAMPS_DATA_SAN_ = ['data', 'creat', 'actualitzat'];
 // Totes les sancions (dins de l'abast del mòdul des d'on es demanen)
 function sancionsDe_(ctx, modul) {
   const sh = ssAlumnat_().getSheetByName(FULL.sanc); if (!sh || sh.getLastRow() < 2) return [];
@@ -3920,7 +3981,9 @@ function sancionsDe_(ctx, modul) {
   const v = sh.getDataRange().getDisplayValues(), cap = v[0];
   return v.slice(1).filter((r) => r.join('') !== '').map((r) => { const o = {}; cap.forEach((k, i) => { o[k] = r[i]; }); o.entrades = String(o.entrades || '').split(' | ').filter(Boolean);
     o.amonestacions = String(o.amonestacions || '').split(' | ').filter(Boolean); o.tipus = TIPUS_SANCIO_[o.tipus] ? o.tipus : 'retards';
-    o.signada = o.signada === 'sí' ? 'sí' : 'no'; o.mesura = MESURES_SANCIO_[o.mesura] ? o.mesura : ''; return o; })   // PAS 115
+    o.signada = o.signada === 'sí' ? 'sí' : 'no'; o.mesura = MESURES_SANCIO_[o.mesura] ? o.mesura : '';
+    CAMPS_DATA_SAN_.forEach((k) => { o[k] = textDataSan_(o[k]); }); if (o.data.length > 10) o.data = o.data.slice(0, 10);   // PAS 143
+    o.suspensio = Math.max(0, Math.min(5, parseInt(o.suspensio, 10) || 0)); return o; })   // PAS 115 · PAS 143: + suspensió
     .filter((o) => dinsAbast_(ab, o.grup) && (modul !== 'control_entrada' || o.tipus === 'retards') && (modul !== 'amonestacions' || o.tipus !== 'retards'));
 }
 // Registres (entrades o amonestacions) d'un mòdul: llegeix el full i torna les files triades
@@ -3948,6 +4011,8 @@ function sancioDesa_(ctx, req) {
   // PAS 115: la descripció és opcional; mesura (tarda/expulsió/totes dues, amb descripció) i «signada» (per defecte, no)
   const mesura = req.mesura === undefined ? undefined : String(req.mesura || ''), mesDesc = req.mesura_descripcio === undefined ? undefined : String(req.mesura_descripcio || '').trim().slice(0, 300);
   const signada = req.signada === undefined ? undefined : (req.signada === true || req.signada === 'sí' ? 'sí' : 'no');
+  const susp = req.suspensio === undefined ? undefined : Number(req.suspensio);   // PAS 143: dies de suspensió (0-5)
+  if (susp !== undefined && (!Number.isInteger(susp) || susp < 0 || susp > 5)) return { ok: false, error: 'dades_invalides', errors: ['La suspensió ha de ser de 0 a 5 dies.'] };
   if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió, totes dues o altres.');
   // PAS 116: totes les sancions es creen i es gestionen al mòdul Sancions (també les d'acumulació de retards)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) err.push('Cal la data.');
@@ -3991,14 +4056,21 @@ function sancioDesa_(ctx, req) {
     const ant = (k, d) => (fila > 0 && col(k) >= 0 ? String(vs[fila][col(k)] || '') : d);
     o.mesura = mesura !== undefined ? mesura : ant('mesura', ''); o.mesura_descripcio = mesDesc !== undefined ? mesDesc : ant('mesura_descripcio', '');
     o.signada = signada !== undefined ? signada : (ant('signada', 'no') === 'sí' ? 'sí' : 'no');
-    if (fila < 0) { o.creat = ara; o.creat_per = ctx.email; const cs2 = cs.concat(CAP_SANCIONS_.filter((k) => cs.indexOf(k) < 0)); shs.appendRow(cs2.map((k) => (o[k] !== undefined ? o[k] : ''))); }
-    else { const r = vs[fila].slice(); Object.keys(o).forEach((k) => { if (col(k) >= 0) r[col(k)] = o[k]; }); shs.getRange(fila + 1, 1, 1, r.length).setValues([r.map(String)]); }
+    o.suspensio = String(susp !== undefined ? susp : (parseInt(ant('suspensio', '0'), 10) || 0));
+    if (fila < 0) { o.creat = ara; o.creat_per = ctx.email; const cs2 = cs.concat(CAP_SANCIONS_.filter((k) => cs.indexOf(k) < 0));
+      if (cs2.length > cs.length) shs.getRange(1, cs.length + 1, 1, cs2.length - cs.length).setValues([cs2.slice(cs.length)]).setFontWeight('bold');
+      const nf = shs.getLastRow() + 1; shs.getRange(nf, 1, 1, cs2.length).setNumberFormat('@').setValues([cs2.map((k) => String(o[k] !== undefined ? o[k] : ''))]); }   // PAS 143: com a text (abans appendRow: el full en feia dates)
+    else { const r = vs[fila].slice(); Object.keys(o).forEach((k) => { if (col(k) >= 0) r[col(k)] = o[k]; });
+      // PAS 143: les cel·les de data no es tornen a escriure com a «Fri Dec 11 2026…»; les columnes que falten, s'afegeixen
+      const cs2 = cs.concat(CAP_SANCIONS_.filter((k) => cs.indexOf(k) < 0)), r2 = cs2.map((k, j) => (o[k] !== undefined ? o[k] : CAMPS_DATA_SAN_.indexOf(k) >= 0 ? textDataSan_(r[j]) : (r[j] instanceof Date ? textDataSan_(r[j]) : (r[j] == null ? '' : r[j]))));
+      if (cs2.length > cs.length) { shs.getRange(1, cs.length + 1, shs.getMaxRows(), cs2.length - cs.length).setNumberFormat('@'); shs.getRange(1, cs.length + 1, 1, cs2.length - cs.length).setValues([cs2.slice(cs.length)]).setFontWeight('bold'); }
+      shs.getRange(fila + 1, 1, 1, cs2.length).setNumberFormat('@').setValues([r2.map(String)]); }
     const lliga = estat !== 'anul·lada';   // PAS 73: una sanció anul·lada deixa els registres lliures (blancs)
     const canvi = RE.ix.e >= 0 && RE.ix.s >= 0 ? lligaRegistres_(RE, ids, sid, color, lliga) : [];
     const canviA = RA.ix.e >= 0 && RA.ix.s >= 0 ? lligaRegistres_(RA, amIds, sid, color, lliga) : [];
-    historial_(ctx.email, fila < 0 ? 'sancio_nova' : 'sancio_edita', FULL.sanc, sid, TIPUS_SANCIO_[tipus] + ' · ' + ids.length + ' entrades · ' + amIds.length + ' amonestacions · ' + estat + (o.mesura ? ' · ' + MESURES_SANCIO_[o.mesura] : '') + ' · signada: ' + o.signada);
+    historial_(ctx.email, fila < 0 ? 'sancio_nova' : 'sancio_edita', FULL.sanc, sid, TIPUS_SANCIO_[tipus] + ' · ' + ids.length + ' entrades · ' + amIds.length + ' amonestacions · ' + estat + (o.mesura ? ' · ' + MESURES_SANCIO_[o.mesura] : '') + (Number(o.suspensio) ? ' · suspensió: ' + o.suspensio + ' dies' : '') + ' · signada: ' + o.signada);
     ['control_entrada', 'amonestacions', 'sancions'].forEach((m) => marcaVersio_(m, ctx.email));
-    return { ok: true, sancio: Object.assign({}, o, { entrades: ids, amonestacions: amIds }), entrades: canvi, amonestacions: canviA, sancions: sancionsDe_(ctx, req.modul) };
+    return { ok: true, sancio: Object.assign({}, o, { entrades: ids, amonestacions: amIds, suspensio: Number(o.suspensio) || 0 }), entrades: canvi, amonestacions: canviA, sancions: sancionsDe_(ctx, req.modul) };
   } finally { lock.releaseLock(); }
 }
 function sancioEsborra_(ctx, req) {
@@ -4033,6 +4105,73 @@ function entradaEstat_(ctx, req) {
     return { ok: true, entrada: { id: id, estat: estat } };
   } finally { lock.releaseLock(); }
 }
+// PAS 143 · Boleta d'estat al mòdul Sancions: un registre lliure (blanc) passa a «obsolet» (groc) i a l'inrevés. Els
+// obsolets no compten per als avisos ni es poden triar per a cap sanció (com els sancionats). {tipus: 'entrades' |
+// 'amonestacions', id, estat: 'groc' | 'blanc'}
+function registreEstat_(ctx, req) {
+  if (!potSancionar_(ctx)) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const M = req.tipus === 'amonestacions' ? MODULS.amonestacions : req.tipus === 'entrades' ? MODULS.control_entrada : null; if (!M) return { ok: false, error: 'peticio_invalida' };
+  const id = String(req.id || ''), estat = req.estat === 'groc' ? 'groc' : 'blanc', lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const R = registresSancio_(M, [id]); if (!R.triades.length || R.ix.e < 0) return { ok: false, error: 'no_trobat' };
+    const x = R.triades[0], ara = String(x.r[R.ix.e] || 'blanc');
+    if ((R.ix.s >= 0 && String(x.r[R.ix.s] || '')) || (ara !== 'blanc' && ara !== 'groc')) return { ok: false, error: 'registre_sancionat' };
+    if (!dinsAbast_(ctx.abast ? ctx.abast('sancions') : null, String(x.r[R.ix.g] || ''))) return { ok: false, error: 'fora_abast' };
+    R.sh.getRange(x.i + 1, R.ix.e + 1).setValue(estat);
+    historial_(ctx.email, 'registre_estat', M.full, id, estat === 'groc' ? 'obsolet' : 'sense sanció');
+    marcaVersio_(M === MODULS.amonestacions ? 'amonestacions' : 'control_entrada', ctx.email); marcaVersio_('sancions', ctx.email);
+    return { ok: true, id: id, estat: estat };
+  } finally { lock.releaseLock(); }
+}
+// PAS 143 · Batxillerat: els retards (entrades) d'un alumne/a de batxillerat no fan una sanció d'acumulació de retards sinó una
+// AMONESTACIÓ LLEU, que segueix el flux habitual de les amonestacions (llista, PDF, avís, sanció per acumulació). Les
+// entrades queden sancionades (verd) amb el codi de l'amonestació. {entrades: [ids]}
+function entradesAmonestacio_(ctx, req) {
+  if (!potSancionar_(ctx)) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const ids = (req.entrades || []).map(String).filter((x, i, a) => x && a.indexOf(x) === i);
+  if (!ids.length || ids.length > 100) return { ok: false, error: 'dades_invalides', errors: ['Marqueu almenys una entrada.'] };
+  const MA = MODULS.amonestacions, lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let o;
+  try {
+    const RE = registresSancio_(MODULS.control_entrada, ids); if (RE.triades.length !== ids.length) return { ok: false, error: 'dades_invalides', errors: ['Alguna entrada ja no existeix.'] };
+    const ix = RE.ix, k = (x) => String(x.r[ix.a] || norm_(x.r[ix.al]));
+    if (RE.triades.some((x) => k(x) !== k(RE.triades[0]))) return { ok: false, error: 'dades_invalides', errors: ['Totes les entrades han de ser del mateix alumne/a.'] };
+    if (RE.triades.some((x) => String(x.r[ix.s] || '') || String(x.r[ix.e] || 'blanc') !== 'blanc')) return { ok: false, error: 'dades_invalides', errors: ['Només es poden triar entrades sense sanció (blanques).'] };
+    const d0 = RE.triades[0].r, idAlu = String(d0[ix.a] || ''), a = idAlu ? alumnePerId_(idAlu) : null;
+    const niv = a ? a.nivell : String(d0[ix.n] || ''); if (NIVELLS_BAT.indexOf(niv) < 0) return { ok: false, error: 'dades_invalides', errors: ['Només per a l\'alumnat de batxillerat (a l\'ESO es fa una sanció d\'acumulació de retards).'] };
+    if (!dinsAbast_(ctx.abast ? ctx.abast('sancions') : null, a ? a.grup : String(d0[ix.g] || ''))) return { ok: false, error: 'fora_abast' };
+    const jh = RE.v[0].map(norm_).indexOf('hora'), llista = RE.triades.map((x) => ({ d: String(x.r[ix.d] instanceof Date ? textDataSan_(x.r[ix.d]) : x.r[ix.d]).slice(0, 10), h: jh >= 0 ? String(x.r[jh] instanceof Date ? Utilities.formatDate(x.r[jh], 'Europe/Madrid', 'HH:mm') : x.r[jh] || '').slice(0, 5) : '' }))
+      .sort((p, q) => (p.d + p.h).localeCompare(q.d + q.h));
+    const fets = 'Acumulació de ' + ids.length + (ids.length === 1 ? ' retard' : ' retards') + ' al control d\'entrada: ' + llista.map((x) => x.d.split('-').reverse().join('/') + (x.h ? ' ' + x.h : '')).join(', ') + '.';
+    const p = ctx.persona && /^PRO-/.test(String(ctx.persona.id)) ? llegeix_(FULL.prof).filter((x) => x.id_professor === String(ctx.persona.id))[0] : null;
+    const sh = fullModul_(MA, campsDe_('amonestacions', true)), cap = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(norm_);
+    const nums = sh.getLastRow() > 1 ? sh.getRange(2, cap.indexOf(MA.id) + 1, sh.getLastRow() - 1, 1).getDisplayValues().map((r) => Number(String(r[0]).replace(/\D/g, '')) || 0) : [];
+    const ara = ara_();
+    o = { data_fets: ara.slice(0, 10), alumne: a ? a.nom : String(d0[ix.al] || ''), nivell: niv, grup: a ? a.grup : String(d0[ix.g] || ''), professor: p ? [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom : 'Control d\'entrada', fets: fets.slice(0, 3000),
+      pdf: '', curs: ctx.cfg.curs || cursDeData_(ara.slice(0, 10)), redactat_el: ara, id_alumne: idAlu, id_professor: p ? p.id_professor : '', desat_per: ctx.email, estat: 'blanc' };
+    o[MA.id] = codi_(MA, 1 + nums.reduce((m, n) => Math.max(m, n), 0));
+    sh.appendRow(cap.map((c) => (o[c] !== undefined ? o[c] : '')));
+    const canvi = lligaRegistres_(RE, ids, o[MA.id], 'verd', true);
+    historial_(ctx.email, 'entrades_amonestacio', MA.full, o[MA.id], idAlu + ' · ' + ids.length + ' entrades');
+    ['control_entrada', 'amonestacions', 'sancions'].forEach((m) => marcaVersio_(m, ctx.email));
+    o._canvi = canvi;
+  } finally { lock.releaseLock(); }
+  // el PDF de l'amonestació, com al flux habitual (si no es pot fer, es farà amb la tasca dels PDF pendents)
+  let errPdf = ''; try { o.pdf = creaPdfAmonestacio_(o, ctx.cfg); posaCampAmon_(o[MA.id], 'pdf', o.pdf); } catch (e) { errPdf = String(e && e.message || e); }
+  const canvi = o._canvi; delete o._canvi;
+  return { ok: true, amonestacio: Object.assign({ id: o[MA.id] }, o), entrades: canvi, error_pdf: errPdf || undefined, sancions: sancionsDe_(ctx, 'sancions') };
+}
+// PAS 143 · Signatura i segell de la direcció per als PDF de comunicació de sancions (imatge, data URL JPEG/PNG). Es desa a
+// config › sancions_signatura (no és al codi ni al web públic); només la reben qui pot crear sancions.
+function sancionsSignatura_(ctx, req) {
+  if (!pot_(ctx, 'sancions', 'admin')) return { ok: false, error: 'sense_permis' };
+  const img = String(req.imatge || '');
+  if (img && (!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 48000)) return { ok: false, error: 'imatge_invalida' };
+  posaConfig_('sancions_signatura', img); historial_(ctx.email, 'sancions_signatura', FULL.conf, 'sancions_signatura', img ? img.length + ' caràcters' : 'esborrada');
+  return { ok: true, signatura: img };
+}
 // PAS 76 · Mòdul SANCIONS: totes les sancions (de l'abast), amb un resum dels registres associats (data i hora de les
 // entrades; data i professor/a de les amonestacions, sense els fets) i l'alumnat per crear-ne de noves
 function sancionsDades_(ctx) {
@@ -4042,6 +4181,7 @@ function sancionsDades_(ctx) {
     return v.slice(1).filter((r) => r.join('') !== '').map((r) => { const o = { id: r[c.indexOf(M.id)] }; camps.forEach((k) => { o[k] = c.indexOf(k) >= 0 ? r[c.indexOf(k)] : ''; }); return o; }).filter((o) => dinsAbast_(ab, o.grup)); };
   const pot = potSancionar_(ctx) && obert_(ctx);
   return { ok: true, nivell: ctx.nivell('sancions'), obert: obert_(ctx), pot_sancionar: pot, tipus: TIPUS_SANCIO_, mesures: MESURES_SANCIO_, estats: Object.keys(ESTATS_SANCIO_), sancions: sanc,
+    signatura: potSancionar_(ctx) ? String(ctx.cfg.sancions_signatura || '') : '', pot_signatura: pot_(ctx, 'sancions', 'admin'),   // PAS 143
     entrades: llegeixR(MODULS.control_entrada, ['data', 'hora', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup']),   // PAS 116: amb el nivell
     amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'fets', 'pdf', 'curs', 'redactat_el']),   // PAS 117: amb els fets i el PDF (visor)
     // PAS 117: els criteris dels avisos (com al Control d'entrada i a les Amonestacions); els canvia qui administra aquells mòduls
@@ -7028,11 +7168,11 @@ function depwBloqueig_(cfg) {
 const slugDep_ = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'departament';
 // «Cognom1 Cognom2, Nom» → «Nom Cognom1 Cognom2»
 const nomPublicDep_ = (n) => { const m = /^(.*?),\s*(.+)$/.exec(String(n || '').trim()); return m ? (m[2] + ' ' + m[1]).replace(/\s+/g, ' ').trim() : String(n || '').trim(); };
-function depwPot_(ctx, id) {
+function depwPot_(ctx, id, deps) {
   if (pot_(ctx, 'departaments', 'admin')) return true;
   if (!pot_(ctx, 'departaments', 'edicio')) return false;
   const p = ctx.persona && String(ctx.persona.id || '');
-  return departaments_().some((d) => d.id === id && d.cap && d.cap === p);
+  return (deps || departaments_()).some((d) => d.id === id && d.cap && d.cap === p);   // PAS 143: sense tornar-los a llegir per a cada departament
 }
 function depwWeb_() {
   fullDep_(FULL_DEPW_, CAP_DEPW_);
@@ -7044,12 +7184,12 @@ function depwWeb_() {
 }
 // Dades automàtiques: professorat de les especialitats (només el nom complet), matèries de les especialitats per nivell amb
 // els grups i el professorat de Currículum › Assignacions, i els nivells (per als criteris de qualificació)
-function depwAuto_(dep, profs, cur, curg) {
+function depwAuto_(dep, profs, cur, curg, perMat) {
   const esp = {}; dep.especialitats.forEach((e) => { esp[e] = 1; });
   const professorat = profs.filter((p) => esp[String(p.especialitat || '')]).map((p) => ({ nom: [p.nom, p.cognom1, p.cognom2].filter(Boolean).join(' '), o: normNom_([p.cognom1, p.cognom2, p.nom].filter(Boolean).join(' ')) }))
     .sort((a, b) => a.o.localeCompare(b.o, 'ca')).map((x) => x.nom);
   const mats = {}; cur.forEach((m) => { if (esp[String(m.especialitat || '')]) mats[m.id_materia] = { nivell: m.nivell, materia: m.materia, hores: numCur_(m.hores_a) + numCur_(m.hores_b), docents: {} }; });
-  curg.forEach((r) => { const m = mats[r.id_materia]; if (!m) return; const n = r.professor ? nomPublicDep_(r.professor) : '';
+  (perMat ? [].concat.apply([], Object.keys(mats).map((k) => perMat[k] || [])) : curg).forEach((r) => { const m = mats[r.id_materia]; if (!m) return; const n = r.professor ? nomPublicDep_(r.professor) : '';   // PAS 143: només les files de les seves matèries
     if (n) { const g = String(r.grup || '').replace(String(r.nivell || ''), '').trim(); (m.docents[n] = m.docents[n] || []).indexOf(g) < 0 && m.docents[n].push(g); } });
   const ord = NIVELLS_ESO.concat(NIVELLS_BAT);
   const materies = Object.keys(mats).map((k) => mats[k]).sort((a, b) => ((ord.indexOf(a.nivell) + 99) % 99 - (ord.indexOf(b.nivell) + 99) % 99) || String(a.materia).localeCompare(String(b.materia), 'ca'))
@@ -7065,9 +7205,10 @@ function depwDades_(ctx) {
   const admin = pot_(ctx, 'departaments', 'admin'), B = depwBloqueig_(ctx.cfg);
   // PAS 76: «edita» = pot canviar el contingut ara (no bloquejat, o administració, i la pàgina oberta); «estat_pot» = pot tancar/obrir
   // PAS 79: bloqueig de tot (data límit o botó) o d'un sol departament/àmbit; el cap d'un departament/àmbit només veu el seu
-  let ll = deps.map((d) => { const w = web[d.id] || { estat: 'oberta' }; delete w.imatge; const pot = depwPot_(ctx, d.id) && obert_(ctx), bloc = B.bloquejat || !!w.bloquejada;
+  const perMat = {}; curg.forEach((r) => { (perMat[r.id_materia] = perMat[r.id_materia] || []).push(r); });   // PAS 143: índex per matèria (abans, cada departament repassava tot el full)
+  let ll = deps.map((d) => { const w = web[d.id] || { estat: 'oberta' }; delete w.imatge; const pot = depwPot_(ctx, d.id, deps) && obert_(ctx), bloc = B.bloquejat || !!w.bloquejada;
     return { id: d.id, nom: d.nom, slug: slugDep_(d.nom), especialitats: d.especialitats, cap: d.cap, cap_nom: noms[d.cap] || '', es_meu: pot, bloquejat: bloc,
-      edita: pot && (admin || !bloc) && w.estat !== 'tancada', estat_pot: pot && (admin || !bloc), web: w, auto: depwAuto_(d, profs, cur, curg) }; });
+      edita: pot && (admin || !bloc) && w.estat !== 'tancada', estat_pot: pot && (admin || !bloc), web: w, auto: depwAuto_(d, profs, cur, curg, perMat) }; });
   if (!admin && ll.some((d) => d.es_meu)) ll = ll.filter((d) => d.es_meu);
   return { ok: true, nivell: ctx.nivell('departaments'), obert: obert_(ctx), admin: admin, publicat: pub, bloqueig: B, departaments: ll };
 }
@@ -7089,9 +7230,9 @@ function depwEditable_(ctx, id) {
 }
 // PAS 76 · Tanca (editada i verificada) o torna a obrir una pàgina. El cap, si l'edició no està bloquejada; l'administració, sempre
 function depwEstat_(ctx, req) {
-  const id = String(req.id || ''), estat = req.estat === 'tancada' ? 'tancada' : 'oberta';
-  if (!departaments_().some((d) => d.id === id)) return { ok: false, error: 'no_existeix' };
-  if (!depwPot_(ctx, id)) return { ok: false, error: 'sense_permis' };
+  const id = String(req.id || ''), estat = req.estat === 'tancada' ? 'tancada' : 'oberta', deps = departaments_();
+  if (!deps.some((d) => d.id === id)) return { ok: false, error: 'no_existeix' };
+  if (!depwPot_(ctx, id, deps)) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };
   if (!pot_(ctx, 'departaments', 'admin') && (depwBloqueig_(ctx.cfg).bloquejat || (depwWeb_()[id] || {}).bloquejada)) return { ok: false, error: 'edicio_bloquejada' };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -7134,14 +7275,15 @@ function depwAdmin_(ctx, req) {
 }
 function filaDepw_(id) {
   const sh = fullDep_(FULL_DEPW_, CAP_DEPW_), v = sh.getDataRange().getValues(), cap = v[0].map(norm_), ci = cap.indexOf('id_departament');
+  c2Oblida_(sh);   // PAS 143: s'hi escriurà; la propera lectura (depwWeb_) el torna a llegir
   for (let i = 1; i < v.length; i++) if (String(v[i][ci]) === id) return { sh: sh, cap: cap, fila: i + 1, r: v[i] };
   sh.appendRow(cap.map((k) => (k === 'id_departament' ? id : '')));
   return { sh: sh, cap: cap, fila: sh.getLastRow(), r: cap.map((k) => (k === 'id_departament' ? id : '')) };
 }
 function depwDesa_(ctx, req) {
-  const id = String(req.id || '');
-  if (!departaments_().some((d) => d.id === id)) return { ok: false, error: 'no_existeix' };
-  if (!depwPot_(ctx, id)) return { ok: false, error: 'sense_permis' };
+  const id = String(req.id || ''), deps = departaments_();
+  if (!deps.some((d) => d.id === id)) return { ok: false, error: 'no_existeix' };
+  if (!depwPot_(ctx, id, deps)) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };
   const ko = depwEditable_(ctx, id); if (ko) return ko;   // PAS 76
   const errs = [], v = { presentacio: textDep_(req.presentacio, 20000), peu_imatge: textDep_(req.peu_imatge, 300) };
@@ -7167,9 +7309,9 @@ function carpetaDep_(cfg) {
 }
 // Imatge de la presentació: el navegador ja l'ha reduïda (JPEG, màx. 1600 px); es desa a Drive i, al full, la miniatura
 function depwImatge_(ctx, req) {
-  const id = String(req.id || ''), dep = departaments_().filter((d) => d.id === id)[0];
+  const id = String(req.id || ''), deps = departaments_(), dep = deps.filter((d) => d.id === id)[0];
   if (!dep) return { ok: false, error: 'no_existeix' };
-  if (!depwPot_(ctx, id)) return { ok: false, error: 'sense_permis' };
+  if (!depwPot_(ctx, id, deps)) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };
   const ko = depwEditable_(ctx, id); if (ko) return ko;   // PAS 76
   const b64 = String(req.b64 || ''), mini = String(req.miniatura || '');
