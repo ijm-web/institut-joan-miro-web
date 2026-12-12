@@ -1451,6 +1451,24 @@ Code.gs **sense canvis**.
   - **Fase 6**: primer **Estat dels departaments/àmbits**, després **Repartiment professorat**; sense cerca ni «Tot el professorat». «Actualitza» → **Importa Desiderata** (també en obrir el mòdul). El Repartiment professorat és l'**esborrany de la desiderata** (no les EC4): la direcció el pot retocar i desar (acció `d2_repartiment`). **Valida** passa les EC4, les hores i els **càrrecs inicials** a Càrrecs i Ocupació (s'hi afegeixen).
 - **Proves**: `e2e143.mjs` (35, Sancions i Informes), `e2e143b.mjs` (24, Currículum 2), `e2e143c.mjs` (7, webs de departaments). Adaptades: `e2e116`, `e2e117`, `e2e137`, `e2e138`, `e2e142`.
 
+## PAS 144
+
+Currículum 2 · fase 6 i Càrrecs i Ocupació (resol les dues incongruències del PAS 143).
+
+- **«Valida i tanca» (fase 6)**: `c2_fase {fase: 6, previsio: true}` torna l'estat de cada desiderata (`c2Estat6_`):
+  `validada` (l'esborrany coincideix amb les EC4, o no n'hi ha i les EC4 són completes), `a_punt` (es valida sola), `avisos`
+  (el cap no l'ha tancada o algun docent té hores ≠ oferides: «+N h (li falten)» / «−N h (en té de més)»; cal marcar-la a
+  `valida: [...]`) i `incompleta` (EC3 sense docent o errors de les EC4: bloqueja). `c2Tanca6_` valida les a punt i les
+  marcades, desa EC4, càrrecs i desiderates, comprova que no falti cap docent i tanca. Error `d2_avisos` si en queda alguna
+  amb avisos sense marcar. A la interfície, «Tanca la fase 6» obre el resum (amb «Marca-les totes»).
+- **Origen dels càrrecs**: columna nova `desiderata` a `c2_carrecs` (JSON {id docent: especialitat}), `D.carrecs[].d2`.
+  `c2CarrecsD2_` (dins de `c2D2Valida_`): primer treu els docents que aquella desiderata hi havia posat i després posa els
+  càrrecs inicials d'ara. Els manuals no es toquen (si el docent ja hi era, continua sent manual). Els càrrecs que va afegir el
+  PAS 143 no tenen origen: compten com a manuals. `c2_carrecs_desa` manté l'origen (només dels docents que hi continuen).
+- **Previsió**: `d2_aplica {previsio: true}` (una o `totes`) torna `canvis` [{tipus: treu|afegeix, docent, carrec}] sense
+  desar; la finestra de Valida els mostra. A Càrrecs i Ocupació, etiqueta «Desiderata» (`.gs-c2__od2`).
+- Proves: `e2e144` (nova, 28); `e2e137` adaptada (el tancament de la 6 passa pels esborranys).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

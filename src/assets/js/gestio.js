@@ -36,7 +36,7 @@
     sense_permis: 'No teniu permís per fer aquesta acció.',
     sancions_al_modul: 'Les sancions es creen i es gestionen al mòdul Sancions.',   // PAS 116
     c2_fase_tancada: 'Aquesta fase és tancada: reobriu-la per fer canvis.', c2_fase_anterior_oberta: 'Primer cal tancar la fase anterior.',   // PAS 120–123
-    c2_fase_posterior_tancada: 'Primer cal reobrir la fase següent.', d2_no_bloquejada: 'Per forçar el tancament, primer cal bloquejar la desiderata.', d2_no_tancada: 'La desiderata encara no està tancada pel cap.', d2_cap_tancada: 'Cap desiderata no està tancada: no n’hi ha cap per validar.',
+    c2_fase_posterior_tancada: 'Primer cal reobrir la fase següent.', d2_no_bloquejada: 'Per forçar el tancament, primer cal bloquejar la desiderata.', d2_no_tancada: 'La desiderata encara no està tancada pel cap.', d2_avisos: 'Hi ha desiderates amb avisos que no s’han marcat per validar.', d2_cap_tancada: 'Cap desiderata no està tancada: no n’hi ha cap per validar.',
     d2_amagada: 'La direcció encara no ha fet visible aquesta desiderata.', d2_tancada_direccio: 'L’edició de la desiderata està tancada per la direcció.', d2_bloquejada: 'La desiderata està bloquejada: només es pot consultar.', d2_ordre: 'Primer cal acabar la fase anterior (o tornar-la a obrir).', c2_ja_importat: 'Ja hi ha dades importades.', c2_sense_base: 'Encara no hi ha la còpia de la base de dades (copiaDbDesenvolupament).',
     informes_sense_destinataris: 'Marqueu almenys un destinatari (tutor/a, coordinació de nivell o direcció) i deseu.',   // PAS 95
     smtp_no_configurat: 'L’enviament de correus no està configurat: falten GESTIO_SMTP_USER i GESTIO_SMTP_PASS a Netlify.',
@@ -7298,15 +7298,46 @@
     if (a === 'd2-horesb') return dialegHoresBC2();
     if (a === 'd2-refresca') { if (S.c2.brutP) return toast('Primer deseu (o desfeu) els canvis del repartiment', true); return carregaC2().then(function () { toast('Desiderata importada: els repartiments dels caps surten a «Repartiment professorat»'); }); }   // PAS 142 · PAS 143
     if (a === 'd2-valida-totes') { var tz = espsD2().filter(function (x) { return d2De(x).estat.tancada3; }), pz = espsD2().length - tz.length;   // PAS 142
-      return pregunta('Valida-les totes', '<p>Es validen les <b>' + tz.length + '</b> desiderates tancades (' + esc(tz.join(', ')) + '): l’esborrany de cada cap passa al repartiment (EC4) i les hores de cada docent, a <b>Càrrecs i Ocupació</b>.</p>' + (pz ? '<p class="prog-avis">' + pz + ' desiderates encara no són tancades i no es validen.</p>' : ''), [{ t: 'Valida-les', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+      return api('d2_aplica', { totes: true, previsio: true }, 'Comprovant…').then(function (pr) { if (!pr.ok) return errorsC2(pr);   // PAS 144: primer, què passarà als càrrecs
+      return pregunta('Valida-les totes', '<p>Es validen les <b>' + tz.length + '</b> desiderates tancades (' + esc(tz.join(', ')) + '): l’esborrany de cada cap passa al repartiment (EC4) i les hores de cada docent, a <b>Càrrecs i Ocupació</b>.</p>' + (pz ? '<p class="prog-avis">' + pz + ' desiderates encara no són tancades i no es validen.</p>' : '') + htmlCanvisCarC2(pr.canvis), [{ t: 'Valida-les', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]); })
         .then(function (v) { if (v) api('d2_aplica', { totes: true }, 'Validant…').then(function (r) { refresca(r, (r.validades || []).length + ' desiderates validades' + (r.pendents && r.pendents.length ? ' · pendents: ' + r.pendents.join(', ') : '')); }); }); }
     if (a === 'd2-admin') { var ll = b.dataset.tots ? espsD2() : [b.dataset.esp], v = b.dataset.valor === '1', NOM = { visible: v ? 'visible' : 'amagada', obert: v ? 'oberta' : 'tancada', bloquejat: v ? 'bloquejada' : 'desbloquejada' };
       return api('d2_admin', { especialitats: ll, camp: b.dataset.camp, valor: v }, 'Desant…').then(function (r) { refresca(r, (ll.length > 1 ? ll.length + ' desiderates ' : ll[0] + ': ') + NOM[b.dataset.camp]); }); }
     var e = b.dataset.esp;
     if (a === 'd2-forca') return pregunta('Força el tancament · ' + e, '<p>La desiderata de <b>' + esc(e) + '</b> queda tancada (fases 1, 2 i 3) tal com és ara. Després la podreu aplicar.</p>', [{ t: 'Tanca-la', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v) api('d2_forca', { especialitat: e }, 'Tancant…').then(function (r) { refresca(r, e + ': tancada per la direcció'); }); });
     if (a === 'd2-aplica') { var n = (d2De(e).assignacions || []).length;   // PAS 142: «Aplica» → «Valida»
-      return pregunta('Valida la desiderata · ' + e, '<p>El repartiment (EC4) de <b>' + esc(e) + '</b> se substitueix per l’esborrany del cap (<b>' + n + '</b> EC3 amb docent) i les hores de cada docent passen a <b>Càrrecs i Ocupació</b>. Les EC3 sense docent a l’esborrany queden sense docent.</p>', [{ t: 'Valida', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+      return api('d2_aplica', { especialitat: e, previsio: true }, 'Comprovant…').then(function (pr) { if (!pr.ok) return errorsC2(pr);   // PAS 144
+      return pregunta('Valida la desiderata · ' + e, '<p>El repartiment (EC4) de <b>' + esc(e) + '</b> se substitueix per l’esborrany del cap (<b>' + n + '</b> EC3 amb docent) i les hores de cada docent passen a <b>Càrrecs i Ocupació</b>. Les EC3 sense docent a l’esborrany queden sense docent.</p>' + htmlCanvisCarC2(pr.canvis), [{ t: 'Valida', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]); })
         .then(function (v) { if (v) api('d2_aplica', { especialitat: e }, 'Validant…').then(function (r) { refresca(r, e + ': desiderata validada'); }); }); }
+  }
+  // PAS 144 · Canvis que «Valida» farà a Càrrecs i Ocupació (treu els que hi havia posat la mateixa desiderata, afegeix els d'ara)
+  function htmlCanvisCarC2(ll) {
+    ll = ll || []; if (!ll.length) return '<p class="gs-c2__t6nota">Càrrecs i Ocupació: cap canvi de càrrecs.</p>';
+    return '<div class="gs-c2__t6car"><b>Canvis a Càrrecs i Ocupació</b><ul>' + ll.map(function (c) { return '<li class="gs-c2__t6car--' + (c.tipus === 'treu' ? 'treu' : 'afegeix') + '">' + (c.tipus === 'treu' ? 'Es treu ' : 'S’afegeix ') + '<b>' + esc(c.carrec) + '</b> ' + (c.tipus === 'treu' ? 'a ' : 'a ') + esc(c.docent) + '</li>'; }).join('') + '</ul></div>';
+  }
+  // PAS 144 · Tancar la fase 6: resum de les desiderates (validades, a punt, amb avisos, incompletes) i «Valida i tanca»
+  function dialegTanca6C2() {
+    return api('c2_fase', { fase: 6, previsio: true }, 'Comprovant les desiderates…').then(function (r) {
+      if (!r.ok) return errorsC2(r);
+      var G = { validada: [], a_punt: [], avisos: [], incompleta: [] }; (r.estat || []).forEach(function (x) { (G[x.tipus] || G.incompleta).push(x); });
+      var car = function (x) { return x.canvis && x.canvis.length ? htmlCanvisCarC2(x.canvis) : ''; };
+      var h = '<div class="gs-c2__t6">';
+      if (G.incompleta.length) h += '<div class="gs-c2__t6g gs-c2__t6g--inc"><h4>Incompletes · bloquegen el tancament (' + G.incompleta.length + ')</h4>' + G.incompleta.map(function (x) { return '<div class="gs-c2__t6e"><b>' + esc(x.especialitat) + '</b><ul>' + x.errors.slice(0, 8).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (x.errors.length > 8 ? '<li>… i ' + (x.errors.length - 8) + ' més</li>' : '') + '</ul></div>'; }).join('') + '</div>';
+      if (G.avisos.length) h += '<div class="gs-c2__t6g gs-c2__t6g--av"><h4>Amb avisos · marqueu les que vulgueu validar igualment (' + G.avisos.length + ')</h4>' + (G.avisos.length > 1 ? '<label class="gs-c2__t6tot"><input type="checkbox" class="c2T6tot"> Marca-les totes</label>' : '') + G.avisos.map(function (x) { return '<label class="gs-c2__t6e"><span><input type="checkbox" class="c2T6" value="' + esc(x.especialitat) + '"> <b>' + esc(x.especialitat) + '</b></span><ul>' + x.avisos.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' + car(x) + '</label>'; }).join('') + '</div>';
+      if (G.a_punt.length) h += '<div class="gs-c2__t6g gs-c2__t6g--ok"><h4>A punt · es validen soles (' + G.a_punt.length + ')</h4>' + G.a_punt.map(function (x) { return '<div class="gs-c2__t6e"><b>' + esc(x.especialitat) + '</b>' + car(x) + '</div>'; }).join('') + '</div>';
+      if (G.validada.length) h += '<div class="gs-c2__t6g gs-c2__t6g--fet"><h4>Ja validades (' + G.validada.length + ')</h4><p>' + esc(G.validada.map(function (x) { return x.especialitat; }).join(', ')) + '</p></div>';
+      h += '</div>';
+      var bloc = G.incompleta.length > 0, tria = null;
+      var btns = bloc ? [{ t: 'Tanca', valor: 0, tipus: 'ghost' }] : [{ t: 'Valida i tanca', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }];
+      var obre = pregunta('Tanca la fase 6 · Tauler de repartiment', (bloc ? '<p class="prog-avis">No es pot tancar: hi ha desiderates amb EC3 sense docent. Completeu-les al Repartiment professorat (o que ho faci el cap).</p>' : '<p>Es validen les desiderates a punt i les amb avisos que marqueu; després es tanca la fase.</p>') + h, btns);
+      var tot = document.querySelector('.c2T6tot'); if (tot) tot.addEventListener('change', function () { [].forEach.call(document.querySelectorAll('.c2T6'), function (x) { x.checked = tot.checked; }); });
+      if (!bloc) $('gsModalBtns').firstElementChild.addEventListener('click', function () { tria = [].filter.call(document.querySelectorAll('.c2T6'), function (x) { return x.checked; }).map(function (x) { return x.value; }); }, true);
+      return obre.then(function (v) {
+        if (!v || bloc) return;
+        api('c2_fase', { fase: 6, valida: tria || [] }, 'Validant i tancant…').then(function (q) { if (!q.ok) return errorsC2(q);
+          return carregaC2().then(function () { toast('Fase 6 tancada' + ((q.validades || []).length ? ' · ' + q.validades.length + ' desiderates validades' : '')); }); });
+      });
+    });
   }
   // ---- Mòdul Desiderata 2 (per al cap de departament/àmbit)
   function edD2() { if (!S.c2 || !S.d2) return false; var E = d2De(S.d2.esp).estat; return E.visible && E.obert && !E.bloquejat; }
@@ -7519,7 +7550,7 @@
         vis.map(function (x) { var P = x.profs || [], tut = t === 'tutoria', cal = tut ? (G[x.ambit] || 0) : 1;
           return '<article class="gs-c2__card gs-c2c--' + t + '"' + (tanc ? '' : ' draggable="true"') + ' data-c2c="' + esc(x.id) + '" tabindex="0"><header><b>' + esc(x.nom) + '</b>' + (x.reduccio ? '<span class="gs-c2__h" title="Reducció lectiva' + (tut ? ' per tutor/a' : '') + '">−' + fh(x.reduccio) + ' h</span>' : '') + '</header>' +
             (tut ? '<p class="gs-c2__peu"><span class="gs-c2__compte' + (P.length === cal ? ' is-ok' : '') + '">' + P.length + ' de ' + cal + ' tutors</span></p>' : '') +
-            '<ul class="gs-c2__docs">' + (P.length ? P.map(function (id) { var g = tut ? grupTutC2(id, x.ambit) : ''; return '<li>' + esc(nomProfC2(id) || id) + (g ? '<span class="gs-c2__gt" title="Tutor/a del grup-classe (Currículum 2 › Grups concrets)">' + esc(x.ambit + ' ' + g) + '</span>' : '') + (perProf[id] > 1 ? ' <small title="Té més d’un càrrec">×' + perProf[id] + '</small>' : '') + '</li>'; }).join('') : '<li class="gs-c2__falta">sense docent</li>') + '</ul></article>'; }).join('') +
+            '<ul class="gs-c2__docs">' + (P.length ? P.map(function (id) { var g = tut ? grupTutC2(id, x.ambit) : ''; return '<li>' + esc(nomProfC2(id) || id) + (g ? '<span class="gs-c2__gt" title="Tutor/a del grup-classe (Currículum 2 › Grups concrets)">' + esc(x.ambit + ' ' + g) + '</span>' : '') + (perProf[id] > 1 ? ' <small title="Té més d’un càrrec">×' + perProf[id] + '</small>' : '') + ((x.d2 || {})[id] ? ' <span class="gs-c2__od2" title="Posat per «Valida» de la desiderata de ' + esc(x.d2[id]) + ' (si es torna a validar, es pot treure)">Desiderata</span>' : '') + '</li>'; }).join('') : '<li class="gs-c2__falta">sense docent</li>') + '</ul></article>'; }).join('') +
         (vis.length ? '' : '<p class="gs-gris">—</p>') + '</div>' + (tanc ? '' : '<button type="button" class="gs-c2__afegeix" data-c2="car-nou" data-tipus="' + t + '">' + (t === 'tutoria' ? '+ Tutoria d’un nivell' : '+ Càrrec') + '</button>') + '</section>';
     }).join('');
     $('gsTaula').innerHTML = barra + '<div class="gs-c2__tauler gs-c2__tauler--car" title="Clic: edita · arrossegueu un càrrec a la paperera per esborrar-lo">' + cols + '</div>' + (tanc ? '' : htmlPapereraC2('un càrrec'));
@@ -7600,6 +7631,7 @@
         if (a === 'fase') { if (S.c2.brutM || S.c2.brutA || S.c2.brutC || S.c2.brutE || S.c2.brutE1 || S.c2.brutCo || S.c2.brutP || S.c2.brutO) return toast('Primer deseu (o desfeu) els canvis', true); S.c2.fase = Number(b.dataset.n); if (S.c2.vista === 'esquema') S.c2.vista = S.c2.vistaAnt || 'materies'; window.scrollTo(0, 0); return pintaC2(); }
         if (a === 'tanca' || a === 'obre') {
           if (S.c2.brutM || S.c2.brutA || S.c2.brutC || S.c2.brutE || S.c2.brutE1 || S.c2.brutCo || S.c2.brutP || S.c2.brutO) return toast('Primer deseu (o desfeu) els canvis', true);
+          if (a === 'tanca' && S.c2.fase === 6) return dialegTanca6C2();   // PAS 144
           var nf = S.c2.fase, post = FETES_C2.filter(function (k) { return k > nf && S.c2.r.fases[k] === 'tancada'; });   // PAS 136: reobrir una fase reobre les posteriors
           var impacte = (post.length ? 'També es reobriran les fases posteriors tancades (' + post.join(', ') + '); les dades no es perden. ' : '') + (nf === 1 && S.c2.car.length ? 'Si canvieu grups-classe, reviseu les tutories de cada nivell a Càrrecs i Ocupació › Càrrecs.' : '');
           return (a === 'obre' ? pregunta('Reobre la fase ' + nf, '<p>La fase ' + nf + ' tornarà a ser editable. ' + impacte + '</p>', [{ t: 'Reobre', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {

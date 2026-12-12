@@ -1361,7 +1361,8 @@
           "text": [
             "La direcció fa **visible** la desiderata i l'**obre**; fins aleshores només en veieu un avís. Si està **bloquejada**, només es pot consultar.",
             "Les targetes amb ⇲ agrupen un grup-classe i els seus subgrups d'hores B (hores B compactades per la direcció): un sol docent per a tot.",
-            "Amb la desiderata tancada, la direcció la **valida**: el repartiment passa al Currículum i les hores i els càrrecs de cada docent, a Càrrecs i Ocupació. La direcció també pot veure i retocar el repartiment des del Currículum 2 (Tauler de repartiment)."
+            "Amb la desiderata tancada, la direcció la **valida**: el repartiment passa al Currículum i les hores i els càrrecs de cada docent, a Càrrecs i Ocupació. La direcció també pot veure i retocar el repartiment des del Currículum 2 (Tauler de repartiment).",
+            "Abans de validar, la direcció veu què canviarà a Càrrecs i Ocupació. Si es torna a validar, es treuen els càrrecs que aquella mateixa desiderata hi havia posat i s'hi posen els d'ara; els càrrecs posats a mà no es toquen. A Càrrecs i Ocupació, els que venen d'una desiderata porten l'etiqueta «Desiderata»."
           ]
         }
       ]

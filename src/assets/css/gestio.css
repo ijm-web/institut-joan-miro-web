@@ -1488,3 +1488,24 @@ body.gs-c2-darr .gs-c2__col--pniv .gs-c2__card{ outline: 1px dashed #B8BED0; out
 .gs-inf__quan .gs-gris{ white-space: nowrap; }
 .gs-d2__balanc b .gs-c2__bal{ display: inline; font-size: inherit; font-weight: 800; }
 .gs-d2__balanc b .gs-c2__bal.is-mes{ color: #0F7A45; } .gs-d2__balanc b .gs-c2__bal.is-menys{ color: #C62828; } .gs-d2__balanc b .gs-c2__bal.is-ok{ color: #0F7A45; }
+
+/* PAS 144 · Tancar la fase 6 (Valida i tanca) i origen dels càrrecs */
+.gs-c2__od2 { display: inline-block; margin-left: .35em; padding: 0 .4em; border-radius: 999px; background: #e8f0fe; color: #1a4fa3; font-size: .72em; font-weight: 600; vertical-align: middle; }
+.gs-c2__t6 { display: grid; gap: .8rem; max-height: 60vh; overflow: auto; }
+.gs-c2__t6g { border: 1px solid #d9dde3; border-left-width: 5px; border-radius: 8px; padding: .55rem .75rem; }
+.gs-c2__t6g h4 { margin: 0 0 .4rem; font-size: .95rem; }
+.gs-c2__t6g--inc { border-left-color: #c62828; background: #fff5f5; }
+.gs-c2__t6g--av { border-left-color: #e0a100; background: #fffbea; }
+.gs-c2__t6g--ok { border-left-color: #2e7d32; background: #f3faf3; }
+.gs-c2__t6g--fet { border-left-color: #8a94a3; }
+.gs-c2__t6g--fet p { margin: 0; color: #555; }
+.gs-c2__t6e { display: block; padding: .3rem 0; border-top: 1px dashed #e2e5ea; }
+.gs-c2__t6e:first-of-type { border-top: 0; }
+.gs-c2__t6e ul { margin: .2rem 0 0 1.2rem; padding: 0; font-size: .88rem; }
+label.gs-c2__t6e { cursor: pointer; }
+.gs-c2__t6car { margin-top: .4rem; font-size: .86rem; }
+.gs-c2__t6car ul { margin: .2rem 0 0 1.1rem; padding: 0; }
+.gs-c2__t6car--treu { color: #b3261e; }
+.gs-c2__t6car--afegeix { color: #1e6b2a; }
+.gs-c2__t6nota { font-size: .86rem; color: #555; }
+.gs-c2__t6tot { display: inline-flex; gap: .35em; align-items: center; margin-bottom: .3rem; font-weight: 600; font-size: .88rem; cursor: pointer; }
