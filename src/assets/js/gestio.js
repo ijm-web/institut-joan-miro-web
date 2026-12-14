@@ -5290,7 +5290,7 @@
       '<p class="gs-ajuda">Quan el cap ha <b>tancat</b> l’associació (pestanya Departaments/àmbits), el <b>vist-i-plau</b> la fa visible al professorat i <b>envia a cada docent un correu</b> amb el seu alumnat (des de no-reply@, en uns minuts). No s’envia res fins que no es prem el botó.</p>' +
       '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Departament/àmbit</th><th>Alumnat</th><th>Associat</th><th>Estat</th><th></th></tr></thead><tbody>' +
       R.departaments.map(function (d) { var st = d.estat;
-        var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', d, 'Treu el vist-i-plau') : st.estat === 'tancat' ? b('dep_vistiplau', d, 'Dona el vist-i-plau', 'El professorat ho veurà i rebrà un correu amb el seu alumnat', true) : '<span class="gs-gris">el cap encara no l’ha tancat</span>';
+        var acc = !edTr() ? '' : st.vistiplau ? b('dep_treu_vistiplau', d, 'Treu el vist-i-plau') : st.estat === 'tancat' ? b('dep_vistiplau', d, 'Dona el vist-i-plau', 'El professorat ho veurà a GESTIO (no s’envia cap correu)', true) : '<span class="gs-gris">el cap encara no l’ha tancat</span>';
         return '<tr><td>' + esc(d.nom) + '</td><td class="gs-num">' + d.alumnes + '</td><td class="gs-num">' + d.associats + '</td><td>' + esc(estatTxtTr(st)) + '</td><td class="gs-tr__btns">' + acc + '</td></tr>'; }).join('') + '</tbody></table>' + htmlCorreusFinalsTr() + '</section>';
   }
   // PAS 128c · Correus finals: quan el procés ha acabat, a mà, a l'alumnat, al professorat i als caps (només dels departaments/àmbits amb vist-i-plau)
@@ -5412,8 +5412,8 @@
       if (op === 'dep_tanca') { if (S.brut) return toast('Primer deseu els canvis.', true);
         var falten = S.tr.r.alumnes.filter(function (a) { return a.departament === dep && !a.id_professor; }).length;
         return pregunta('Tanca', '<p>Es tanca l’associació d’aquest departament/àmbit' + (S.tr.r.gestor ? '' : ' (la podeu tornar a obrir fins a la data límit si la coordinació no l’ha bloquejada)') + '.</p>' + (falten ? '<p class="prog-avis">Hi ha ' + falten + ' alumnes sense professor/a.</p>' : ''), [{ t: 'Tanca', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v) accioTr(op, { dep: dep }); }); }
-      if (op === 'dep_vistiplau') return pregunta('Vist-i-plau', '<p>El professorat podrà consultar aquestes associacions i cada docent rebrà un correu (des de no-reply@) amb el seu alumnat.</p>', [{ t: 'Dona el vist-i-plau', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {
-        if (v) accioTr(op, { dep: dep }).then(function (r) { if (r && r.correus != null) { toast(r.correus + ' correus a la cua.'); fetch(API + 'correus', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }).catch(function () { /* s'enviaran amb la funció programada */ }); } }); });
+      if (op === 'dep_vistiplau') return pregunta('Vist-i-plau', '<p>El professorat podrà consultar aquestes associacions a GESTIO. <b>No s’envia cap correu</b>: els correus es fan amb els botons d’enviament.</p>', [{ t: 'Dona el vist-i-plau', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {   // PAS 150
+        if (v) accioTr(op, { dep: dep }).then(function (r) { if (r) toast('Vist-i-plau donat (sense correus)'); }); });
       // PAS 128c · informe d'assignació i correus finals
       if (op === 'informe-assig') return informeAssigTr();
       if (op === 'informe-dep') return informeDepTr(b.dataset.dep);   // PAS 129
@@ -10109,6 +10109,7 @@
     destrueixTaula();
     if (S.vistaEquips === 'persona') return pintaPermisosPersona(r);   // PAS 58
     if (S.vistaEquips === 'moduls') return pintaModulsOcults();   // PAS 140
+    if (S.vistaEquips === 'correus') return pintaCorreusEquips();   // PAS 150
     $('gsTaula').innerHTML = ''; marcaBrut(false);
     $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist">' +
         '<button type="button" role="tab" data-accio="vista-equips" aria-selected="' + !perm + '">Equips i membres</button>' +
@@ -10150,7 +10151,48 @@
   }
   // PAS 140 · MÒDULS OCULTS (només el desenvolupador): mostrar o amagar els mòduls de la categoria «Ocult». Un mòdul mostrat
   // funciona com qualsevol altre (permisos de la matriu; la Desiderata 2, a més, els caps de departament/àmbit).
-  function tabModulsOcults(actiu) { return S.sessio && S.sessio.dev ? '<button type="button" role="tab" data-accio="vista-moduls" aria-selected="' + !!actiu + '">Mòduls ocults</button>' : ''; }
+  function tabModulsOcults(actiu) { return (S.sessio && S.sessio.dev ? '<button type="button" role="tab" data-accio="vista-moduls" aria-selected="' + !!actiu + '">Mòduls ocults</button>' : '') +
+    (S.sessio && S.sessio.admin_global ? '<button type="button" role="tab" data-accio="vista-correus" aria-selected="' + (S.vistaEquips === 'correus') + '">Correus</button>' : ''); }   // PAS 150
+  // PAS 150 · Correus (administració global): la cua de correus de GESTIO (no-reply@), amb filtres per tipus i estat, i
+  // «Atura» (no s'enviaran) i «Torna a enviar» (tornen a pendent; els envia la funció programada o «Envia ara»)
+  var NOM_TIPUS_COR = { tr_assignacio: 'TR · vist-i-plau (docent)', tr_alumne: 'TR · alumne/a', tr_professor: 'TR · professor/a', tr_cap: 'TR · cap', amon_setmanal: 'Amonestacions · informe setmanal' };
+  function pintaCorreusEquips() {
+    destrueixTaula(); marcaBrut(false); S.corF = S.corF || { tipus: '', estat: '', q: '' };
+    $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist"><button type="button" role="tab" data-accio="vista-equips" aria-selected="false">Equips i membres</button><button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button>' +
+      '<button type="button" role="tab" data-accio="vista-persona" aria-selected="false">Per persona</button>' + tabModulsOcults(false) + '</div>' +
+      '<p class="gs-ajuda" style="flex:1 1 100%;margin:4px 0 0">Correus que GESTIO envia des de no-reply@ (cada 15 minuts, o en el moment amb «Envia ara»). <b>enviat</b>: ha sortit · <b>pendent</b>: a la cua · <b>enviant</b>: s’està enviant · <b>error</b>: no s’ha pogut enviar (3 intents) · <b>omès</b>: ja no calia · <b>aturat</b>: no s’enviarà.</p>';
+    $('gsTaula').innerHTML = '<p class="gs-gris">Carregant…</p>';
+    var R0 = null, sel = {};
+    var pinta = function (r) {
+      if (!r.ok) { $('gsTaula').innerHTML = ''; $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      R0 = r; var F = S.corF, q = plega(F.q || '');
+      var L = r.correus.filter(function (x) { return (!F.tipus || x.tipus === F.tipus) && (!F.estat || x.estat === F.estat) && (!q || plega(x.destinatari).indexOf(q) >= 0); });
+      var tipus = {}, est = {}; r.correus.forEach(function (x) { tipus[x.tipus] = (tipus[x.tipus] || 0) + 1; est[x.estat] = (est[x.estat] || 0) + 1; });
+      if (F.tipus && !tipus[F.tipus]) tipus[F.tipus] = 0; if (F.estat && !est[F.estat]) est[F.estat] = 0;   // el filtre triat es manté encara que ja no n'hi hagi cap
+      var nSel = L.filter(function (x) { return sel[x.id]; }).length;
+      $('gsTaula').innerHTML = '<div class="gs-cor"><div class="gs-cor__barra"><select data-cor="tipus"><option value="">Tots els tipus</option>' + Object.keys(tipus).sort().map(function (t) { return '<option value="' + esc(t) + '"' + (F.tipus === t ? ' selected' : '') + '>' + esc(NOM_TIPUS_COR[t] || t) + ' (' + tipus[t] + ')</option>'; }).join('') + '</select>' +
+        '<select data-cor="estat"><option value="">Tots els estats</option>' + Object.keys(est).sort().map(function (t) { return '<option value="' + esc(t) + '"' + (F.estat === t ? ' selected' : '') + '>' + esc(t) + ' (' + est[t] + ')</option>'; }).join('') + '</select>' +
+        '<input type="search" data-cor="q" placeholder="Destinatari…" value="' + esc(F.q || '') + '"><span class="gs-gris">' + L.length + ' de ' + r.total + '</span><span class="gs-espai"></span>' +
+        '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-cor="tots">' + (nSel && nSel === L.length ? 'Desmarca' : 'Marca') + ' els filtrats</button>' +
+        '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-cor="atura"' + (nSel ? '' : ' disabled') + '>Atura (' + nSel + ')</button>' +
+        '<button type="button" class="prog-btn prog-btn--sm" data-cor="reenvia"' + (nSel ? '' : ' disabled') + '>Torna a enviar (' + nSel + ')</button>' +
+        '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-cor="ara" title="Envia ara els pendents (com a molt 15)">Envia ara</button></div>' +
+        '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th></th><th>Posat a la cua</th><th>Tipus</th><th>Destinatari</th><th>Estat</th><th class="gs-cen">Intents</th><th>Darrer intent</th><th>Error</th></tr></thead><tbody>' +
+        L.slice(0, 500).map(function (x) { return '<tr><td><input type="checkbox" data-cor-id="' + esc(x.id) + '"' + (sel[x.id] ? ' checked' : '') + '></td><td>' + esc(x.creat) + '</td><td>' + esc(NOM_TIPUS_COR[x.tipus] || x.tipus) + '</td><td>' + esc(x.destinatari) + '</td><td><span class="gs-cor__e gs-cor__e--' + esc(x.estat) + '">' + esc(x.estat) + '</span></td><td class="gs-cen">' + x.intents + '</td><td>' + esc(x.enviat) + '</td><td class="gs-gris">' + esc(x.error) + '</td></tr>'; }).join('') +
+        (L.length ? '' : '<tr><td colspan="8" class="gs-gris">Cap correu amb aquests filtres.</td></tr>') + '</tbody></table>' + (L.length > 500 ? '<p class="gs-gris">Només es mostren els 500 més recents.</p>' : '') + '</div>';
+    };
+    var filtrats = function () { var F = S.corF, q = plega(F.q || ''); return R0.correus.filter(function (x) { return (!F.tipus || x.tipus === F.tipus) && (!F.estat || x.estat === F.estat) && (!q || plega(x.destinatari).indexOf(q) >= 0); }); };
+    $('gsTaula').onchange = function (e) { var t = e.target; if (!R0) return; if (t.dataset.corId) { if (t.checked) sel[t.dataset.corId] = 1; else delete sel[t.dataset.corId]; return pinta(R0); }
+      if (t.dataset.cor === 'tipus' || t.dataset.cor === 'estat') { S.corF[t.dataset.cor] = t.value; sel = {}; pinta(R0); } };
+    $('gsTaula').oninput = function (e) { if (R0 && e.target.dataset.cor === 'q') { S.corF.q = e.target.value; var p = e.target.selectionStart; pinta(R0); var i = $('gsTaula').querySelector('[data-cor="q"]'); if (i) { i.focus(); i.setSelectionRange(p, p); } } };
+    $('gsTaula').onclick = function (e) { var b = e.target.closest('button[data-cor]'); if (!b || !R0) return; var a = b.dataset.cor;
+      if (a === 'tots') { var L = filtrats(), tots = L.every(function (x) { return sel[x.id]; }); L.forEach(function (x) { if (tots) delete sel[x.id]; else sel[x.id] = 1; }); return pinta(R0); }
+      if (a === 'ara') return fetch(API + 'correus', { method: 'POST', credentials: 'same-origin', cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (q) { toast(q.ok ? (q.enviats || 0) + ' enviats · ' + (q.errors || 0) + ' errors' : textError(q), !q.ok); return api('correus_llista', {}, 'Actualitzant…').then(pinta); }, function () { toast('No s’ha pogut enviar ara', true); });
+      var ids = filtrats().filter(function (x) { return sel[x.id]; }).map(function (x) { return x.id; }); if (!ids.length) return;
+      pregunta(a === 'atura' ? 'Atura correus' : 'Torna a enviar', '<p>' + (a === 'atura' ? 'Els ' + ids.length + ' correus marcats (pendents, enviant o amb error) quedaran <b>aturats</b> i no s’enviaran.' : 'Els ' + ids.length + ' correus marcats tornaran a <b>pendent</b> (0 intents) i s’enviaran a la propera passada (cada 15 minuts) o amb «Envia ara». Els ja enviats s’enviarien una altra vegada.') + '</p>', [{ t: a === 'atura' ? 'Atura' : 'Torna a enviar', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+        .then(function (v) { if (!v) return; api('correus_accio', { operacio: a, ids: ids }, 'Desant…').then(function (r) { if (!r.ok) return toast(textError(r), true); sel = {}; pinta(r); toast(r.fets + (a === 'atura' ? ' correus aturats' : ' correus tornen a pendent')); }); }); };
+    api('correus_llista', {}, 'Carregant els correus…').then(pinta);
+  }
   function pintaModulsOcults() {
     destrueixTaula(); marcaBrut(false);
     $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist"><button type="button" role="tab" data-accio="vista-equips" aria-selected="false">Equips i membres</button><button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button>' +
@@ -10490,9 +10532,9 @@
       case 'xlsx': exporta('xlsx'); break;
       case 'pdf': exporta('pdf'); break;
       case 'camps': if (S.brut) toast('Primer deseu o descarteu els canvis de la graella.', true); else editaCamps(); break;
-      case 'vista-equips': case 'vista-permisos': case 'vista-persona': case 'vista-moduls':
+      case 'vista-equips': case 'vista-permisos': case 'vista-persona': case 'vista-moduls': case 'vista-correus':
         if (S.brut) { toast('Primer deseu o descarteu els canvis.', true); break; }
-        S.vistaEquips = b.dataset.accio === 'vista-permisos' ? 'permisos' : b.dataset.accio === 'vista-persona' ? 'persona' : b.dataset.accio === 'vista-moduls' ? 'moduls' : 'equips'; pintaVistaEquips(); break;
+        S.vistaEquips = b.dataset.accio === 'vista-permisos' ? 'permisos' : b.dataset.accio === 'vista-persona' ? 'persona' : b.dataset.accio === 'vista-moduls' ? 'moduls' : b.dataset.accio === 'vista-correus' ? 'correus' : 'equips'; pintaVistaEquips(); break;
       case 'nou-equip': nouEquip(); break;
     }
   });

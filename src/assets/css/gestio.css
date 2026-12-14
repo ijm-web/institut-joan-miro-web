@@ -1544,3 +1544,12 @@ body.gs-c7-arr .gs-c7__drop { border-color: #c9c6ef; }
 @media (max-width: 560px) { .gs-sanc__mesures { flex-wrap: wrap; } }
 /* PAS 147 · fase 7: casella «Compactar hores B» */
 .gs-c2__chk { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; white-space: nowrap; cursor: pointer; }
+/* PAS 150 · Equips i permisos › Correus */
+.gs-cor__barra { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .6rem; }
+.gs-cor__barra input[type="search"] { min-width: 12rem; }
+.gs-cor__e { display: inline-block; padding: 0 .5em; border-radius: 999px; font-size: .8em; font-weight: 600; background: #eef0f4; color: #444; }
+.gs-cor__e--enviat { background: #e3f4e6; color: #1e6b2a; }
+.gs-cor__e--pendent { background: #fff4d6; color: #8a5a00; }
+.gs-cor__e--enviant { background: #e6efff; color: #1a4fa3; }
+.gs-cor__e--error { background: #fde7e7; color: #b3261e; }
+.gs-cor__e--aturat { background: #ececec; color: #555; }

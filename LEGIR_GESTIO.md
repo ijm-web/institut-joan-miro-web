@@ -1559,6 +1559,20 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   `email_professor` només a les associacions amb tutor/a i vist-i-plau (o a la coordinació); abans el client no rebia cap
   correu d'alumne (només `te_email` per als gestors). El PDF passa a 5 columnes.
 
+## PAS 150
+
+- **Cua de correus**: `correusPendents_` amb `MEMO_FULLS_` i `TR_CACHE_` (`trCtxCorreu_`: estat, departaments, professorat i
+  alumnat actiu del TR un sol cop per crida), estats escrits per columnes d'una vegada, límit de 6 s per crida; l'intent compta
+  en començar (`intents + 1` en passar a «enviant»), `correusResultat_` no el torna a sumar; un «enviant» de més de 10 minuts
+  (`ESPERA_ENVIANT_`, abans 30) es torna a provar, i al 3r intent (`MAX_INTENTS_CORREU_`) passa a «error». Causa: Netlify
+  tallava la crida (cada correu del TR rellegia tots els fulls, ~3 s per correu) i els correus quedaven «enviant» amb 0
+  intents, per sempre.
+- Estat **aturat** (no s'envia mai). **Equips i permisos › Correus** (admin global): `correus_llista`, `correus_accio`
+  {operacio: atura|reenvia, ids}; filtres, «Marca els filtrats», «Envia ara».
+- **Treball de recerca**: `dep_vistiplau` ja no posa cap correu a la cua (`tr_assignacio` queda només per als antics); els
+  correus surten amb els botons de Correus finals.
+- Proves: `e2e150` (nova, 12; base e2e128c); `e2e148` adaptada.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

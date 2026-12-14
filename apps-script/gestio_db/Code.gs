@@ -1,4 +1,4 @@
-// PAS 149 · 14/12/2026 · versió del Code.gs (Treball de recerca: correus de l'alumne/a i del tutor/a a les associacions amb vist-i-plau, per als informes XLS i PDF)
+// PAS 150 · 14/12/2026 · versió del Code.gs (cua de correus ràpida, intents comptats en començar, estat «aturat» i pantalla Correus; el vist-i-plau del TR ja no envia correus)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -745,7 +745,9 @@ function doPost(e) {
       case 'sancio_esborra': return json_(sancioEsborra_(ctx, req));
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
       case 'registre_estat': return json_(registreEstat_(ctx, req));
-      case 'registre_estats': return json_(registreEstats_(ctx, req));   // PAS 146: diversos alhora (botó Desa)   // PAS 143: obsolet (groc) des de Sancions
+      case 'registre_estats': return json_(registreEstats_(ctx, req));
+      case 'correus_llista': return json_(correusLlista_(ctx, req));   // PAS 150
+      case 'correus_accio': return json_(correusAccio_(ctx, req));   // PAS 146: diversos alhora (botó Desa)   // PAS 143: obsolet (groc) des de Sancions
       case 'entrades_amonestacio': return json_(entradesAmonestacio_(ctx, req));   // PAS 143: retards de batxillerat → amonestació lleu
       case 'sancions_signatura': return json_(sancionsSignatura_(ctx, req));   // PAS 143
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
@@ -2313,25 +2315,36 @@ function encuaCorreu_(tipus, destinatari, params) {
   sh.appendRow([id, ara_(), tipus, String(destinatari || '').toLowerCase(), JSON.stringify(params || {}), 'pendent', 0, '', '']);
   return id;
 }
-const ESPERA_ENVIANT_ = 30 * 60 * 1000;
+const ESPERA_ENVIANT_ = 10 * 60 * 1000;   // PAS 150: 10 minuts (abans 30)
+// PAS 150 · La cua ha de respondre en pocs segons (Netlify talla la crida): les lectures dels fulls es fan un sol cop per crida
+// (MEMO_FULLS_ i TR_CACHE_), els estats s'escriuen tots alhora i cada intent compta en el moment de començar (si Netlify talla la
+// crida, el correu no queda «enviant» per sempre: al 3r intent passa a «error»). Estats: pendent · enviant · enviat · error ·
+// omès · aturat (no s'envia mai; es pot tornar a posar pendent des de GESTIO › Equips i permisos › Correus).
+const MAX_INTENTS_CORREU_ = 3;
 function correusPendents_(req) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  MEMO_FULLS_ = {}; TR_CACHE_ = {};
   try {
     let nous = 0; try { nous = programaInformesAmon_(); } catch (e) { Logger.log('Informes setmanals: ' + e); }
     const sh = assegura_(FULL.correus), v = sh.getDataRange().getValues(), cap = v[0].map(norm_), c = (k) => cap.indexOf(k);
-    const max = Math.max(1, Math.min(25, Number(req.max) || 15)), ara = new Date(), o = [];
+    const max = Math.max(1, Math.min(25, Number(req.max) || 15)), ara = new Date(), araT = ara_(), o = [], t0 = Date.now();
+    let canvi = false;
     for (let i = 1; i < v.length && o.length < max; i++) {
+      if (Date.now() - t0 > 6000) break;   // temps límit: la resta, a la propera crida
       const estat = String(v[i][c('estat')]), intents = Number(v[i][c('intents')]) || 0;
       const vell = estat === 'enviant' && (ara - new Date(String(v[i][c('enviat')]).replace(' ', 'T'))) > ESPERA_ENVIANT_;
-      if (!(estat === 'pendent' || vell) || intents >= 3) continue;
+      if (!(estat === 'pendent' || vell)) continue;
+      if (intents >= MAX_INTENTS_CORREU_) { v[i][c('estat')] = 'error'; v[i][c('error')] = 'No s\'ha pogut enviar després de ' + intents + ' intents (temps esgotat)'; canvi = true; continue; }
       let m = null; try { m = missatgeCorreu_(String(v[i][c('tipus')]), JSON.parse(String(v[i][c('params')] || '{}'))); } catch (e) { m = { error: String(e && e.message || e) }; }
-      if (!m || m.error) { sh.getRange(i + 1, c('estat') + 1).setValue('error'); sh.getRange(i + 1, c('error') + 1).setValue(m ? m.error : 'sense missatge'); continue; }
-      if (m.omet) { sh.getRange(i + 1, c('estat') + 1).setValue('omès'); continue; }
-      sh.getRange(i + 1, c('estat') + 1).setValue('enviant'); sh.getRange(i + 1, c('enviat') + 1).setValue(ara_());
+      canvi = true;
+      if (!m || m.error) { v[i][c('estat')] = 'error'; v[i][c('error')] = m ? m.error : 'sense missatge'; continue; }
+      if (m.omet) { v[i][c('estat')] = 'omès'; continue; }
+      v[i][c('estat')] = 'enviant'; v[i][c('enviat')] = araT; v[i][c('intents')] = intents + 1;
       o.push({ id: String(v[i][c('id')]), a: String(v[i][c('destinatari')]), assumpte: m.assumpte, html: m.html, text: m.text });
     }
+    if (canvi && v.length > 1) ['estat', 'intents', 'enviat', 'error'].forEach((k) => { const j = c(k); if (j >= 0) sh.getRange(2, j + 1, v.length - 1, 1).setValues(v.slice(1).map((r) => [r[j]])); });
     return { ok: true, correus: o, nous: nous };
-  } finally { lock.releaseLock(); }
+  } finally { MEMO_FULLS_ = null; TR_CACHE_ = null; lock.releaseLock(); }
 }
 function correusResultat_(req) {
   const res = Array.isArray(req.resultats) ? req.resultats : [], per = {}; res.forEach((x) => { per[String(x.id)] = x; });
@@ -2339,12 +2352,34 @@ function correusResultat_(req) {
   let n = 0;
   for (let i = 1; i < v.length; i++) {
     const x = per[String(v[i][c('id')])]; if (!x) continue;
-    const intents = (Number(v[i][c('intents')]) || 0) + 1;
-    sh.getRange(i + 1, c('estat') + 1, 1, 1).setValue(x.ok ? 'enviat' : intents >= 3 ? 'error' : 'pendent');
-    sh.getRange(i + 1, c('intents') + 1).setValue(intents); sh.getRange(i + 1, c('enviat') + 1).setValue(ara_());
-    sh.getRange(i + 1, c('error') + 1).setValue(x.ok ? '' : String(x.error || 'error').slice(0, 300)); n++;
+    const intents = Math.max(1, Number(v[i][c('intents')]) || 0);   // PAS 150: l'intent ja s'ha comptat en començar
+    v[i][c('estat')] = x.ok ? 'enviat' : intents >= MAX_INTENTS_CORREU_ ? 'error' : 'pendent'; v[i][c('intents')] = intents; v[i][c('enviat')] = ara_();
+    v[i][c('error')] = x.ok ? '' : String(x.error || 'error').slice(0, 300); n++;
   }
+  if (n) ['estat', 'intents', 'enviat', 'error'].forEach((k) => { const j = c(k); if (j >= 0) sh.getRange(2, j + 1, v.length - 1, 1).setValues(v.slice(1).map((r) => [r[j]])); });
   return { ok: true, actualitzats: n };
+}
+// PAS 150 · GESTIO › Equips i permisos › Correus (administració global): la cua, amb filtres, i «Atura» / «Torna a enviar»
+function correusLlista_(ctx, req) {
+  if (!ctx.global) return { ok: false, error: 'sense_permis' };
+  const sh = assegura_(FULL.correus), v = sh.getDataRange().getValues(), cap = v[0].map(norm_), c = (k) => cap.indexOf(k);
+  const ll = v.slice(1).map((r) => ({ id: String(r[c('id')]), creat: String(r[c('creat')] || ''), tipus: String(r[c('tipus')] || ''), destinatari: String(r[c('destinatari')] || ''),
+    estat: String(r[c('estat')] || ''), intents: Number(r[c('intents')]) || 0, enviat: String(r[c('enviat')] || ''), error: String(r[c('error')] || '') })).reverse().slice(0, 2000);
+  return { ok: true, correus: ll, total: v.length - 1 };
+}
+function correusAccio_(ctx, req) {
+  if (!ctx.global) return { ok: false, error: 'sense_permis' };
+  const op = String(req.operacio || ''), ids = (Array.isArray(req.ids) ? req.ids : []).map(String); if (['atura', 'reenvia'].indexOf(op) < 0 || !ids.length) return { ok: false, error: 'peticio_invalida' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = assegura_(FULL.correus), v = sh.getDataRange().getValues(), cap = v[0].map(norm_), c = (k) => cap.indexOf(k); let n = 0;
+    for (let i = 1; i < v.length; i++) { if (ids.indexOf(String(v[i][c('id')])) < 0) continue; const e = String(v[i][c('estat')]);
+      if (op === 'atura' && (e === 'pendent' || e === 'enviant' || e === 'error')) { v[i][c('estat')] = 'aturat'; n++; }
+      if (op === 'reenvia' && e !== 'enviant') { v[i][c('estat')] = 'pendent'; v[i][c('intents')] = 0; v[i][c('error')] = ''; n++; } }
+    if (n) ['estat', 'intents', 'error'].forEach((k) => { const j = c(k); sh.getRange(2, j + 1, v.length - 1, 1).setValues(v.slice(1).map((r) => [r[j]])); });
+    historial_(ctx.email, 'correus_' + op, FULL.correus, '', n + ' correus');
+    return Object.assign(correusLlista_(ctx, {}), { fets: n });
+  } finally { lock.releaseLock(); }
 }
 function missatgeCorreu_(tipus, P) {
   if (tipus === 'amon_setmanal') return missatgeInformeAmon_(P);
@@ -2811,21 +2846,24 @@ function treballRecercaAccio_(ctx, req) {
     if (op === 'dep_vistiplau') {
       if (S.estat !== 'tancat' || S.vistiplau) return { ok: false, error: 'tr_estat_invalid' };
       S.vistiplau = { qui: ctx.email, quan: ara_() };
-      // Un correu a cada docent del departament/àmbit amb alumnat assignat (el cos es fa en el moment d'enviar-lo)
-      const PR = professoratTr_(), mails = {}; dep.especialitats.forEach((e) => (PR[e] || []).forEach((p) => { mails[p.id] = p.email; }));
-      const amb = {}; actiusTr_(alumnesTr_(E)).forEach((a) => { if (dep.especialitats.indexOf(a.especialitat) >= 0 && a.id_professor) amb[a.id_professor] = 1; });
-      let n = 0; Object.keys(amb).forEach((id) => { if (mails[id]) { encuaCorreu_('tr_assignacio', mails[id], { dep: dep.id, id_professor: id }); n++; } });
-      S.correus = n;
-      return Object.assign(desa(dep.nom + ' · ' + n + ' correus'), { correus: n });
+      // PAS 150: el vist-i-plau ja no envia cap correu (els correus es fan amb els botons d'enviament corresponents)
+      return desa(dep.nom);
     }
     if (op === 'dep_treu_vistiplau') { if (!S.vistiplau) return { ok: false, error: 'tr_estat_invalid' }; S.vistiplau = null; return desa(dep.nom); }
     return { ok: false, error: 'peticio_invalida' };
   } finally { lock.releaseLock(); }
 }
+// PAS 150: dins de correusPendents_, el context del TR (estat, departaments, professorat i alumnat actiu) es calcula un sol cop
+let TR_CACHE_ = null;
+function trCtxCorreu_() {
+  if (TR_CACHE_ && TR_CACHE_.E) return TR_CACHE_;
+  const E = trEstat_(), o = { E: E, deps: departaments_(), PR: professoratTr_(), actius: actiusTr_(alumnesTr_(E)) };
+  if (TR_CACHE_) Object.assign(TR_CACHE_, o); return o;
+}
 function missatgeTr_(P) {
-  const dep = departaments_().filter((d) => d.id === P.dep)[0]; if (!dep) return { omet: true };
-  const E = trEstat_(); if (!(E.deps[dep.id] || {}).vistiplau) return { omet: true };
-  const ll = actiusTr_(alumnesTr_(E)).filter((a) => a.id_professor === P.id_professor && dep.especialitats.indexOf(a.especialitat) >= 0);
+  const T = trCtxCorreu_(), dep = T.deps.filter((d) => d.id === P.dep)[0]; if (!dep) return { omet: true };
+  const E = T.E; if (!(E.deps[dep.id] || {}).vistiplau) return { omet: true };
+  const ll = T.actius.filter((a) => a.id_professor === P.id_professor && dep.especialitats.indexOf(a.especialitat) >= 0);
   if (!ll.length) return { omet: true };
   const titol = 'Treball de recerca: alumnat assignat';
   const cos = '<p>La coordinació de batxillerat ha donat el vist-i-plau a l\'assignació dels treballs de recerca (' + escH_(dep.nom) + ', curs ' + escH_(E.curs || '') + '). Teniu assignat aquest alumnat de batxillerat:</p>' +
@@ -2834,9 +2872,9 @@ function missatgeTr_(P) {
 }
 // PAS 128c · Correus finals del TR (alumnat, professorat i caps). Si ja no hi ha vist-i-plau o res a dir, s'ometen.
 function missatgeTrFinal_(tipus, P) {
-  const E = trEstat_(), deps = departaments_().filter((d) => (E.deps[d.id] || {}).vistiplau), espOk = {}; deps.forEach((d) => d.especialitats.forEach((e) => { espOk[e] = d; }));
-  const PR = professoratTr_(), prof = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { prof[p.id] = p; }));
-  const ll = actiusTr_(alumnesTr_(E)).filter((a) => a.id_professor && espOk[a.especialitat]);
+  const T = trCtxCorreu_(), E = T.E, deps = T.deps.filter((d) => (E.deps[d.id] || {}).vistiplau), espOk = {}; deps.forEach((d) => d.especialitats.forEach((e) => { espOk[e] = d; }));
+  const PR = T.PR, prof = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { prof[p.id] = p; }));
+  const ll = T.actius.filter((a) => a.id_professor && espOk[a.especialitat]);
   const nomP = (id) => { const p = prof[id]; return p ? p.nom.replace(/^(.*), (.*)$/, '$2 $1') : ''; }, mailP = (id) => (prof[id] || {}).email || '';
   const curs = escH_(E.curs || '');
   if (tipus === 'tr_alumne') {

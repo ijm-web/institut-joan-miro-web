@@ -707,6 +707,16 @@
       "intro": "Equips de gestió i docents, els seus membres (professorat i PAS) i què pot fer cada equip a cada mòdul. Només direcció.",
       "temes": [
         {
+          "id": "eq-correus",
+          "titol": "Correus (administració global)",
+          "claus": "correus cua enviats pendent error aturat atura torna a enviar no-reply",
+          "text": [
+            "La pestanya **Correus** mostra la cua de correus que GESTIO envia des de no-reply@ (informes setmanals d'amonestacions, correus del Treball de recerca…), amb el destinatari, l'estat, els intents, la data del darrer intent i l'error. Es poden filtrar per tipus, estat i destinatari.",
+            "Estats: **enviat** (ha sortit) · **pendent** (a la cua; s'envien cada 15 minuts) · **enviant** · **error** (no s'ha pogut enviar després de 3 intents) · **omès** (ja no calia) · **aturat** (no s'enviarà).",
+            "Marqueu-ne uns quants (o **Marca els filtrats**): **Atura** els deixa aturats; **Torna a enviar** els torna a pendent (els ja enviats s'enviarien una altra vegada). **Envia ara** envia els pendents en el moment."
+          ]
+        },
+        {
           "id": "eq-equips",
           "titol": "Equips i membres",
           "claus": "equip nou membres afegir treure inactiu gestió docent",
@@ -1005,7 +1015,7 @@
           "text": [
             "**Gestors** (edició del mòdul; es dona a Equips i permisos): quotes, importació, assignació, data límit, bloqueig, tancament i vist-i-plau.",
             "**Caps de departament/àmbit**: n'hi ha prou amb el nivell **Consulta** del mòdul (el té tot el Claustre). Ser el cap del departament/àmbit (Currículum › Assignacions › Càrrecs) és el que els deixa associar l'alumnat de les seves especialitats al professorat del departament/àmbit: **Desa**, **Tanca** i **Reobre**. No els cal Edició (l'Edició és per als gestors).",
-            "**Professorat** (Claustre, consulta): veu les associacions amb vist-i-plau i rep un correu amb el seu alumnat.",
+            "**Professorat** (Claustre, consulta): veu les associacions amb vist-i-plau (el correu amb el seu alumnat el rep quan els gestors premen **Envia al professorat**).",
             "Per veure què veu un cap de departament/àmbit o un docent, els administradors fan servir **Entra com a** (al costat de **Surt**, a dalt): GESTIO es veu amb el seu rol, en només lectura."
           ]
         },
@@ -1077,8 +1087,8 @@
           "titol": "5 · Vist-i-plau, consulta i correus",
           "claus": "vist-i-plau correu professorat consulta assignacions botó correu enviar assignacions correus finals alumnat professorat caps",
           "text": [
-            "Pestanya **Assignacions** (gestors): a dalt, la taula **Vist-i-plau de cada departament/àmbit** amb l'estat de cadascun. Quan el cap l'ha tancat, surt el botó **Dona el vist-i-plau**. **El correu no s'envia sol**: només es posa a la cua quan es prem aquest botó, i s'envia en uns minuts. **Treu el vist-i-plau** el desfà (no esborra els correus ja enviats).",
-            "Amb el **vist-i-plau** d'un departament/àmbit, el professorat veu les seves associacions a la pestanya **Assignacions** (casella **Només el meu alumnat**; **Informe / PDF**; **Informe XLS** i **Informe PDF**: alumne/a, grup-classe, tutor/a i els correus de tots dos, ordenat pels cognoms de l'alumne/a) i cada docent rep un **correu** des de no-reply@ amb el seu alumnat.",
+            "Pestanya **Assignacions** (gestors): a dalt, la taula **Vist-i-plau de cada departament/àmbit** amb l'estat de cadascun. Quan el cap l'ha tancat, surt el botó **Dona el vist-i-plau**. **El vist-i-plau no envia cap correu**: els correus només surten amb els botons de **Correus finals**. **Treu el vist-i-plau** el desfà.",
+            "Amb el **vist-i-plau** d'un departament/àmbit, el professorat veu les seves associacions a la pestanya **Assignacions** (casella **Només el meu alumnat**; **Informe / PDF**; **Informe XLS** i **Informe PDF**: alumne/a, grup-classe, tutor/a i els correus de tots dos, ordenat pels cognoms de l'alumne/a).",
             "Les notes i les preferències només les veuen els gestors.",
             "**Correus finals** (pestanya Assignacions, gestors; acció manual quan el procés ha acabat): **Envia a l'alumnat** (cada alumne/a, el seu tutor/a amb el correu del centre), **Envia al professorat** (l'alumnat que tutoritza, amb el tema i el correu) i **Envia als caps** (l'associació completa amb els correus de l'alumnat). Només dels departaments/àmbits amb vist-i-plau; surt la data i quants se n'han enviat. L'alumnat sense correu del centre al formulari no en rep."
           ]
