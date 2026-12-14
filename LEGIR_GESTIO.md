@@ -1551,7 +1551,13 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 
 - **Treball de recerca › Assignacions**: botons «Informe XLS» i «Informe PDF» (`informeAlumnesTr`): Alumne/a (cognoms, nom),
   Grup-classe, Tutor/a; ordenat pels cognoms de l'alumne/a; respecta «Només el meu alumnat». Només client.
-- Prova: `e2e148` (nova, 3; base e2e98t).
+- Prova: `e2e148` (nova, 3; base e2e98t; PAS 149: amb els correus).
+
+## PAS 149
+
+- **Treball de recerca · informes XLS i PDF**: + correu de l'alumne/a i del tutor/a. `treballRecercaDades_` envia `email_alumne` i
+  `email_professor` només a les associacions amb tutor/a i vist-i-plau (o a la coordinació); abans el client no rebia cap
+  correu d'alumne (només `te_email` per als gestors). El PDF passa a 5 columnes.
 
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).

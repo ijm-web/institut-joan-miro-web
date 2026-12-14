@@ -5307,12 +5307,12 @@
   function informeAlumnesTr(format) {
     var ll = filesConsultaTr().slice().sort(function (x, y) { return plega(x.alumne).localeCompare(plega(y.alumne), 'ca') || String(x.grup).localeCompare(String(y.grup), 'ca'); });
     if (!ll.length) return toast('No hi ha cap associació amb el vist-i-plau', true);
-    var cap = ['Alumne/a', 'Grup-classe', 'Tutor/a'], files = ll.map(function (a) { return [a.alumne, a.grup, a.professor]; });
+    var cap = ['Alumne/a', 'Grup-classe', 'Correu de l’alumne/a', 'Tutor/a', 'Correu del tutor/a'], files = ll.map(function (a) { return [a.alumne, a.grup, a.email_alumne || '', a.professor, a.email_professor || '']; });   // PAS 149: + correus
     var nom = 'treball-recerca-alumnat-tutors-' + new Date().toISOString().slice(0, 10), sub = ll.length + ' alumnes amb tutor/a assignat (vist-i-plau de la coordinació)' + (S.tr.nomesMeus ? ' · només el meu alumnat' : '');
-    if (format === 'pdf') return pdfInforme('Treball de recerca · alumnat i tutors/es', sub, cap, files, nom, { esquerra: true, vertical: true });
+    if (format === 'pdf') return pdfInforme('Treball de recerca · alumnat i tutors/es', sub, cap, files, nom, { esquerra: true });
     return carregaScript(LIBS.xlsx).then(function () {
       var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['Treball de recerca · alumnat i tutors/es · ' + sub], [], cap].concat(files));
-      ws['!cols'] = [{ wch: 38 }, { wch: 14 }, { wch: 34 }]; XLSX.utils.book_append_sheet(wb, ws, 'Alumnat'); XLSX.writeFile(wb, nom + '.xlsx');
+      ws['!cols'] = [{ wch: 38 }, { wch: 14 }, { wch: 36 }, { wch: 34 }, { wch: 36 }]; XLSX.utils.book_append_sheet(wb, ws, 'Alumnat'); XLSX.writeFile(wb, nom + '.xlsx');
     }, function () { toast('No s’ha pogut carregar la llibreria d’Excel.', true); });
   }
   function htmlConsultaTr() {

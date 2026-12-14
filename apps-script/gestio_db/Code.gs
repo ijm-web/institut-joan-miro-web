@@ -1,4 +1,4 @@
-// PAS 146 · 14/12/2026 · versió del Code.gs (Sancions: boletes amb Desa (registre_estats), nom de la direcció al document per a la família, amonestacions lligades a una sanció no s'esborren; Informes setmanals des del mateix dia de la setmana anterior; còpia diària de rebuts_db des de GESTIO)
+// PAS 149 · 14/12/2026 · versió del Code.gs (Treball de recerca: correus de l'alumne/a i del tutor/a a les associacions amb vist-i-plau, per als informes XLS i PDF)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -2638,7 +2638,7 @@ function treballRecercaDades_(ctx) {
   const gestor = pot_(ctx, 'treball_recerca', 'edicio'), jo = ctx.persona ? String(ctx.persona.id) : '';
   const deps = departaments_(), PR = professoratTr_(), tots = alumnesTr_(E), ll = actiusTr_(tots), avui = avuiTr_();
   const meus = deps.filter((d) => d.cap && d.cap === jo).map((d) => d.id);
-  const noms = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { noms[p.id] = p.nom; }));
+  const noms = {}, mails = {}; Object.keys(PR).forEach((e) => PR[e].forEach((p) => { noms[p.id] = p.nom; mails[p.id] = p.email; }));
   const espDep = {}; deps.forEach((d) => d.especialitats.forEach((e) => { espDep[e] = d.id; }));
   const estatDep = (id) => Object.assign({ estat: E.publicada ? 'obert' : 'pendent', bloquejat: false, vistiplau: null, tancat: null }, E.deps[id] || {});
   const ass = {}; ll.forEach((a) => { if (a.especialitat) ass[a.especialitat] = (ass[a.especialitat] || 0) + 1; });
@@ -2654,6 +2654,8 @@ function treballRecercaDades_(ctx) {
     const o = { id: a.id, alumne: a.alumne, grup: a.grup, especialitat: a.especialitat, id_professor: a.id_professor, professor: noms[a.id_professor] || '', departament: espDep[a.especialitat] || '', extra: a.extra };
     if (gestor || meus.indexOf(espDep[a.especialitat]) >= 0) Object.assign(o, { tema: a.tema, contactat: a.contactat });   // PAS 128c: per associar-los
     if (gestor) o.te_email = !!a.email;
+    // PAS 149: els correus (alumne/a i tutor/a), només de les associacions amb vist-i-plau (les dels informes d'Assignacions)
+    if (a.id_professor && (gestor || estatDep(espDep[a.especialitat]).vistiplau)) Object.assign(o, { email_alumne: a.email || '', email_professor: mails[a.id_professor] || '' });
     if (gestor) Object.assign(o, { nota: a.nota, prefs: a.prefs, tipus: a.tipus, motiu: a.motiu });
     return o;
   });
