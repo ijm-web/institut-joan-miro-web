@@ -1524,6 +1524,29 @@ Desiderata 2 i Currículum 2 (fases 6 i 7).
   codi); una amonestació que forma part d'una sanció no s'esborra (`amonestacio_sancionada`).
 - Proves: `e2e146` (nova, 14); `e2e143` adaptada (boletes amb Desa).
 
+## PAS 147
+
+Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
+
+- **Document per especialitat** (D2 › Assignacions i C2 › fase 5; `fontCurC2`, `dadesEspecialitat`): amb les hores B compactades,
+  el grup-classe i els seus subgrups d'hores B compten com un grup (clau `Q:<grup>|k|sub`); EC3 del Buit → 0 grups i 0 h
+  (`buit`); «· codocència» a la matèria (`codo`).
+- **Etiquetes** (`etiqTipusC2(a, m)`): un agrupament de tipus diversitat és «Diversitat» a la matèria «(div.)» (`esDivMatC2`) i
+  «Agrupament» a l'ordinària.
+- **Regla de les diversitats** (`diversitatsD2`, per la matèria: Català/Castellà/Matemàtiques; grups per la lletra
+  `grupLletraC2`): incompliment = un docent a dos agrupaments simultanis. Avís a la barra (D2 i C2 fase 6) i `comprovaDivC2`
+  bloqueja Desa (D2 `desa`, C2 `desa-ec4`) i Tanca el repartiment.
+- **PDF del repartiment**: botó amb icona; sense «(hores B compactades)» ni comptadors; avís «L'assignació dels grups-classe és
+  orientativa…» sota el títol (`capcalera` de `pdfInforme`).
+- **D2 · Resum**: sense Desa; les observacions es desen en sortir del quadre (`change` → `d2_desa`). «D'altres especialitats»
+  inclou les matèries d'una altra especialitat que fa aquesta (abans «inclou matèries de…» al total). **Actualitza dades**
+  (`data-d2="actualitza"`).
+- **C2 · fase 6**: sense caixa d'eines; PDF, XLS i Hores per docent a la barra.
+- **C2 · fase 7**: columnes per la lletra del grup; «Compactar hores B» (`cartesG7`, `mouCartaG7`; el G1 d'A va al G1 de B per
+  ordre de nom); l'arrossegament es recull a tota la fila (`.gs-c7__cel[data-c7r]`, columna per la posició del ratolí), també
+  a sobre d'una altra targeta.
+- Proves: `e2e147` (nova, 31, amb arrossegament real del ratolí); adaptades `e2e145`, `e2e142`, `e2e138`, `e2e137`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

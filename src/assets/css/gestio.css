@@ -1542,3 +1542,5 @@ body.gs-c7-arr .gs-c7__drop { border-color: #c9c6ef; }
 .gs-sanc__desc { flex: 1 1 100%; }
 .gs-sanc__desc textarea { width: 100%; min-height: 4.6em; resize: vertical; font: inherit; }
 @media (max-width: 560px) { .gs-sanc__mesures { flex-wrap: wrap; } }
+/* PAS 147 · fase 7: casella «Compactar hores B» */
+.gs-c2__chk { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; white-space: nowrap; cursor: pointer; }
