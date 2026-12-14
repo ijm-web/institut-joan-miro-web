@@ -5302,10 +5302,23 @@
         return '<div><button type="button" class="prog-btn' + (f ? ' prog-btn--ghost' : '') + '" data-tr="correus_finals" data-qui="' + c[0] + '"' + (edTr() && vp ? '' : ' disabled') + '>' + c[1] + '</button><small>' + esc(c[2]) + '</small>' +
           (f ? '<small class="gs-tr__ok">Enviat el ' + esc(dataTr(f)) + ': ' + f.n + ' correus' + (f.sense ? ' (' + f.sense + ' sense correu)' : '') + '</small>' : '') + '</div>'; }).join('') + '</div>';
   }
+  // PAS 148 · Informe XLS / PDF de les associacions amb vist-i-plau: Alumne/a (cognoms i nom), Grup-classe, Tutor/a (cognoms i
+  // nom), ordenat pels cognoms de l'alumne/a. Té en compte «Només el meu alumnat».
+  function informeAlumnesTr(format) {
+    var ll = filesConsultaTr().slice().sort(function (x, y) { return plega(x.alumne).localeCompare(plega(y.alumne), 'ca') || String(x.grup).localeCompare(String(y.grup), 'ca'); });
+    if (!ll.length) return toast('No hi ha cap associació amb el vist-i-plau', true);
+    var cap = ['Alumne/a', 'Grup-classe', 'Tutor/a'], files = ll.map(function (a) { return [a.alumne, a.grup, a.professor]; });
+    var nom = 'treball-recerca-alumnat-tutors-' + new Date().toISOString().slice(0, 10), sub = ll.length + ' alumnes amb tutor/a assignat (vist-i-plau de la coordinació)' + (S.tr.nomesMeus ? ' · només el meu alumnat' : '');
+    if (format === 'pdf') return pdfInforme('Treball de recerca · alumnat i tutors/es', sub, cap, files, nom, { esquerra: true, vertical: true });
+    return carregaScript(LIBS.xlsx).then(function () {
+      var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([['Treball de recerca · alumnat i tutors/es · ' + sub], [], cap].concat(files));
+      ws['!cols'] = [{ wch: 38 }, { wch: 14 }, { wch: 34 }]; XLSX.utils.book_append_sheet(wb, ws, 'Alumnat'); XLSX.writeFile(wb, nom + '.xlsx');
+    }, function () { toast('No s’ha pogut carregar la llibreria d’Excel.', true); });
+  }
   function htmlConsultaTr() {
     var R = S.tr.r, ll = filesConsultaTr();
     return htmlVistiplauTr() + '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Associacions amb vist-i-plau</h3><p class="gs-tr__accions"><label class="gs-check"><input type="checkbox" data-tr="nomes-meus"' + (S.tr.nomesMeus ? ' checked' : '') + '> Només el meu alumnat</label>' +
-      (ll.length ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="informe">Informe / PDF</button>' : '') + '</p>' +
+      (ll.length ? '<button type="button" class="prog-btn prog-btn--ghost" data-tr="informe">Informe / PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-tr="informe-xls">Informe XLS</button><button type="button" class="prog-btn prog-btn--ghost" data-tr="informe-pdf">Informe PDF</button>' : '') + '</p>' +
       (ll.length ? '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Professor/a</th><th>Alumne/a</th><th>Grup</th><th>Especialitat</th></tr></thead><tbody>' + ll.map(function (a) { return '<tr' + (a.id_professor === R.jo ? ' class="is-actiu"' : '') + '><td>' + esc(a.professor) + '</td><td>' + esc(a.alumne) + '</td><td>' + esc(a.grup) + '</td><td>' + esc(a.especialitat) + '</td></tr>'; }).join('') + '</tbody></table>'
         : '<p class="gs-ajuda">Encara no hi ha cap associació amb el vist-i-plau de la coordinació.</p>') + '</section>';
   }
@@ -5348,6 +5361,7 @@
       if (op === 'ordre') { var ko = b.dataset.k; S.tr.ord = S.tr.ord && S.tr.ord.k === ko ? { k: ko, dir: -S.tr.ord.dir } : { k: ko, dir: ko === 'nota' ? -1 : 1 }; return pintaTr(); }   // PAS 104: la nota, de més alta a més baixa
       if (op === 'tab') { if (S.brut) return toast('Hi ha canvis sense desar: deseu-los o actualitzeu.', true); S.tr.tab = b.dataset.tab; return pintaTr(); }
       if (op === 'dep-sel') { if (S.brut) return toast('Hi ha canvis sense desar.', true); S.tr.dep = dep; return pintaTr(); }
+      if (op === 'informe-xls' || op === 'informe-pdf') return informeAlumnesTr(op === 'informe-xls' ? 'xls' : 'pdf');   // PAS 148
       if (op === 'informe') { var ll = filesConsultaTr(); return informe('Treball de recerca · associacions', ll.length + ' alumnes amb professor/a assignat (vist-i-plau de la coordinació).', ['Professor/a', 'Alumne/a', 'Grup', 'Especialitat'], ll.map(function (a) { return [a.professor, a.alumne, a.grup, a.especialitat]; }), 'treball-recerca-associacions'); }
       if (op === 'quotes_calcula' || op === 'quotes_desa') return accioTr(op, op === 'quotes_desa' ? { quotes: (function () { var o = {}; S.tr.r.quotes.forEach(function (q) { o[q.especialitat] = S.tr.q[q.especialitat] != null ? S.tr.q[q.especialitat] : q.quota; }); return o; })() } : {});
       if (op === 'quotes_vistiplau') return pregunta('Vist-i-plau de les quotes', '<p>Amb el vist-i-plau, les quotes ja no es poden canviar (es pot treure el vist-i-plau mentre l’associació no s’hagi obert als departaments/àmbits) i ja es pot assignar l’alumnat.</p>', [{ t: 'Dona el vist-i-plau', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v) accioTr(op); });

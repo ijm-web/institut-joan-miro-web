@@ -1547,6 +1547,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   a sobre d'una altra targeta.
 - Proves: `e2e147` (nova, 31, amb arrossegament real del ratolí); adaptades `e2e145`, `e2e142`, `e2e138`, `e2e137`.
 
+## PAS 148
+
+- **Treball de recerca › Assignacions**: botons «Informe XLS» i «Informe PDF» (`informeAlumnesTr`): Alumne/a (cognoms, nom),
+  Grup-classe, Tutor/a; ordenat pels cognoms de l'alumne/a; respecta «Només el meu alumnat». Només client.
+- Prova: `e2e148` (nova, 3; base e2e98t).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
