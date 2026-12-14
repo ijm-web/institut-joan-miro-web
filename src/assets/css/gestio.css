@@ -1509,3 +1509,27 @@ label.gs-c2__t6e { cursor: pointer; }
 .gs-c2__t6car--afegeix { color: #1e6b2a; }
 .gs-c2__t6nota { font-size: .86rem; color: #555; }
 .gs-c2__t6tot { display: inline-flex; gap: .35em; align-items: center; margin-bottom: .3rem; font-weight: 600; font-size: .88rem; cursor: pointer; }
+
+/* PAS 145 · Desiderata 2: regla de les diversitats; el repositori obert no tapa columnes */
+.gs-d2__div { margin-top: .6rem; padding: .55rem .75rem; border: 1px solid #f0c36d; border-left: 5px solid #e0a100; border-radius: 8px; background: #fffbea; font-size: .9rem; }
+.gs-d2__div p { margin: .25rem 0; } .gs-d2__div ul { margin: .25rem 0 .25rem 1.1rem; padding: 0; }
+body:has(.gs-c2__repo.is-obert:not(.gs-c2__repo--ample)) .gs-c2__tauler { margin-right: 330px; }
+body:has(.gs-c2__repo--ample.is-obert) .gs-c2__tauler { margin-right: min(910px, 94vw); min-width: 240px; }
+@media (max-width: 760px) { body:has(.gs-c2__repo.is-obert) .gs-c2__tauler { margin-right: 0; } }
+/* PAS 145 · Fase 7 Grups concrets: graella grups-classe × matèries */
+.gs-c2__prov { border-style: dashed; }
+.gs-c7 { display: grid; gap: 6px; padding-bottom: 80px; overflow-x: auto; }
+.gs-c7__cap, .gs-c7__fila { display: grid; grid-template-columns: 170px 1fr; gap: 8px; align-items: stretch; min-width: 760px; }
+.gs-c7__cap { position: sticky; top: 0; z-index: 3; background: var(--gs-fons, #f6f7fb); padding: 4px 0; }
+.gs-c7__g { text-align: center; font-weight: 700; color: #1c0cbc; background: #eef0ff; border-radius: 8px; padding: .35rem .4rem; }
+.gs-c7__fila { border-top: 1px solid #e3e6ee; padding-top: 6px; }
+.gs-c7__mat { display: flex; flex-direction: column; justify-content: center; font-size: .9rem; }
+.gs-c7__mat small { color: #6b7280; }
+.gs-c7__cel { display: grid; gap: 6px; position: relative; }
+.gs-c7__drop { border-radius: 8px; background: rgba(83, 74, 183, .035); border: 1px dashed transparent; min-height: 44px; }
+body.gs-c7-arr .gs-c7__drop { border-color: #c9c6ef; }
+.gs-c7__drop.is-sobre { background: #e6e3ff; border-color: #534ab7; }
+.gs-c7__pos { position: relative; z-index: 1; pointer-events: none; }
+.gs-c7__pos .gs-c7__card { pointer-events: auto; margin: 0; }
+.gs-c7__card .gs-c7__prof { margin: 0 0 .15rem; font-weight: 700; font-size: .92rem; }
+.gs-c7__card.is-mogut { box-shadow: 0 0 0 2px #2e7d32 inset; }

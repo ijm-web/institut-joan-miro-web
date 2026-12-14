@@ -1477,6 +1477,34 @@ Currículum 2 · fase 6 i Càrrecs i Ocupació (resol les dues incongruències d
   Avís nou: «Hores per grup-classe (A n · B n): 4t ESO C té A 0 · B 0» i «Subgrup sense grups-classe». Només client.
 - Prova: `e2e144b` (nova, 5).
 
+## PAS 145
+
+Desiderata 2 i Currículum 2 (fases 6 i 7).
+
+- **D2 · Repartiment**: amb el repositori obert, el tauler deixa marge (`body:has(.gs-c2__repo.is-obert) .gs-c2__tauler`) i les
+  columnes es reorganitzen (graella auto-fill); l'alçada de les columnes s'ajusta en redimensionar també a Desiderata 2.
+  Targetes només amb el nivell i el tipus d'agrupament (`nomesNivC2`, `etiqTipusC2`: D2 i fase 6; el concret, al títol).
+  PDF del repartiment amb les hores B compactades (`exportaProfC2`: una fila per targeta de `cartesD2`).
+- **Regla de les diversitats** (`diversitatsD2`, especialitats Català/Castellà/Matemàtiques): per a cada agrupament de diversitat
+  (tipus de matèria o d'agrupament `diversitat`) amb grups-classe G, els agrupaments (no hores B ni part B) de la mateixa matèria
+  arrel (primera paraula) del nivell amb grups ⊆ G són simultanis: calen tants docents diferents com agrupaments. Avís a la barra
+  i al diàleg «Tanca el repartiment» (no bloqueja).
+- **D2 · Resum**: PDF (`pdfResumD2`, amb observacions). «D'altres especialitats»: `esborranysDeC2` completa les especialitats
+  sense esborrany amb les EC4 (al mòdul D2, `d2Cap_` envia `ec4` d'aquestes especialitats i el client no les fa servir per a
+  l'especialitat que es reparteix). Capçalera sense «entitats (EC3)»; la barra diu «per repartir».
+- **C2 · fase 6**: «Hores B compactades…» és a la vista Repartiment professorat (ja no a l'Estat ni a la caixa d'eines); la vista
+  per professor agrupa les targetes compactades (`data-c2q`, `editaCompC2`, arrossegar `q:`). **Tancament provisional**
+  (`c2_fase {fase: 6, provisional: true}` → `c2Tanca6_`): sense validar, EC4 = esborranys (o EC4 de les especialitats sense
+  esborrany); no toca Càrrecs i Ocupació. És temporal, per provar la fase 7.
+- **C2 · fase 7 Grups concrets** (`pintaG7C2`, de moment `NIVS_G7 = ['1r ESO']`): filtre per especialitat; graella grups-classe ×
+  matèries (optatives juntes, al final); targeta = EC3 + docent de les EC4; un subgrup de diversos grups ocupa les seves columnes.
+  Arrossegar a una altra columna de la mateixa fila → agrupament equivalent (`equivAgrG7`: grup-classe; o subgrup del mateix
+  tipus de la mateixa matèria que comença per aquell grup); si és d'una altra targeta igual (EC0, part, ECX_S, codocència),
+  intercanvi. Full nou `c2_grups_concrets` (id_ec3, id_agrupament: només els canvis respecte a l'EC1), acció `c2_grups_desa`
+  (`c2ValidaGrups7_`: mateix nivell, no Buit, mateix tipus). Tancar la 7: `c2ValidaG7Tanca_` (dues targetes al mateix agrupament).
+  Pendent: tutories dels grups-classe i la resta de nivells.
+- Proves: `e2e145` (nova, 38); `e2e138` adaptada (botó d'hores B).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
