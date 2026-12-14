@@ -1505,6 +1505,25 @@ Desiderata 2 i Currículum 2 (fases 6 i 7).
   Pendent: tutories dels grups-classe i la resta de nivells.
 - Proves: `e2e145` (nova, 38); `e2e138` adaptada (botó d'hores B).
 
+## PAS 146
+
+- **Rebuts · retirar l'aplicació antiga**: GESTIO fa la còpia diària de rebuts_db (`activaCopiaRebutsDiaria` / `aturaCopiaRebutsDiaria`,
+  activador `copiaRebuts` cada nit a les 2). Passos per desactivar-la (a la resposta del PAS 146 i a la nota del projecte):
+  `rebuts_fase` = 4, `copiaRebuts`, `activaCopiaRebutsDiaria` a GESTIO, `aturaCopiaDiaria` al projecte antic, arxivar la
+  implementació web de l'Apps Script antic, esborrar el lloc de Netlify i arxivar el repositori. rebuts_db NO s'esborra.
+- **Informes setmanals d'amonestacions**: `encuaInformesAmon_` des de fa **7** dies (el mateix dia de la setmana anterior,
+  inclòs) fins avui (abans, 6).
+- **Sancions · boletes**: el clic canvia l'estat al client (`estatRegistreSan`, `S.sanPend`) i «Desa» els envia tots alhora
+  (`registre_estats`, `registreEstats_`: {canvis: [{tipus, id, estat}]} → {fets, errors}); «Desfés» els torna enrere. Amb canvis
+  pendents no es pot canviar de pestanya, obrir una sanció ni la falta greu.
+- **Sancions · formulari**: Mesura · Suspensió (estreta) · Signada? (molt estreta) en una fila; Descripció de la mesura, textarea
+  ampla a sota.
+- **Document per a la família**: el nom de la direcció sota la línia (`direccioNom_`: càrrec `directiu` «Director/a…» de
+  c2_carrecs; si no, `matricula_direccio`). `sancions_dades` → `direccio_nom`.
+- **Incongruències resoltes**: esborrar una amonestació feta amb retards de batxillerat allibera les entrades (blanc, sense
+  codi); una amonestació que forma part d'una sanció no s'esborra (`amonestacio_sancionada`).
+- Proves: `e2e146` (nova, 14); `e2e143` adaptada (boletes amb Desa).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -1,4 +1,4 @@
-// PAS 145 · 14/12/2026 · versió del Code.gs (Currículum 2: fase 6 amb Tancament provisional; fase 7 Grups concrets, de moment 1r d'ESO; Desiderata 2: les EC4 de les especialitats sense esborrany compten a «D'altres especialitats»)
+// PAS 146 · 14/12/2026 · versió del Code.gs (Sancions: boletes amb Desa (registre_estats), nom de la direcció al document per a la família, amonestacions lligades a una sanció no s'esborren; Informes setmanals des del mateix dia de la setmana anterior; còpia diària de rebuts_db des de GESTIO)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -744,7 +744,8 @@ function doPost(e) {
       case 'sancio_desa':    return json_(sancioDesa_(ctx, req));     // PAS 72
       case 'sancio_esborra': return json_(sancioEsborra_(ctx, req));
       case 'entrada_estat': return json_(entradaEstat_(ctx, req));     // PAS 76: justificat (groc)
-      case 'registre_estat': return json_(registreEstat_(ctx, req));   // PAS 143: obsolet (groc) des de Sancions
+      case 'registre_estat': return json_(registreEstat_(ctx, req));
+      case 'registre_estats': return json_(registreEstats_(ctx, req));   // PAS 146: diversos alhora (botó Desa)   // PAS 143: obsolet (groc) des de Sancions
       case 'entrades_amonestacio': return json_(entradesAmonestacio_(ctx, req));   // PAS 143: retards de batxillerat → amonestació lleu
       case 'sancions_signatura': return json_(sancionsSignatura_(ctx, req));   // PAS 143
       case 'sancions_dades': return json_(sancionsDades_(ctx));        // PAS 76: mòdul Sancions
@@ -2404,7 +2405,7 @@ const partsMadrid_ = (d) => { const t = Utilities.formatDate(d || new Date(), 'E
   const u = new Date(Date.UTC(y, m - 1, dd)); return { data: t.slice(0, 10), hora: Number(t.slice(11, 13)), dow: u.getUTCDay(), utc: u }; };
 const isoUTC_ = (u) => u.toISOString().slice(0, 10);
 function encuaInformesAmon_(cfg, P, rols) {
-  const C = informesAmonCfg_(cfg), fins = P.data, des = isoUTC_(new Date(P.utc.getTime() - 6 * 864e5));
+  const C = informesAmonCfg_(cfg), fins = P.data, des = isoUTC_(new Date(P.utc.getTime() - 7 * 864e5));   // PAS 146: des del mateix dia de la setmana anterior (inclòs) fins avui
   let n = 0;
   destinatarisInformesAmon_().forEach((d) => {
     if (!C[d.rol] || (rols && rols.indexOf(d.rol) < 0)) return;   // PAS 143: només els tipus que toquen
@@ -3134,6 +3135,19 @@ function activaCopiaSetmanal() {
   copiaSeguretat();
 }
 
+// PAS 146 · Rebuts: la còpia diària de rebuts_db la fa GESTIO (abans la feia el projecte de l'aplicació antiga, que es retira).
+// Execució manual, una sola vegada: cada nit entre les 2 i les 3 (30 còpies a «rebuts_db · còpies de seguretat») i una ara.
+function activaCopiaRebutsDiaria() {
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'copiaRebuts').forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('copiaRebuts').timeBased().everyDays(1).atHour(2).inTimezone('Europe/Madrid').create();
+  copiaRebuts();
+  Logger.log('Còpia diària de rebuts_db activada a GESTIO (cada nit entre les 2 i les 3). Ara se n\'ha fet una.');
+}
+function aturaCopiaRebutsDiaria() {
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'copiaRebuts').forEach((t) => ScriptApp.deleteTrigger(t));
+  Logger.log('Còpia diària de rebuts_db aturada a GESTIO.');
+}
+
 // PAS 31: neteja (a configura) les persones de baixa que encara eren membres d'algun equip
 function treuMembresDeBaixa_() {
   const baixa = {};
@@ -3173,11 +3187,13 @@ function esborra_(ctx, req) {
   try {
     const sh = fullModul_(M, campsDe_(modul, true));
     const vals = sh.getDataRange().getValues(), cap = vals[0].map(norm_), ci = cap.indexOf(M.id);
-    const esborrades = [];
+    const esborrades = [], bloquejades = [];
     for (let i = vals.length - 1; i >= 1; i--) {
       if (ids.indexOf(String(vals[i][ci])) >= 0) {
         const o = {}; cap.forEach((k, j) => { o[k] = vals[i][j]; });
         if (abE && cgE && !dinsAbast_(abE, o[cgE])) continue;
+        // PAS 146: una amonestació que forma part d'una sanció no s'esborra (primer cal anul·lar la sanció)
+        if (modul === 'amonestacions' && String(o.id_sancio || '').trim()) { bloquejades.push(String(vals[i][ci])); continue; }
         // Amonestacions: el PDF va a la paperera de Drive (s'hi pot recuperar durant 30 dies)
         if (modul === 'amonestacions' && o.pdf) { try { DriveApp.getFileById((String(o.pdf).match(/[-\w]{25,}/) || [''])[0]).setTrashed(true); } catch (e) { /* sense accés o ja esborrat */ } }
         historial_(ctx.email, 'esborra', M.full, String(vals[i][ci]), JSON.stringify(o).slice(0, 45000));
@@ -3185,8 +3201,13 @@ function esborra_(ctx, req) {
       }
     }
     if (M.equips) desaMembres_(esborrades.map((id) => ({ id: id, equips: [] })), ctx.email);
+    // PAS 146: les entrades (retards de batxillerat) que havien fet una amonestació esborrada tornen a quedar lliures
+    if (modul === 'amonestacions' && esborrades.length) { try { const ME = MODULS.control_entrada, se = ME.ss().getSheetByName(ME.full), ve = se ? se.getDataRange().getValues() : [], ce = ve.length ? ve[0].map(norm_) : [], ie = ce.indexOf('estat'), is = ce.indexOf('id_sancio');
+      let n = 0; if (ie >= 0 && is >= 0) ve.forEach((r, j) => { if (j && esborrades.indexOf(String(r[is] || '')) >= 0) { se.getRange(j + 1, ie + 1).setValue('blanc'); se.getRange(j + 1, is + 1).setValue(''); n++; } });
+      if (n) { marcaVersio_('control_entrada', ctx.email); marcaVersio_('sancions', ctx.email); } } catch (e) { /* sense control d'entrada */ } }
+    if (!esborrades.length && bloquejades.length) return { ok: false, error: 'amonestacio_sancionada', ids: bloquejades };
     marcaVersio_(modul, ctx.email);
-    return { ok: true, esborrades: esborrades };
+    return { ok: true, esborrades: esborrades, bloquejades: bloquejades };
   } finally { lock.releaseLock(); }
 }
 
@@ -4247,6 +4268,44 @@ function registreEstat_(ctx, req) {
     return { ok: true, id: id, estat: estat };
   } finally { lock.releaseLock(); }
 }
+// PAS 146 · Nom i cognoms de la directora o el director: el càrrec directiu «Director/a…» de Càrrecs i Ocupació (c2_carrecs);
+// si no n'hi ha, config › matricula_direccio
+function direccioNom_(cfg) {
+  try {
+    const ss = ssModuls2_(), sh = ss && ss.getSheetByName(C2_CAR_);
+    if (sh) { const c = llegeixFull_(sh).filter((x) => String(x.tipus || '') === 'directiu' && /^director/i.test(String(x.nom || '').trim()) && String(x.id_professor || '').trim())[0];
+      if (c) { const id = separa_(c.id_professor)[0], p = llegeix_(FULL.prof).filter((q) => String(q.id_professor) === String(id))[0];
+        if (p) return [p.nom, p.cognom1, p.cognom2].map((t) => String(t || '').trim()).filter(Boolean).join(' '); } }
+  } catch (e) { /* es fa servir la configuració */ }
+  return String((cfg || {}).matricula_direccio || '').trim();
+}
+// PAS 146 · Diversos canvis d'estat alhora (Sancions: es marquen les boletes i es desa una sola vegada).
+// {canvis: [{tipus: 'entrades'|'amonestacions', id, estat: 'groc'|'blanc'}]} → {ok, fets, errors: [{id, error}]}
+function registreEstats_(ctx, req) {
+  if (!potSancionar_(ctx)) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const ll = (Array.isArray(req.canvis) ? req.canvis : []).slice(0, 2000); if (!ll.length) return { ok: false, error: 'peticio_invalida' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const fets = [], errors = [], vers = {};
+    ['entrades', 'amonestacions'].forEach((tipus) => {
+      const els = ll.filter((x) => x && x.tipus === tipus); if (!els.length) return;
+      const M = tipus === 'amonestacions' ? MODULS.amonestacions : MODULS.control_entrada, E = {}; els.forEach((x) => { E[String(x.id || '')] = x.estat === 'groc' ? 'groc' : 'blanc'; });
+      const R = registresSancio_(M, Object.keys(E)); if (R.ix.e < 0) { Object.keys(E).forEach((id) => errors.push({ id: id, error: 'no_trobat' })); return; }
+      const trobats = {};
+      R.triades.forEach((x) => { const id = String(x.r[R.ix.id]); if (E[id] === undefined || trobats[id]) return; trobats[id] = 1;
+        const ara = String(x.r[R.ix.e] || 'blanc');
+        if ((R.ix.s >= 0 && String(x.r[R.ix.s] || '')) || (ara !== 'blanc' && ara !== 'groc')) return errors.push({ id: id, error: 'registre_sancionat' });
+        if (!dinsAbast_(ctx.abast ? ctx.abast('sancions') : null, String(x.r[R.ix.g] || ''))) return errors.push({ id: id, error: 'fora_abast' });
+        if (ara !== E[id]) { R.sh.getRange(x.i + 1, R.ix.e + 1).setValue(E[id]); vers[tipus] = 1; }
+        fets.push({ tipus: tipus, id: id, estat: E[id] }); });
+      Object.keys(E).forEach((id) => { if (!trobats[id]) errors.push({ id: id, error: 'no_trobat' }); });
+    });
+    if (fets.length) historial_(ctx.email, 'registre_estats', 'sancions', '', fets.filter((x) => x.estat === 'groc').length + ' obsoletes · ' + fets.filter((x) => x.estat === 'blanc').length + ' sense sanció');
+    if (vers.amonestacions) marcaVersio_('amonestacions', ctx.email); if (vers.entrades) marcaVersio_('control_entrada', ctx.email); if (fets.length) marcaVersio_('sancions', ctx.email);
+    return { ok: true, fets: fets, errors: errors };
+  } finally { lock.releaseLock(); }
+}
 // PAS 143 · Batxillerat: els retards (entrades) d'un alumne/a de batxillerat no fan una sanció d'acumulació de retards sinó una
 // AMONESTACIÓ LLEU, que segueix el flux habitual de les amonestacions (llista, PDF, avís, sanció per acumulació). Les
 // entrades queden sancionades (verd) amb el codi de l'amonestació. {entrades: [ids]}
@@ -4305,6 +4364,7 @@ function sancionsDades_(ctx) {
   const pot = potSancionar_(ctx) && obert_(ctx);
   return { ok: true, nivell: ctx.nivell('sancions'), obert: obert_(ctx), pot_sancionar: pot, tipus: TIPUS_SANCIO_, mesures: MESURES_SANCIO_, estats: Object.keys(ESTATS_SANCIO_), sancions: sanc,
     signatura: potSancionar_(ctx) ? String(ctx.cfg.sancions_signatura || '') : '', pot_signatura: pot_(ctx, 'sancions', 'admin'),   // PAS 143
+    direccio_nom: potSancionar_(ctx) ? direccioNom_(ctx.cfg) : '',   // PAS 146: sota la línia de la signatura (Càrrecs i Ocupació)
     entrades: llegeixR(MODULS.control_entrada, ['data', 'hora', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup']),   // PAS 116: amb el nivell
     amonestacions: llegeixR(MODULS.amonestacions, ['data_fets', 'professor', 'estat', 'id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'fets', 'pdf', 'curs', 'redactat_el']),   // PAS 117: amb els fets i el PDF (visor)
     // PAS 117: els criteris dels avisos (com al Control d'entrada i a les Amonestacions); els canvia qui administra aquells mòduls

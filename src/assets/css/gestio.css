@@ -1533,3 +1533,12 @@ body.gs-c7-arr .gs-c7__drop { border-color: #c9c6ef; }
 .gs-c7__pos .gs-c7__card { pointer-events: auto; margin: 0; }
 .gs-c7__card .gs-c7__prof { margin: 0 0 .15rem; font-weight: 700; font-size: .92rem; }
 .gs-c7__card.is-mogut { box-shadow: 0 0 0 2px #2e7d32 inset; }
+/* PAS 146 · Sancions: boletes amb «Desa»; mides dels camps de la mesura */
+.gs-san__pend { display: inline-flex; gap: .4rem; align-items: center; margin-left: .6rem; }
+.gs-sanc__mesures { flex-wrap: nowrap; }
+.gs-sanc__mesures .gs-sanc__mes { flex: 1 1 auto; min-width: 0; }
+.gs-sanc__mesures .gs-sanc__petit { flex: 0 0 7.2rem; }
+.gs-sanc__mesures .gs-sanc__minim { flex: 0 0 4.8rem; }
+.gs-sanc__desc { flex: 1 1 100%; }
+.gs-sanc__desc textarea { width: 100%; min-height: 4.6em; resize: vertical; font: inherit; }
+@media (max-width: 560px) { .gs-sanc__mesures { flex-wrap: wrap; } }
