@@ -1,4 +1,4 @@
-// PAS 151 · 15/12/2026 · versió del Code.gs (el mòdul «Equips i permisos» passa a dir-se «Administració del sistema»; «configura» hi canvia el nom)
+// PAS 152 · 15/12/2026 · versió del Code.gs (Administració del sistema: id «sistema», enllaç #sistema; configura migra el mòdul, els permisos i els destacats)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -164,7 +164,7 @@ const MODULS_PER_DEFECTE = [
   ['llibres', 'Llibres de text', 'Llibres de text, lectures i materials de cada matèria i curs (pàgina pública Estudis › Llibres): el cap de cada departament/àmbit edita els de les seves especialitats; l\'administració en fa el seguiment, les observacions, prepara el curs següent i en tria el publicat.', 15, 'si', 'Organització del curs'],   // PAS 88
   ['calendari', 'Calendari', 'Calendari del curs: esdeveniments generals i interns (per nivells), dates clau i festius; vistes de dia, setmana, mes i trimestre amb PDF, i publicació al web (Secretaria › Calendari escolar).', 14, 'si', 'Organització del curs'],
   ['notificacions', 'Notificacions', 'Avisos importants i excepcionals al mòbil o a l\'ordinador (notificacions del web) a qui s\'hi ha subscrit a la pàgina Avisos del web: a tot el centre, per etapa o per curs. Només els envia l\'administració del mòdul.', 98, 'si', 'Administració'],   // PAS 81
-  ['equips', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
+  ['sistema', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
 // Camps inicials (els admins del mòdul en poden afegir, canviar i arxivar des del web)
 // [clau, nom, tipus, valors, obligatori, unic, visible_des_de, origen]
@@ -883,7 +883,7 @@ function context_(email) {
     if (amagat_(modul)) return dev ? 'admin' : '';   // PAS 129: mòduls reals amagats (categoria «Ocult»)
     if (modul === 'curriculum_grups') modul = 'curriculum';   // PAS 39: les dues vistes del currículum tenen el mateix permís
     if (global) return 'admin';
-    if (modul === 'equips') return '';   // equips i permisos: només admins globals
+    if (modul === 'sistema' || modul === 'equips') return '';   // Administració del sistema (PAS 152: id «sistema», abans «equips»): només admins globals
     let n = -1;
     perms.forEach((r) => { if (r.id_modul === modul || r.id_modul === '*') n = Math.max(n, NIVELLS.indexOf(norm_(r.nivell))); });
     // PAS 63: ja no hi ha accés implícit a les amonestacions; només el que doni la matriu de permisos (p. ex. Claustre → consulta)
@@ -3352,7 +3352,7 @@ function permisosMatriuDesa_(ctx, req) {
   const equips = llegeix_(FULL.eq).map((q) => q.id_equip), moduls = llegeix_(FULL.mod).map((m) => m.id_modul).concat(['*']);
   for (const c of canvis) {
     if (equips.indexOf(String(c.id_equip)) < 0) return { ok: false, error: 'id_equip_invalid', id_equip: c.id_equip };
-    if (moduls.indexOf(String(c.id_modul)) < 0 || c.id_modul === 'equips') return { ok: false, error: 'peticio_invalida' };
+    if (moduls.indexOf(String(c.id_modul)) < 0 || c.id_modul === 'sistema' || c.id_modul === 'equips') return { ok: false, error: 'peticio_invalida' };
     if (c.nivell && NIVELLS.indexOf(norm_(c.nivell)) < 0) return { ok: false, error: 'nivell_no_permes', id_equip: c.id_equip };
   }
   // Salvaguarda: l'equip directiu no es pot quedar sense «*» admin des del web (es canvia directament al full)
@@ -3652,7 +3652,14 @@ function configura() {
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && veq[i][1] === 'Caps de departament') shEq.getRange(i + 1, 2, 1, 3).setValues([['Caps de departament/àmbit', veq[i][2], 'Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);
   const shMod = SpreadsheetApp.getActive().getSheetByName(FULL.mod), vmod = shMod.getDataRange().getValues();
   // PAS 151: el mòdul «Equips i permisos» es diu «Administració del sistema» (només si encara té el nom antic)
-  for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'equips' && String(vmod[i][1]) === 'Equips i permisos') { const d = MODULS_PER_DEFECTE.filter((m) => m[0] === 'equips')[0]; shMod.getRange(i + 1, 2, 1, 2).setValues([[d[1], d[2]]]); }
+  // PAS 152: l'id del mòdul passa de «equips» a «sistema» (enllaç #sistema); també els permisos i els destacats que el nomenin
+  for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'equips') { shMod.getRange(i + 1, 1).setValues([['sistema']]); vmod[i][0] = 'sistema'; }
+  if (vmod.filter((r) => r[0] === 'sistema').length > 1) { for (let i = vmod.length - 1; i >= 1; i--) if (vmod[i][0] === 'sistema' && vmod.slice(1, i).some((r) => r[0] === 'sistema')) { shMod.deleteRow(i + 1); vmod.splice(i, 1); } }
+  { const sp = SpreadsheetApp.getActive().getSheetByName(FULL.perm); if (sp && sp.getLastRow() > 1) { const vp = sp.getDataRange().getValues(), cm = vp[0].map(norm_).indexOf('id_modul');
+      if (cm >= 0) for (let i = 1; i < vp.length; i++) if (vp[i][cm] === 'equips') sp.getRange(i + 1, cm + 1).setValue('sistema'); } }
+  { const spr = SpreadsheetApp.getActive().getSheetByName(FULL.pref); if (spr && spr.getLastRow() > 1) { const vr = spr.getDataRange().getValues(), cd = vr[0].map(norm_).indexOf('destacats');
+      if (cd >= 0) for (let i = 1; i < vr.length; i++) if (/(^|,)\s*equips\s*(,|$)/.test(String(vr[i][cd]))) spr.getRange(i + 1, cd + 1).setValue(String(vr[i][cd]).split(',').map((x) => x.trim() === 'equips' ? 'sistema' : x.trim()).join(',')); } }
+  for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'sistema' && String(vmod[i][1]) === 'Equips i permisos') { const d = MODULS_PER_DEFECTE.filter((m) => m[0] === 'sistema')[0]; shMod.getRange(i + 1, 2, 1, 2).setValues([[d[1], d[2]]]); }
   // PAS 80: el mòdul Departaments/àmbits es diu «Edició pàgina web departaments/àmbits» (només si encara té el nom antic)
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'departaments' && String(vmod[i][1]) === 'Departaments/àmbits') shMod.getRange(i + 1, 2).setValues([['Edició pàgina web departaments/àmbits']]);
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && /Desiderata › Departaments/.test(String(veq[i][3] || ''))) shEq.getRange(i + 1, 4).setValues([['Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);

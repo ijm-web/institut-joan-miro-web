@@ -1580,6 +1580,13 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   l'ajuda (comuns: tots els manuals regenerats). L'id del mòdul (`equips`) i l'enllaç `#equips` no canvien.
 - Prova: `e2e151` (nova, 3).
 
+## PAS 152 (15/12/2026)
+
+- **Administració del sistema: id `sistema`.** L'id intern del mòdul passa de `equips` a `sistema`, i l'enllaç de `#equips` a `#sistema` (`#equips` encara funciona: hi porta). `configura` migra la fila del full `moduls`, els permisos (`id_modul`) i els destacats de les preferències. El manual passa a `manual-sistema.pdf`. Les accions de l'API (`equips`, `equips_desa`) i el full `equips` no canvien.
+- **Comprova diversitats** (Desiderata 2 › Repartiment i Currículum 2 › fase 6, vista per professor): els grups-classe del repartiment són una proposta; un repartiment que incompleix la regla de les diversitats però la compleix amb una permuta de grups és vàlid. El botó comprova la regla; si cal, busca la permuta amb menys canvis (`solucionaDivC2`: targetes intercanviables = mateixa matèria, part, hores, tipus i nombre de grups), la fa, la mostra i desa; si no n'hi ha, ho diu. **Desa** queda bloquejat fins que s'ha comprovat (`S.c2.divOk` = especialitat comprovada; qualsevol canvi de docent l'esborra). La barra diu «N diversitats per comprovar (té solució)» o «… sense solució».
+- **Currículum 2 · fase 7 · Desfés**: torna als grups desats sense tornar a carregar les dades del servidor.
+- Prova: `e2e152` (29 comprovacions). Adaptades: `e2e137`, `e2e138`, `e2e140`, `e2e145`, `e2e147`, `e2e151` i les que obrien `#equips`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

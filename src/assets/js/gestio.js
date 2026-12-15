@@ -14,7 +14,7 @@
    Les dades de cada mòdul es carreguen una vegada per sessió de pàgina (botó «Actualitza» per tornar-les a llegir).
    - PAS 28: mòdul PAS; alumnat amb nivell, grup anterior/actual i decisió final; selecció de files («Aplica a la selecció»),
      tancament de curs i alta massiva per fitxer (plantilla Excel → previsualització → altes sense desar a la graella).
-   Rutes: #  ·  #professorat  ·  #alumnat  ·  #pas  ·  #equips
+   Rutes: #  ·  #professorat  ·  #alumnat  ·  #pas  ·  #sistema (PAS 152; #equips hi porta)
    ===================================================================== */
 (function () {
   'use strict';
@@ -480,6 +480,7 @@
   });
   function encamina() {
     var h = location.hash.replace(/^#/, '');
+    if (h === 'equips') { h = 'sistema'; history.replaceState(null, '', '#sistema'); }   // PAS 152: l'enllaç antic
     hashAnterior = location.hash;
     $('gsInici').hidden = true; $('gsModul').hidden = true; $('gsCrumbModul').hidden = true;
     var m = S.sessio.moduls.filter(function (x) { return x.id === h; })[0];
@@ -534,7 +535,7 @@
     tancaAjuda();
     $('gsAvis').hidden = true; $('gsEines').innerHTML = ''; $('gsTaula').innerHTML = ''; $('gsMobil').hidden = true; $('gsBarra').hidden = true;
     destrueixTaula(); clearInterval(vigila.t); amagaAvisCanvis();
-    if (m.id === 'equips') return carregaEquips();
+    if (m.id === 'sistema') return carregaEquips();   // PAS 152: abans «equips»
     if (m.id === 'nou_professor') return carregaNouProfessor();
     if (m.id === 'nou_alumne') return carregaNouAlumne();   // PAS 68
     if (m.id === 'matricula') return carregaMatricula();   // PAS 70
@@ -6272,7 +6273,7 @@
         car: (r.carrecs || []).map(function (x) { return Object.assign({}, x, { profs: (x.profs || []).slice() }); }), fase: vell.fase || (r.fases[1] === 'tancada' ? 2 : 1), fc: vell.fc || '',
         v2: vell.v2 || 'ec1', repo: !!vell.repo, eines: !!vell.eines, fp: vell.fp && !vell.fp.d2 ? vell.fp : { esp: '', q: '', tots: false, vista: 'des' },   /* PAS 143: la fase 6 obre amb l'Estat */   // PAS 136: caixa d'eines i filtres de la fase 5   // PAS 128b: fase 2 (EC1 o Configuració dels agrupaments) i repositori obert
         ec1: (r.ec1 || []).map(function (x) { return Object.assign({}, x); }), codo: (r.codo || []).slice(), ec3: (r.ec3 || []).map(function (x) { return Object.assign({}, x); }), ec4: esborranysDeC2(r), ec4real: (r.ec4 || []).map(function (x) { return Object.assign({}, x); }), fe: vell.fe || { q: '', canv: false, buides: true }, fco: vell.fco || { q: '', codo: false }, fa: vell.fa || { q: '', mal: false },
-        vista: vell.vista || 'materies', f: vell.f || { q: '', tipus: '', esp: '', nivs: [], ordre: false }, brutM: false, brutA: false, brutC: false, brutE: false, brutE1: false, brutCo: false, brutP: false, brutO: false,
+        vista: vell.vista || 'materies', f: vell.f || { q: '', tipus: '', esp: '', nivs: [], ordre: false }, brutM: false, brutA: false, brutC: false, brutE: false, brutE1: false, brutCo: false, brutP: false, brutO: false, divOk: vell.divOk || '',   /* PAS 152: l'especialitat amb les diversitats comprovades es manté en desar */
         ofe: ofeMapaC2(r), ofeCar: ofeCarMapaC2(r), fo: vell.fo || { esp: '' },
         g7: (function () { var o = {}; (r.grups7 || []).forEach(function (x) { o[x.ec3] = x.agr; }); return o; })(), f7: vell.f7 || { esp: '', niv: '1r ESO' }, brutG: false };   // PAS 145: fase 7 Grups concrets   // PAS 142: fase 5 Hores lectives (oferta de cada docent, editable) · PAS 143: i el càrrec inicial
   }
@@ -7062,7 +7063,7 @@
     var ch = false;
     items.forEach(function (x) { var i = -1; S.c2.ec4.forEach(function (z, j) { if (z.ec3 === x.k) i = j; });
       if (!prof) { if (i >= 0) { S.c2.ec4.splice(i, 1); ch = true; } } else if (i < 0) { S.c2.ec4.push({ ec3: x.k, prof: prof, observacions: '' }); ch = true; } else if (S.c2.ec4[i].prof !== prof) { S.c2.ec4[i].prof = prof; ch = true; } });
-    if (ch) { S.c2.brutP = true; S.brut = true; } return ch;
+    if (ch) { S.c2.brutP = true; S.brut = true; S.c2.divOk = false; } return ch;   // PAS 152: cal tornar a comprovar les diversitats
   }
   // codocències amb el mateix docent a totes dues EC2 (no pot ser: són dos docents alhora)
   function conflictesCodoC2(tot) { var P = {}; tot.forEach(function (x) { P[x.k] = x.prof; });
@@ -7202,10 +7203,11 @@
       titRepo = 'Repositori d’EC3';
     }
     var vistes = [['des', 'Estat dels departaments/àmbits'], ['prof', 'Repartiment professorat']];   // PAS 138 · PAS 142: el tauler té dues eines · PAS 143: primer l'Estat
-    var barra = '<div class="gs-c2__fila1"><span class="gs-c2__kpis"><span><b>' + tot.length + '</b> EC3</span><span' + (tot.length - sense.length ? ' class="is-ok"' : '') + '><b>' + (tot.length - sense.length) + '</b> EC4 (amb docent)</span><span' + (sense.length ? ' class="is-av"' : '') + '><b>' + sense.length + '</b> sense docent</span>' + (conf.length ? '<span class="is-av"><b>' + conf.length + '</b> codocències amb el mateix docent</span>' : '') + (function () { var dv = V === 'prof' ? diversitatsD2(fp.esp, L) : []; return dv.length ? '<span class="is-av" title="' + esc(dv.map(function (x) { return x.nivell + ' · ' + x.agrupaments.join(', ') + ': ' + x.repetits.join('; '); }).join('\n')) + '"><b>' + dv.length + '</b> ' + (dv.length === 1 ? 'diversitat' : 'diversitats') + ' amb el mateix docent alhora</span>' : ''; })() + '</span>' + barraFiltreNivC2() + '</div>' +
+    var barra = '<div class="gs-c2__fila1"><span class="gs-c2__kpis"><span><b>' + tot.length + '</b> EC3</span><span' + (tot.length - sense.length ? ' class="is-ok"' : '') + '><b>' + (tot.length - sense.length) + '</b> EC4 (amb docent)</span><span' + (sense.length ? ' class="is-av"' : '') + '><b>' + sense.length + '</b> sense docent</span>' + (conf.length ? '<span class="is-av"><b>' + conf.length + '</b> codocències amb el mateix docent</span>' : '') + (function () { var dv = V === 'prof' ? diversitatsD2(fp.esp, L) : []; return dv.length ? '<span class="is-av" title="' + esc(dv.map(function (x) { return x.nivell + ' · ' + x.agrupaments.join(', ') + ': ' + x.repetits.join('; '); }).join('\n')) + '"><b>' + dv.length + '</b> ' + (dv.length === 1 ? 'diversitat' : 'diversitats') + (solucionaDivC2(fp.esp, L).ok ? ' per comprovar (té solució)' : ' sense solució') + '</span>' : ''; })() + '</span>' + barraFiltreNivC2() + '</div>' +
       '<div class="gs-c2__barra"><select data-c2f="pesp" aria-label="Especialitat">' + esps.map(function (e) { var n = tot.filter(function (x) { return x.esp === e && !x.prof; }).length; return '<option value="' + esc(e) + '"' + (fp.esp === e ? ' selected' : '') + '>' + esc(e) + (n ? ' (' + n + ' sense docent)' : ' ✓') + '</option>'; }).join('') + '</select>' +
       '<span class="gs-c2__vistes" role="group" aria-label="Vista">' + vistes.map(function (v) { return '<button type="button" class="gs-c2__vista' + (V === v[0] ? ' is-on' : '') + '" data-c2="pvista" data-v="' + v[0] + '" aria-pressed="' + (V === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</span>' +
       '<span class="gs-c2__pista">' + (V === 'des' ? 'Estat de cada desiderata, el que veu el cap i «Valida» (passa les hores i els càrrecs a Càrrecs i Ocupació)' : 'Una finestra a la Desiderata: el repartiment del cap. Arrossegueu una targeta del repositori a un docent · clic: tria el docent') + '</span>' +
+      (V === 'prof' && !tanc && teDivC2(L) ? '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="comprova-div" title="Comprova la regla de les diversitats i, si cal, permuta els grups i desa">' + (S.c2.divOk === S.c2.fp.esp ? '✓ Diversitats comprovades' : 'Comprova diversitats') + '</button>' : '') +   // PAS 152
       (V === 'prof' ? '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="p-pdf" title="PDF del repartiment de l’especialitat">PDF</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="p-xls" title="El repartiment de l’especialitat en un full de càlcul">XLS</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="p-hores" title="Hores assignades de cada docent (totes les especialitats) i les seves hores lectives">Hores per docent</button>' : '') +   // PAS 147: abans a la caixa d'eines
       (V === 'prof' ? '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="d2-horesb" title="Graella matèries × nivells: amb les hores B compactades, el grup-classe i els seus subgrups d’hores B van en una sola targeta (aquí i a la Desiderata 2)">Hores B compactades…</button>' : '') +
       dretaBarraC2(C.brutP, 'desa-ec4', espera) + '</div>';
@@ -7620,7 +7622,8 @@
       (lliures.length ? C.r.nivells.filter(function (n) { return lliures.some(function (c) { return c.m.nivell === n; }); }).map(function (n) { var ll = lliures.filter(function (c) { return c.m.nivell === n; });
         return '<section><h5>' + esc(n) + '<small>' + ll.length + '</small></h5><div class="gs-c2__rcards">' + ll.map(function (c) { return cartaD2(c, conf, tanc); }).join('') + '</div></section>'; }).join('') : '<p class="gs-c2__ok">✓ Totes les entitats tenen docent.</p>');
     var brut = brutD2();
-    return barraD2('<span class="gs-c2__titv"><b>Fase 2 · Repartiment</b></span><span class="gs-c2__kpis"><span title="Matèries × agrupaments a repartir"><b>' + L.length + '</b> per repartir</span><span class="is-ok"><b>' + L.filter(function (x) { return x.prof; }).length + '</b> amb docent</span><span' + (lliures.length ? ' class="is-av"' : '') + '><b>' + L.filter(function (x) { return !x.prof; }).length + '</b> sense docent</span>' + (conf.length ? '<span class="is-av"><b>' + conf.length + '</b> codocències amb el mateix docent</span>' : '') + (function () { var dv = diversitatsD2(esp, L); return dv.length ? '<span class="is-av" title="' + esc(dv.map(function (x) { return x.nivell + ' · ' + x.agrupaments.join(', ') + ': ' + x.repetits.join('; '); }).join('\n')) + '"><b>' + dv.length + '</b> ' + (dv.length === 1 ? 'diversitat' : 'diversitats') + ' amb el mateix docent alhora</span>' : ''; })() + '</span>',
+    return barraD2('<span class="gs-c2__titv"><b>Fase 2 · Repartiment</b></span><span class="gs-c2__kpis"><span title="Matèries × agrupaments a repartir"><b>' + L.length + '</b> per repartir</span><span class="is-ok"><b>' + L.filter(function (x) { return x.prof; }).length + '</b> amb docent</span><span' + (lliures.length ? ' class="is-av"' : '') + '><b>' + L.filter(function (x) { return !x.prof; }).length + '</b> sense docent</span>' + (conf.length ? '<span class="is-av"><b>' + conf.length + '</b> codocències amb el mateix docent</span>' : '') + (function () { var dv = diversitatsD2(esp, L); return dv.length ? '<span class="is-av" title="' + esc(dv.map(function (x) { return x.nivell + ' · ' + x.agrupaments.join(', ') + ': ' + x.repetits.join('; '); }).join('\n')) + '"><b>' + dv.length + '</b> ' + (dv.length === 1 ? 'diversitat' : 'diversitats') + (solucionaDivC2(esp, L).ok ? ' per comprovar (té solució)' : ' sense solució') + '</span>' : ''; })() + '</span>',
+        (teDivC2(L) && ed && !E.tancada2 ? '<button type="button" class="prog-btn prog-btn--ghost' + (S.c2.divOk === esp ? ' is-fet' : '') + '" data-d2="comprova-div" title="Comprova la regla de les diversitats i, si cal, permuta els grups i desa">' + (S.c2.divOk === esp ? '✓ Diversitats comprovades' : 'Comprova diversitats') + '</button>' : '') +   // PAS 152
         '<button type="button" class="prog-btn prog-btn--ghost" data-d2="pdf-rep" title="PDF del repartiment">PDF</button>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-d2="desfes">Desfés</button>' : '') +
         (ed && !E.tancada2 ? '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-d2="desa">Desa</button><button type="button" class="prog-btn prog-btn--ghost gs-d2__tanca" data-d2="tanca2">Tanca el repartiment</button>' : ed && E.tancada2 ? '<button type="button" class="prog-btn prog-btn--ghost" data-d2="obre2">Obre el repartiment</button>' : '')) +
       '<div class="gs-c2__tauler gs-c2__tauler--esp gs-c2__tauler--prof">' + cols + '</div>' +
@@ -7687,8 +7690,59 @@
       (bloqueja ? '<p><b>No es pot desar ni tancar fins que no es corregeixi.</b></p>' : '') + '</div>';
   }
   // PAS 147: abans de desar o tancar el repartiment (Desiderata 2 i Currículum 2 › fase 6). Torna true si es pot continuar.
+  // PAS 152 · «COMPROVA DIVERSITATS». Al repartiment, els grups-classe són una proposta (el definitiu es fa a la fase 7): si un
+  // repartiment no compleix la regla però una permuta de grups sí, es dona per bo i es fa la permuta. Per a cada matèria arrel i
+  // nivell (Català 1r ESO…), els agrupaments del mateix tipus, hores i part són intercanviables (LC1-A, LC1-B, LC1-C, LC1-D; i les
+  // diversitats entre si): es busca la permutació dels docents que compleix la regla amb menys canvis. Les matèries amb les
+  // hores B compactades no es permuten. Torna {ok, canvis: [{x, prof}], dv (si no n'hi ha cap)}.
+  function solucionaDivC2(esp, L) {
+    var arrel = function (x) { return plega(String(x.m.materia || '')).replace(/\(.*$/, '').trim(); };
+    var gsDe = function (a) { return (!a ? [] : a.tipus === 'grup_classe' ? [a.nom] : (a.grups || [])).map(grupLletraC2); };
+    var comp = {}; (S.c2.r.d2_compacta || []).forEach(function (id) { comp[id] = 1; });
+    var fams = {};
+    L.forEach(function (d) { if (!MAT_DIV_D2.test(arrel(d))) return; var esDiv = esDivMatC2(d.m) || (d.a && /div/i.test(d.a.nom || '')); if (!esDiv) return; var G = gsDe(d.a); if (!G.length) return;
+      var fk = d.m.nivell + '|' + arrel(d), F = fams[fk] = fams[fk] || { sets: [], slots: {} };
+      var S0 = L.filter(function (x) { if (x.m.nivell !== d.m.nivell || arrel(x) !== arrel(d) || !x.a || x.a.tipus === 'hores_b' || x.a.tipus === 'buit' || (x.e1 && x.e1.part === 'B')) return false;
+        var g = gsDe(x.a); return g.length && g.every(function (z) { return G.indexOf(z) >= 0; }); });
+      var ids = {}; S0.forEach(function (x) { ids[x.a.id] = 1; F.slots[x.k] = x; }); if (Object.keys(ids).length >= 2) F.sets.push(ids); });
+    var canvis = [], resta = [];
+    Object.keys(fams).forEach(function (fk) { var F = fams[fk]; if (!F.sets.length) return;
+      var slots = Object.keys(F.slots).map(function (k) { return F.slots[k]; }), cls = {};
+      slots.forEach(function (x) { var ck = comp[x.m.id] && x.a.tipus === 'grup_classe' ? 'FIX:' + x.k : [x.m.id, x.e2.k, x.y.sub || '', x.y.hores, x.a.tipus, gsDe(x.a).length].join('|'); (cls[ck] = cls[ck] || []).push(x); });
+      var C = Object.keys(cls).map(function (k) { return cls[k]; }), assig = {}; slots.forEach(function (x) { assig[x.k] = x.prof; });
+      var valid = function () { return F.sets.every(function (set) { var per = {}; return slots.every(function (x) { if (!set[x.a.id]) return true; var p = assig[x.k]; if (!p) return true; var q = per[p] = per[p] || {}; q[x.a.id] = 1; return Object.keys(q).length < 2; }); }); };
+      if (valid()) return;
+      var perms = function (arr) { var out = [], vist = {}; var rec = function (pre, rest) { if (out.length > 5000) return; if (!rest.length) { var k = pre.join('\u0001'); if (!vist[k]) { vist[k] = 1; out.push(pre.slice()); } return; }
+        rest.forEach(function (v, i) { if (rest.indexOf(v) !== i) return; pre.push(v); rec(pre, rest.slice(0, i).concat(rest.slice(i + 1))); pre.pop(); }); }; rec([], arr); return out; };
+      var opcions = C.map(function (cl) { return /^FIX:/.test(Object.keys(cls).filter(function (k) { return cls[k] === cl; })[0]) ? [cl.map(function (x) { return x.prof; })] : perms(cl.map(function (x) { return x.prof; })); });
+      var millor = null, nMillor = Infinity, passos = 0;
+      var dfs = function (i, nCanvi) { if (passos++ > 200000 || nCanvi >= nMillor) return; if (i === C.length) { if (valid()) { nMillor = nCanvi; millor = {}; slots.forEach(function (x) { millor[x.k] = assig[x.k]; }); } return; }
+        opcions[i].forEach(function (op) { var n = 0; C[i].forEach(function (x, j) { assig[x.k] = op[j]; if (op[j] !== x.prof) n++; }); dfs(i + 1, nCanvi + n); });
+        C[i].forEach(function (x) { assig[x.k] = x.prof; }); };
+      dfs(0, 0);
+      if (!millor) { resta.push(fk); return; }
+      slots.forEach(function (x) { if (millor[x.k] !== x.prof) canvis.push({ x: x, prof: millor[x.k] }); }); });
+    return resta.length ? { ok: false, dv: diversitatsD2(esp, L) } : { ok: true, canvis: canvis };
+  }
+  function teDivC2(L) { return L.some(function (x) { return MAT_DIV_D2.test(plega(String(x.m.materia || '')).replace(/\(.*$/, '').trim()) && (esDivMatC2(x.m) || (x.a && /div/i.test(x.a.nom || ''))); }); }
+  // Botó «Comprova diversitats»: comprova i, si cal, permuta i desa (clicant el Desa de la pantalla: «sel»)
+  function comprovaDiversitatsC2(esp, L, repinta, sel) {
+    var r = solucionaDivC2(esp, L);
+    if (!r.ok) return pregunta('Comprova diversitats', htmlDiversitatsD2(r.dv, true).replace('No es pot desar ni tancar fins que no es corregeixi.', 'No hi ha cap combinació de grups que ho compleixi: cal canviar algun docent.'), [{ t: 'D’acord', valor: 0 }]);
+    if (!r.canvis.length) { S.c2.divOk = esp; repinta(); return toast('Diversitats correctes'); }
+    r.canvis.forEach(function (c) { posaProfC2([c.x], c.prof); }); S.c2.divOk = esp; repinta();
+    pregunta('Comprova diversitats', '<p>El repartiment no complia la regla de les diversitats, però sí amb una permuta de grups (els grups-classe d’aquí són una proposta; el definitiu es fa a la fase 7). S’ha fet aquesta permuta i <b>es desa</b>:</p><ul>' +
+      r.canvis.map(function (c) { return '<li>' + esc(c.x.m.materia + ' · ' + nomAgrC2(c.x.a)) + ' → ' + esc(c.prof ? profDeC2(c.prof).nom : SENSE_PROF_C2.toLowerCase()) + '</li>'; }).join('') + '</ul>', [{ t: 'D’acord', valor: 1 }])
+      .then(function () { var b = document.querySelector(sel); if (b && !b.disabled) b.click(); });
+  }
+  // Abans de desar: cal haver comprovat les diversitats (si l'especialitat en té)
+  function calComprovarDivC2(L) {   // S.c2.divOk = especialitat comprovada (es perd en canviar qualsevol docent)
+    if (!L.length || S.c2.divOk === L[0].esp || !teDivC2(L)) return false;
+    pregunta('Cal comprovar les diversitats', '<p>Abans de desar el repartiment, premeu <b>Comprova diversitats</b>: comprova la regla de les diversitats i, si cal, permuta els grups i desa.</p>', [{ t: 'D’acord', valor: 0 }]); return true;
+  }
   function comprovaDivC2(esp, L) { var dv = diversitatsD2(esp, L); if (!dv.length) return true;
-    pregunta('No es pot desar el repartiment', htmlDiversitatsD2(dv, true), [{ t: 'D’acord', valor: 0 }]); return false; }
+    var sol = solucionaDivC2(esp, L).ok;   // PAS 152: si una permuta ho arregla, cal prémer «Comprova diversitats»
+    pregunta('No es pot tancar el repartiment', htmlDiversitatsD2(dv, true) + (sol ? '<p class="prog-avis">Hi ha una permuta de grups que compleix la regla: premeu <b>Comprova diversitats</b> (la fa i desa).</p>' : ''), [{ t: 'D’acord', valor: 0 }]); return false; }
   // PAS 145 · PDF del resum (fase 3): la taula de docents i les observacions pedagògiques
   function pdfResumD2(esp) {
     var L0 = ec3sProfC2(), docs = docentsProfC2(L0), R0 = resumProfC2(L0, docs, esp), X = d2De(esp), obs = S.d2.brutO ? S.d2.obs : (X.observacions || '');
@@ -7724,7 +7778,8 @@
         if (a === 'actualitza') { if (brutD2()) return toast('Primer deseu (o desfeu) els canvis', true); return carregaD2().then(function () { toast('Dades actualitzades'); }); }   // PAS 147
         if (a === 'desfes') { preparaD2(); return pintaD2(); }
         if (a === 'revisat') return api('d2_fase', { especialitat: esp, pas: 'revisat' }, 'Desant…').then(torna('Assignacions revisades: ja podeu fer el repartiment'));
-        if (a === 'desa' && !comprovaDivC2(esp, ec3sProfC2().filter(function (x) { return x.esp === esp; }))) return;   // PAS 147: regla de les diversitats
+        if (a === 'desa' && calComprovarDivC2(ec3sProfC2().filter(function (x) { return x.esp === esp; }))) return;   // PAS 152: cal haver comprovat les diversitats
+        if (a === 'comprova-div') return comprovaDiversitatsC2(esp, ec3sProfC2().filter(function (x) { return x.esp === esp; }), function () { var sc = window.pageYOffset; pintaD2(); window.scrollTo(0, sc); }, '[data-d2="desa"]');   // PAS 147: regla de les diversitats
         if (a === 'desa') { var K = {}; S.c2.ec3.forEach(function (y) { if ((y.especialitat || ESP_CAP_C2) === esp) K[y.ec2 + '|' + (y.sub || '')] = 1; });
           return api('d2_desa', { especialitat: esp, assignacions: S.c2.ec4.filter(function (x) { return K[x.ec3]; }).map(function (x) { return { ec3: x.ec3, prof: x.prof }; }) }, 'Desant el repartiment…').then(torna('Repartiment desat')); }
         if (a === 'desa-obs') return api('d2_desa', { especialitat: esp, observacions: S.d2.obs }, 'Desant…').then(torna('Observacions desades'));
@@ -7882,6 +7937,7 @@
           S.c2.agr.push({ id: 'n' + (++nouC2), nivell: b.dataset.niv, tipus: 'buit', nom: 'Buit', clau: '', grups: [], itineraris: [] }); S.c2.brutA = true; S.brut = true; return pintaAgrC2(); }
         if (a === 'nou-gc') return editaAgrC2({ id: 'n' + (++nouC2), nivell: b.dataset.niv, tipus: 'grup_classe', nom: '', clau: '', grups: [], itineraris: [] }, true);
         if (a === 'nou-sg') return editaAgrC2({ id: 'n' + (++nouC2), nivell: b.dataset.niv, tipus: 'optativa', nom: '', clau: '', grups: [], itineraris: [] }, true);
+        if (a === 'desfes' && S.c2.fase === 7) { var g0 = {}; (S.c2.r.grups7 || []).forEach(function (x) { g0[x.ec3] = x.agr; }); S.c2.g7 = g0; S.c2.brutG = false; S.brut = false; toast('Canvis desfets'); return pintaG7C2(); }   // PAS 152: sense tornar a llegir les dades
         if (a === 'desfes') { S.brut = false; return carregaC2(); }
         if (a === 'desa-mat') return api('c2_materies_desa', { materies: S.c2.mat }, 'Desant les matèries…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Matèries desades'); posaC2(r); });
         if (a === 'g7-niv') { S.c2.f7.niv = b.dataset.n; return pintaG7C2(); }   // PAS 145
@@ -7920,7 +7976,8 @@
         if (a === 'ofe-pdf' || a === 'ofe-pdf-totes') { FONT_CUR = fontCurC2(true); return pdfEspecialitats(a === 'ofe-pdf' ? [S.c2.fo.esp] : espsOfeC2().filter(function (x) { return x !== ESP_CAP_C2; })); }   // PAS 143
         if (a === 'ofe-fitxa') { var nfx = 0, totes = !b.dataset.esp; (S.c2.r.professorat || []).forEach(function (p) { if (totes ? ofeC2(p.id) != null : p.especialitat !== b.dataset.esp) return; var lx = lectivesC2(p.id); if (lx != null) lx = Math.round(lx); if (lx != null && String(S.c2.ofe[p.id]) !== String(lx)) { S.c2.ofe[p.id] = String(lx); nfx++; } });
           if (nfx) { S.c2.brutO = true; S.brut = true; } return (pintaOfeC2(), toast(nfx ? nfx + ' docents amb les hores de la fitxa' : 'Ja tenen les hores de la fitxa')); }
-        if (a === 'desa-ec4' && !comprovaDivC2(S.c2.fp.esp, ec3sProfC2().filter(function (x) { return x.esp === S.c2.fp.esp; }))) return;   // PAS 147
+        if (a === 'desa-ec4' && calComprovarDivC2(ec3sProfC2().filter(function (x) { return x.esp === S.c2.fp.esp; }))) return;   // PAS 152
+        if (a === 'comprova-div') return comprovaDiversitatsC2(S.c2.fp.esp, ec3sProfC2().filter(function (x) { return x.esp === S.c2.fp.esp; }), function () { pintaProfC2(); }, '[data-c2="desa-ec4"]');   // PAS 147
         if (a === 'desa-ec4') { var eD = S.c2.fp.esp, KD = {}; ec3sProfC2().forEach(function (x) { if (x.esp === eD) KD[x.k] = 1; });   // PAS 143: el repartiment de la fase 6 és l'esborrany de la desiderata (la direcció el pot canviar)
           return api('d2_repartiment', { especialitat: eD, assignacions: S.c2.ec4.filter(function (x) { return KD[x.ec3]; }).map(function (x) { return { ec3: x.ec3, prof: x.prof }; }) }, 'Desant el repartiment…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast(eD + ': repartiment desat a la desiderata'); posaC2(r); }); }
         if (a === 'repo') { S.c2.repo = !S.c2.repo; var r0 = $('gsC2Repo'); if (r0) { r0.classList.toggle('is-obert', S.c2.repo); b.textContent = S.c2.repo ? '»' : '«'; b.setAttribute('aria-expanded', S.c2.repo); } return; }
@@ -10231,7 +10288,7 @@
       var fonts = [], n = -1, capG = (m.grup || 'Altres') !== grupAnt ? '<tr class="gs-matriu__grup"><th colspan="4">' + esc(grupAnt = (m.grup || 'Altres')) + '</th></tr>' : '';
       actius.forEach(function (q) { (q.permisos || []).forEach(function (x) { if (x.modul === m.id || x.modul === '*') { var k = NIVELLS.indexOf(String(x.nivell).toLowerCase()); if (k > n) n = k; fonts.push({ q: q, k: k }); } }); });
       if (global) n = NIVELLS.length - 1;
-      if (m.id === 'equips' && !global) n = -1;
+      if (m.id === 'sistema' && !global) n = -1;
       var nota = '';
       var mx = fonts.filter(function (f) { return f.k === n; }), grups = mx.length && mx.every(function (f) { return (f.q.grups || []).length; }) ? mx.reduce(function (t, f) { return t.concat(f.q.grups); }, []) : [];
       return capG + '<tr class="' + (n < 0 ? 'gs-gris' : '') + '"><td>' + esc(m.nom) + '</td><td><strong>' + (n < 0 ? '—' : esc(NOM_NIVELL[NIVELLS[n]])) + '</strong></td><td>' +
@@ -10245,7 +10302,7 @@
   }
   // Matriu de permisos: una fila per equip actiu, una columna per mòdul (i «Tots els mòduls»)
   function pintaMatriuPermisos(r) {
-    var moduls = [{ id: '*', nom: 'Tots els mòduls', grup: '' }].concat(ordenaModulsGrup(r.moduls.filter(function (m) { return m.id !== 'equips'; })));   // PAS 98: per grups
+    var moduls = [{ id: '*', nom: 'Tots els mòduls', grup: '' }].concat(ordenaModulsGrup(r.moduls.filter(function (m) { return m.id !== 'sistema'; })));   // PAS 98: per grups
     var capGrups = moduls.reduce(function (o, m) { var g = m.id === '*' ? '' : (m.grup || 'Altres'), u = o[o.length - 1]; if (u && u.g === g) u.n++; else o.push({ g: g, n: 1 }); return o; }, []);
     var nivellDe = function (q, mod) { var p = (q.permisos || []).filter(function (x) { return x.modul === mod; })[0]; return p ? String(p.nivell).toLowerCase() : ''; };
     var equips = r.equips.filter(function (q) { return q.actiu !== 'no'; });
@@ -10406,7 +10463,7 @@
 
   // Descartar: es torna a la còpia desada que ja és al navegador; no es crida el servidor ni es toca el full
   function descarta() {
-    if (S.modul.id === 'equips') { if (S.descartaEquips) S.descartaEquips(); marcaBrut(false); toast('Canvis descartats.'); return; }
+    if (S.modul.id === 'sistema') { if (S.descartaEquips) S.descartaEquips(); marcaBrut(false); toast('Canvis descartats.'); return; }
     S.canvis = {}; S.altes = {}; marcaBrut(false);
     S.taula.replaceData(S.d.files.map(copia)).then(function () { aplicaFiltre(); });
     toast('Canvis descartats.');
@@ -10504,7 +10561,7 @@
       case 'mod-actualitza':   // PAS 72: ocupació i editor
         (S.brut ? pregunta('Actualitza', '<p>Hi ha canvis sense desar. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {
           if (v !== 1) return; S.brut = false; if (S.modul.id === 'ocupacio') carregaOcupacio(); else if (S.modul.id === 'horaris_editor' || S.modul.id === 'horaris_consulta') carregaEditorHoraris(S.modul.id);
-          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'equips') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
+          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
         break;
       case 'hor-actualitza':   // PAS 68
         if (Object.keys(S.horBrut || {}).some(function (k) { return S.horBrut[k]; })) { pregunta('Actualitza', '<p>Hi ha canvis sense desar al planificador. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) { S.horBrut = {}; S.brut = false; carregaHoraris(); } }); }
@@ -10540,7 +10597,7 @@
   });
   $('gsBarra').addEventListener('click', function (e) {
     var b = e.target.closest('[data-accio]'); if (!b) return;
-    if (b.dataset.accio === 'desa') { if (S.modul.id === 'equips') { if (S.vistaEquips === 'permisos') desaMatriuPermisos(); else desaEquips(); } else desa(false); }
+    if (b.dataset.accio === 'desa') { if (S.modul.id === 'sistema') { if (S.vistaEquips === 'permisos') desaMatriuPermisos(); else desaEquips(); } else desa(false); }
     if (b.dataset.accio === 'descarta') descarta();
   });
 
