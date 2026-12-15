@@ -2,7 +2,7 @@
   "_comentari": "Dades del centre que canvien d'un curs a l'altre i que surten en pàgines .html (ca/es/en). Escriviu-les NOMÉS aquí. El nom de la directora no és aquí: surt de src/_data/organigrama.json (direccio.directora.nom).",
 
   "directora": {
-    "foto": "/assets/img/qui-som/directora-gemma-gamarra.jpg"
+    "foto": "/assets/img/qui-som/directora-1200.jpg"
   },
 
   "coordinacioErasmus": [

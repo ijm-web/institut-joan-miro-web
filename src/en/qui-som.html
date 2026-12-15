@@ -170,13 +170,15 @@ pageStyles: |
   /* --- Block 3: headteacher's quote --- */
   .qui-som-director{
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: clamp(20px, 4vw, 40px);
   }
+  /* PAS 153: foto sencera de la directora (3:2, sense retallar) */
   .qui-som-director__photo{
-    width: clamp(120px, 16vw, 160px);
-    height: clamp(120px, 16vw, 160px);
-    border-radius: 50%;
+    width: clamp(260px, 42%, 460px);
+    height: auto;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius-card);
     flex: none;
     box-shadow: 0 10px 26px rgba(28,12,188,0.12);
   }
@@ -211,6 +213,7 @@ pageStyles: |
   }
   @media (max-width: 640px){
     .qui-som-director{ flex-direction: column; align-items: center; text-align: center; }
+    .qui-som-director__photo{ width: 100%; max-width: 460px; }
     .qui-som-director__audio{ justify-content: center; }
   }
 pageScript: |
@@ -344,7 +347,7 @@ pageScript: |
   </div>
 
   <div class="qui-som-director">
-    <img class="qui-som-director__photo" src="{{ centre.directora.foto }}" width="480" height="480" alt="{{ organigrama.direccio.directora.nom }}, headteacher of Institut Joan Miró" style="object-fit: cover;">
+    <img class="qui-som-director__photo" src="{{ centre.directora.foto }}" width="1200" height="800" alt="{{ organigrama.direccio.directora.nom }}, headteacher of Institut Joan Miró">
     <div class="qui-som-director__content">
       <blockquote class="qui-som-director__quote">"Write the headteacher's real quote here."</blockquote>
       <p class="qui-som-director__name">{{ organigrama.direccio.directora.nom }} · Headteacher, Institut Joan Miró</p>

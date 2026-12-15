@@ -170,13 +170,15 @@ pageStyles: |
   /* --- Bloc 3: cita de la direcció --- */
   .qui-som-director{
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: clamp(20px, 4vw, 40px);
   }
+  /* PAS 153: foto sencera de la directora (3:2, sense retallar) */
   .qui-som-director__photo{
-    width: clamp(120px, 16vw, 160px);
-    height: clamp(120px, 16vw, 160px);
-    border-radius: 50%;
+    width: clamp(260px, 42%, 460px);
+    height: auto;
+    aspect-ratio: 3 / 2;
+    border-radius: var(--radius-card);
     flex: none;
     box-shadow: 0 10px 26px rgba(28,12,188,0.12);
   }
@@ -211,6 +213,7 @@ pageStyles: |
   }
   @media (max-width: 640px){
     .qui-som-director{ flex-direction: column; align-items: center; text-align: center; }
+    .qui-som-director__photo{ width: 100%; max-width: 460px; }
     .qui-som-director__audio{ justify-content: center; }
   }
 pageScript: |
@@ -264,7 +267,7 @@ pageScript: |
   - Les 5 imatges del carrusel (src/assets/img/qui-som/carousel-*.svg) són il·lustracions
     pròpies (gratuïtes i lliures de drets), pensades com a placeholder. Substituir-les per
     fotografies reals del centre quan estiguin disponibles.
-  - Foto de la directora: directora-gemma-gamarra.jpg (real, 480x480). El placeholder
+  - Foto de la directora: directora-1200.jpg (real, 1200x800, sencera; PAS 153). Abans: directora-gemma-gamarra.jpg (480x480). El placeholder
     director-avatar-placeholder.svg es manté al repositori però ja no s'utilitza.
   - La cita de la direcció és un text d'exemple: cal escriure la cita real (el nom, Gemma
     Gamarra, ja hi és).
@@ -345,7 +348,7 @@ pageScript: |
   </div>
 
   <div class="qui-som-director">
-    <img class="qui-som-director__photo" src="{{ centre.directora.foto }}" width="480" height="480" alt="{{ organigrama.direccio.directora.nom }}, directora de l'Institut Joan Miró" style="object-fit: cover;">
+    <img class="qui-som-director__photo" src="{{ centre.directora.foto }}" width="1200" height="800" alt="{{ organigrama.direccio.directora.nom }}, directora de l'Institut Joan Miró">
     <div class="qui-som-director__content">
       <blockquote class="qui-som-director__quote">«Escriviu aquí la cita textual de la direcció.»</blockquote>
       <p class="qui-som-director__name">{{ organigrama.direccio.directora.nom }} · Directora de l'Institut Joan Miró</p>
