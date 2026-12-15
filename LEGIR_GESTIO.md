@@ -1595,6 +1595,20 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Web (pedaç a part, `canvis-2026-12-15-pas-153-web.patch`): fotos noves del carrusel de la pàgina d'inici (`assets/img/inici/banner-N-…`, retallades a 2400×900 i 1600×600; es mantenen el vestíbul i els logos), carrusels Exterior (12) i Interior (16) d'Instal·lacions (`assets/img/installacions/`, 1600 i 900 px, sense retallar) i foto sencera de la directora a Qui som (`qui-som/directora-1200.jpg`, 3:2; `centre.json`).
 - Prova: `e2e153`.
 
+## PAS 154 (15/12/2026)
+
+- **Horaris · planificador 2 (mòdul ocult `horaris2`): el Taulell.** De moment, només 1r d'ESO. **S0 (sessió de fase 0) = EC4 + espais** (abans «EC5»; canviat a l'esquema i a les entitats enniuades). Cada S0 és una **targeta**.
+  - Taulell: una columna per grup-classe (una targeta de diversos grups-classe els abraça; si no són contigus, es parteix en trossos «↔»). Selectors de nivell i d'especialitat. Repositori desplegable a la dreta amb les S0 que encara no són al Taulell (sense espai).
+  - S0 recursiva: ✂ tisores → **subtargetes** (parts de les hores, que sumen el total; ⟲ les torna a unir); dues o més S0 amb les mateixes hores i docents diferents → **supertargeta** (bloc simultani; ✕ el desfà; un bloc sobre un altre s'ajunta en un de sol, sense blocs dins de blocs).
+  - Ratolí: del repositori al Taulell (o →) la posa a la columna del seu grup-classe; doble clic → espai i espais alternatius (aules d'Horaris › Aules); una targeta sobre una altra → **Bloc simultani** (només amb les mateixes hores) o **En dies diferents** (insígnia ≠N a les dues; clic la treu); al repositori → torna sense espai; ▲▼ reordena.
+  - Botons: Buida repositori · Blocs codocència (① + ②) · Blocs hores B (G1, G2… de cada matèria i grup-classe) · Bloc optatives (mateixes hores). Els automàtics no repeteixen docent.
+  - **Itineraris**: ✂ a la capçalera d'un grup-classe crea un itinerari buit (un «grup-classe nou» dins del nivell). Arrossegar-ne un sobre un altre: **Ajunta** (itinerari inter-grup-classe; ⇹ el torna a separar) o **Vincula** (⇄N: el motor pot barrejar hora a hora les targetes de tots dos, sempre amb docents diferents). Les targetes s'hi arrosseguen.
+  - **Reversibilitat**: pila de Desfés/Refés (↶ ↷, Ctrl+Z / Ctrl+Y, fins a 150 passos), acció inversa per a cada composició (⟲, ✕, ⇹, treure relacions i vincles) i **Descarta** (torna a l'estat desat). Res no arriba al servidor fins a **Desa**.
+  - Estat per nivell a la base dels mòduls 2 (config › `h2_s0`, JSON `{nivell: {n, pos, rel, itin, vinc, seq}}`); les S0 de base no es desen (surten de les EC4 amb el grup concret de la fase 7). Acció nova `h2_desa`; `c2_dades` torna `h2` i `aules`.
+  - Pendent: la resta de nivells, l'exportació al motor (S0, blocs, dies diferents, itineraris i vincles) i el motor que fa servir els vincles.
+- Web (pedaç a part, `canvis-2026-12-15-pas-154-web.patch`): carrusel d'inici sense la 3a foto (pati andalús) i amb la del vestíbul de l'entrada redreçada 2° en sentit horari; text alternatiu de les fotos soltes d'Instal·lacions (Entrada principal, Cantina; el Gimnàs ja hi era).
+- Prova: `e2e154` (37 comprovacions). Adaptada: `e2e140` (S0 a l'esquema).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
