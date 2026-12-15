@@ -1,4 +1,4 @@
-// PAS 150 · 14/12/2026 · versió del Code.gs (cua de correus ràpida, intents comptats en començar, estat «aturat» i pantalla Correus; el vist-i-plau del TR ja no envia correus)
+// PAS 151 · 15/12/2026 · versió del Code.gs (el mòdul «Equips i permisos» passa a dir-se «Administració del sistema»; «configura» hi canvia el nom)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -66,7 +66,7 @@ const ESQUEMA = 80;   // versió de l'estructura dels fulls (la desa «configura
 const CONFIG_PER_DEFECTE = [
   ['admins', '', 'Accés d\'emergència: correus (separats per comes) que sempre entren com a admin global, encara que els permisos tinguin un error. Només es canvia aquí.'],
   ['estat', 'obert', 'obert o tancat. Si és tancat, només els admins globals poden desar.'],
-  ['moduls_visibles', 'desiderata2', 'PAS 140: mòduls de la categoria «Ocult» que es mostren a tothom qui hi té permís (separats per comes). Es canvia des del web: Equips i permisos › Mòduls ocults.'],
+  ['moduls_visibles', 'desiderata2', 'PAS 140: mòduls de la categoria «Ocult» que es mostren a tothom qui hi té permís (separats per comes). Es canvia des del web: Administració del sistema › Mòduls ocults.'],
   ['curs', '2026-2027', 'Curs actual (aaaa-aaaa). El tancament de curs de l\'alumnat el fa avançar i canvia els títols dels grups (Grup-Classe 25-26 / 26-27).'],
   ['font_professorat', '', 'Per a importaProfessorat: ID (o URL) del full amb les dades actuals del professorat.'],
   ['font_professorat_pestanya', '', 'Per a importaProfessorat: nom de la pestanya (en blanc = la primera).'],
@@ -164,7 +164,7 @@ const MODULS_PER_DEFECTE = [
   ['llibres', 'Llibres de text', 'Llibres de text, lectures i materials de cada matèria i curs (pàgina pública Estudis › Llibres): el cap de cada departament/àmbit edita els de les seves especialitats; l\'administració en fa el seguiment, les observacions, prepara el curs següent i en tria el publicat.', 15, 'si', 'Organització del curs'],   // PAS 88
   ['calendari', 'Calendari', 'Calendari del curs: esdeveniments generals i interns (per nivells), dates clau i festius; vistes de dia, setmana, mes i trimestre amb PDF, i publicació al web (Secretaria › Calendari escolar).', 14, 'si', 'Organització del curs'],
   ['notificacions', 'Notificacions', 'Avisos importants i excepcionals al mòbil o a l\'ordinador (notificacions del web) a qui s\'hi ha subscrit a la pàgina Avisos del web: a tot el centre, per etapa o per curs. Només els envia l\'administració del mòdul.', 98, 'si', 'Administració'],   // PAS 81
-  ['equips', 'Equips i permisos', 'Equips de gestió i docents, i quins mòduls hi té accés cada equip. Només direcció.', 99, 'si', 'Administració'],
+  ['equips', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
 // Camps inicials (els admins del mòdul en poden afegir, canviar i arxivar des del web)
 // [clau, nom, tipus, valors, obligatori, unic, visible_des_de, origen]
@@ -547,7 +547,7 @@ const MAX_TEXT = 2000;
 
 // Mòduls amb graella de dades: on es desen i com són els codis interns
 const MODULS = {
-  // PAS 59: els equips del professorat es gestionen a Equips i permisos (no surten a la graella del Professorat)
+  // PAS 59: els equips del professorat es gestionen a Administració del sistema (no surten a la graella del Professorat)
   professorat: { full: FULL.prof, id: 'id_professor', prefix: 'PRO-', xifres: 4, equips: false, nom: 'docent', ss: () => SpreadsheetApp.getActive() },
   pas: { full: FULL.pas, id: 'id_pas', prefix: 'PAS-', xifres: 3, equips: true, nom: 'persona', ss: () => SpreadsheetApp.getActive() },
   alumnat: { full: FULL.alu, id: 'id_alumne', prefix: 'ALU-', xifres: 5, equips: false, nom: 'alumne', ss: () => ssAlumnat_() },
@@ -920,7 +920,7 @@ const IDS_OCULTS_ = MODULS_OCULTS_.map((m) => m[0]);
 const GRUP_MOD2_ = { desiderata2: 'Organització del curs', curriculum2: 'Organització del curs', ocupacio: 'Organització del curs', horaris2: 'Horaris' };   // PAS 140: on surten quan es mostren
 // PAS 129 · Mòduls reals AMAGATS (també a la categoria «Ocult»): funcionen igual que abans (mateixes dades i pantalles), però
 // ara només els veu el desenvolupador (GESTIO_DESENVOLUPADOR), com els mòduls en desenvolupament. Ni els admins globals ni «*»
-// ni «Entra com a». Els permisos de la matriu (Equips i permisos) es conserven per quan es tornin a mostrar: n'hi ha prou de
+// ni «Entra com a». Els permisos de la matriu (Administració del sistema) es conserven per quan es tornin a mostrar: n'hi ha prou de
 // treure'ls d'aquesta llista.
 const IDS_AMAGATS_ = ['matricula', 'curriculum', 'desiderata', 'llibres', 'horaris', 'horaris_editor', 'horaris_consulta', 'notificacions'];
 // PAS 140 · Els mòduls ocults (en desenvolupament o amagats) es poden MOSTRAR (config › moduls_visibles, des d'Equips i
@@ -2319,7 +2319,7 @@ const ESPERA_ENVIANT_ = 10 * 60 * 1000;   // PAS 150: 10 minuts (abans 30)
 // PAS 150 · La cua ha de respondre en pocs segons (Netlify talla la crida): les lectures dels fulls es fan un sol cop per crida
 // (MEMO_FULLS_ i TR_CACHE_), els estats s'escriuen tots alhora i cada intent compta en el moment de començar (si Netlify talla la
 // crida, el correu no queda «enviant» per sempre: al 3r intent passa a «error»). Estats: pendent · enviant · enviat · error ·
-// omès · aturat (no s'envia mai; es pot tornar a posar pendent des de GESTIO › Equips i permisos › Correus).
+// omès · aturat (no s'envia mai; es pot tornar a posar pendent des de GESTIO › Administració del sistema › Correus).
 const MAX_INTENTS_CORREU_ = 3;
 function correusPendents_(req) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -2359,7 +2359,7 @@ function correusResultat_(req) {
   if (n) ['estat', 'intents', 'enviat', 'error'].forEach((k) => { const j = c(k); if (j >= 0) sh.getRange(2, j + 1, v.length - 1, 1).setValues(v.slice(1).map((r) => [r[j]])); });
   return { ok: true, actualitzats: n };
 }
-// PAS 150 · GESTIO › Equips i permisos › Correus (administració global): la cua, amb filtres, i «Atura» / «Torna a enviar»
+// PAS 150 · GESTIO › Administració del sistema › Correus (administració global): la cua, amb filtres, i «Atura» / «Torna a enviar»
 function correusLlista_(ctx, req) {
   if (!ctx.global) return { ok: false, error: 'sense_permis' };
   const sh = assegura_(FULL.correus), v = sh.getDataRange().getValues(), cap = v[0].map(norm_), c = (k) => cap.indexOf(k);
@@ -3299,7 +3299,7 @@ function campsDesa_(ctx, req) {
 
 // ------------------------------------------------------------------ permisos d'un mòdul
 // Es donen a equips. PAS 27: només els administradors globals (equips amb admin a «Tots els mòduls», p. ex. EQ-DIR)
-// els gestionen, des del mòdul «Equips i permisos» (matriu: permisosMatriuDesa_). Dins dels mòduls ja no hi ha
+// els gestionen, des del mòdul «Administració del sistema» (matriu: permisosMatriuDesa_). Dins dels mòduls ja no hi ha
 // botó Permisos; aquestes dues accions es mantenen per compatibilitat, però també només per a admins globals.
 function assignables_(ctx, modul) {
   return ctx.global ? NIVELLS.slice() : [];
@@ -3345,7 +3345,7 @@ function permisosDesa_(ctx, req) {
   } finally { lock.releaseLock(); }
 }
 
-// Matriu de permisos (mòdul Equips i permisos, només admins globals): canvis [{ id_equip, id_modul (o *), nivell ('' = cap) }]
+// Matriu de permisos (mòdul Administració del sistema, només admins globals): canvis [{ id_equip, id_modul (o *), nivell ('' = cap) }]
 function permisosMatriuDesa_(ctx, req) {
   if (!ctx.global) return { ok: false, error: 'sense_permis' };
   const canvis = Array.isArray(req.canvis) ? req.canvis : [];
@@ -3651,6 +3651,8 @@ function configura() {
   const shEq = SpreadsheetApp.getActive().getSheetByName(FULL.eq), veq = shEq.getDataRange().getValues();
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && veq[i][1] === 'Caps de departament') shEq.getRange(i + 1, 2, 1, 3).setValues([['Caps de departament/àmbit', veq[i][2], 'Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);
   const shMod = SpreadsheetApp.getActive().getSheetByName(FULL.mod), vmod = shMod.getDataRange().getValues();
+  // PAS 151: el mòdul «Equips i permisos» es diu «Administració del sistema» (només si encara té el nom antic)
+  for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'equips' && String(vmod[i][1]) === 'Equips i permisos') { const d = MODULS_PER_DEFECTE.filter((m) => m[0] === 'equips')[0]; shMod.getRange(i + 1, 2, 1, 2).setValues([[d[1], d[2]]]); }
   // PAS 80: el mòdul Departaments/àmbits es diu «Edició pàgina web departaments/àmbits» (només si encara té el nom antic)
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'departaments' && String(vmod[i][1]) === 'Departaments/àmbits') shMod.getRange(i + 1, 2).setValues([['Edició pàgina web departaments/àmbits']]);
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && /Desiderata › Departaments/.test(String(veq[i][3] || ''))) shEq.getRange(i + 1, 4).setValues([['Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);
@@ -3712,7 +3714,7 @@ function creaEquipsTutoria4t_() {
     }
     if (!perm.some((p) => p.id_equip === id && p.id_modul === 'consell_orientador')) ss.getSheetByName(FULL.perm).appendRow([id, 'consell_orientador', 'edicio']);
   });
-  if (fets.length) Logger.log('Equips de tutoria creats (cal posar-hi el tutor/a des d\'Equips i permisos): ' + fets.join(', '));
+  if (fets.length) Logger.log('Equips de tutoria creats (cal posar-hi el tutor/a des d\'Administració del sistema): ' + fets.join(', '));
 }
 // PAS 40: ordena alfabèticament les opcions d'aquests desplegables (pestanya «camps»); no afegeix ni treu cap opció
 function posaOrigenCamp_(modul, clau, origen) {
@@ -4533,7 +4535,7 @@ function creaEquipsDocents() {
   historial_('creaEquipsDocents', 'equips', FULL.eq, '', JSON.stringify({ equips: nousEq, membres: nousM, permisos: nousP }));
   Logger.log('Equips docents: ' + nousEq + ' equips nous, ' + nousM + ' membres afegits, ' + nousP + ' permisos de consulta (limitats al grup).');
   const nt = Object.keys(noTrobats);
-  if (nt.length) Logger.log('No trobats al professorat (afegiu-los a mà a Equips i permisos › Membres): ' + nt.join(', '));
+  if (nt.length) Logger.log('No trobats al professorat (afegiu-los a mà a Administració del sistema › Membres): ' + nt.join(', '));
 }
 
 // ------------------------------------------------------------------ PAS 30 · importacions de llistats de Clickedu

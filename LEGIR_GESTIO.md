@@ -1573,6 +1573,13 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   correus surten amb els botons de Correus finals.
 - Proves: `e2e150` (nova, 12; base e2e128c); `e2e148` adaptada.
 
+## PAS 151
+
+- El mòdul `equips` («Equips i permisos») es diu **Administració del sistema** (equips i membres, permisos, per persona, mòduls
+  ocults i correus). `MODULS_PER_DEFECTE` i, als fulls existents, `configura` (només si encara té el nom antic). Textos de
+  l'ajuda (comuns: tots els manuals regenerats). L'id del mòdul (`equips`) i l'enllaç `#equips` no canvien.
+- Prova: `e2e151` (nova, 3).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

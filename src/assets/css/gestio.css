@@ -104,7 +104,7 @@
 .gs-popover__btns button{ border: 1px solid #D5D9E6; background: #fff; border-radius: 6px; padding: 4px 9px; font: 600 12px var(--font-main); color: var(--color-text); cursor: pointer; }
 .gs-popover__btns button.is-primari{ background: var(--color-blue); border-color: var(--color-blue); color: #fff; }
 
-/* Mòdul Equips i permisos: pestanyes i matriu */
+/* Mòdul Administració del sistema (abans Equips i permisos): pestanyes i matriu */
 .gs-pestanyes{ display: inline-flex; border: 1px solid #D5D9E6; border-radius: 999px; padding: 3px; background: #fff; }
 .gs-pestanyes button{ border: 0; background: none; border-radius: 999px; padding: 7px 16px; font: 600 13px var(--font-main); color: var(--color-text-muted); cursor: pointer; }
 .gs-pestanyes button[aria-selected="true"]{ background: var(--color-blue); color: #fff; }
@@ -1414,7 +1414,7 @@ body.gs-c2-darr .gs-c2__col--pniv .gs-c2__card{ outline: 1px dashed #B8BED0; out
 .gs-d2__mesb{ font-size: 11px; font-weight: 800; color: #B54700; background: #FFF1DC; padding: 1px 7px; border-radius: 999px; } .gs-d2__compt{ font-size: 11px; color: #5B6275; }
 /* PAS 140 · Esquema: entitats enniuades */
 .gs-niu__marc{ padding: 10px; } .gs-niu{ display: block; max-width: 1080px; margin: 0 auto; font-family: inherit; }
-/* PAS 140 · Equips i permisos › Mòduls ocults */
+/* PAS 140 · Administració del sistema › Mòduls ocults */
 .gs-mo{ display: grid; gap: 14px; padding: 4px 0 20px; }
 .gs-mo__sec h3{ margin: 0 0 8px; font-size: 16px; color: #1C0CBC; } .gs-mo__sec h3 small{ margin-left: 8px; font-size: 12px; font-weight: 500; color: #5B6275; }
 .gs-mo__llista{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
@@ -1544,7 +1544,7 @@ body.gs-c7-arr .gs-c7__drop { border-color: #c9c6ef; }
 @media (max-width: 560px) { .gs-sanc__mesures { flex-wrap: wrap; } }
 /* PAS 147 · fase 7: casella «Compactar hores B» */
 .gs-c2__chk { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; white-space: nowrap; cursor: pointer; }
-/* PAS 150 · Equips i permisos › Correus */
+/* PAS 150 · Administració del sistema › Correus */
 .gs-cor__barra { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .6rem; }
 .gs-cor__barra input[type="search"] { min-width: 12rem; }
 .gs-cor__e { display: inline-block; padding: 0 .5em; border-radius: 999px; font-size: .8em; font-weight: 600; background: #eef0f4; color: #444; }

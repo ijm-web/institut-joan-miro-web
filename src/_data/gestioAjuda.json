@@ -92,7 +92,7 @@
           "- **Desa els canvis**: ho comprova tot i ho desa. Si alguna dada no és vàlida, no es desa res i les cel·les queden en vermell.",
           "- **Descarta els canvis**: deixa la graella com a l'última desada (sense llegir res del full).",
           "Si sortiu del mòdul o tanqueu la pestanya amb canvis pendents, el navegador us ho pregunta.",
-          "En desar, la graella no es torna a carregar: les files desades s'actualitzen al moment i continueu treballant al mateix lloc (també a Equips i permisos, Nou professor/a, Control d'entrada i Amonestacions). Només es torna a llegir tot després de canviar els camps (Gestió camps) o de tancar el curs, perquè canvia l'estructura o totes les files.",
+          "En desar, la graella no es torna a carregar: les files desades s'actualitzen al moment i continueu treballant al mateix lloc (també a Administració del sistema, Nou professor/a, Control d'entrada i Amonestacions). Només es torna a llegir tot després de canviar els camps (Gestió camps) o de tancar el curs, perquè canvia l'estructura o totes les files.",
           "Desar una cel·la només escriu les cel·les que canvien (el valor, la data i qui ho desa) i, si no hi ha altes ni camps que no es poden repetir, només llegeix aquella fila. Gran part del temps que queda és el que tarda Google a atendre cada petició (és un servei gratuït compartit)."
         ]
       },
@@ -216,7 +216,7 @@
           "titol": "Equips d'un docent",
           "claus": "equips columna membres",
           "text": [
-            "Els equips de cada docent es gestionen al mòdul **Equips i permisos** (columna Membres de cada equip). Per veure a quins equips és un docent i quins permisos té, feu servir la pestanya **Per persona**.",
+            "Els equips de cada docent es gestionen al mòdul **Administració del sistema** (columna Membres de cada equip). Per veure a quins equips és un docent i quins permisos té, feu servir la pestanya **Per persona**.",
             "Un docent amb estat «baixa» ja no pot entrar a GESTIO."
           ]
         },
@@ -539,7 +539,7 @@
           "titol": "Accés del PAS a GESTIO",
           "claus": "equips accés administratives conserges permisos",
           "text": [
-            "Les persones del PAS poden entrar a GESTIO si són membres d'algun equip amb permisos (p. ex. EQ-ADM Administració, EQ-CON Consergeria). La direcció ho fa a **Equips i permisos**."
+            "Les persones del PAS poden entrar a GESTIO si són membres d'algun equip amb permisos (p. ex. EQ-ADM Administració, EQ-CON Consergeria). La direcció ho fa a **Administració del sistema**."
           ]
         },
         {
@@ -702,9 +702,9 @@
       ]
     },
     "equips": {
-      "titol": "Equips i permisos",
+      "titol": "Administració del sistema",
       "graella": false,
-      "intro": "Equips de gestió i docents, els seus membres (professorat i PAS) i què pot fer cada equip a cada mòdul. Només direcció.",
+      "intro": "Administració de GESTIO (només direcció): equips de gestió i docents i els seus membres (professorat i PAS), què pot fer cada equip a cada mòdul, els permisos de cada persona, els mòduls ocults (desenvolupador) i els correus que envia GESTIO.",
       "temes": [
         {
           "id": "eq-correus",
@@ -854,7 +854,7 @@
           "titol": "Qui hi entra i què veu",
           "claus": "permisos professorat veure pròpies coordinació tutor comptador targeta noves avís",
           "text": [
-            "Al mòdul hi entra qui hi té permís a **Equips i permisos** (ara, els administradors). Per obrir-lo a tot el professorat: Claustre → Consulta a la columna Amonestacions.",
+            "Al mòdul hi entra qui hi té permís a **Administració del sistema** (ara, els administradors). Per obrir-lo a tot el professorat: Claustre → Consulta a la columna Amonestacions.",
             "Amb **consulta**, cada docent pot **redactar** amonestacions i veu **les seves**. Si és **tutor/a** d'un grup-classe (es posa a Currículum › Assignacions › Càrrecs › Tutories), també veu les del seu grup-classe; si és **coordinador/a de nivell** (càrrec «Coordinació de nivell 1r ESO»), les del seu nivell.",
             "**Avís a la targeta** (tutor/a o coordinació de nivell): a la portada de GESTIO, la targeta d'Amonestacions mostra un petit **comptador vermell** amb les amonestacions noves del vostre grup-classe (o nivell) que han redactat altres docents des de la darrera vegada que vau obrir el mòdul (la primera vegada, les del curs). En obrir el mòdul, torna a zero.",
             "Amb **edició** (coordinació) i **administració** (direcció) es veuen totes i es poden esborrar. Només l'**administració** del mòdul pot redactar en nom d'un altre docent.",
@@ -955,7 +955,7 @@
           "claus": "consell orientador tutor coordinació permisos grups",
           "text": [
             "Hi ha una fila per alumne de 4t d'ESO i curs. La llista del curs actual es completa sola amb l'alumnat de 4t (sense baixes); si un alumne canvia de grup a l'alumnat, aquí també.",
-            "Ho omple el **tutor/a** de cada grup (equips «Tutoria 4t ESO A», B, C i D, amb el grup i permís d'edició: només veu i modifica el seu grup) o la **coordinació de nivell** (un equip sense grups amb permís d'edició: tots els grups). Direcció posa el tutor/a a cada equip de tutoria des d'Equips i permisos.",
+            "Ho omple el **tutor/a** de cada grup (equips «Tutoria 4t ESO A», B, C i D, amb el grup i permís d'edició: només veu i modifica el seu grup) o la **coordinació de nivell** (un equip sense grups amb permís d'edició: tots els grups). Direcció posa el tutor/a a cada equip de tutoria des d'Administració del sistema.",
             "Els dies abans de la sessió d'avaluació, el tutor/a omple les dades i proposa una orientació, que ratifica l'equip docent."
           ]
         },
@@ -1013,7 +1013,7 @@
           "titol": "Qui fa què",
           "claus": "gestors coordinació batxillerat direcció cap departament professorat permisos vista prèvia mira-ho com cap veure",
           "text": [
-            "**Gestors** (edició del mòdul; es dona a Equips i permisos): quotes, importació, assignació, data límit, bloqueig, tancament i vist-i-plau.",
+            "**Gestors** (edició del mòdul; es dona a Administració del sistema): quotes, importació, assignació, data límit, bloqueig, tancament i vist-i-plau.",
             "**Caps de departament/àmbit**: n'hi ha prou amb el nivell **Consulta** del mòdul (el té tot el Claustre). Ser el cap del departament/àmbit (Currículum › Assignacions › Càrrecs) és el que els deixa associar l'alumnat de les seves especialitats al professorat del departament/àmbit: **Desa**, **Tanca** i **Reobre**. No els cal Edició (l'Edició és per als gestors).",
             "**Professorat** (Claustre, consulta): veu les associacions amb vist-i-plau (el correu amb el seu alumnat el rep quan els gestors premen **Envia al professorat**).",
             "Per veure què veu un cap de departament/àmbit o un docent, els administradors fan servir **Entra com a** (al costat de **Surt**, a dalt): GESTIO es veu amb el seu rol, en només lectura."
@@ -1274,7 +1274,7 @@
           "text": [
             "La direcció defineix els **departaments/àmbits** (nom, **especialitats** que hi pertanyen i **cap**) a **Currículum › Assignacions › Càrrecs (pestanya Departaments/àmbits i caps)**.",
             "La primera vegada surt una proposta de partida per revisar. Una especialitat només pot ser d'un departament/àmbit; a sota s'indiquen les especialitats que encara no en tenen.",
-            "En desar, els caps passen a ser l'equip **Caps de departament/àmbit** (el manté sol: no cal tocar Equips i permisos) i cada cap gestiona **totes les especialitats** del seu departament/àmbit.",
+            "En desar, els caps passen a ser l'equip **Caps de departament/àmbit** (el manté sol: no cal tocar Administració del sistema) i cada cap gestiona **totes les especialitats** del seu departament/àmbit.",
             "Canviar d'especialitat només demana les assignacions d'aquella especialitat; la llista del professorat ja carregada es reutilitza."
           ]
         },
