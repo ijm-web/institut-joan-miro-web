@@ -1620,6 +1620,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - **Desplaçament automàtic** mentre s'arrossega a prop de la vora de dalt o de baix; icona ✥ a les targetes.
 - Prova: `e2e155` (27 comprovacions).
 
+## PAS 155b (15/12/2026)
+
+- **Comprova diversitats**: si el repartiment de l'especialitat ja compleix la regla sense cap permuta, **Desa** no demana res (abans es bloquejava, p. ex. a Orientació). Només es demana quan una permuta ho arregla (cal prémer el botó) o quan no hi ha solució.
+- Fase 6: el botó «Comprova diversitats» surt segons totes les EC3 de l'especialitat (tots els nivells), com la comprovació (abans només els nivells marcats, i podia faltar el botó).
+- Prova: `e2e152` (30).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
