@@ -1587,6 +1587,14 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Currículum 2 · fase 7 · Desfés**: torna als grups desats sense tornar a carregar les dades del servidor.
 - Prova: `e2e152` (29 comprovacions). Adaptades: `e2e137`, `e2e138`, `e2e140`, `e2e145`, `e2e147`, `e2e151` i les que obrien `#equips`.
 
+## PAS 153 (15/12/2026)
+
+- **Regla de disseny (permanent): Desiderata 2 › Repartiment i Currículum 2 › fase 6 › Repartiment professorat comparteixen les mateixes eines i funcionalitats.** El que es canvia en una pantalla s'ha de canviar també a l'altra (targetes, repositori, regla de les diversitats, «Comprova diversitats», PDF, XLS…). Només la fase 6 té, a més, les eines de la direcció: «Hores per docent», «Hores B compactades…», l'Estat i Valida.
+- Fase 6: els botons **PDF** i **XLS** van a la dreta d'«Hores B compactades…» (ordre: Comprova diversitats · Hores per docent · Hores B compactades… · PDF · XLS).
+- Desiderata 2 › Repartiment: botó **XLS** nou al costat del PDF (`xls-rep`, mateix `exportaProfC2`; fitxer `desiderata2-repartiment-…`).
+- Web (pedaç a part, `canvis-2026-12-15-pas-153-web.patch`): fotos noves del carrusel de la pàgina d'inici (`assets/img/inici/banner-N-…`, retallades a 2400×900 i 1600×600; es mantenen el vestíbul i els logos), carrusels Exterior (12) i Interior (16) d'Instal·lacions (`assets/img/installacions/`, 1600 i 900 px, sense retallar) i foto sencera de la directora a Qui som (`qui-som/directora-1200.jpg`, 3:2; `centre.json`).
+- Prova: `e2e153`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
