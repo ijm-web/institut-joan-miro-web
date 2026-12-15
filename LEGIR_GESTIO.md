@@ -1609,6 +1609,17 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Web (pedaç a part, `canvis-2026-12-15-pas-154-web.patch`): carrusel d'inici sense la 3a foto (pati andalús) i amb la del vestíbul de l'entrada redreçada 2° en sentit horari; text alternatiu de les fotos soltes d'Instal·lacions (Entrada principal, Cantina; el Gimnàs ja hi era).
 - Prova: `e2e154` (37 comprovacions). Adaptada: `e2e140` (S0 a l'esquema).
 
+## PAS 155 (15/12/2026)
+
+- **Currículum 2 · fase 7 (i Planificador 2)**: les targetes fan servir el **repartiment actual** de la fase 6 (esborranys de les desiderates), no només les EC4 validades (`itemsG7C2`: `ec4real` + `ec4`). Abans, un canvi al repartiment (p. ex. Català de 1r d'ESO) no es veia a la fase 7 fins a Valida.
+- Repartiment (fase 6 i Desiderata 2): el nivell/agrupament de les targetes (p. ex. «1r ESO A») és una mica més gran.
+- **Planificador 2**:
+  - Pestanyes **Marc horari · Aules · Sessions lectives** (el Taulell) i **⟳ Actualitza les dades**. Marc horari i Aules fan servir els editors del Planificador (`htmlMarc`, `htmlAules`, `lligaHoraris` en mode `S.horMode = 'h2'`) sobre una **còpia pròpia** desada a la base dels mòduls 2 (config › `h2_marc`, `h2_aules`; `h2_desa` amb `marc` o `aules`). Mentre no es desa, es mostren les del Planificador; «Importa del Planificador» les torna a copiar. Les dades del Planificador no es toquen. El Taulell tria els espais entre les aules pròpies.
+  - **Blocs hores B** dos a dos, per grup-classe: el G1 d'una matèria amb el G2 d'una altra (mateixes hores, docents diferents); si no n'hi ha, el G2 de la mateixa matèria.
+  - La targeta queda **on es deixa** (just després de l'element de les mateixes columnes que queda a sobre del punt; també dins dels itineraris).
+  - **Desplaçament automàtic** mentre s'arrossega a prop de la vora de dalt o de baix; icona ✥ a les targetes.
+- Prova: `e2e155` (27 comprovacions).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

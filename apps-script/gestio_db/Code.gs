@@ -1,4 +1,4 @@
-// PAS 154 · 15/12/2026 · versió del Code.gs (Horaris · planificador 2: el Taulell de les S0 de 1r d'ESO, desat per nivell a la base dels mòduls 2)
+// PAS 155 · 15/12/2026 · versió del Code.gs (Planificador 2: marc horari i aules propis, config › h2_marc i h2_aules)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1502,6 +1502,7 @@ function d2Cap_(ctx, req) {
     nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_agr: C2_TIPUS_AGR_, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_, balanc_posicions: {}, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
 }
 // PAS 154 · Planificador 2: estat del Taulell per nivell ({nivell: {n, pos, rel, itin, vinc, seq}}), a config › h2_s0
+function c2H2Conf_(ss, k) { try { const v = String(c2Conf_(ss)[k] || ''); return v ? JSON.parse(v) : null; } catch (e) { return null; } }   // PAS 155
 function c2H2_(ss) { try { const o = JSON.parse(String(c2Conf_(ss).h2_s0 || '{}')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function c2_(ctx, req) {
   if (!ctx.dev) return { ok: false, error: 'sense_permis' };
@@ -1509,7 +1510,7 @@ function c2_(ctx, req) {
   const fases = c2Fases_(ss), email = ctx.email;
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
-    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: D.ec4, grups7: D.grups7, oferides: D.oferides, pcc4: c2Pcc4_(ss), balanc_posicions: c2Bal_(ss), h2: c2H2_(ss), aules: (function () { try { return aulesHoraris_().aules.map((a) => ({ id: String(a.id), nom: String(a.nom || a.id), tipus: a.tipus || '' })); } catch (e) { return []; } })(),   /* PAS 154 */ d2: c2D2Llegeix_(ss, D), d2_compacta: c2D2Comp_(ss), departaments_esp: (function () { try { const P = {}; c2Professorat_().forEach((p) => { P[p.id] = p.nom; }); return departaments_().map((d) => ({ nom: d.nom, especialitats: d.especialitats, cap: P[d.cap] || '' })); } catch (e) { return []; } })(), professorat: c2Professorat_(),
+    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: D.ec4, grups7: D.grups7, oferides: D.oferides, pcc4: c2Pcc4_(ss), balanc_posicions: c2Bal_(ss), h2: c2H2_(ss), h2_marc: c2H2Conf_(ss, 'h2_marc'), h2_aules: c2H2Conf_(ss, 'h2_aules'), aules: (function () { try { return aulesHoraris_().aules.map((a) => ({ id: String(a.id), nom: String(a.nom || a.id), tipus: a.tipus || '' })); } catch (e) { return []; } })(),   /* PAS 154 */ d2: c2D2Llegeix_(ss, D), d2_compacta: c2D2Comp_(ss), departaments_esp: (function () { try { const P = {}; c2Professorat_().forEach((p) => { P[p.id] = p.nom; }); return departaments_().map((d) => ({ nom: d.nom, especialitats: d.especialitats, cap: P[d.cap] || '' })); } catch (e) { return []; } })(), professorat: c2Professorat_(),
       professorat_hores: (function () { try { return professoratHores_().map((p) => ({ id: String(p.id), nom: p.nom, especialitat: p.especialitat, carrec: p.carrec, jornada: p.jornada, hores_lectives: p.hores_lectives })); } catch (e) { return []; } })(),   /* PAS 136: caixa d'eines de la fase 4 i fase 5 */ tipus_carrec: C2_TIPUS_CARREC_,
       departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, organigrama: organigramaEstat_(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, tipus_agr: C2_TIPUS_AGR_, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
@@ -1626,6 +1627,15 @@ function c2_(ctx, req) {
       return c2_(ctx, { action: 'c2_dades' });
     }
     if (req.action === 'h2_desa') {   // PAS 154 · Planificador 2: l'estat del Taulell (S0) d'un nivell, en JSON (config › h2_s0)
+      if (req.marc || req.aules) {   // PAS 155: el marc horari i les aules del Planificador 2 (una còpia pròpia, importada del Planificador)
+        const k = req.marc ? 'marc' : 'aules', v = req.marc || req.aules;
+        const okM = k === 'marc' && v && Array.isArray(v.dies) && Array.isArray(v.franges), okA = k === 'aules' && v && Array.isArray(v.aules) && Array.isArray(v.conjunts || []);
+        if (!okM && !okA) return { ok: false, error: 'peticio_invalida' };
+        const net = k === 'marc' ? { dies: v.dies, franges: v.franges, no_lectives: {}, reunions: [] } : { aules: v.aules, conjunts: v.conjunts || [] };
+        const txt = JSON.stringify(net); if (txt.length > 45000) return { ok: false, error: 'c2_comprovacio', detalls: ['Massa dades per desar-les (' + txt.length + ' caràcters).'], n: 1 };
+        c2PosaConf_(ss, 'h2_' + k, txt); historial_(email, 'h2_desa', 'h2', k, '');
+        const o = { ok: true }; o['h2_' + k] = net; return o;
+      }
       const niv = String(req.nivell || ''); if (C2_NIVELLS_.indexOf(niv) < 0) return { ok: false, error: 'peticio_invalida' };
       let e = req.estat; try { if (typeof e === 'string') e = JSON.parse(e); } catch (x) { e = null; }
       if (!e || typeof e !== 'object' || Array.isArray(e)) return { ok: false, error: 'peticio_invalida' };

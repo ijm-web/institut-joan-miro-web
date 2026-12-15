@@ -1588,3 +1588,9 @@ body.gs-h2-arr .gs-h2__colfons { border-color: #c9c6ef; }
 .gs-h2__alts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .15rem .6rem; max-height: 260px; overflow: auto; font-size: .9rem; }
 body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-c2__barra { margin-right: 330px; flex-wrap: wrap; row-gap: 6px; }
 @media (max-width: 760px) { body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-c2__barra { margin-right: 0; } }
+/* PAS 155: el nivell/agrupament de les targetes del Repartiment (Currículum 2 › fase 6 i Desiderata 2), una mica més gran */
+.gs-c2__tauler--prof .gs-c2__h, .gs-c2__repo .gs-c2__h { font-size: .9rem; padding: 2px 7px; }
+.gs-h2__mou { cursor: grab; color: #8a84c9; padding: 0 .2rem; font-size: .9rem; }
+.gs-h2__pest { margin: 4px 0 8px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.gs-h2__card header { padding-right: 5.6rem; }
+.gs-h2.gs-hor #gsHorCos { margin-top: 6px; }
