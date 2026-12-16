@@ -1636,6 +1636,14 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Planificador 2 · Pantalla completa** (⛶; Esc per sortir; es recorda al navegador): amaga la capçalera del web, la barra de GESTIO, la capçalera del mòdul i la banda; el Taulell ocupa tota l'alçada i les pestanyes queden fixes a dalt.
 - Proves: `e2e156` (25), `e2e156b` (3). Adaptada: `e2e147` (subgrup-MA1-A; files de codocència).
 
+## PAS 157 (16/12/2026)
+
+- **Pantalla completa** també al **Currículum 2** (botó al costat d'«Esquema») i a la **Desiderata 2** (botó al banner), a més del Planificador 2. Codi comú: `MAX_GS`, `maxGs`, `botoMaxGs`, `posaMaxGs`, `lligaMaxGs` (botó `[data-gsmax]`, Esc per sortir); classe `body.gs-max` (abans `gs-h2-max`); es recorda per mòdul (`localStorage` `gs_max_<mòdul>`; es llegeix també l'antic `gs_h2_max`).
+- **Desiderata 2 · banner** més baix: comptadors en una sola fila, anell del percentatge més petit (58 px), títol més petit.
+- **Amonestacions · finestra «Amonestacions i sancions»** (doble clic): la llista de la dreta són les amonestacions de l'alumne/a **que es veuen a la pantalla principal** (mateix període, filtres i cerca: `S.taula.getData('active')`); el títol diu «N de M, amb el filtre de la pantalla» quan n'hi ha d'amagades.
+- **Planificador 2 · targeta sobre targeta**: cinc opcions: **Bloc simultani**, **Codocència** (la mateixa matèria i el mateix grup, docents diferents, **un sol espai**: el del bloc; doble clic al bloc o a una de les seves S0 tria l'espai compartit; desfer el bloc el copia a cada S0), **En dies diferents** (≠N), **El mateix dia** (=N, verd; estat `mdia`) i Cancel·la. Una parella no pot tenir alhora ≠ i =. «Blocs codocència» fa blocs de tipus codocència (amb l'espai compartit).
+- Proves: no s'han pogut passar les e2e (l'entorn de proves es va perdre en canviar el contenidor); comprovació de sintaxi i d'identificadors no definits (eslint) sense errors nous, i captura del banner nou.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
