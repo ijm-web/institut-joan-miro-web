@@ -1626,6 +1626,16 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Fase 6: el botó «Comprova diversitats» surt segons totes les EC3 de l'especialitat (tots els nivells), com la comprovació (abans només els nivells marcats, i podia faltar el botó).
 - Prova: `e2e152` (30).
 
+## PAS 156 (16/12/2026)
+
+- **Currículum 2 · tancar en cascada**: tancar la fase n tanca abans, en ordre, les anteriors obertes (`c2_fase` amb `tancades`); s'atura a la primera que no compleix les condicions (les que ja s'han tancat queden tancades). La 6 no es tanca sola (cal «Valida i tanca») si no és la fase que es tanca; la previsió de la 6 no tanca res. Botó «Tanca les fases a–n» quan l'anterior és oberta. Per a un retoc: Reobre la fase k (reobre les posteriors) → canvi → Tanca les fases k–n.
+- Repartiment (fase 6 i Desiderata 2): a Català, Castellà i Matemàtiques de l'ESO, la targeta d'un subgrup de diversitat diu **«subgrup-LC1-A»** (el nom de l'agrupament) en lloc d'«Agrupament».
+- Fase 4: «Especialitats buides» desmarcat per defecte.
+- Fase 5 · Document per especialitat: la **codocència** va en una fila a part (clau amb `codo`), i els dos docents (① i ②) del mateix grup compten com un sol grup (grup `C:` + EC1).
+- **Edició pàgina web › Administració**: amb el bloqueig general («Bloqueja-les totes» o la data límit superada), el cadenat de cada pàgina surt tancat (i no es pot canviar d'un en un).
+- **Planificador 2 · Pantalla completa** (⛶; Esc per sortir; es recorda al navegador): amaga la capçalera del web, la barra de GESTIO, la capçalera del mòdul i la banda; el Taulell ocupa tota l'alçada i les pestanyes queden fixes a dalt.
+- Proves: `e2e156` (25), `e2e156b` (3). Adaptada: `e2e147` (subgrup-MA1-A; files de codocència).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

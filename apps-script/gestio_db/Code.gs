@@ -1,4 +1,4 @@
-// PAS 155 · 15/12/2026 · versió del Code.gs (Planificador 2: marc horari i aules propis, config › h2_marc i h2_aules)
+// PAS 156 · 16/12/2026 · versió del Code.gs (Currículum 2: tancar una fase tanca les anteriors obertes, en ordre)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1522,17 +1522,31 @@ function c2_(ctx, req) {
       const reobertes = C2_FASES_.filter((k) => k > n && fases[k] === 'tancada');
       fases[n] = 'oberta'; reobertes.forEach((k) => { fases[k] = 'oberta'; }); c2DesaFases_(ss, fases);
       historial_(email, 'c2_fase_obre', 'c2', String(n), reobertes.length ? 'també ' + reobertes.join(', ') : ''); return { ok: true, fases: fases, afectades: [], reobertes: reobertes }; }
-    if (n > 1 && fases[n - 1] !== 'tancada') return { ok: false, error: 'c2_fase_anterior_oberta' };
-    if (n === 6) return c2Tanca6_(ss, fases, req, email);   // PAS 144: «Valida i tanca»
-    // PAS 128b: la fase 1 només són les matèries; els agrupaments (grups-classe i subgrups) es comproven en tancar la 2
-    const D = c2Llegeix_(ss), err = n === 1 ? c2ValidaMat_(D.materies, [], true) : n === 2 ? c2ValidaEc1_(D.ec1, D, c2ValidaAgr_(D.agrupaments, []), true) : n === 3 ? c2ValidaCodo_(D.codo, D, []) : n === 4 ? c2ValidaEc3_(D.ec3, D, [], true) : n === 5 ? c2ValidaOfe_(D.oferides, D, c2Professorat_(), [], true) : n === 6 ? c2ValidaEc4_(D.ec4, D, c2Professorat_(), [], true) : n === 7 ? c2ValidaG7Tanca_(D, []) : [];   // PAS 145: 7 Grups concrets   // PAS 142: 5 Hores lectives, 6 Tauler de repartiment   // PAS 136   // PAS 134
-    if (n === 1 && !D.materies.length) err.push('Cap matèria.');
-    if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
-    if (n === 3) c2Escriu_(ss, C2_CODO_, CAP_C2_CODO_, D.codo.map((id) => ({ id_ec1: id, docents: 2 })), email);   // PAS 134: les codocències queden desades
-    if (n === 4) c2Escriu_(ss, C2_EC3_, CAP_C2_EC3_, D.ec3.map((x) => ({ id_ec2: x.ec2, sub: x.sub, hores: x.hores, especialitat: x.especialitat, separat: x.separat ? 'sí' : '', observacions: x.observacions })), email);   // PAS 134: les EC3 queden desades
-    if (n === 6) c2Escriu_(ss, C2_EC4_, CAP_C2_EC4_, D.ec4.map((x) => ({ id_ec3: x.ec3, id_professor: x.prof, observacions: x.observacions })), email);   // PAS 136: les EC4 queden desades
-    fases[n] = 'tancada'; c2DesaFases_(ss, fases); historial_(email, 'c2_fase_tanca', 'c2', String(n), '');
-    return { ok: true, fases: fases };
+    // PAS 156: tancar la fase n tanca abans, en ordre, les anteriors que són obertes (si totes compleixen les condicions). Així un
+    // retoc d'una fase (reobrir-la i tornar a tancar la darrera) es fa d'un sol cop. La 6 (Valida i tanca) no es tanca sola.
+    const pendents = C2_FASES_.filter((k) => k <= n && fases[k] !== 'tancada');
+    if (!pendents.length) return { ok: true, fases: fases, tancades: [] };
+    if (pendents.indexOf(6) >= 0 && n !== 6) return { ok: false, error: 'c2_comprovacio', detalls: ['Primer cal tancar la fase 6 amb «Valida i tanca» (valida les desiderates).'], n: 1 };
+    if (n === 6 && (pendents.length === 1 || req.previsio)) return c2Tanca6_(ss, fases, req, email);   // PAS 144: «Valida i tanca» (la previsió no tanca res)
+    const D = c2Llegeix_(ss), tancades = [];
+    const tancaUna = (n) => {
+      // PAS 128b: la fase 1 només són les matèries; els agrupaments (grups-classe i subgrups) es comproven en tancar la 2
+      const err = n === 1 ? c2ValidaMat_(D.materies, [], true) : n === 2 ? c2ValidaEc1_(D.ec1, D, c2ValidaAgr_(D.agrupaments, []), true) : n === 3 ? c2ValidaCodo_(D.codo, D, []) : n === 4 ? c2ValidaEc3_(D.ec3, D, [], true) : n === 5 ? c2ValidaOfe_(D.oferides, D, c2Professorat_(), [], true) : n === 6 ? c2ValidaEc4_(D.ec4, D, c2Professorat_(), [], true) : n === 7 ? c2ValidaG7Tanca_(D, []) : [];   // PAS 145: 7 Grups concrets   // PAS 142: 5 Hores lectives, 6 Tauler de repartiment   // PAS 136   // PAS 134
+      if (n === 1 && !D.materies.length) err.push('Cap matèria.');
+      if (err.length) return err;
+      if (n === 3) c2Escriu_(ss, C2_CODO_, CAP_C2_CODO_, D.codo.map((id) => ({ id_ec1: id, docents: 2 })), email);   // PAS 134: les codocències queden desades
+      if (n === 4) c2Escriu_(ss, C2_EC3_, CAP_C2_EC3_, D.ec3.map((x) => ({ id_ec2: x.ec2, sub: x.sub, hores: x.hores, especialitat: x.especialitat, separat: x.separat ? 'sí' : '', observacions: x.observacions })), email);   // PAS 134: les EC3 queden desades
+      if (n === 6) c2Escriu_(ss, C2_EC4_, CAP_C2_EC4_, D.ec4.map((x) => ({ id_ec3: x.ec3, id_professor: x.prof, observacions: x.observacions })), email);   // PAS 136: les EC4 queden desades
+      return [];
+    };
+    for (const k of pendents) {
+      if (k === 6) { const r6 = c2Tanca6_(ss, fases, req, email); if (!r6.ok) return Object.assign(r6, { tancades: tancades, fases: fases }); tancades.push(6); continue; }
+      const err = tancaUna(k);
+      if (err.length) { if (tancades.length) c2DesaFases_(ss, fases); return { ok: false, error: 'c2_comprovacio', detalls: ['No s’ha pogut tancar la fase ' + k + (tancades.length ? ' (ja s’han tancat: ' + tancades.join(', ') + ')' : '') + ':'].concat(err.slice(0, 60)), n: err.length, fases: fases, tancades: tancades }; }
+      fases[k] = 'tancada'; tancades.push(k); historial_(email, 'c2_fase_tanca', 'c2', String(k), k === n ? '' : 'en tancar la ' + n);
+    }
+    c2DesaFases_(ss, fases);
+    return { ok: true, fases: fases, tancades: tancades };
   }
   // PAS 123: la fase 1 es desa amb la fase 1 oberta; la 2 (PAS 126b), amb la 1 tancada i la 2 oberta. PAS 126: els càrrecs
   // (mòdul Càrrecs i Ocupació) no són cap fase
