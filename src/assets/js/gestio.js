@@ -7525,6 +7525,10 @@
     E.rel = E.rel.filter(function (r) { return ok(r[0]) && ok(r[1]) && r[0] !== r[1]; });
     E.mdia = (E.mdia || []).filter(function (r) { return ok(r[0]) && ok(r[1]) && r[0] !== r[1]; });   // PAS 157
     E.vinc = E.vinc.filter(function (v) { return its[v[0]] && its[v[1]] && v[0] !== v[1]; });
+    // PAS 161: les S0 d'un bloc són on és el bloc (Taulell o repositori, i el seu itinerari). Abans, una targeta del repositori
+    // deixada sobre una del Taulell feia el bloc però es quedava «al repositori»: no mostrava l'espai ni el deixava triar
+    Object.keys(E.n).forEach(function (k) { var z = E.n[k]; if (z.t !== 'bloc') return; var pb = E.pos[k] || { rep: true, itin: '' };
+      (z.fills || []).forEach(function (f) { var q = E.pos[f] || (E.pos[f] = { rep: true, espai: '', alt: [], itin: '', ordre: 0 }); q.rep = !!pb.rep; q.itin = pb.itin || ''; if (pb.rep) { q.espai = ''; q.alt = []; } }); });
     return E;
   }
   // ---- canvis (sempre amb Desfés)

@@ -180,5 +180,26 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     ok(!(await p.isVisible('#gsModal')), 'amb el 3 permès als dos nivells, es desa');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
+  await prova('11 · Espai de les S0 d’un bloc fet amb una targeta del repositori (PAS 161)', async () => {
+    const x = await obre({ amplada: 1800, alcada: 1000 }); const p = x.page; await taula(p);
+    await p.click('[data-h2="al-taulell"] >> nth=0');   // Castellà 1r ESO A, al Taulell
+    const rep = p.locator('#gsC2Repo article[data-h2t]', { hasText: 'Català' }).filter({ hasText: '1r ESO A' }).first();
+    await rep.dragTo(card(p, 'Castellà', '1r ESO A')); await BTN(p, 'Bloc simultani').click(); await p.waitForTimeout(150);
+    const fills = p.locator('#gsH2Taulell .gs-h2__fills li');
+    ok(await fills.count() === 2, 'bloc simultani creat amb la targeta del repositori');
+    ok(await fills.filter({ hasText: 'sense espai' }).count() === 2, 'totes dues S0 del bloc mostren l’espai («sense espai»)');
+    await fills.filter({ hasText: 'Català' }).dblclick(); await p.waitForSelector('#h2Fitxa');
+    ok(await p.isVisible('#h2Esp'), 'la fitxa de la S0 que venia del repositori deixa triar l’espai');
+    await p.selectOption('#h2Esp', 'A103'); await BTN(p, 'D’acord').click(); await p.waitForTimeout(150);
+    ok(/Aula 103/.test(await fills.filter({ hasText: 'Català' }).textContent()), 'l’espai queda a la S0 del bloc');
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(150); if (await p.isVisible('#gsModal')) await BTN(p, 'Desa igualment').click();
+    const E = x.srv.conf.h2['1r ESO'], bl = Object.keys(E.n).filter((k) => E.n[k].t === 'bloc')[0];
+    ok(E.n[bl].fills.every((f) => E.pos[f] && E.pos[f].rep === false), 'desat: les S0 del bloc són al Taulell');
+    // un estat desat abans del PAS 161 (S0 del bloc «al repositori») es corregeix en carregar
+    const y = await obre({ amplada: 1800, alcada: 1000 }); const E2 = JSON.parse(JSON.stringify(E)); E2.n[bl].fills.forEach((f) => { E2.pos[f].rep = true; E2.pos[f].espai = ''; }); y.srv.conf.h2['1r ESO'] = E2;
+    await y.page.click('[data-h2="actualitza"]').catch(() => {}); await taula(y.page); await y.page.click('[data-h2="actualitza"]'); await y.page.waitForTimeout(300);
+    ok(await y.page.locator('#gsH2Taulell .gs-h2__fills li', { hasText: 'sense espai' }).count() === 2, 'un bloc desat amb l’error es corregeix en carregar');
+    ok(!x.errors.length && !y.errors.length, 'sense errors de JavaScript ' + x.errors.concat(y.errors).join(' | ')); await x.tanca(); await y.tanca();
+  });
   resum();
 })();

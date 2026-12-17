@@ -1685,6 +1685,11 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - **Exporta per al motor**: format v2; cada sessió porta la `graella` de la seva EC4 i les distribucions `permeses` (amb les parts del Taulell); fora el bloc `materies`.
 - Code.gs: acció `h2_dades`.
 
+## PAS 161 (17/12/2026)
+
+- **Planificador 2 · espai de les S0 d'un bloc**: una targeta del repositori deixada sobre una del Taulell feia el bloc simultani, però aquella S0 es quedava marcada «al repositori»: no mostrava l'espai i la fitxa deia que no en podia tenir. Ara les S0 d'un bloc són sempre on és el bloc (Taulell o repositori, i el seu itinerari); els blocs ja desats amb l'error es corregeixen en carregar (i queden bé en desar el Taulell).
+- Proves e2e: prova 11 (69 comprovacions en total, totes correctes).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
