@@ -1657,6 +1657,19 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Proposta (no feta): blocs simultanis internivell (vegeu la nota del pas).
 - Proves: no s'han pogut passar les e2e (no hi ha l'entorn de proves); sintaxi i eslint (no-undef) sense errors nous.
 
+## PAS 159 (17/12/2026)
+
+- **Correcció d'un error del PAS 158**: en afegir les pestanyes noves es van perdre, al Taulell, el canvi de **nivell**, **Desfés/Refés**, **Descarta** i **Desa**. Recuperats.
+- **Planificador 2**:
+  - El Taulell té **tots els nivells** (excepte ESO-BAT).
+  - **Professorat**: les «hores assignades» surten del **Currículum 2** (suma de les EC4 de cada docent, `horesC2H2`).
+  - **Distribució matèries** (abans «Matèries»): la distribució és **per EC4** (el que fa l'alumnat d'un grup o subgrup), no per matèria: Tecnologia 1r ESO A → A 1 h · G1 1 h · G2 1 h (no les 3 h del docent). Config › `h2_dist` (`{clau EC3: ['2+1', …]}`); la graella d'ocupació continua per matèria (`h2_mat`).
+  - **Doble clic** (fitxa de la S0): finestra més gran i selector **Espais · Graella ocupació docent · Graella ocupació matèria · Distribució matèria**; les graelles s'editen a la mateixa finestra (`graellaInlineH2`); amb D'acord l'espai va al Taulell i les graelles i distribucions es desen.
+  - **Blocs simultanis entre nivells** (`S.h2.inter`, desat a `h2_s0` › `_inter` amb el Desa del Taulell): la selecció (Maj+clic) es manté en canviar de nivell; «⇆ Bloc entre nivells»; insígnia ⇆N a cada membre (⚠ si ja no compleix: targeta partida o canviada, al repositori, hores diferents o docent repetit); clic: membres i «Desfés el bloc». Entren al Desfés.
+  - **⇩ Exporta per al motor** (botó arrodonit taronja, al costat de «Bloc optatives»): segons el filtre actiu (nivell i especialitat). Abans comprova i avisa: S0 al repositori, sense docent, sense espai, parts que no són cap distribució permesa, «dies diferents» i «mateix dia» alhora, blocs entre nivells incorrectes, hores de cada grup-classe ≠ franges lectives de la setmana (sense filtre d'especialitat) i docents amb més hores que franges disponibles. Fitxer `planificador2-motor-<nivell>[-<especialitat>]-<data>.json` (format `planificador2-motor` v1: marc, aules, s0 amb les sessions, dies diferents, mateix dia, itineraris, vincles, blocs entre nivells, docents i matèries).
+  - Acció `h2_desa` amb `dist`, i amb `inter` en desar un nivell; `c2_dades` torna `h2_dist`.
+- Proves: no s'han pogut passar les e2e (no hi ha l'entorn de proves); sintaxi i eslint (no-undef) sense errors nous.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

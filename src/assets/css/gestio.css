@@ -1617,3 +1617,16 @@ body.gs-max .gs-c2__cap{ margin-top: 0; }
 .gs-h2__dist { border: 1px solid #c9c6ef; background: #fff; color: #3c3489; border-radius: 999px; padding: 2px 9px; margin: 1px 3px 1px 0; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .gs-h2__dist.is-on { background: #534ab7; border-color: #534ab7; color: #fff; }
 .gs-h2__dchk { font-size: 13px; margin-right: 6px; }
+/* PAS 159 · Planificador 2: fitxa de la S0 (més gran, amb selector), blocs entre nivells, Exporta per al motor, distribució per EC4 */
+.gs-modal__box.gs-modal--h2fitxa { max-width: min(1280px, 96vw); width: 100%; }
+.gs-modal--h2fitxa #gsModalText { max-height: calc(100vh - 230px); overflow: auto; }
+.gs-h2__fpest { margin: 0 0 12px; }
+.gs-h2__fcos { min-height: 420px; }
+.gs-h2__fcos .gs-h2__alts { max-height: 340px; }
+.gs-h2__fsub { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.gs-h2__rel--x { border-color: #0b7285; color: #0b7285; background: #e6f6f8; }
+.gs-h2__rel--x.is-err { border-color: #c92a2a; color: #c92a2a; background: #fff0f0; }
+.gs-h2__exp { border: 0; border-radius: 999px; padding: 6px 14px; background: #e8590c; color: #fff; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 2px 6px rgba(232, 89, 12, .3); }
+.gs-h2__exp:hover { background: #d9480f; }
+.gs-h2__matn td { border-top: 2px solid #e0def5; }
+.gs-h2__avs { max-height: 50vh; overflow: auto; }
