@@ -1644,6 +1644,19 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Planificador 2 · targeta sobre targeta**: cinc opcions: **Bloc simultani**, **Codocència** (la mateixa matèria i el mateix grup, docents diferents, **un sol espai**: el del bloc; doble clic al bloc o a una de les seves S0 tria l'espai compartit; desfer el bloc el copia a cada S0), **En dies diferents** (≠N), **El mateix dia** (=N, verd; estat `mdia`) i Cancel·la. Una parella no pot tenir alhora ≠ i =. «Blocs codocència» fa blocs de tipus codocència (amb l'espai compartit).
 - Proves: no s'han pogut passar les e2e (l'entorn de proves es va perdre en canviar el contenidor); comprovació de sintaxi i d'identificadors no definits (eslint) sense errors nous, i captura del banner nou.
 
+## PAS 158 (17/12/2026)
+
+- Pantalla completa: al **Currículum 2**, a l'esquerra d'«Esquema» (en la mateixa fila, `.gs-c2__acc2`); a la **Desiderata 2**, a l'esquerra de «Visible» (fora del banner).
+- **Planificador 2**:
+  - **◈ Esquema** (com al Currículum 2; `htmlEsquemaDev('curriculum2')`), a la dreta de les pestanyes.
+  - Pestanyes noves **Professorat** i **Guàrdies**: els editors del Planificador (`htmlProfessoratH`, `htmlGuardies`, `lligaHoraris`) sobre dades pròpies: config › `h2_prof` (per docent, només `fixes`, `prohibides`, `no_preferents`, `observacions` i `guardies`; per sobre del professorat del Planificador, `profsH2`) i `h2_guardies` (la demanda). «Importa del Planificador» les torna a copiar. Desar les Guàrdies desa també les guàrdies de cada docent (són del professorat).
+  - Pestanya nova **Matèries** (config › `h2_mat`, `{id_matèria: {fixes, prohibides, no_preferents, dist}}`): per nivell, cada matèria amb les seves hores (A + B), les **distribucions permeses** (totes les particions: 3 → 3 · 2+1 · 1+1+1; cap de marcada = qualsevol) i la **graella d'ocupació** (l'editor de graelles del docent).
+  - **Doble clic** a una targeta: la **fitxa de la S0** amb l'espai i els alternatius (al Taulell), la graella de cada docent i, de cada matèria, les distribucions i la graella. Les graelles i les distribucions es desen en tancar-les; l'espai, amb Desa (i Desfés).
+  - **Maj+clic** selecciona targetes; amb la selecció: Espai… (a totes), Bloc simultani, Codocència, Al repositori, Treu la selecció.
+  - Acció `h2_desa` amb `prof`, `guardies` o `mat`; `c2_dades` torna `h2_prof`, `h2_guardies` i `h2_mat`.
+- Proposta (no feta): blocs simultanis internivell (vegeu la nota del pas).
+- Proves: no s'han pogut passar les e2e (no hi ha l'entorn de proves); sintaxi i eslint (no-undef) sense errors nous.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

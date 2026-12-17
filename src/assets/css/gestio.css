@@ -1362,7 +1362,7 @@ body.gs-c2-darr .gs-c2__col--pniv .gs-c2__card{ outline: 1px dashed #B8BED0; out
 .gs-c2s--modalitat{ border-left-color: #8E44AD !important; }
 .gs-c2__revisa{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; padding: 9px 14px; border-radius: 12px; background: #FFF6E5; border: 1px solid #F3C77A; color: #7A4A00; font-size: 13.5px; }
 /* PAS 138 · Desiderata 2 (mòdul del cap) i el seu tauler a la fase 5 */
-.gs-d2__hero{ position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; margin: 0 0 10px; padding: 10px 20px; padding-right: 170px; border-radius: 16px; color: #fff; overflow: hidden;
+.gs-d2__hero{ position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; margin: 0 0 10px; padding: 10px 20px; border-radius: 16px; color: #fff; overflow: hidden;
   background: radial-gradient(circle at 92% 12%, rgba(255, 255, 255, .16) 0 90px, transparent 91px), radial-gradient(circle at 8% 120%, rgba(232, 96, 12, .55) 0 130px, transparent 131px), linear-gradient(120deg, #1C0CBC 0%, #3C2BD6 55%, #5B4BE8 100%); box-shadow: 0 14px 34px rgba(28, 12, 188, .22); }
 .gs-d2__kicker{ display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
 .gs-d2__hero h2{ margin: 1px 0 2px; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.05; color: #fff; }
@@ -1374,7 +1374,7 @@ body.gs-c2-darr .gs-c2__col--pniv .gs-c2__card{ outline: 1px dashed #B8BED0; out
 .gs-d2__xifres li{ padding: 4px 10px; border-radius: 10px; white-space: nowrap; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .2); }
 .gs-d2__xifres b{ display: block; font-size: 16px; line-height: 1.1; } .gs-d2__xifres span{ font-size: 11px; opacity: .88; }
 .gs-d2__xifres li.is-pend b{ color: #FFD36A; } .gs-d2__xifres li.is-ok b{ color: #9FF0C4; }
-@media (max-width: 900px){ .gs-d2__hero{ grid-template-columns: minmax(0, 1fr); padding-right: 20px; } .gs-d2__anell{ display: none; } .gs-d2__xifres{ flex-wrap: wrap; } .gs-d2__max{ position: static; justify-self: start; } }
+@media (max-width: 900px){ .gs-d2__hero{ grid-template-columns: minmax(0, 1fr); padding-right: 20px; } .gs-d2__anell{ display: none; } .gs-d2__xifres{ flex-wrap: wrap; } }
 .gs-d2__xips{ display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .gs-d2__xip{ padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #EEF0F4; color: #5B6275; }
 .gs-d2__xip.is-on.gs-d2__xip--vis{ background: #E3F3EA; color: #0F7A45; } .gs-d2__xip.is-on.gs-d2__xip--obe{ background: #EEEDFE; color: #1C0CBC; } .gs-d2__xip--blo{ background: #FDE8E8 !important; color: #C62828 !important; }
@@ -1604,9 +1604,16 @@ body.gs-max .gs-h2 .gs-c2__fila1, body.gs-max .gs-h2 .gs-c2__barra { margin-top:
 body.gs-max main, body.gs-max .main { padding-top: 0 !important; margin-top: 0 !important; }
 
 /* PAS 157 · botó de pantalla completa al banner de la Desiderata 2 i al costat d'«Esquema» del Currículum 2 */
-.gs-d2__max{ position: absolute; top: 10px; right: 14px; z-index: 2; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .14); color: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-.gs-d2__max:hover{ background: rgba(255, 255, 255, .26); }
-.gs-c2__max{ margin-left: 6px; }
+.gs-d2__max{ border: 1px solid #c9c6ef; background: #fff; color: #3c3489; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }   /* PAS 158: a l'esquerra de «Visible» */
+.gs-d2__max:hover{ background: #f1efff; }
+.gs-c2__acc2{ display: flex; align-items: center; gap: 6px; }   /* PAS 158: pantalla completa a l'esquerra d'«Esquema» */
+.gs-c2__max{ margin: 0; }
 body.gs-max .gs-c2__cap{ margin-top: 0; }
 /* PAS 157 · Planificador 2: «el mateix dia» (=N) */
 .gs-h2__rel--m { border-color: #2e7d32; color: #2e7d32; background: #eef8ef; }
+/* PAS 158 · Planificador 2: selecció amb Maj+clic, distribucions de les matèries */
+.gs-h2__card.is-sel { box-shadow: 0 0 0 3px #e8590c; }
+.gs-h2__selb { background: #fff4ec; border: 1px solid #f3c4a3; border-radius: 10px; padding: 6px 10px; }
+.gs-h2__dist { border: 1px solid #c9c6ef; background: #fff; color: #3c3489; border-radius: 999px; padding: 2px 9px; margin: 1px 3px 1px 0; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.gs-h2__dist.is-on { background: #534ab7; border-color: #534ab7; color: #fff; }
+.gs-h2__dchk { font-size: 13px; margin-right: 6px; }

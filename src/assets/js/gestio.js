@@ -6326,7 +6326,7 @@
         '<span class="gs-dev__origen gs-dev__origen--' + R.origen + '">' + (R.origen === 'real' ? 'Base REAL' : 'Còpia') + '</span>' +
         (espera ? (function () { var obertes = FETES_C2.filter(function (k) { return k <= nf && R.fases[k] !== 'tancada'; });   // PAS 156: tancar una fase tanca també les anteriors obertes
           return '<button type="button" class="prog-btn prog-btn--ghost" data-c2="tanca" title="Comprova i tanca, en ordre, les fases ' + obertes.join(', ') + (obertes.indexOf(6) >= 0 && nf !== 6 ? ' (la 6 s’ha de tancar abans amb «Valida i tanca»)' : '') + '">Tanca les fases ' + obertes[0] + '–' + nf + '</button>'; })() : R.fases[nf] === 'tancada' ? '<button type="button" class="prog-btn prog-btn--ghost" data-c2="obre">Reobre la fase ' + nf + '</button>' : '<button type="button" class="prog-btn prog-btn--ghost" data-c2="tanca" title="Comprova-ho tot i bloqueja la fase">Tanca la fase ' + nf + '</button>' + (nf === 6 ? '<button type="button" class="prog-btn prog-btn--ghost gs-c2__prov" data-c2="tanca-prov" title="Provisional (per provar la fase 7): tanca sense validar; el repartiment actual de les desiderates passa a les EC4. No toca Càrrecs i Ocupació.">Tancament provisional</button>' : '')) + '</div>' +
-      '<button type="button" class="gs-c2__esq' + (C.vista === 'esquema' ? ' is-on' : '') + '" data-c2="vista" data-v="' + (C.vista === 'esquema' ? (C.vistaAnt || 'materies') : 'esquema') + '" aria-pressed="' + (C.vista === 'esquema') + '">' + (C.vista === 'esquema' ? '← Torna' : '◈ Esquema') + '</button>' + botoMaxGs('gs-c2__esq gs-c2__max') + '</div></div>';   /* PAS 157 */
+      '<div class="gs-c2__acc2">' + botoMaxGs('gs-c2__esq gs-c2__max') + '<button type="button" class="gs-c2__esq' + (C.vista === 'esquema' ? ' is-on' : '') + '" data-c2="vista" data-v="' + (C.vista === 'esquema' ? (C.vistaAnt || 'materies') : 'esquema') + '" aria-pressed="' + (C.vista === 'esquema') + '">' + (C.vista === 'esquema' ? '← Torna' : '◈ Esquema') + '</button></div></div></div>';   /* PAS 158: pantalla completa a l'esquerra d'«Esquema» */
     if (R.importable) {
       $('gsTaula').innerHTML = '<div class="gs-c2__buit"><h3>Comencem</h3><p>La base dels mòduls 2 encara no té entitats. Importeu les matèries i els agrupaments del Currículum actual (de la ' + (R.origen === 'real' ? 'base real' : 'còpia') + '): cada matèria serà una EC0 amb tipus «Comuna» (reviseu-lo), i la clau de Clickedu es pot afegir després.</p>' +
         '<button type="button" class="prog-btn" data-c2="importa">Importa del Currículum actual</button></div>';
@@ -7472,7 +7472,7 @@
       if (!S.modul || S.modul.id !== 'horaris2') return;
       if (!r.ok) { if (r.error === 'c2_sense_base') { S.c2 = null; return carregaDevPortada(S.modul); } $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; $('gsTaula').innerHTML = ''; return; }
       S.c2 = construeixC2(r, {}); S.d = { files: [], camps: [], nivell: 'admin', obert: true };
-      var vell = S.h2 || {}; S.h2 = { niv: vell.niv || NIVS_H2[0], esp: vell.esp || '', repo: vell.repo !== false, tab: vell.tab || 'ses', E: {}, desat: {}, undo: [], redo: [], marc: r.h2_marc || null, aules: r.h2_aules || null };
+      var vell = S.h2 || {}; S.h2 = { niv: vell.niv || NIVS_H2[0], esp: vell.esp || '', repo: vell.repo !== false, tab: vell.tab || 'ses', E: {}, desat: {}, undo: [], redo: [], marc: r.h2_marc || null, aules: r.h2_aules || null, prof: r.h2_prof || null, guardies: r.h2_guardies || null, mat: r.h2_mat || null, matNiv: vell.matNiv || '', sel: [] };
       S.hor = null; S.horMode = 'h2'; S.horBrut = {};
       NIVS_H2.forEach(function (n) { var e = (r.h2 || {})[n]; S.h2.E[n] = netejaH2(e && typeof e === 'object' ? JSON.parse(JSON.stringify(e)) : estatBuitH2(), n); S.h2.desat[n] = JSON.stringify(S.h2.E[n]); });
       S.brut = false; pintaH2();
@@ -7594,38 +7594,84 @@
     var cos = I.t === 'bloc' ? '<header><b>' + esc(CLS_H2[I.cls] || 'Bloc') + '</b> <small>· ' + (codo ? 'alhora, la mateixa aula' : 'alhora') + '</small></header><ul class="gs-h2__fills">' + EH2().n[id].fills.map(function (f) { var q = infoH2(f), z = q.xs[0];
         return '<li data-h2c="' + esc(f) + '" title="Doble clic: espai ' + (codo ? 'de la codocència' : 'd’aquesta S0') + '">' + esc(z.m.materia) + ' <small>' + esc(nomAgrC2(agrActG7(z))) + '</small> · ' + profsTxtH2(q) + ' ' + (alRepo || codo ? '' : espaiTxtH2(f)) + '</li>'; }).join('') + '</ul>' + (codo && !alRepo ? espaiTxtH2(id) : '')
       : '<header><b>' + esc(x.m.materia) + '</b></header><p class="gs-c7__prof">' + profsTxtH2(I) + '</p>';
-    return '<article class="gs-c2__card gs-h2__card gs-c2t--' + esc(x.m.tipus || 'cap') + cls + (x.e2.codo ? ' is-codo' : '') + '" draggable="true" data-h2t="' + esc(id) + '" tabindex="0" title="' + esc(etiqH2(id)) + '">' + eines + cos +
+    return '<article class="gs-c2__card gs-h2__card gs-c2t--' + esc(x.m.tipus || 'cap') + cls + (x.e2.codo ? ' is-codo' : '') + ((S.h2.sel || []).indexOf(id) >= 0 ? ' is-sel' : '') + '" draggable="true" data-h2t="' + esc(id) + '" tabindex="0" title="' + esc(etiqH2(id)) + '">' + eines + cos +
       '<p class="gs-c2__hores">' + (I.t !== 'bloc' ? '<span class="gs-c2__h gs-c2s--' + esc((agrActG7(x) || {}).tipus || '') + '">' + esc(nomAgrC2(agrActG7(x))) + '</span>' + (x.e1.part === 'B' ? '<span class="gs-c2__sub">B</span>' : '') + (x.e2.codo ? '<span class="gs-c2__sub">' + (x.e2.k === 2 ? '②' : '①') + '</span>' : '') : '') +
       '<span class="gs-c2__gr">' + fh(I.h) + ' h' + (I.t === 'part' ? ' <small>de ' + fh(infoH2(nodeH2(id).de).h) + '</small>' : '') + '</span>' + (alRepo ? '' : relsH2(id)) + '</p>' + (alRepo || I.t === 'bloc' ? '' : espaiTxtH2(id)) + '</article>';
   }
   function trossosH2(cols) { var o = [], s = cols.slice().sort(function (a, b) { return a - b; }); s.forEach(function (c) { var u = o[o.length - 1]; if (u && c === u[1] + 1) u[1] = c; else o.push([c, c]); }); return o; }
+  // PAS 158: pestanyes Marc horari · Aules · Professorat · Guàrdies · Matèries · Sessions lectives (el Taulell) i, a part, ◈ Esquema
+  var TABS_H2 = [['marc', 'Marc horari'], ['aules', 'Aules'], ['professorat', 'Professorat'], ['guardies', 'Guàrdies'], ['materies', 'Matèries'], ['ses', 'Sessions lectives']];
+  var CLAU_H2 = { marc: 'marc', aules: 'aules', professorat: 'prof', guardies: 'guardies', materies: 'mat' };   // pestanya → dades pròpies (config › h2_…)
   function pestanyesH2() {
-    var t = S.h2.tab, br = { marc: S.horBrut.marc, aules: S.horBrut.aules, ses: brutH2() };
-    return '<div class="gs-h2__pest"><div class="gs-pestanyes" role="tablist">' + [['marc', 'Marc horari'], ['aules', 'Aules'], ['ses', 'Sessions lectives']].map(function (x) { return '<button type="button" role="tab" data-h2="tab" data-t="' + x[0] + '" aria-selected="' + (t === x[0]) + '">' + x[1] + (br[x[0]] ? ' *' : '') + '</button>'; }).join('') + '</div>' +
-      '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost prog-btn--sm') + '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="actualitza" title="Torna a llegir totes les dades (Currículum 2, repartiment, grups concrets, marc horari i aules). Si hi ha canvis sense desar, abans cal desar-los o descartar-los.">⟳ Actualitza les dades</button></div>';
+    var t = S.h2.tab, br = function (k) { return k === 'ses' ? brutH2() : !!S.horBrut[k]; };
+    return '<div class="gs-h2__pest"><div class="gs-pestanyes" role="tablist">' + TABS_H2.map(function (x) { return '<button type="button" role="tab" data-h2="tab" data-t="' + x[0] + '" aria-selected="' + (t === x[0]) + '">' + x[1] + (br(x[0]) ? ' *' : '') + '</button>'; }).join('') + '</div>' +
+      '<span class="gs-espai"></span><button type="button" class="gs-c2__esq' + (t === 'esq' ? ' is-on' : '') + '" data-h2="tab" data-t="' + (t === 'esq' ? (S.h2.tabAnt || 'ses') : 'esq') + '" title="Les fases i les entitats del Currículum 2 i del Planificador 2">' + (t === 'esq' ? '← Torna' : '◈ Esquema') + '</button>' + botoMaxGs('prog-btn prog-btn--ghost prog-btn--sm') +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="actualitza" title="Torna a llegir totes les dades (Currículum 2, repartiment, grups concrets, marc horari, aules, professorat, guàrdies i matèries). Si hi ha canvis sense desar, abans cal desar-los o descartar-los.">⟳ Actualitza les dades</button></div>';
   }
   // PAS 156: pantalla completa (sense les capçaleres del web ni del mòdul; el Taulell ocupa tota l'alçada). Es recorda en aquest navegador
   function maxH2() { return maxGs(); }
-  function brutTotH2() { return !!S.h2 && (brutH2() || !!S.horBrut.marc || !!S.horBrut.aules); }
-  function pintaH2Hor() {   // PAS 155: Marc horari i Aules (una còpia pròpia del Planificador 2; els editors són els del Planificador)
-    var t = S.h2.tab, ed = true, propi = !!S.h2[t], br = !!S.horBrut[t], H = S.hor;
-    var barra = '<div class="gs-c2__barra"><span class="gs-gris">' + (propi ? 'Còpia pròpia del Planificador 2.' : 'Encara no s’ha desat: són les dades del Planificador (importades).') + '</span><span class="gs-espai"></span>' +
-      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="importa-hor" title="Torna a copiar ' + (t === 'marc' ? 'el marc horari' : 'les aules i els conjunts') + ' del Planificador (Horaris · planificador)">Importa del Planificador</button>' +
-      (br ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta-hor">Descarta</button>' : '') + '<button type="button" class="prog-btn"' + (br || !propi ? '' : ' disabled') + ' data-h2="desa-hor">Desa</button></div>';
-    var html; try { html = t === 'marc' ? htmlMarc(ed) : htmlAules(ed); } catch (er) { html = '<p class="prog-avis">No s’ha pogut mostrar la pestanya: ' + esc(er && er.message || er) + '</p>'; }
-    $('gsTaula').className = 'gs-c2 gs-h2 gs-hor'; $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> Planificador 2 · ' + (t === 'marc' ? 'Marc horari' : 'Aules') + ' (copiat del Planificador; es desa a part, a la base dels mòduls 2).</div>' + pestanyesH2() + barra + '<div id="gsHorCos">' + html + '<p class="prog-avis" id="gsHorErr" hidden></p></div>';
-    var e = t === 'marc' ? errorsMarc() : errorsAules(); $('gsHorErr').hidden = !e.length; $('gsHorErr').innerHTML = e.map(esc).join('<br>');
-    S.horTab = t; lligaHoraris(ed); S.brut = brutTotH2(); void H;
+  function brutTotH2() { return !!S.h2 && (brutH2() || ['marc', 'aules', 'professorat', 'guardies', 'materies'].some(function (k) { return !!S.horBrut[k]; })); }
+  function pintaH2Hor() {   // PAS 155 · PAS 158: Marc horari, Aules, Professorat i Guàrdies (els editors del Planificador sobre una còpia pròpia) i Matèries (nova)
+    var t = S.h2.tab, ed = true, propi = !!S.h2[CLAU_H2[t]], br = !!S.horBrut[t];
+    var NOM = { marc: 'Marc horari', aules: 'Aules', professorat: 'Professorat', guardies: 'Guàrdies', materies: 'Matèries' }[t];
+    var barra = '<div class="gs-c2__barra"><span class="gs-gris">' + (t === 'materies' ? 'Graella d’ocupació i distribució horària de cada matèria (pròpies del Planificador 2).' : propi ? 'Còpia pròpia del Planificador 2.' : 'Encara no s’ha desat: són les dades del Planificador (importades).') + '</span><span class="gs-espai"></span>' +
+      (t === 'materies' ? '' : '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="importa-hor" title="Torna a copiar les dades del Planificador (Horaris · planificador)">Importa del Planificador</button>') +
+      (br ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta-hor">Descarta</button>' : '') + '<button type="button" class="prog-btn"' + (br || (!propi && t !== 'materies') ? '' : ' disabled') + ' data-h2="desa-hor">Desa</button></div>';
+    var html; try { html = t === 'marc' ? htmlMarc(ed) : t === 'aules' ? htmlAules(ed) : t === 'professorat' ? htmlProfessoratH(ed) : t === 'guardies' ? htmlGuardies(ed) : htmlMatH2(); } catch (er) { html = '<p class="prog-avis">No s’ha pogut mostrar la pestanya: ' + esc(er && er.message || er) + '</p>'; }
+    $('gsTaula').className = 'gs-c2 gs-h2 gs-hor'; $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> Planificador 2 · ' + NOM + (t === 'materies' ? '' : ' (copiat del Planificador; es desa a part, a la base dels mòduls 2)') + '.</div>' + pestanyesH2() + barra + '<div id="gsHorCos">' + html + '<p class="prog-avis" id="gsHorErr" hidden></p></div>';
+    var e = t === 'marc' ? errorsMarc() : t === 'aules' ? errorsAules() : []; $('gsHorErr').hidden = !e.length; $('gsHorErr').innerHTML = e.map(esc).join('<br>');
+    S.horTab = t; if (t !== 'materies') lligaHoraris(ed); S.brut = brutTotH2();
   }
-  function obreHorH2(t) {   // carrega (un cop) les dades del Planificador: hi ha els tipus d'aula i el marc i les aules «reals» per importar
-    var fes = function () { var cp = function (x, d) { return JSON.parse(JSON.stringify(x || d)); };
-      if (!S.horBrut.marc) S.marc = cp(S.h2.marc || S.hor.marc, { dies: [], franges: [] });
-      if (!S.horBrut.aules) S.aules = cp(S.h2.aules || S.hor.aules, { aules: [], conjunts: [] }); S.aules.conjunts = S.aules.conjunts || [];
-      S.regles = S.regles || cp(S.hor.regles, { blocs_parallels: [], toves: { pesos: {} } }); S.h2.tab = t; pintaH2(); };
-    if (S.hor) return fes();
-    api('horaris_dades', {}, 'Carregant el marc horari i les aules…').then(function (r) { if (!r.ok) return toast(text(r.error), true); S.hor = r; fes(); });
+  // el professorat del Planificador amb les dades pròpies del Planificador 2 a sobre (graelles, observacions i guàrdies)
+  var CAMPS_PROF_H2 = ['fixes', 'prohibides', 'no_preferents', 'observacions', 'guardies'];
+  function profsH2() { var o = {}; ((S.hor && S.hor.professorat) || []).forEach(function (x) { var y = JSON.parse(JSON.stringify(x)), pr = (S.h2.prof || {})[x.id]; if (pr) CAMPS_PROF_H2.forEach(function (k) { if (pr[k] !== undefined) y[k] = JSON.parse(JSON.stringify(pr[k])); }); y.fixes = y.fixes || []; y.prohibides = y.prohibides || []; o[x.id] = y; }); return o; }
+  function horDadesH2(cb) {   // carrega (un cop) les dades del Planificador: tipus d'aula, marc, aules, professorat i guàrdies «reals» per importar
+    if (S.hor) return cb();
+    api('horaris_dades', {}, 'Carregant les dades del planificador…').then(function (r) { if (!r.ok) return toast(text(r.error), true); S.hor = r;
+      var cp = function (x, d) { return JSON.parse(JSON.stringify(x || d)); };
+      S.marc = cp(S.h2.marc || r.marc, { dies: [], franges: [] }); S.aules = cp(S.h2.aules || r.aules, { aules: [], conjunts: [] }); S.aules.conjunts = S.aules.conjunts || [];
+      S.hprof = profsH2(); S.hprofBrut = {}; S.guard = cp(S.h2.guardies || r.guardies, { demanda: {} }); S.guard.demanda = S.guard.demanda || {};
+      S.regles = S.regles || cp(r.regles, { blocs_parallels: [], toves: { pesos: {} } }); S.h2.matE = cp(S.h2.mat, {}); cb(); });
+  }
+  function obreHorH2(t) { horDadesH2(function () { if (!S.horBrut.materies) S.h2.matE = JSON.parse(JSON.stringify(S.h2.mat || {})); S.h2.tab = t; pintaH2(); }); }
+  // ---- PAS 158 · MATÈRIES: graella d'ocupació (com la del docent) i distribucions permeses de les hores setmanals (3 h: 3 · 2+1 · 1+1+1)
+  function particionsH2(n) { var o = []; (function rec(rest, max, pre) { if (!rest) return o.push(pre.join('+')); for (var k = Math.min(rest, max); k >= 1; k--) rec(rest - k, k, pre.concat([k])); })(n, n, []); return o; }
+  function horesMatH2(m) { return Math.round((Number(m.hores_a) || 0) + (Number(m.hores_b) || 0)); }
+  function matsNivH2(niv) { return S.c2.r.materies.filter(function (m) { return m.nivell === niv; }).sort(function (a, b) { return String(a.materia).localeCompare(String(b.materia), 'ca'); }); }
+  function resumGrMatH2(x) { x = x || {}; var f = (x.fixes || []).length, p = (x.prohibides || []).length, n = (x.no_preferents || []).length; return f || p || n ? [f ? f + ' 📌' : '', p ? p + ' ⛔' : '', n ? n + ' ◌' : ''].filter(Boolean).join(' · ') : 'lliure'; }
+  function htmlMatH2() {
+    var niv = S.h2.matNiv || S.h2.niv, M = S.h2.matE || {}, nivs = S.c2.r.nivells.filter(function (n) { return n !== 'ESO-BAT'; });
+    return '<div class="gs-form-fila"><label>Nivell <select data-h2f="matniv">' + nivs.map(function (n) { return '<option' + (n === niv ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label></div>' +
+      '<p class="gs-ajuda">Per a cada matèria: la <b>graella d’ocupació</b> (📌 fixa: hi ha d’anar · ⛔ prohibida · ◌ no preferent; com la del docent) i les <b>distribucions permeses</b> de les hores setmanals (sense cap de marcada: qualsevol). També s’hi arriba amb doble clic a una targeta del Taulell.</p>' +
+      '<table class="gs-form-taula gs-informe__taula gs-h2__mat"><thead><tr><th>Matèria</th><th>Tipus</th><th class="gs-cen">Hores</th><th>Distribucions permeses</th><th>Graella</th></tr></thead><tbody>' +
+      matsNivH2(niv).map(function (m) { var x = M[m.id] || {}, h = horesMatH2(m), ds = h > 0 && h <= 8 ? particionsH2(h) : [];
+        return '<tr data-m="' + esc(m.id) + '"' + (S.h2.matBrut && S.h2.matBrut[m.id] ? ' class="is-brut"' : '') + '><td>' + esc(m.materia) + '</td><td>' + esc(m.tipus || '') + '</td><td class="gs-cen">' + h + '</td><td>' +
+          (ds.length ? ds.map(function (d) { var on = (x.dist || []).indexOf(d) >= 0; return '<button type="button" class="gs-h2__dist' + (on ? ' is-on' : '') + '" data-h2="mat-dist" data-m="' + esc(m.id) + '" data-d="' + d + '" aria-pressed="' + on + '">' + d + '</button>'; }).join('') + ((x.dist || []).length ? '' : ' <span class="gs-gris">qualsevol</span>') : '<span class="gs-gris">—</span>') +
+          '</td><td><button type="button" class="gs-enllac gs-hor__gbtn" data-h2="mat-graella" data-m="' + esc(m.id) + '">' + resumGrMatH2(x) + '</button></td></tr>'; }).join('') + '</tbody></table>';
+  }
+  function matPerIdH2(mid) { return S.c2.r.materies.filter(function (m) { return m.id === mid; })[0]; }
+  function graellaMatH2(mid, desaJa) {   // editaGraella del Planificador per a una matèria; desaJa: des del Taulell (es desa en tancar)
+    horDadesH2(function () { var m = matPerIdH2(mid); if (!m) return; var M = desaJa ? JSON.parse(JSON.stringify(S.h2.mat || {})) : (S.h2.matE = S.h2.matE || {}), x = M[mid] || { fixes: [], prohibides: [], no_preferents: [] };
+      x.fixes = x.fixes || []; x.prohibides = x.prohibides || [];
+      editaGraella('Graella · ' + m.nivell + ' · ' + m.materia, x, horesMatH2(m), true, true).then(function (g) { if (!g) return; x.fixes = g.fixes; x.prohibides = g.prohibides; x.no_preferents = g.no_preferents; M[mid] = x;
+        if (desaJa) return desaMatH2(M, 'Graella de ' + m.materia + ' desada');
+        S.h2.matBrut = S.h2.matBrut || {}; S.h2.matBrut[mid] = true; S.horBrut.materies = true; S.brut = true; pintaH2(); }); });
+  }
+  function desaMatH2(M, msg) { return api('h2_desa', { mat: M }, 'Desant…').then(function (r) { if (!r.ok) return errorsC2(r); S.h2.mat = r.h2_mat; if (!S.horBrut.materies) S.h2.matE = JSON.parse(JSON.stringify(S.h2.mat)); toast(msg || 'Matèries desades'); pintaH2(); }); }
+  function graellaProfH2(id) {   // des del Taulell: la graella del docent, desada en tancar-la
+    horDadesH2(function () {
+      if (S.horBrut.professorat) return toast('Primer deseu (o descarteu) la pestanya Professorat', true);
+      var x = profsH2()[id]; if (!x) return toast('Aquest docent no és al professorat del planificador', true);
+      editaGraella('Graella · ' + x.nom, x, 0, true, true).then(function (g) { if (!g) return; var P = JSON.parse(JSON.stringify(S.h2.prof || {})), y = P[id] || {};
+        y.fixes = g.fixes; y.prohibides = g.prohibides; y.no_preferents = g.no_preferents; P[id] = y;
+        api('h2_desa', { prof: P }, 'Desant…').then(function (r) { if (!r.ok) return errorsC2(r); S.h2.prof = r.h2_prof; S.hprof = profsH2(); toast('Graella de ' + x.nom + ' desada'); pintaH2(); }); });
+    });
+  }
+  function pintaH2Esq() {   // PAS 158: l'esquema del Currículum 2 (fases i entitats, amb la S0 del Planificador 2)
+    $('gsTaula').className = 'gs-c2 gs-h2'; $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> Planificador 2 · Esquema del Currículum 2 (de les matèries a les S0).</div>' + pestanyesH2() + htmlEsquemaDev('curriculum2');
   }
   function pintaH2() {
+    if (S.h2.tab === 'esq') return pintaH2Esq();
     if (S.h2.tab !== 'ses' && S.hor) return pintaH2Hor();
     var H = S.h2, E = EH2(); H.B = basesH2(H.niv);
     var G = grupsClasseC2(H.niv).map(function (g) { return grupLletraC2(g.nom); }), vis = visiblesH2();
@@ -7661,6 +7707,10 @@
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="opt" title="Bloc simultani amb les optatives del Taulell que tenen les mateixes hores">Bloc optatives</button>' +
       '<span class="gs-espai"></span><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="undo"' + (H.undo.length ? '' : ' disabled') + ' title="Desfés (Ctrl+Z)">↶ Desfés</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="redo"' + (H.redo.length ? '' : ' disabled') + ' title="Refés (Ctrl+Y)">↷ Refés</button>' +
       (brutH2() ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta">Descarta</button>' : '') + '<button type="button" class="prog-btn"' + (brutH2() ? '' : ' disabled') + ' data-h2="desa">Desa</button></div>';
+    H.sel = (H.sel || []).filter(function (id) { return vis.indexOf(id) >= 0; });   // PAS 158: Maj+clic selecciona targetes
+    if (H.sel.length) barra += '<div class="gs-c2__barra gs-h2__selb"><b>' + H.sel.length + ' seleccionades</b> <span class="gs-gris">(Maj+clic per afegir-ne o treure’n)</span><span class="gs-espai"></span>' +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-espai">Espai…</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="manual">Bloc simultani</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="codo">Codocència</button>' +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-repo">Al repositori</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-cap">Treu la selecció</button></div>';
     var cG = 'grid-template-columns: repeat(' + Math.max(1, G.length) + ', minmax(170px, 1fr))';
     var taulell = G.length ? '<div class="gs-h2__taulell" id="gsH2Taulell" style="' + cG + '">' + G.map(function (g, i) { return '<div class="gs-h2__g" style="grid-column: ' + (i + 1) + '; grid-row: 1"><span>' + esc(H.niv + ' ' + g) + '</span><button type="button" data-h2="nou-itin" data-g="' + esc(g) + '" title="Tisores: nou itinerari dins d’aquest grup-classe">✂</button></div>'; }).join('') +
         G.map(function (g, i) { return '<div class="gs-h2__colfons" style="grid-column: ' + (i + 1) + '; grid-row: 2 / span ' + Math.max(1, Math.max.apply(null, alt) + 1) + '"></div>'; }).join('') + els.map(htmlEl).join('') + '</div>'
@@ -7741,15 +7791,33 @@
     var seg = totsO.filter(function (o) { return o > x; }); return seg.length ? (x + Math.min.apply(null, seg)) / 2 : x + 1;
   }
   // ---- diàlegs
+  // PAS 158 · Doble clic: la fitxa de la S0 amb tot el que és propi del Planificador 2: espai i espais alternatius, la graella
+  // d'ocupació de cada docent i, de cada matèria, la graella i les distribucions permeses. Les graelles i les distribucions es
+  // desen en tancar-les (com a les pestanyes Professorat i Matèries); l'espai, al Taulell (amb Desa i Desfés).
   function espaiH2(id) {
-    var p = posH2(id), A = aulesH2().filter(function (a) { return a.id; }).slice().sort(function (a, b) { return String(a.nom).localeCompare(String(b.nom), 'ca', { numeric: true }); });
-    if (p.rep) return toast('Al repositori, les S0 no tenen espai: primer poseu-la al Taulell', true);
+    var p = posH2(id), I = infoH2(id), A = aulesH2().filter(function (a) { return a.id; }).slice().sort(function (a, b) { return String(a.nom).localeCompare(String(b.nom), 'ca', { numeric: true }); });
     var opt = function (sel) { return '<option value="">— cap —</option>' + A.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.nom) + '</option>'; }).join(''); };
-    pregunta('Espai · ' + etiqH2(id), (A.length ? '' : '<p class="prog-avis">No hi ha cap aula definida (pestanya Aules).</p>') + '<label class="gs-h2__camp">Espai<select id="h2Esp">' + opt(p.espai) + '</select></label>' +
-      '<p class="gs-ajuda" style="margin:.6rem 0 .2rem">Espais alternatius</p><div class="gs-h2__alts">' + A.map(function (a) { return '<label><input type="checkbox" value="' + esc(a.id) + '"' + ((p.alt || []).indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + esc(a.nom) + '</label>'; }).join('') + '</div>',
-      [{ t: 'D’acord', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (q) {
-        if (!q) return; var esp = $('h2Esp').value, alts = [].map.call(document.querySelectorAll('.gs-h2__alts input:checked'), function (c) { return c.value; }).filter(function (a) { return a !== esp; });
-        canviH2(function () { var P = posWH2(id); P.espai = esp; P.alt = alts; }); });
+    var mats = []; I.xs.forEach(function (x) { if (mats.indexOf(x.m) < 0) mats.push(x.m); });
+    var esp = p.rep ? '<p class="gs-ajuda">Al repositori, les S0 no tenen espai: poseu-la al Taulell per triar-lo.</p>' :
+      (A.length ? '' : '<p class="prog-avis">No hi ha cap aula definida (pestanya Aules).</p>') + '<label class="gs-h2__camp">Espai<select id="h2Esp">' + opt(p.espai) + '</select></label>' +
+      '<p class="gs-ajuda" style="margin:.6rem 0 .2rem">Espais alternatius</p><div class="gs-h2__alts">' + A.map(function (a) { return '<label><input type="checkbox" value="' + esc(a.id) + '"' + ((p.alt || []).indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + esc(a.nom) + '</label>'; }).join('') + '</div>';
+    var docs = '<h4 class="gs-amon__tit" style="margin-top:.8rem">Docents · graella d’ocupació</h4>' + (I.profs.length ? '<p class="gs-form-fila">' + I.profs.map(function (pr) { return '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2g="gp:' + esc(pr) + '">' + esc(profDeC2(pr).nom) + '…</button>'; }).join('') + '</p>' : '<p class="gs-gris">Sense docent.</p>');
+    var mt = '<h4 class="gs-amon__tit" style="margin-top:.8rem">Matèria · graella i distribució</h4>' + mats.map(function (m) { var h = horesMatH2(m), x = (S.h2.mat || {})[m.id] || {}, ds = h > 0 && h <= 8 ? particionsH2(h) : [];
+      return '<div class="gs-form-fila"><b>' + esc(m.materia) + '</b> <span class="gs-gris">' + h + ' h</span> ' + ds.map(function (d) { return '<label class="gs-h2__dchk"><input type="checkbox" class="h2Dist" data-m="' + esc(m.id) + '" value="' + d + '"' + ((x.dist || []).indexOf(d) >= 0 ? ' checked' : '') + '> ' + d + '</label>'; }).join('') +
+        '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2g="gm:' + esc(m.id) + '">Graella (' + resumGrMatH2(x) + ')…</button></div>'; }).join('') + '<p class="gs-gris">Sense cap distribució marcada: qualsevol.</p>';
+    var tria = '';
+    pregunta('Fitxa · ' + etiqH2(id), esp + docs + mt, [{ t: 'D’acord', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (q) {
+      if (!q) return;
+      if (!p.rep) { var e = $('h2Esp').value, alts = [].map.call(document.querySelectorAll('.gs-h2__alts input:checked'), function (c) { return c.value; }).filter(function (a) { return a !== e; }); canviH2(function () { var P = posWH2(id); P.espai = e; P.alt = alts; }); }
+      var M = JSON.parse(JSON.stringify(S.h2.mat || {})), canvi = false;
+      mats.forEach(function (m) { var nous = [].filter.call(document.querySelectorAll('.h2Dist[data-m="' + m.id + '"]'), function (c) { return c.checked; }).map(function (c) { return c.value; }), x = M[m.id] || {};
+        if (JSON.stringify((x.dist || []).slice().sort()) !== JSON.stringify(nous.slice().sort())) { x.dist = nous; M[m.id] = x; canvi = true; } });
+      var fes = function () { if (tria.slice(0, 3) === 'gp:') graellaProfH2(tria.slice(3)); else if (tria.slice(0, 3) === 'gm:') graellaMatH2(tria.slice(3), true); };
+      if (canvi) { if (S.horBrut.materies) { toast('Distribucions no desades: primer deseu (o descarteu) la pestanya Matèries', true); return fes(); } return desaMatH2(M, 'Distribucions desades').then(fes); }
+      fes();
+    });
+    // els botons de graella tanquen la fitxa (amb D'acord: es desen l'espai i les distribucions) i obren la graella
+    [].forEach.call(document.querySelectorAll('#gsModal [data-h2g]'), function (bt) { bt.addEventListener('click', function () { tria = bt.dataset.h2g; var ok = [].filter.call(document.querySelectorAll('#gsModalBtns button'), function (x) { return /D’acord/.test(x.textContent); })[0]; if (ok) ok.click(); }); });
   }
   function tisoresH2(id) {
     var I = infoH2(id), def = []; for (var i = 0; i < I.h; i++) def.push(1);
@@ -7775,20 +7843,44 @@
     $('gsModul').addEventListener('click', function (e) {
       if (!actiu()) return; var b = e.target.closest('[data-h2]'); if (!b) return; var a = b.dataset.h2, id = b.dataset.id, E = EH2();
       if (a === 'repo') { S.h2.repo = !S.h2.repo; return pintaH2(); }
-      if (a === 'tab') { var nt = b.dataset.t; if (nt === S.h2.tab) return; if (S.h2.tab !== 'ses' && S.horBrut[S.h2.tab]) return toast('Primer deseu (o descarteu) els canvis d’aquesta pestanya', true);
+      if (a === 'tab') { var nt = b.dataset.t; if (nt === S.h2.tab) return; if (S.h2.tab !== 'ses' && S.h2.tab !== 'esq' && S.horBrut[S.h2.tab]) return toast('Primer deseu (o descarteu) els canvis d’aquesta pestanya', true);
+        if (nt === 'esq') { S.h2.tabAnt = S.h2.tab; S.h2.tab = 'esq'; return pintaH2(); }
         if (nt === 'ses') { S.h2.tab = 'ses'; return pintaH2(); } return obreHorH2(nt); }
-      if (a === 'actualitza') { if (brutTotH2()) return toast('Primer deseu (o descarteu) els canvis', true); return carregaH2(true).then(function () { if (S.h2 && S.h2.tab !== 'ses') obreHorH2(S.h2.tab); toast('Dades actualitzades'); }); }
-      if (a === 'importa-hor') { var tt = S.h2.tab; if (tt === 'marc') S.marc = JSON.parse(JSON.stringify(S.hor.marc || { dies: [], franges: [] })); else { S.aules = JSON.parse(JSON.stringify(S.hor.aules || { aules: [], conjunts: [] })); S.aules.conjunts = S.aules.conjunts || []; }
-        S.horBrut[tt] = true; S.brut = true; pintaH2(); return toast((tt === 'marc' ? 'Marc horari' : 'Aules') + ' importat del Planificador: reviseu-ho i deseu'); }
-      if (a === 'descarta-hor') { var td = S.h2.tab; S.horBrut[td] = false; S.marc = td === 'marc' ? null : S.marc; S.aules = td === 'aules' ? null : S.aules; if (td === 'marc') S.marc = JSON.parse(JSON.stringify(S.h2.marc || S.hor.marc || { dies: [], franges: [] })); else { S.aules = JSON.parse(JSON.stringify(S.h2.aules || S.hor.aules || { aules: [], conjunts: [] })); S.aules.conjunts = S.aules.conjunts || []; } S.brut = brutTotH2(); pintaH2(); return toast('Canvis descartats'); }
-      if (a === 'desa-hor') { var tk = S.h2.tab, er = tk === 'marc' ? errorsMarc() : errorsAules(); if (er.length) return toast(er[0], true);
-        var pr = {}; pr[tk] = tk === 'marc' ? { dies: S.marc.dies, franges: S.marc.franges } : { aules: S.aules.aules, conjunts: S.aules.conjunts || [] };
-        return api('h2_desa', pr, 'Desant…').then(function (r) { if (!r.ok) return errorsC2(r); S.h2[tk] = r['h2_' + tk]; S.horBrut[tk] = false; S.brut = brutTotH2(); pintaH2(); toast(tk === 'marc' ? 'Marc horari desat' : 'Aules desades'); }); }
-      if (a === 'niv') { if (brutH2()) return toast('Primer deseu (o descarteu) els canvis', true); S.h2.niv = b.dataset.n; S.h2.undo = []; S.h2.redo = []; return pintaH2(); }
-      if (a === 'undo') return desfesH2(false);
-      if (a === 'redo') return desfesH2(true);
-      if (a === 'descarta') { S.h2.E[S.h2.niv] = JSON.parse(S.h2.desat[S.h2.niv]); S.h2.undo = []; S.h2.redo = []; S.brut = brutTotH2(); pintaH2(); return toast('Canvis descartats'); }
-      if (a === 'desa') return api('h2_desa', { nivell: S.h2.niv, estat: EH2() }, 'Desant el Taulell…').then(function (r) { if (!r.ok) return errorsC2(r); S.h2.desat[S.h2.niv] = JSON.stringify(EH2()); S.brut = brutTotH2(); pintaH2(); toast('Taulell desat'); });
+      if (a === 'actualitza') { if (brutTotH2()) return toast('Primer deseu (o descarteu) els canvis', true); return carregaH2(true).then(function () { if (S.h2 && S.h2.tab !== 'ses' && S.h2.tab !== 'esq') obreHorH2(S.h2.tab); toast('Dades actualitzades'); }); }
+      if (a === 'importa-hor') { var tt = S.h2.tab, cpi = function (x, d) { return JSON.parse(JSON.stringify(x || d)); };
+        if (tt === 'marc') S.marc = cpi(S.hor.marc, { dies: [], franges: [] }); else if (tt === 'aules') { S.aules = cpi(S.hor.aules, { aules: [], conjunts: [] }); S.aules.conjunts = S.aules.conjunts || []; }
+        else if (tt === 'professorat') { var bk = S.h2.prof; S.h2.prof = null; S.hprof = profsH2(); S.h2.prof = bk; S.hprofBrut = {}; S.h2.resetProf = true; }
+        else if (tt === 'guardies') { S.guard = cpi(S.hor.guardies, { demanda: {} }); S.guard.demanda = S.guard.demanda || {}; }
+        S.horBrut[tt] = true; S.brut = true; pintaH2(); return toast('Dades importades del Planificador: reviseu-les i deseu'); }
+      if (a === 'descarta-hor') { var td = S.h2.tab, cpd = function (x, d) { return JSON.parse(JSON.stringify(x || d)); }; S.horBrut[td] = false;
+        if (td === 'marc') S.marc = cpd(S.h2.marc || S.hor.marc, { dies: [], franges: [] }); else if (td === 'aules') { S.aules = cpd(S.h2.aules || S.hor.aules, { aules: [], conjunts: [] }); S.aules.conjunts = S.aules.conjunts || []; }
+        else if (td === 'professorat') { S.hprof = profsH2(); S.hprofBrut = {}; S.h2.resetProf = false; } else if (td === 'guardies') { S.guard = cpd(S.h2.guardies || S.hor.guardies, { demanda: {} }); S.guard.demanda = S.guard.demanda || {}; }
+        else if (td === 'materies') { S.h2.matE = cpd(S.h2.mat, {}); S.h2.matBrut = {}; }
+        S.brut = brutTotH2(); pintaH2(); return toast('Canvis descartats'); }
+      if (a === 'desa-hor') { var tk0 = S.h2.tab, er = tk0 === 'marc' ? errorsMarc() : tk0 === 'aules' ? errorsAules() : []; if (er.length) return toast(er[0], true);
+        var ks = [tk0].concat(tk0 === 'guardies' && S.horBrut.professorat ? ['professorat'] : []);   // les guàrdies de cada docent són del professorat
+        var cos = function (tk) { var pr = {};
+          if (tk === 'marc') pr.marc = { dies: S.marc.dies, franges: S.marc.franges };
+          else if (tk === 'aules') pr.aules = { aules: S.aules.aules, conjunts: S.aules.conjunts || [] };
+          else if (tk === 'professorat') { var P = S.h2.resetProf ? {} : JSON.parse(JSON.stringify(S.h2.prof || {})); Object.keys(S.hprofBrut).forEach(function (id) { var x = S.hprof[id], y = {}; CAMPS_PROF_H2.forEach(function (k) { if (x[k] !== undefined) y[k] = x[k]; }); P[id] = y; }); pr.prof = P; }
+          else if (tk === 'guardies') pr.guardies = S.guard;
+          else if (tk === 'materies') pr.mat = S.h2.matE || {};
+          return pr; };
+        var seg = function (n) { if (n >= ks.length) { S.brut = brutTotH2(); pintaH2(); return toast('Desat'); } var tk = ks[n], ck = CLAU_H2[tk];
+          api('h2_desa', cos(tk), 'Desant…').then(function (r) { if (!r.ok) return errorsC2(r); S.h2[ck] = r['h2_' + ck]; S.horBrut[tk] = false; if (tk === 'professorat') { S.hprofBrut = {}; S.h2.resetProf = false; } if (tk === 'materies') S.h2.matBrut = {}; seg(n + 1); }); };
+        return seg(0); }
+      if (a === 'mat-dist') { var Mx = S.h2.matE = S.h2.matE || {}, xm = Mx[b.dataset.m] = Mx[b.dataset.m] || {}, L = xm.dist = xm.dist || [], k0 = L.indexOf(b.dataset.d); if (k0 >= 0) L.splice(k0, 1); else L.push(b.dataset.d);
+        S.h2.matBrut = S.h2.matBrut || {}; S.h2.matBrut[b.dataset.m] = true; S.horBrut.materies = true; S.brut = true; return pintaH2(); }
+      if (a === 'mat-graella') return graellaMatH2(b.dataset.m, false);
+      if (a === 'sel-cap') { S.h2.sel = []; return pintaH2(); }
+      if (a === 'sel-repo') { var sr = S.h2.sel.slice(); S.h2.sel = []; return canviH2(function () { sr.forEach(alRepoH2); }); }
+      if (a === 'sel-bloc') { var sb = S.h2.sel.filter(function (k) { return !posH2(k).rep; }), errB = ''; if (sb.length < 2) return toast('Seleccioneu almenys dues targetes del Taulell', true);
+        var nousB = []; sb.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc') nousB = nousB.concat(z.fills); else nousB.push(k); });
+        canviH2(function () { var r = blocH2(nousB, b.dataset.t); if (r.err) { errB = r.err; return false; } sb.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc') { delete EH2().n[k]; delete EH2().pos[k]; } }); });
+        if (errB) return toast(errB, true); S.h2.sel = []; pintaH2(); return toast(b.dataset.t === 'codo' ? 'Codocència creada' : 'Bloc simultani creat'); }
+      if (a === 'sel-espai') { var se = S.h2.sel.filter(function (k) { return !posH2(k).rep; }), Ae = aulesH2().filter(function (z) { return z.id; }); if (!se.length) return toast('Seleccioneu targetes del Taulell', true);
+        return pregunta('Espai · ' + se.length + ' targetes', '<label class="gs-h2__camp">Espai<select id="h2EspS"><option value="">— cap —</option>' + Ae.map(function (z) { return '<option value="' + esc(z.id) + '">' + esc(z.nom) + '</option>'; }).join('') + '</select></label><p class="gs-gris">Els blocs simultanis no en canvien (cada S0 té el seu espai); les codocències, sí.</p>', [{ t: 'D’acord', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (q) {
+          if (!q) return; var ve = $('h2EspS').value; canviH2(function () { se.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc' && z.cls !== 'codo') return; var P = posWH2(k); P.espai = ve; P.alt = (P.alt || []).filter(function (x) { return x !== ve; }); }); }); }); }
       if (a === 'al-taulell') return canviH2(function () { posaTaulellH2(id); });
       if (a === 'buida') { var n = visiblesH2().filter(function (k) { return posH2(k).rep; }); if (!n.length) return toast('El repositori ja és buit'); canviH2(function () { n.forEach(function (k) { posaTaulellH2(k); }); }); return toast(n.length + ' targetes al Taulell'); }
       if (a === 'auto') { var R = null; canviH2(function () { R = autoBlocsH2(b.dataset.t); if (!R.n) return false; });
@@ -7806,6 +7898,10 @@
         I.grups.slice(1).forEach(function (g, j) { var k = seqH2('i'); E.itin.push({ id: k, grups: [g], nom: I.nom + ' · ' + g }); var p = posWH2(k); p.rep = false; p.ordre = o + (j + 1) * 0.01; nous[g] = k; });
         Object.keys(E.pos).forEach(function (k) { if (E.pos[k].itin !== id) return; var g = (infoH2(k) || { grups: [] }).grups[0]; if (nous[g]) E.pos[k].itin = nous[g]; }); I.grups = I.grups.slice(0, 1); I.nom = I.nom + ' · ' + I.grups[0]; });
     });
+    $('gsModul').addEventListener('click', function (e) {   // PAS 158: Maj+clic a una targeta: la selecciona (o la treu de la selecció)
+      if (!actiu() || !e.shiftKey || e.target.closest('button')) return; var c = e.target.closest('[data-h2t]'); if (!c || !c.matches('article')) return;
+      e.preventDefault(); var L = S.h2.sel = S.h2.sel || [], k = L.indexOf(c.dataset.h2t); if (k >= 0) L.splice(k, 1); else L.push(c.dataset.h2t); pintaH2();
+    }, true);
     $('gsModul').addEventListener('dblclick', function (e) {
       if (!actiu()) return; var c = e.target.closest('[data-h2c]') || e.target.closest('[data-h2t]'); if (!c || e.target.closest('button')) return;
       var id = c.dataset.h2c || c.dataset.h2t, pb = c.dataset.h2c ? pareBlocH2(id) : '';
@@ -7813,7 +7909,7 @@
       else if (infoH2(id) && infoH2(id).t === 'bloc' && EH2().n[id].cls !== 'codo') return toast('Doble clic sobre cada S0 del bloc per triar-ne l’espai');
       espaiH2(id);
     });
-    $('gsModul').addEventListener('change', function (e) { if (!actiu()) return; var f = e.target.closest('[data-h2f]'); if (f && f.dataset.h2f === 'esp') { S.h2.esp = f.value; pintaH2(); } });
+    $('gsModul').addEventListener('change', function (e) { if (!actiu()) return; var f = e.target.closest('[data-h2f]'); if (f && f.dataset.h2f === 'esp') { S.h2.esp = f.value; pintaH2(); } if (f && f.dataset.h2f === 'matniv') { S.h2.matNiv = f.value; pintaH2(); } });
     document.addEventListener('keydown', function (e) { if (!actiu() || !(e.ctrlKey || e.metaKey) || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || '')) || !$('gsModal').hidden) return;
       var k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); desfesH2(false); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); desfesH2(true); } });
   }
@@ -7982,9 +8078,9 @@
       return '<li class="gs-c2__fase' + (p[0] === f ? ' is-actiu' : '') + (p[3] ? ' is-tancada' : '') + (p[4] ? '' : ' is-futur') + '">' + (p[4] ? '<button type="button" class="gs-c2__fbtn" data-d2="fase" data-n="' + p[0] + '">' + cont + '</button>' : cont) + '</li>'; }).join('') + '</ol>';
     var xip = function (on, si, no, cls) { return '<span class="gs-d2__xip gs-d2__xip--' + cls + (on ? ' is-on' : '') + '">' + (on ? si : no) + '</span>'; };
     $('gsEines').innerHTML = '<div class="gs-c2__cap">' + fases + '<div class="gs-c2__accions"><div class="gs-c2__acc1">' + (esps.length > 1 ? '<select data-d2f="esp" aria-label="Especialitat">' + esps.map(function (e) { return '<option' + (e === esp ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' : '') + '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-d2="actualitza" title="Torna a llegir les dades (p. ex. els repartiments d’altres especialitats)">Actualitza dades</button></div>' +
-      '<div class="gs-d2__xips">' + xip(E.visible, '👁 Visible', 'Amagada als caps', 'vis') + xip(E.obert, 'Edició oberta', 'Edició tancada', 'obe') + (E.bloquejat ? xip(true, '🔒 Bloquejada', '', 'blo') : '') + '</div></div></div>';
+      '<div class="gs-d2__xips">' + botoMaxGs('gs-d2__max') + xip(E.visible, '👁 Visible', 'Amagada als caps', 'vis') + xip(E.obert, 'Edició oberta', 'Edició tancada', 'obe') + (E.bloquejat ? xip(true, '🔒 Bloquejada', '', 'blo') : '') + '</div></div></div>';
     var L0 = ec3sProfC2(), L = L0.filter(function (x) { return x.esp === esp; }), nA = L.filter(function (x) { return x.prof; }).length, hT = L.reduce(function (t, x) { return t + x.y.hores; }, 0), hA = L.filter(function (x) { return x.prof; }).reduce(function (t, x) { return t + x.y.hores; }, 0), pc = hT ? Math.round(100 * hA / hT) : 0;
-    var hero = '<div class="gs-d2__hero">' + botoMaxGs('gs-d2__max') + '<div class="gs-d2__herot"><span class="gs-d2__kicker">Desiderata 2' + (dep ? ' · ' + esc(dep.nom) : '') + '</span><h2>' + esc(esp) + '</h2><p>' + (dep && dep.cap ? 'Cap de departament/àmbit: <b>' + esc(dep.cap) + '</b>' : 'Assigneu professorat a les matèries de l’especialitat, sense grup concret.') + '</p></div>' +
+    var hero = '<div class="gs-d2__hero"><div class="gs-d2__herot"><span class="gs-d2__kicker">Desiderata 2' + (dep ? ' · ' + esc(dep.nom) : '') + '</span><h2>' + esc(esp) + '</h2><p>' + (dep && dep.cap ? 'Cap de departament/àmbit: <b>' + esc(dep.cap) + '</b>' : 'Assigneu professorat a les matèries de l’especialitat, sense grup concret.') + '</p></div>' +
       '<div class="gs-d2__anell" style="--pc:' + pc + '"><span><b>' + pc + '%</b><small>hores assignades</small></span></div>' +
       '<ul class="gs-d2__xifres"><li><b>' + fh(hT) + '</b><span>hores a assignar</span></li><li><b>' + fh(hA) + '</b><span>hores assignades</span></li><li class="' + (hT - hA > 0.01 ? 'is-pend' : 'is-ok') + '"><b>' + fh(hT - hA) + '</b><span>hores pendents</span></li></ul></div>';
     var avis = !E.visible ? '<div class="gs-d2__avis gs-d2__avis--dev"><b>Vista prèvia.</b> La direcció encara no l’ha feta visible: els caps no la veuen ni la poden editar.</div>' : E.bloquejat ? '<div class="gs-d2__avis"><b>🔒 Bloquejada per la direcció.</b> Només es pot consultar.</div>' : !E.obert ? '<div class="gs-d2__avis"><b>Edició tancada.</b> La direcció encara no l’ha oberta (o ja l’ha tancada): només es pot consultar.</div>' : E.tancada3 ? '<div class="gs-d2__avis gs-d2__avis--ok"><b>✓ Desiderata tancada' + (E.forcada ? ' per la direcció' : '') + '.</b>' + (X.aplicada ? ' Validada per la direcció el ' + esc(dataCurtaC2(X.aplicada)) + '.' : ' La direcció la pot validar.') + '</div>' : '';
