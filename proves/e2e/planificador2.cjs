@@ -77,8 +77,12 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await card(p, 'Castellà', '1r ESO A').dblclick(); await p.waitForSelector('#h2Fitxa');
     const t = await p.textContent('#gsModalTitol'); ok(/Carla Gamma Prova/.test(t), 'el títol porta el docent (' + t + ')');
     ok(await p.locator('.gs-h2__falts li').count() === 0 && /Cap espai alternatiu/.test(await p.textContent('#h2FEsp')), 'sense alternatius: no surt la llista d’espais');
-    await p.selectOption('#h2Esp', 'A101'); await p.selectOption('#h2EspAlt', 'DES1'); await p.selectOption('#h2EspAlt', 'A102');
-    ok((await p.locator('.gs-h2__falts li').allTextContents()).map((s) => s.trim().split(' ')[0] + ' ' + s.trim().split(' ')[1]).join('|') === 'Desdoblament 1|Aula 102', 'alternatius per ordre');
+    await p.selectOption('#h2Esp', 'A101'); const opts = await p.locator('#h2EspAlt option').allTextContents();
+    ok(opts.slice(1).join('|') === 'Desdoblaments (2 aules)|Tallers (2 aules)|Aules ordinàries (4 aules)', 'els espais alternatius són els conjunts de la pestanya Aules (' + opts.slice(1).join('|') + ')');
+    await p.selectOption('#h2EspAlt', 'C1'); await p.selectOption('#h2EspAlt', 'C3');
+    const li = await p.locator('.gs-h2__falts li').allTextContents();
+    ok(li.length === 2 && /^Desdoblaments/.test(li[0].trim()) && /Desdoblament 1, Desdoblament 2/.test(li[0]) && /^Aules ordinàries/.test(li[1].trim()), 'conjunts triats per ordre, amb les seves aules');
+    ok((await p.locator('#h2EspAlt option').count()) === 2, 'al desplegable només queda el conjunt no triat');
     const w = await p.evaluate(() => document.getElementById('h2Esp').getBoundingClientRect().width); ok(w <= 330, 'el selector d’espai no és tan ample (' + Math.round(w) + ' px)');
     await p.click('[data-falt="amunt"][data-i="1"]');
     await p.click('[data-fp-tab="doc"]'); await p.click('#h2FdG td[data-pos="dilluns F1"]'); await p.click('#h2FdG td[data-pos="dilluns F1"]');   // prohibida
@@ -89,9 +93,12 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     ok(pr && JSON.stringify(pr.cos.prof.P03.prohibides) === '["dilluns F1"]', 'graella del docent desada (prohibida dilluns F1)');
     const kA = mt && Object.keys(mt.cos.mat)[0]; ok(mt && Object.keys(mt.cos.mat).length === 1 && mt.cos.mat[kA].fixes[0] === 'dimarts F2', 'graella de l’EC4 desada (només la de 1r ESO A)');
     ok(ds && JSON.stringify(ds.cos.dist[kA]) === '["2+1"]', 'distribució de l’EC4 desada');
-    const a = await card(p, 'Castellà', '1r ESO A').textContent(); ok(/Aula 101/.test(a) && /\+2/.test(a), 'l’espai i els 2 alternatius, al Taulell');
+    const a = await card(p, 'Castellà', '1r ESO A').textContent(); ok(/Aula 101/.test(a) && /\+2/.test(a), 'l’espai i els 2 conjunts alternatius, al Taulell');
     // les pestanyes mostren el mateix
-    await p.click('[data-h2="desa"]'); await p.waitForTimeout(150); await tab(p, 'professorat');
+    const idC = await card(p, 'Castellà', '1r ESO A').getAttribute('data-h2t');
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(150);
+    ok(JSON.stringify(x.srv.conf.h2['1r ESO'].pos[idC].alt) === '["C3","C1"]' && x.srv.conf.h2['1r ESO'].pos[idC].espai === 'A101', 'desat: espai A101 i conjunts alternatius C3, C1');
+    await tab(p, 'professorat');
     ok(/1 prohibida/.test(await p.textContent('tr[data-prof="P03"] .gs-hor__gbtn')), 'Professorat: la mateixa graella (1 prohibida)');
     ok((await p.textContent('tr[data-prof="P03"] td:nth-child(5)')).trim() === '29', 'Professorat: 29 franges disponibles (30 − la prohibida)');
     await tab(p, 'materies');
@@ -101,7 +108,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     ok(/lliure/.test(await fB.textContent()), 'la graella de 1r ESO B és independent (lliure)');
     // i al revés: es torna a obrir la fitxa i hi ha el mateix
     await tab(p, 'ses'); await card(p, 'Castellà', '1r ESO A').dblclick(); await p.waitForSelector('#h2Fitxa');
-    ok((await p.locator('.gs-h2__falts li').first().textContent()).indexOf('Aula 102') >= 0, 'l’ordre dels alternatius s’ha desat (Aula 102 primer)');
+    ok(/^Aules ordinàries/.test((await p.locator('.gs-h2__falts li').first().textContent()).trim()), 'l’ordre dels alternatius s’ha desat (Aules ordinàries primer)');
     await p.click('[data-fp-tab="doc"]'); ok(await p.locator('#h2FdG td.gs-gr--prohibida').count() === 1, 'fitxa › docent: la mateixa graella');
     await p.click('[data-fp-tab="mat"]'); ok(await p.locator('#h2FmG td.gs-gr--fixa').count() === 1, 'fitxa › matèria: la mateixa graella');
     await p.click('[data-fp-tab="dist"]'); ok(await p.locator('#h2FDist .gs-h2__dist.is-on').textContent() === '2+1', 'fitxa › distribució: la mateixa');
@@ -145,7 +152,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await p.click('[data-h2="niv"][data-n="1r ESO"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(200); if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
     const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    ok(J.versio === 2 && J.s0.length === 31 && J.s0[0].sessions[0].graella && Array.isArray(J.s0[0].sessions[0].permeses), 'JSON v2: 31 S0, cada sessió amb la graella i les distribucions possibles');
+    ok(J.versio === 3 && Array.isArray(J.conjunts) && J.conjunts.length === 3 && J.s0.length === 31 && J.s0[0].sessions[0].graella && Array.isArray(J.s0[0].sessions[0].permeses), 'JSON v2: 31 S0, cada sessió amb la graella i les distribucions possibles');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   await prova('10 · Coherència: parts del Taulell, blocs entre nivells i graella de l’EC4 contra la del docent', async () => {

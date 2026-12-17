@@ -1652,3 +1652,5 @@ body.gs-max .gs-c2__cap{ margin-top: 0; }
 .gs-modal--h2fitxa .gs-hor__grid--edit { width: 100%; max-width: 1100px; }
 .gs-modal--h2fitxa #h2FErr { margin-top: 10px; }
 .prog-modal__box .gs-h2__fsel { padding: 7px 10px; border: 1px solid #c9c6ef; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; color: #1d1b4b; }
+/* PAS 162 · els espais alternatius són els conjunts d'aules alternatives (pestanya Aules) */
+.prog-modal__box .gs-h2__fesp > div:last-child .gs-h2__fsel { max-width: 460px; }

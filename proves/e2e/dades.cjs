@@ -49,7 +49,8 @@ function c2() {
 }
 const AULES = { aules: [['A101', 'Aula 101', 'ordinaria'], ['A102', 'Aula 102', 'ordinaria'], ['A103', 'Aula 103', 'ordinaria'], ['A104', 'Aula 104', 'ordinaria'], ['TEC1', 'Taller 1', 'taller'],
   ['TEC2', 'Taller 2', 'taller'], ['INF1', 'Informàtica 1', 'informatica'], ['MUS1', 'Música', 'musica'], ['DES1', 'Desdoblament 1', 'desdoblament'], ['DES2', 'Desdoblament 2', 'desdoblament']]
-  .map((a) => ({ id: a[0], nom: a[1], tipus: a[2], capacitat: 30, nom_clickedu: '', clau_clickedu: '' })), conjunts: [] };
+  .map((a) => ({ id: a[0], nom: a[1], tipus: a[2], capacitat: 30, nom_clickedu: '', clau_clickedu: '' })),
+  conjunts: [{ id: 'C1', nom: 'Desdoblaments', aules: ['DES1', 'DES2'] }, { id: 'C2', nom: 'Tallers', aules: ['TEC1', 'TEC2'] }, { id: 'C3', nom: 'Aules ordinàries', aules: ['A101', 'A102', 'A103', 'A104'] }] };
 function horaris() {
   return { ok: true, esquema: {}, marc: JSON.parse(JSON.stringify(MARC)), per_defecte: false, nivells: ['1r ESO', '2n ESO', '3r ESO', '4t ESO', '1r BAT', '2n BAT', 'ESO-BAT'], dies: DIES.slice(), pot_desar: true,
     aules: JSON.parse(JSON.stringify(AULES)), aules_per_defecte: false, regles: { blocs_parallels: [], toves: { pesos: {} } }, regles_per_defecte: true,

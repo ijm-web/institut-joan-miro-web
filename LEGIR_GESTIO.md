@@ -1690,6 +1690,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Planificador 2 · espai de les S0 d'un bloc**: una targeta del repositori deixada sobre una del Taulell feia el bloc simultani, però aquella S0 es quedava marcada «al repositori»: no mostrava l'espai i la fitxa deia que no en podia tenir. Ara les S0 d'un bloc són sempre on és el bloc (Taulell o repositori, i el seu itinerari); els blocs ja desats amb l'error es corregeixen en carregar (i queden bé en desar el Taulell).
 - Proves e2e: prova 11 (69 comprovacions en total, totes correctes).
 
+## PAS 162 (17/12/2026)
+
+- **Planificador 2 · fitxa (doble clic) › Espais**: els **espais alternatius** són els **conjunts d'aules alternatives** definits a la pestanya **Aules** (secció 2), no la llista de totes les aules. Es trien per ordre de preferència (▲▼✕ i «Afegeix…»); cada conjunt mostra les seves aules. Si no n'hi ha cap, la fitxa diu on definir-los. `pos.alt` desa els ids dels conjunts (C1, C2…); els alternatius desats abans (ids d'aules) ja no compten i es poden tornar a triar com a conjunts.
+- **Exporta per al motor**: versió 3; `conjunts` (els de la pestanya Aules) i, a cada S0, `alternatius` (ids dels conjunts, per ordre) i `alternatius_aules` (les seves aules, sense l'espai principal).
+- Proves e2e: 72 comprovacions, totes correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
