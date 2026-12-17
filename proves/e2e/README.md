@@ -1,0 +1,36 @@
+# Proves e2e de GESTIO (Playwright)
+
+Proves automàtiques al navegador de la pàgina `/gestio/` amb el servidor (`/api/gestio/*`) **simulat** i **dades inventades** (`dades.cjs`). No toquen cap full real, no fan cap crida fora i no necessiten iniciar sessió.
+
+**Aquí no hi pot haver mai dades reals** (alumnat, professorat, NIF…): els noms són inventats («Anna Alfa Prova»…).
+
+## Fitxers
+
+| Fitxer | Què és |
+|---|---|
+| `entorn.cjs` | Obre Chromium amb la pàgina i el servidor simulat (estat en memòria, com `Code.gs`) i té el petit marc de proves (`prova`, `ok`, `resum`). |
+| `dades.cjs` | Dades inventades: Currículum 2 (1r i 2n d'ESO, codocència, hores B, optatives), professorat, aules i marc horari. |
+| `planificador2.cjs` | Proves del Planificador 2 (Horaris · planificador 2). |
+| `sortida/` | Captures de pantalla (no es puja: `.gitignore`). |
+
+## Com s'executen
+
+Un cop:
+
+```
+npm i -D playwright tabulator-tables
+npx playwright install chromium
+npx @11ty/eleventy
+```
+
+Després, cada vegada (des de l'arrel del repositori):
+
+```
+node proves/e2e/planificador2.cjs
+```
+
+Només algunes proves: `PROVES_NOMES=6,7 node proves/e2e/planificador2.cjs` (a PowerShell: `$env:PROVES_NOMES="6,7"; node proves/e2e/planificador2.cjs`).
+
+Els fitxers estàtics es busquen a `src/` i, si no hi són, a `_site/` (per això cal haver fet `npx @11ty/eleventy` un cop: només per a `gestio/index.html`; el `gestio.js` i el `gestio.css` sempre són els de `src/`). Amb `PROVES_ARRELS` es poden posar altres carpetes al davant.
+
+Surt `N correctes, M errors`; si hi ha errors, la llista i el codi de sortida 1.

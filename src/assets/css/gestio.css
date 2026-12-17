@@ -1618,10 +1618,7 @@ body.gs-max .gs-c2__cap{ margin-top: 0; }
 .gs-h2__dist.is-on { background: #534ab7; border-color: #534ab7; color: #fff; }
 .gs-h2__dchk { font-size: 13px; margin-right: 6px; }
 /* PAS 159 · Planificador 2: fitxa de la S0 (més gran, amb selector), blocs entre nivells, Exporta per al motor, distribució per EC4 */
-.gs-modal__box.gs-modal--h2fitxa { max-width: min(1280px, 96vw); width: 100%; }
-.gs-modal--h2fitxa #gsModalText { max-height: calc(100vh - 230px); overflow: auto; }
 .gs-h2__fpest { margin: 0 0 12px; }
-.gs-h2__fcos { min-height: 420px; }
 .gs-h2__fcos .gs-h2__alts { max-height: 340px; }
 .gs-h2__fsub { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .gs-h2__rel--x { border-color: #0b7285; color: #0b7285; background: #e6f6f8; }
@@ -1630,3 +1627,28 @@ body.gs-max .gs-c2__cap{ margin-top: 0; }
 .gs-h2__exp:hover { background: #d9480f; }
 .gs-h2__matn td { border-top: 2px solid #e0def5; }
 .gs-h2__avs { max-height: 50vh; overflow: auto; }
+/* PAS 160 · Planificador 2: fitxa de la S0 encara més gran i més endreçada (espai i espais alternatius per ordre, graelles i
+   distribucions de les pestanyes); avisos d'incoherències */
+.gs-modal__box.gs-modal--h2fitxa { max-width: min(1560px, 97vw); width: 100%; height: min(940px, calc(100vh - 24px)); display: flex; flex-direction: column; padding: 22px 28px 18px; }
+.gs-modal--h2fitxa h3 { font-size: 21px; margin-bottom: 4px; }
+.gs-modal--h2fitxa #gsModalText { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.gs-modal--h2fitxa #h2Fitxa { display: flex; flex-direction: column; min-height: 100%; }
+.gs-h2__fcap { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.gs-h2__fcap span { background: #f1f0fb; color: #3c3489; border-radius: 999px; padding: 2px 11px; font-size: 13px; font-weight: 600; }
+.gs-h2__fcos { flex: 1 1 auto; border: 1px solid #e4e2f3; border-radius: 14px; padding: 16px 18px; background: #fcfcff; min-height: 460px; }
+.gs-h2__fcos h4 { margin: 0 0 8px; font-size: 15px; color: #3c3489; }
+.gs-h2__fesp { display: grid; grid-template-columns: minmax(220px, 320px) minmax(260px, 460px); gap: 28px; align-items: start; }
+.prog-modal__box .gs-h2__fsel { width: 100%; max-width: 320px; }
+.gs-h2__falts { list-style: none; padding: 0; margin: 0 0 10px; counter-reset: alt; }
+.gs-h2__falts li { counter-increment: alt; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; margin-bottom: 4px; border: 1px solid #e0def5; border-radius: 10px; background: #fff; }
+.gs-h2__falts li > span:first-child::before { content: counter(alt) ". "; color: #8a86b8; font-weight: 700; }
+.gs-h2__falts .gs-h2__eines { position: static; opacity: 1; }
+.gs-h2__falts button { border: 0; background: none; color: #534ab7; cursor: pointer; font-size: 13px; padding: 2px 5px; }
+.gs-h2__falts button:disabled { color: #ccc; cursor: default; }
+.gs-h2__fxip { border: 1px solid #c9c6ef; background: #fff; color: #3c3489; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.gs-h2__fxip.is-on { background: #534ab7; border-color: #534ab7; color: #fff; }
+.gs-h2__fsub { margin-bottom: 10px; }
+.gs-h2__fnom { margin: 0 0 8px; }
+.gs-modal--h2fitxa .gs-hor__grid--edit { width: 100%; max-width: 1100px; }
+.gs-modal--h2fitxa #h2FErr { margin-top: 10px; }
+.prog-modal__box .gs-h2__fsel { padding: 7px 10px; border: 1px solid #c9c6ef; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; color: #1d1b4b; }

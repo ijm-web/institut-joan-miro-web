@@ -1,4 +1,4 @@
-// PAS 159 · 17/12/2026 · versió del Code.gs (Planificador 2: distribució per EC4 (h2_dist) i blocs simultanis entre nivells (h2_s0 › _inter))
+// PAS 160 · 17/12/2026 · versió del Code.gs (Planificador 2: h2_dades carrega de cop el Currículum 2 i les dades del planificador)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -711,6 +711,7 @@ function doPost(e) {
       case 'curriculum_comprova_desiderata': return json_(comprovaDesiderata_(ctx));
       case 'departaments': return json_(departamentsDades_(ctx));
       case 'horaris_dades': return json_(horarisDades_(ctx));
+      case 'h2_dades': return json_(h2Dades_(ctx));   // PAS 160: Planificador 2, totes les dades en una sola crida
       case 'horaris_marc_desa': return json_(horarisMarcDesa_(ctx, req));
       case 'horaris_aules_desa': return json_(horarisAulesDesa_(ctx, req));
       case 'horaris_regles_desa': return json_(horarisReglesDesa_(ctx, req));
@@ -6611,6 +6612,12 @@ function horarisProfessoratDesa_(ctx, req) {
   try { desaFilesHoraris_(FULL.hprof, 'id_professor', files, ctx.email); } finally { lock.releaseLock(); }
   historial_(ctx.email, 'horaris_professorat', FULL.hprof, '', files.length + ' docents');
   return { ok: true, desats: files.length };
+}
+// PAS 160 · Planificador 2: en obrir el mòdul, tot de cop (Currículum 2 + dades del planificador) en una sola crida
+function h2Dades_(ctx) {
+  const c = c2_(ctx, { action: 'c2_dades' }); if (!c.ok) return c;
+  const h = horarisDades_(ctx);
+  return Object.assign(c, { hor: h.ok ? h : null, hor_error: h.ok ? '' : String(h.error || '') });
 }
 function horarisDades_(ctx) {
   if (!pot_(ctx, 'horaris', 'consulta')) return { ok: false, error: 'sense_permis' };

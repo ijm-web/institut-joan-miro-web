@@ -1670,6 +1670,21 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - Acció `h2_desa` amb `dist`, i amb `inter` en desar un nivell; `c2_dades` torna `h2_dist`.
 - Proves: no s'han pogut passar les e2e (no hi ha l'entorn de proves); sintaxi i eslint (no-undef) sense errors nous.
 
+## PAS 160 (17/12/2026)
+
+- **Proves e2e al repositori** (`proves/e2e/`, vegeu-ne el `README.md`): Playwright amb el servidor simulat i dades inventades. Abans eren fora del repositori i es van perdre en canviar l'entorn de treball de Claude; ara es conserven amb el projecte. `node proves/e2e/planificador2.cjs` (62 comprovacions del Planificador 2).
+- **Planificador 2**:
+  - **Càrrega de cop**: en obrir el mòdul (i amb «Actualitza les dades») totes les seccions es carreguen en una sola crida, `h2_dades` (Currículum 2 + dades del planificador). Canviar de secció ja no llegeix res. Amb l'Apps Script anterior, `c2_dades` i `horaris_dades` alhora.
+  - **No es pot canviar de secció ni de nivell amb canvis sense desar**: avís amb Continua editant · Descarta els canvis · Desa.
+  - **Pantalla completa**: en activar-la, l'alçada es torna a calcular (abans quedava la de sense pantalla completa i la part de sota no es veia).
+  - **Professorat**: fora «Importa del Planificador» (les dades ja s'hi carreguen i «Actualitza les dades» les torna a llegir; les hores, del Currículum 2). Al Marc horari, les Aules i les Guàrdies es manté (és l'única manera de tornar a copiar les del Planificador).
+  - **Distribució matèries**: una fila per **EC4** amb la seva **graella d'ocupació** (1r ESO A i 1r ESO B poden ser diferents) i les seves distribucions; una **codocència és una sola fila** (mateixa graella i distribució). `h2_mat` i `h2_dist` per clau d'EC3 (la de la 1a EC2 a la codocència); les graelles antigues per matèria es passen a cada EC4 en carregar (es desen en el format nou el primer cop).
+  - **Coherència en desar** (Distribució matèries, Professorat i fitxa; avís al Desa del Taulell, que es pot desar igualment, i a l'exportació): les parts del Taulell (tisores) han de poder donar alguna de les distribucions permeses; cada bloc (simultani, codocència, hores B, optatives) i cada bloc entre nivells ha de tenir una distribució comuna; les graelles d'un bloc no poden fixar més franges que hores ni fixar on una altra S0 del bloc (o el seu docent) té prohibit; la graella d'una EC4 no pot tenir més fixes que hores ni fixar on el seu docent té prohibit.
+  - **Fitxa (doble clic)**: el títol porta el docent; finestra més gran; Espais: selector estret i els **espais alternatius triats, per ordre de preferència** (▲▼✕ i «Afegeix…»), en comptes de la llista de totes les aules; les graelles i les distribucions són **les mateixes** de les pestanyes (Professorat i Distribució matèries) i es comproven abans de desar (la fitxa es queda oberta amb els errors).
+  - **Esc** treu la selecció (Maj+clic); sense selecció, surt de la pantalla completa com sempre.
+  - **Exporta per al motor**: format v2; cada sessió porta la `graella` de la seva EC4 i les distribucions `permeses` (amb les parts del Taulell); fora el bloc `materies`.
+- Code.gs: acció `h2_dades`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
