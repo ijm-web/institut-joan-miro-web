@@ -11,6 +11,7 @@ Proves automàtiques al navegador de la pàgina `/gestio/` amb el servidor (`/ap
 | `entorn.cjs` | Obre Chromium amb la pàgina i el servidor simulat (estat en memòria, com `Code.gs`) i té el petit marc de proves (`prova`, `ok`, `resum`). |
 | `dades.cjs` | Dades inventades: Currículum 2 (1r i 2n d'ESO, codocència, hores B, optatives), professorat, aules i marc horari. |
 | `planificador2.cjs` | Proves del Planificador 2 (Horaris · planificador 2). |
+| `filtres.cjs` | Filtres de capçalera de les graelles: el desplegable de valors (amb els botons) sempre dins de la finestra. |
 | `sortida/` | Captures de pantalla (no es puja: `.gitignore`). |
 
 ## Com s'executen

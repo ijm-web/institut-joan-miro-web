@@ -31,6 +31,7 @@ function servidor() {
       conf.h2[req.nivell] = typeof req.estat === 'string' ? JSON.parse(req.estat) : req.estat; if (Array.isArray(req.inter)) conf.h2._inter = req.inter;
       return { ok: true, h2: JSON.parse(JSON.stringify(conf.h2)) };
     }
+    if (a === 'dades' && req.modul === 'pas') return D.graella();
     if (a === 'destacats_desa') return { ok: true, destacats: req.destacats || [] };
     return { ok: false, error: 'accio_desconeguda', detall: 'simulador: ' + a };
   };

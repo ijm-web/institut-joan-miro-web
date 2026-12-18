@@ -792,9 +792,19 @@
       }).join('') + '</div><div class="gs-popover__btns"><button type="button" data-b="tots">Tots</button><button type="button" data-b="cap">Cap</button>' +
         '<span></span><button type="button" data-b="cancel">Cancel·la</button><button type="button" data-b="ok" class="is-primari">Accepta</button></div>';
       document.body.appendChild(pop);
-      var rc = emb.getBoundingClientRect();
-      pop.style.top = (window.scrollY + rc.bottom + 6) + 'px';
-      pop.style.left = Math.max(8, Math.min(window.scrollX + rc.right - pop.offsetWidth, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 8)) + 'px';
+      // PAS 164: el desplegable sempre cap a la finestra amb els seus botons: s'obre a sota de l'embut o, si a sota no hi ha prou
+      // lloc i a sobre n'hi ha més, a sobre; la llista de valors s'escurça (amb barra de desplaçament) fins que hi cap tot.
+      // Es torna a col·locar si canvia la mida de la finestra.
+      var posa = function () {
+        var rc = emb.getBoundingClientRect(), vh = document.documentElement.clientHeight, vw = document.documentElement.clientWidth, ll = pop.querySelector('.gs-popover__llista');
+        ll.style.maxHeight = ''; var resta = pop.offsetHeight - ll.offsetHeight, sota = vh - rc.bottom - 14, sobre = rc.top - 14;
+        var dalt = pop.offsetHeight > sota && sobre > sota, esp = dalt ? sobre : sota;
+        ll.style.maxHeight = Math.max(72, Math.min(ll.scrollHeight, 260, esp - resta)) + 'px';
+        var h = pop.offsetHeight, top = dalt ? rc.top - 6 - h : rc.bottom + 6; top = Math.max(8, Math.min(top, vh - h - 8));
+        pop.style.top = (window.scrollY + top) + 'px';
+        pop.style.left = Math.max(8, Math.min(window.scrollX + rc.right - pop.offsetWidth, window.scrollX + vw - pop.offsetWidth - 8)) + 'px';
+      };
+      posa(); window.addEventListener('resize', posa);
       var caselles = pop.querySelectorAll('input[type=checkbox]'), cercaPop = pop.querySelector('.gs-popover__cerca');
       // Tots i Cap actuen sobre els valors visibles (si s'ha fet servir la cerca de la caixa)
       // PAS 31: en escriure a la cerca, queden marcats NOMÉS els valors que hi coincideixen (com a l'Excel); si s'esborra,
@@ -820,7 +830,7 @@
       setTimeout(function () { document.addEventListener('mousedown', fora); document.addEventListener('keydown', esc_); }, 0);
       function fora(e) { if (!pop.contains(e.target) && e.target !== emb && !emb.contains(e.target)) tancaPopovers(); }
       function esc_(e) { if (e.key === 'Escape') tancaPopovers(); }
-      pop._tanca = function () { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc_); };
+      pop._tanca = function () { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc_); window.removeEventListener('resize', posa); };
       var primer = pop.querySelector('input'); if (primer) primer.focus();
     }
     return caixa;

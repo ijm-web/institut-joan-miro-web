@@ -1701,6 +1701,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Sancions · permisos**: amb **edició** al mòdul Sancions ja es pot **sancionar** (crear, modificar, aplicar i registrar estats), a més de qui hi té administració i dels administradors de Control d'entrada o d'Amonestacions. La **signatura i el segell** de la direcció (botó Signatura) continuen sent **només de l'administració de Sancions**. Pensat per als coordinadors de nivell: edició a Sancions (amb els grups del seu nivell a l'equip, només el seu alumnat).
 - Code.gs (`potSancionar_`), missatge de la finestra i ajuda (`gestioAjuda.json`: mòdul Sancions i guies de sancions). Per tornar a generar els manuals en PDF: `python3 lib/gestio/manual.py`.
 
+## PAS 164 (18/12/2026)
+
+- **Filtres de les graelles** (tots els mòduls amb graella: Sancions, Amonestacions, Control d'entrada, Alumnat…): el desplegable de valors (embut) sempre cap a la finestra **amb els botons** (Tots · Cap · Cancel·la · Accepta). S'obre a sota de l'embut o, si a sota no hi ha prou lloc i a sobre n'hi ha més, a sobre; la llista de valors s'escurça (amb barra de desplaçament) fins que hi cap tot, i es torna a col·locar si canvia la mida de la finestra. Abans s'obria sempre a sota amb la llista a 260 px i, si la finestra era baixa o la pàgina desplaçada, els botons quedaven fora.
+- Proves e2e: `proves/e2e/filtres.cjs` (mòdul de graella simulat amb 42 grups; 4 mides de finestra i finestra baixa): 16 comprovacions correctes (amb el codi anterior, 5 errors).
+- Cursos escolars (gestió a Sistema i traspàs de dades del Currículum 2, Desiderata 2, Planificador 2 i Editor): proposta al document de disseny, pendent de decisions; no s'ha fet cap canvi a les dades.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
