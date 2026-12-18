@@ -36,11 +36,11 @@ function servidor() {
     }
     if (a === 'cursos_treu') { if (estat(req.curs) !== 'preparacio') return { ok: false, error: 'curs_no_es_pot_treure' }; delete srv.cursos[req.curs]; return { ok: true, cursos: llista() }; }
     if (a === 'c2_dades') return Object.assign({}, cp(C2), { h2: cp(conf.h2) },
-      ...['marc', 'aules', 'prof', 'guardies', 'mat', 'dist'].map((k) => ({ ['h2_' + k]: conf['h2_' + k] ? cp(conf['h2_' + k]) : null })));
+      ...['marc', 'aules', 'prof', 'guardies', 'mat', 'dist', 'regles', 'reunions'].map((k) => ({ ['h2_' + k]: conf['h2_' + k] ? cp(conf['h2_' + k]) : null })));
     if (a === 'horaris_dades') return cp(H);
     if (a === 'h2_dades') { if (process.env.PROVES_SENSE_H2DADES) return { ok: false, error: 'accio_desconeguda' }; const c = resposta(Object.assign({}, req, { accio: 'c2_dades' })); crides.pop(); return Object.assign(c, { hor: cp(H), hor_error: '' }); }
     if (a === 'h2_desa') {   // com Code.gs (PAS 159)
-      for (const k of ['prof', 'guardies', 'mat', 'dist']) if (req[k]) { conf['h2_' + k] = req[k]; return { ok: true, ['h2_' + k]: req[k] }; }
+      for (const k of ['prof', 'guardies', 'mat', 'dist', 'regles', 'reunions']) if (req[k]) { conf['h2_' + k] = req[k]; return { ok: true, ['h2_' + k]: req[k] }; }
       if (req.marc) { conf.h2_marc = { dies: req.marc.dies, franges: req.marc.franges, no_lectives: {}, reunions: [] }; return { ok: true, h2_marc: conf.h2_marc }; }
       if (req.aules) { conf.h2_aules = { aules: req.aules.aules, conjunts: req.aules.conjunts || [] }; return { ok: true, h2_aules: conf.h2_aules }; }
       if (!req.nivell || !req.estat) return { ok: false, error: 'peticio_invalida' };

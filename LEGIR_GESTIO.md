@@ -1720,6 +1720,15 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Ajuda: Sistema (Cursos), Desiderata 2 i Editor d'horaris (selector «Curs»).
 - Proves e2e: `proves/e2e/cursos.cjs` (servidor simulat amb cursos): 20 comprovacions correctes; Planificador 2 (72) i filtres (16), correctes.
 
+## PAS 166 (18/12/2026)
+
+- **Planificador 2 · Reunions i Regles** (pestanyes noves, entre Guàrdies i Distribució matèries): els mateixos editors del Planificador sobre una **còpia pròpia** (config › `h2_reunions` i `h2_regles`, a la base dels mòduls 2 del curs; acció `h2_desa` amb `reunions` / `regles`; `c2_dades` les torna). Mentre no se'n desen, són les del Planificador; «Importa del Planificador» les torna a copiar; Desa, Descarta i l'avís de canvis sense desar en canviar de secció, com a la resta.
+  - **Reunions**: nom, hores, franja (del marc horari del Planificador 2) i docents. «**Proposa**» les fa a partir del **Currículum 2**: una per nivell amb les tutories (càrrec de tutoria del nivell i tutors/es dels grups concrets) i la coordinació de nivell (només si hi ha almenys dos docents).
+  - **Regles**: les regles toves amb el seu pes i les opcionals obligatòries (Matemàtiques i el pati, màxim de forats, màxim de permanència), i la llista de les obligatòries del motor.
+- **Exporta per al motor**: versió 4, amb `regles` (les toves i els pesos) i `reunions`; avisa dels errors de les reunions.
+- En preparar un curs (Sistema › Cursos), les reunions i les regles es copien (claus `h2_*`).
+- Proves e2e: prova 12 (Planificador 2: 84 comprovacions correctes).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -1,4 +1,4 @@
-// PAS 165 · 18/12/2026 · versió del Code.gs (cursos escolars dels mòduls de planificació: un full per curs, Sistema › Cursos, traspàs i activació amb el tancament de curs)
+// PAS 166 · 18/12/2026 · versió del Code.gs (Planificador 2: Reunions i Regles pròpies, h2_reunions i h2_regles)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1607,7 +1607,7 @@ function c2_(ctx, req) {
   const fases = c2Fases_(ss), email = ctx.email;
   if (req.action === 'c2_dades') {
     const D = c2Llegeix_(ss), cur = ss.getSheetByName(FULL.cur);
-    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: D.ec4, grups7: D.grups7, oferides: D.oferides, pcc4: c2Pcc4_(ss), balanc_posicions: c2Bal_(ss), h2: c2H2_(ss), h2_marc: c2H2Conf_(ss, 'h2_marc'), h2_aules: c2H2Conf_(ss, 'h2_aules'), h2_prof: c2H2Conf_(ss, 'h2_prof'), h2_guardies: c2H2Conf_(ss, 'h2_guardies'), h2_mat: c2H2Conf_(ss, 'h2_mat'), h2_dist: c2H2Conf_(ss, 'h2_dist'), aules: (function () { try { return aulesHoraris_().aules.map((a) => ({ id: String(a.id), nom: String(a.nom || a.id), tipus: a.tipus || '' })); } catch (e) { return []; } })(),   /* PAS 154 */ d2: c2D2Llegeix_(ss, D), d2_compacta: c2D2Comp_(ss), departaments_esp: (function () { try { const P = {}; c2Professorat_().forEach((p) => { P[p.id] = p.nom; }); return departaments_().map((d) => ({ nom: d.nom, especialitats: d.especialitats, cap: P[d.cap] || '' })); } catch (e) { return []; } })(), professorat: c2Professorat_(),
+    return { ok: true, fases: fases, materies: D.materies, agrupaments: D.agrupaments, carrecs: D.carrecs, tutors_grup: D.tutors_grup, ec1: D.ec1, codo: D.codo, ec2: D.ec2, ec3: D.ec3, ec4: D.ec4, grups7: D.grups7, oferides: D.oferides, pcc4: c2Pcc4_(ss), balanc_posicions: c2Bal_(ss), h2: c2H2_(ss), h2_marc: c2H2Conf_(ss, 'h2_marc'), h2_aules: c2H2Conf_(ss, 'h2_aules'), h2_prof: c2H2Conf_(ss, 'h2_prof'), h2_guardies: c2H2Conf_(ss, 'h2_guardies'), h2_mat: c2H2Conf_(ss, 'h2_mat'), h2_dist: c2H2Conf_(ss, 'h2_dist'), h2_regles: c2H2Conf_(ss, 'h2_regles'), h2_reunions: c2H2Conf_(ss, 'h2_reunions'), aules: (function () { try { return aulesHoraris_().aules.map((a) => ({ id: String(a.id), nom: String(a.nom || a.id), tipus: a.tipus || '' })); } catch (e) { return []; } })(),   /* PAS 154 */ d2: c2D2Llegeix_(ss, D), d2_compacta: c2D2Comp_(ss), departaments_esp: (function () { try { const P = {}; c2Professorat_().forEach((p) => { P[p.id] = p.nom; }); return departaments_().map((d) => ({ nom: d.nom, especialitats: d.especialitats, cap: P[d.cap] || '' })); } catch (e) { return []; } })(), professorat: c2Professorat_(),
       professorat_hores: (function () { try { return professoratHores_().map((p) => ({ id: String(p.id), nom: p.nom, especialitat: p.especialitat, carrec: p.carrec, jornada: p.jornada, hores_lectives: p.hores_lectives })); } catch (e) { return []; } })(),   /* PAS 136: caixa d'eines de la fase 4 i fase 5 */ tipus_carrec: C2_TIPUS_CARREC_,
       departaments: (function () { try { return departaments_().map((d) => d.nom); } catch (e) { return []; } })(), ambits_coord: C2_AMBITS_COORD_, organigrama: organigramaEstat_(), cataleg_carrecs: carrecsLlista_(c2Conf_(ss)), nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_subgrup: TIPUS_SUBGRUP, tipus_agr: C2_TIPUS_AGR_, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_,
       importable: !D.materies.length && !D.agrupaments.length && !!cur && cur.getLastRow() > 1, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
@@ -1738,8 +1738,9 @@ function c2_(ctx, req) {
       return c2_(ctx, { action: 'c2_dades' });
     }
     if (req.action === 'h2_desa') {   // PAS 154 · Planificador 2: l'estat del Taulell (S0) d'un nivell, en JSON (config › h2_s0)
-      if (req.prof || req.guardies || req.mat || req.dist) {   // PAS 159: dist = distribucions per EC4 ({clau EC3: ['2+1', …]})   // PAS 158: professorat (graelles i guàrdies), demanda de guàrdies i matèries (graella i distribució)
-        const k = req.prof ? 'prof' : req.guardies ? 'guardies' : req.mat ? 'mat' : 'dist', v = req[k];
+      if (req.prof || req.guardies || req.mat || req.dist || req.regles || req.reunions) {   // PAS 166: regles ({toves, blocs_parallels}) i reunions ({reunions: […]})   // PAS 159: dist = distribucions per EC4 ({clau EC3: ['2+1', …]})   // PAS 158: professorat (graelles i guàrdies), demanda de guàrdies i matèries (graella i distribució)
+        const k = req.prof ? 'prof' : req.guardies ? 'guardies' : req.mat ? 'mat' : req.dist ? 'dist' : req.regles ? 'regles' : 'reunions', v = req[k];
+        if (k === 'reunions' && (!Array.isArray(v.reunions) || v.reunions.length > 40)) return { ok: false, error: 'peticio_invalida' };
         if (!v || typeof v !== 'object' || Array.isArray(v)) return { ok: false, error: 'peticio_invalida' };
         const txt = JSON.stringify(v); if (txt.length > 45000) return { ok: false, error: 'c2_comprovacio', detalls: ['Massa dades per desar-les (' + txt.length + ' caràcters).'], n: 1 };
         c2PosaConf_(ss, 'h2_' + k, txt); historial_(email, 'h2_desa', 'h2', k, '');

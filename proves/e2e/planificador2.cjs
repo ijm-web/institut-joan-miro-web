@@ -152,7 +152,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await p.click('[data-h2="niv"][data-n="1r ESO"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(200); if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
     const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    ok(J.versio === 3 && Array.isArray(J.conjunts) && J.conjunts.length === 3 && J.s0.length === 31 && J.s0[0].sessions[0].graella && Array.isArray(J.s0[0].sessions[0].permeses), 'JSON v2: 31 S0, cada sessió amb la graella i les distribucions possibles');
+    ok(J.versio === 4 && Array.isArray(J.conjunts) && J.conjunts.length === 3 && J.s0.length === 31 && J.s0[0].sessions[0].graella && Array.isArray(J.s0[0].sessions[0].permeses), 'JSON v2: 31 S0, cada sessió amb la graella i les distribucions possibles');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   await prova('10 · Coherència: parts del Taulell, blocs entre nivells i graella de l’EC4 contra la del docent', async () => {
@@ -207,6 +207,35 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await y.page.click('[data-h2="actualitza"]').catch(() => {}); await taula(y.page); await y.page.click('[data-h2="actualitza"]'); await y.page.waitForTimeout(300);
     ok(await y.page.locator('#gsH2Taulell .gs-h2__fills li', { hasText: 'sense espai' }).count() === 2, 'un bloc desat amb l’error es corregeix en carregar');
     ok(!x.errors.length && !y.errors.length, 'sense errors de JavaScript ' + x.errors.concat(y.errors).join(' | ')); await x.tanca(); await y.tanca();
+  });
+  await prova('12 · Reunions i Regles (PAS 166)', async () => {
+    const x = await obre({ amplada: 1600, alcada: 900 }); const p = x.page; await taula(p);
+    const noms = await p.locator('.gs-h2__pest [role="tab"]').allTextContents();
+    ok(noms.join('|') === 'Marc horari|Aules|Professorat|Guàrdies|Reunions|Regles|Distribució matèries|Sessions lectives', 'pestanyes: ' + noms.join(' · '));
+    await tab(p, 'reunions');
+    ok(/Còpia|Encara no s’ha desat/.test(await p.textContent('.gs-c2__barra')) && await p.locator('tr[data-re]').count() === 1, 'Reunions: les del Planificador mentre no se’n desen de pròpies (1)');
+    await p.click('[data-a="proposa-reunions"]'); await p.waitForTimeout(150);
+    const rr = await p.locator('tr[data-re]').count();
+    ok(rr === 1, 'Proposa (Currículum 2): una reunió per nivell amb almenys dos docents (1r ESO; a 2n ESO només n’hi ha un) (' + rr + ')');
+    const r1 = await p.textContent('tr[data-re="0"]');
+    ok(/Anna Alfa/.test(r1) && /Carla Gamma/.test(r1) && /Elna Èpsilon/.test(r1) && /Íria Iota/.test(r1), 'la de 1r ESO: tutories (càrrec i grups concrets) i coordinació');
+    await p.selectOption('tr[data-re="0"] select[data-k="franja"]', 'dimecres F6');
+    await tab(p, 'regles'); ok(await p.isVisible('#gsModal'), 'canviar de secció amb canvis: avís'); await BTN(p, /^Desa$/).click(); await p.waitForTimeout(200);
+    const dr = desats(x, 'reunions').pop(); ok(dr && dr.cos.reunions.reunions.length === 1 && dr.cos.reunions.reunions[0].franja === 'dimecres F6', 'reunions desades (h2_reunions), amb la franja');
+    await tab(p, 'regles');
+    ok(await p.locator('input[data-t="minimitzar_forats_docents"]').isChecked() && /Cap docent a dos llocs alhora/.test(await p.textContent('#gsHorCos')), 'Regles: les del Planificador i les obligatòries');
+    await p.click('input[data-t="pati_lliure"]'); await p.selectOption('select[data-pes="forats"]', '5'); await p.waitForTimeout(100);
+    await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(200);
+    const dg = desats(x, 'regles').pop(); ok(dg && dg.cos.regles.toves.pati_lliure === true && dg.cos.regles.toves.pesos.forats === 5, 'regles desades (h2_regles)');
+    ok(x.srv.conf.h2_regles && x.srv.conf.h2_reunions, 'al servidor: config › h2_regles i h2_reunions');
+    // es tornen a llegir (les pròpies)
+    await p.click('[data-h2="actualitza"]'); await p.waitForTimeout(300); await tab(p, 'reunions');
+    ok(await p.locator('tr[data-re]').count() === 1 && /Còpia pròpia/.test(await p.textContent('.gs-c2__barra')), 'en tornar a carregar: les reunions pròpies');
+    await tab(p, 'ses');
+    const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(200); if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
+    const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+    ok(J.versio === 4 && J.regles.pati_lliure === true && J.reunions.length === 1 && J.reunions[0].franja === 'dimecres F6', 'exportació v4 amb les regles i les reunions');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   resum();
 })();

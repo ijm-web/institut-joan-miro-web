@@ -38,7 +38,9 @@ function c2() {
     posa(E(rob, oR, 2), 'Tecnologia'); posa(E(mus, oM, 2), 'Música');
   });
   const fases = {}; [1, 2, 3, 4, 5, 6, 7].forEach((n) => { fases[n] = 'tancada'; });
-  return { ok: true, fases, materies: mat, agrupaments: agr, carrecs: [], tutors_grup: [], ec1, codo, ec2: [], ec3, ec4, grups7: [], oferides: [], pcc4: {}, balanc_posicions: {},
+  return { ok: true, fases, materies: mat, agrupaments: agr,
+    carrecs: [{ id: 'CAR1', tipus: 'tutoria', nom: 'Tutors/es de 1r ESO', ambit: '1r ESO', profs: ['P01', 'P03'] }, { id: 'CAR2', tipus: 'coord_nivell', nom: 'Coordinació de 1r ESO', ambit: '1r ESO', profs: ['P09'] }],
+    tutors_grup: [{ id: 'P05', nivell: '1r ESO', grup: 'C' }, { id: 'P02', nivell: '2n ESO', grup: 'A' }], ec1, codo, ec2: [], ec3, ec4, grups7: [], oferides: [], pcc4: {}, balanc_posicions: {},
     h2: {}, h2_marc: null, h2_aules: null, h2_prof: null, h2_guardies: null, h2_mat: null, h2_dist: null,
     aules: AULES.aules.map((a) => ({ id: a.id, nom: a.nom, tipus: a.tipus })),
     professorat: PROFS.map((p) => ({ id: p[0], nom: p[1], especialitat: p[2] })),
@@ -53,10 +55,11 @@ const AULES = { aules: [['A101', 'Aula 101', 'ordinaria'], ['A102', 'Aula 102', 
   conjunts: [{ id: 'C1', nom: 'Desdoblaments', aules: ['DES1', 'DES2'] }, { id: 'C2', nom: 'Tallers', aules: ['TEC1', 'TEC2'] }, { id: 'C3', nom: 'Aules ordinàries', aules: ['A101', 'A102', 'A103', 'A104'] }] };
 function horaris() {
   return { ok: true, esquema: {}, marc: JSON.parse(JSON.stringify(MARC)), per_defecte: false, nivells: ['1r ESO', '2n ESO', '3r ESO', '4t ESO', '1r BAT', '2n BAT', 'ESO-BAT'], dies: DIES.slice(), pot_desar: true,
-    aules: JSON.parse(JSON.stringify(AULES)), aules_per_defecte: false, regles: { blocs_parallels: [], toves: { pesos: {} } }, regles_per_defecte: true,
+    aules: JSON.parse(JSON.stringify(AULES)), aules_per_defecte: false, regles: { blocs_parallels: [], toves: { minimitzar_forats_docents: true, pesos: { forats: 3 } } }, regles_per_defecte: true,
+    regles_motor: { obligatories: [{ text: 'Cap docent a dos llocs alhora', dades: 'professorat' }], toves: [{ regla: 'forats', text: 'Forats del professorat', unitat: 'forat', pes: 3 }] },
     tipus_aula: ['ordinaria', 'laboratori', 'informatica', 'idiomes', 'musica', 'gimnas', 'taller', 'dibuix', 'desdoblament', 'altres'], materies: [], sessions: [],
     professorat: PROFS.map((p) => ({ id: p[0], nom: p[1], especialitat: p[2], jornada: 'completa', hores_lectives: 18, hores_assignades: 0, fixes: [], prohibides: [], no_preferents: [], observacions: '', clau_clickedu: '', guardies: { o: 0, b: 0, p: 0 } })),
-    subgrups: [], tipus_subgrup: ['diversitat', 'hores_b', 'optativa', 'altres', 'itinerari'], guardies: { demanda: {} }, tipus_guardia: { o: 'Ordinàries', b: 'Biblioteca', p: 'Pati' }, grups_nivell: {}, regles_motor: {}, reunions: [], reunions_proposta: [] };
+    subgrups: [], tipus_subgrup: ['diversitat', 'hores_b', 'optativa', 'altres', 'itinerari'], guardies: { demanda: {} }, tipus_guardia: { o: 'Ordinàries', b: 'Biblioteca', p: 'Pati' }, grups_nivell: {}, reunions: { reunions: [{ id: 'R1', nom: 'Reunió del planificador', nivell: '', hores: 1, franja: '', docents: ['P01', 'P02'] }] }, reunions_proposta: [] };
 }
 const INICI = { ok: true, email: 'prova@exemple.cat', nom: 'Usuari Prova', id_persona: 'P00', admin_global: true, dev: true, estat: 'obert', destacats: [], com_a: null, pot_entrar_com_a: false, avisos: { amonestacions: 0 },
   moduls: [{ id: 'horaris2', nom: 'Horaris · planificador 2', descripcio: '', ordre: 1, nivell: 'admin', grup: 'Ocult', ocult: true }, { id: 'pas', nom: 'PAS', descripcio: '', ordre: 2, nivell: 'consulta', grup: 'Personal' },

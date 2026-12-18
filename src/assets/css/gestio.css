@@ -1659,3 +1659,6 @@ body.gs-max .gs-c2__cap{ margin-top: 0; }
 .gs-cursos { padding: 4px 0; }
 .gs-cursos table { margin: 8px 0 12px; }
 .gs-cursos details { margin-top: 10px; }
+/* PAS 166 · Planificador 2 › Regles: el text de cada regla, seguit (dins del Planificador 2 les caselles són flex) */
+.gs-h2.gs-hor td > label.gs-check, .gs-h2.gs-hor .gs-hor__opc > label.gs-check { display: block; }
+.gs-h2.gs-hor td > label.gs-check input, .gs-h2.gs-hor .gs-hor__opc > label.gs-check input { margin: 0 6px 0 0; vertical-align: -2px; }
