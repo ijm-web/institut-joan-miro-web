@@ -1,4 +1,4 @@
-// PAS 163 · 18/12/2026 · versió del Code.gs (Sancions: amb edició al mòdul Sancions ja es pot sancionar; la signatura, només administració)
+// PAS 165 · 18/12/2026 · versió del Code.gs (cursos escolars dels mòduls de planificació: un full per curs, Sistema › Cursos, traspàs i activació amb el tancament de curs)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -680,8 +680,17 @@ function doPost(e) {
       ctx.comA = { id: t.id, nom: nomCognoms_(t), email_real: email };
       COM_A_ = { real: email, docent: String(t.email).toLowerCase() };
     } else ctx = context_(email);
+    // PAS 165: el curs dels mòduls de planificació (selector); un curs arxivat (anterior a l'actual) és només de lectura
+    CURS_PLA_ = '';
+    if (req.curs_pla) {
+      const cp = String(req.curs_pla);
+      if (!cursosPla_(ctx.cfg).some((x) => x.curs === cp)) return json_({ ok: false, error: 'curs_desconegut' });
+      CURS_PLA_ = cp;
+      if (estatCursPla_(cp, ctx.cfg) === 'arxivat' && /^(c2_|d2_|h2_)|^horari_editor_(desa|importa)$/.test(String(req.action)) && !/_dades$/.test(String(req.action))) return json_({ ok: false, error: 'curs_arxivat' });
+    }
     switch (req.action) {
       case 'inici':        return json_(inici_(ctx));
+      case 'cursos_dades': case 'cursos_prepara': case 'cursos_treu': return json_(cursosAccio_(ctx, req));   // PAS 165: Sistema › Cursos
       case 'dades':        return json_(dades_(ctx, req.modul));
       case 'desa':         return json_(ambCarrecs_(ambHerencia_(desa_(ctx, req), req.modul === 'professorat', ctx), req.modul === 'professorat' || req.modul === 'curriculum_grups'));
       case 'esborra':      return json_(esborra_(ctx, req));
@@ -944,7 +953,94 @@ function esDesenvolupador_(email) {
 //                       mòduls actuals, només cal posar «real».
 const FULLS_DEV_ = [FULL.cur, FULL.curg, FULL.des, FULL.dep, FULL.subg, FULL.hses, FULL.hprof];
 const CLAUS_CONFIG_DEV_ = /^(curs|horaris_.*|curriculum.*|desiderata.*|carrecs.*)$/;
-function ssModuls2_() {
+// PAS 165 · CURSOS ESCOLARS dels mòduls de PLANIFICACIÓ (Currículum 2, Desiderata 2, Planificador 2 i Editor d'horaris):
+// cada curs té el seu full de càlcul (config › cursos, JSON [{curs, ss, url, heretada, creat, origen, per}]). El curs que ja
+// hi havia abans del PAS 165 és «heretat»: les seves dades són on eren (la base dels mòduls 2, ssModuls2Base_, i l'horari de
+// l'editor al nucli). L'ESTAT de cada curs surt de config › curs (el curs actual, que fa avançar el tancament de curs de
+// l'ESO): actual · en preparació (posterior) · arxivat (anterior: només lectura). Cada petició dels mòduls de planificació
+// porta el curs triat al selector (curs_pla → CURS_PLA_); la resta (p. ex. la signatura de Sancions, l'organigrama, la
+// consulta d'horaris) fa servir el curs actual.
+const MODULS_PLA_ = ['curriculum2', 'desiderata2', 'horaris2', 'horaris_editor'];
+let CURS_PLA_ = '';
+const CURS_RE_ = /^\d{4}-\d{4}$/;
+const cursSeguent_ = (c) => { const m = /^(\d{4})-(\d{4})$/.exec(String(c || '')); return m ? (Number(m[1]) + 1) + '-' + (Number(m[2]) + 1) : ''; };
+function cursosPla_(cfg) {
+  cfg = cfg || llegeixConfig_(); let L = [];
+  try { L = JSON.parse(String(cfg.cursos || '[]')); } catch (e) { L = []; }
+  L = (Array.isArray(L) ? L : []).filter((c) => c && CURS_RE_.test(String(c.curs)));
+  const act = String(cfg.curs || '').trim();
+  if (!L.length && CURS_RE_.test(act)) L = [{ curs: act, heretada: true, creat: '', origen: '' }];   // abans del PAS 165: el curs actual, on eren les dades
+  return L.sort((a, b) => String(a.curs).localeCompare(String(b.curs)));
+}
+function estatCursPla_(curs, cfg) { const act = String((cfg || llegeixConfig_()).curs || '').trim(); return curs === act ? 'actual' : curs > act ? 'preparacio' : 'arxivat'; }
+function entradaCursPla_(curs) { const cfg = llegeixConfig_(), c = curs || CURS_PLA_ || String(cfg.curs || '').trim(); return cursosPla_(cfg).filter((x) => x.curs === c)[0] || null; }
+function ssDeCurs_(e) { if (!e || e.heretada || !e.ss) return null; return SS_OBERTS_['curs:' + e.ss] || (SS_OBERTS_['curs:' + e.ss] = SpreadsheetApp.openById(e.ss)); }
+// La base dels mòduls 2 del curs (el triat o, si no, l'actual). null si el curs no té full (p. ex. un traspàs que no s'ha pogut fer)
+function ssModuls2_() { const e = entradaCursPla_(); if (!e) return null; return e.heretada ? ssModuls2Base_() : ssDeCurs_(e); }
+// On és l'horari de l'editor (full horari_resultat i config › horari_meta) del curs: el nucli per al curs heretat
+function ssHorari_() { const e = entradaCursPla_(); if (!e) return null; return e.heretada ? SpreadsheetApp.getActive() : ssDeCurs_(e); }
+function desaCursosPla_(L) { posaConfig_('cursos', JSON.stringify(L.map((c) => ({ curs: c.curs, ss: c.ss || '', url: c.url || '', heretada: !!c.heretada, creat: c.creat || '', origen: c.origen || '', per: c.per || '' })))); }
+// TRASPÀS al curs següent: un full nou (a la mateixa carpeta que el nucli) amb una còpia de les dades del curs anterior.
+//   Es conserven: matèries, agrupaments, EC1, codocències, EC3, grups concrets, càrrecs i tutories (proposta per revisar),
+//                 marc horari, aules, guàrdies, la graella i la distribució de cada EC4 i el Taulell del Planificador 2
+//                 (blocs, parts i relacions: el que ja no existeixi es neteja sol) · claus de config c2_* i h2_*
+//   Comencen de zero: qui imparteix què (EC4), la Desiderata 2, les hores oferides, les graelles del professorat (h2_prof)
+//                 i l'horari de l'editor. Totes les fases del Currículum 2, obertes.
+// Com que es copien els fulls sencers, els identificadors (EC1, EC3, S0…) no canvien i tot el que hi fa referència funciona.
+const FULLS_PLA_COPIA_ = () => [C2_MAT_, C2_AGR_, C2_EC1_, C2_EC1_ANT_, C2_EC2_, C2_CODO_, C2_EC3_, C2_GRUP7_, C2_CAR_, C2_TUTG_];
+const FULLS_PLA_BUITS_ = () => [C2_EC4_, C2_D2_, C2_OFE_];
+function preparaCursPla_(cfg, cursNou, email) {
+  const L = cursosPla_(cfg);
+  if (!CURS_RE_.test(String(cursNou))) return { ok: false, error: 'curs_invalid' };
+  if (L.some((c) => c.curs === cursNou && (c.heretada || c.ss))) return { ok: false, error: 'curs_ja_existeix' };
+  const ori = L.filter((c) => c.curs === cursAnterior_(cursNou))[0];
+  if (!ori) return { ok: false, error: 'sense_curs_origen' };
+  const cp0 = CURS_PLA_; let src = null; CURS_PLA_ = ori.curs;
+  try { src = ori.heretada ? ssModuls2Base_() : ssDeCurs_(ori); } finally { CURS_PLA_ = cp0; }
+  if (!src) return { ok: false, error: 'c2_sense_base' };
+  const nou = SpreadsheetApp.create('gestio_planificacio_' + cursNou), inicial = nou.getSheets()[0];
+  try { const pares = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getParents(); if (pares.hasNext()) DriveApp.getFileById(nou.getId()).moveTo(pares.next()); } catch (e) { /* queda a l'arrel del Drive */ }
+  const resum = { copiats: [], buits: [], claus: 0 };
+  const copia = (nom, buit) => { const sh = src.getSheetByName(nom); if (!sh) return; const c = sh.copyTo(nou); c.setName(nom);
+    if (buit && c.getLastRow() > 1) c.deleteRows(2, c.getLastRow() - 1); (buit ? resum.buits : resum.copiats).push(nom); };
+  FULLS_PLA_COPIA_().forEach((n) => copia(n, false)); FULLS_PLA_BUITS_().forEach((n) => copia(n, true));
+  const conf = c2Conf_(src), cs = c2Full_(nou, FULL.conf, ['clau', 'valor', 'descripcio']), files = [], nota = 'Traspàs ' + ori.curs + ' → ' + cursNou;
+  Object.keys(conf).forEach((k) => { if (!/^(c2_|h2_)/.test(k) || k === 'c2_fases' || k === 'h2_prof') return; files.push([k, String(conf[k]), nota]); });
+  let fa = {}; try { fa = JSON.parse(String(conf.c2_fases || '{}')) || {}; } catch (e) { fa = {}; }
+  files.push(['c2_fases', JSON.stringify(fa.v ? { v: fa.v } : {}), nota + ' (totes les fases obertes)']);
+  cs.getRange(2, 1, files.length, 3).setNumberFormat('@').setValues(files); resum.claus = files.length;
+  try { if (inicial && [FULL.conf].concat(FULLS_PLA_COPIA_(), FULLS_PLA_BUITS_()).indexOf(inicial.getName()) < 0) nou.deleteSheet(inicial); } catch (e) { /* es queda */ }
+  const L2 = L.filter((c) => c.curs !== cursNou); L2.push({ curs: cursNou, ss: nou.getId(), url: nou.getUrl(), creat: ara_(), origen: ori.curs, per: email });
+  desaCursosPla_(L2);
+  historial_(email, 'curs_prepara', FULL.conf, cursNou, JSON.stringify(resum));
+  return { ok: true, curs: cursNou, url: nou.getUrl(), resum: resum };
+}
+// Sistema › Cursos (només administració global): llista, «Prepara el curs següent» i «Treu del registre» (un curs en
+// preparació, p. ex. per tornar-lo a preparar; el full no s'esborra)
+function cursosAccio_(ctx, req) {
+  if (!ctx.global) return { ok: false, error: 'sense_permis' };
+  const llista = () => { const cfg = llegeixConfig_(); return cursosPla_(cfg).map((c) => ({ curs: c.curs, estat: estatCursPla_(c.curs, cfg), heretada: !!c.heretada, url: c.url || '', creat: c.creat || '', origen: c.origen || '', per: c.per || '', sense_full: !c.heretada && !c.ss })); };
+  if (req.action === 'cursos_dades') { const cfg = llegeixConfig_(), L = cursosPla_(cfg), ult = L.length ? L[L.length - 1].curs : String(cfg.curs || '');
+    return { ok: true, cursos: llista(), actual: String(cfg.curs || ''), seguent: cursSeguent_(ult), mode_base: String(PropertiesService.getScriptProperties().getProperty('GESTIO_MODULS2_DB') || 'copia').trim().toLowerCase() === 'real' ? 'real' : 'copia' }; }
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const cfg = llegeixConfig_(), L = cursosPla_(cfg), curs = String(req.curs || '');
+    if (req.action === 'cursos_prepara') {
+      const ult = L.length ? L[L.length - 1].curs : String(cfg.curs || '');
+      if (curs !== cursSeguent_(ult) && !L.some((c) => c.curs === curs && !c.heretada && !c.ss)) return { ok: false, error: 'curs_invalid' };
+      const r = preparaCursPla_(llegeixConfig_(), curs, ctx.email); if (!r.ok) return r;
+      return Object.assign(r, { cursos: llista() });
+    }
+    if (req.action === 'cursos_treu') {
+      const e = L.filter((c) => c.curs === curs)[0];
+      if (!e || e.heretada || estatCursPla_(curs, cfg) !== 'preparacio') return { ok: false, error: 'curs_no_es_pot_treure' };
+      desaCursosPla_(L.filter((c) => c.curs !== curs)); historial_(ctx.email, 'curs_treu', FULL.conf, curs, e.url || '');
+      return { ok: true, cursos: llista() };
+    }
+    return { ok: false, error: 'peticio_invalida' };
+  } finally { lock.releaseLock(); }
+}
+function ssModuls2Base_() {
   const P = PropertiesService.getScriptProperties();
   if (String(P.getProperty('GESTIO_MODULS2_DB') || 'copia').trim().toLowerCase() === 'real') return SpreadsheetApp.getActive();
   const id = String(P.getProperty('GESTIO_DB_DEV') || '').trim();
@@ -1819,7 +1915,8 @@ function inici_(ctx) {
   return { ok: true, email: ctx.email, nom: p ? [p.nom, p.cognom1].filter(Boolean).join(' ') : '', id_persona: p ? p.id : '',
     admin_global: ctx.global, dev: !!ctx.dev, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls),
     com_a: ctx.comA ? { id: ctx.comA.id, nom: ctx.comA.nom } : null, pot_entrar_com_a: !!(ctx.global || ctx.comA),   // PAS 106
-    avisos: { amonestacions: moduls.some((m) => m.id === 'amonestacions') ? amonNoves_(ctx) : 0 } };   // PAS 126c
+    avisos: { amonestacions: moduls.some((m) => m.id === 'amonestacions') ? amonNoves_(ctx) : 0 },   // PAS 126c
+    cursos_pla: moduls.some((m) => MODULS_PLA_.indexOf(m.id) >= 0) ? cursosPla_(ctx.cfg).map((c) => ({ curs: c.curs, estat: estatCursPla_(c.curs, ctx.cfg), sense_full: !c.heretada && !c.ss })) : undefined };   // PAS 165
 }
 // PAS 85 · DESTACATS: mòduls que cada persona tria per veure'ls a dalt de la portada (pestanya «preferencies» del nucli,
 // una fila per correu). Només es tornen els mòduls als quals encara té accés.
@@ -3964,11 +4061,17 @@ function tancaCurs_(ctx, req) {
     if (nous.length) sh.getRange(2, 1, nous.length, cap.length).setValues(nous);
     // 3) El curs del mòdul avança i els títols dels grups canvien
     const a = Number(curs.slice(0, 4)), cursNou = (a + 1) + '-' + (a + 2);
+    // PAS 165: el tancament de curs de l'ESO ACTIVA el curs següent als mòduls de planificació. Abans d'avançar, el registre de
+    // cursos queda escrit (el curs heretat continua sent el que es tanca); si el curs nou encara no s'havia preparat, es fa
+    // ara el traspàs. Si falla, el tancament continua i el curs queda sense full (Sistema › Cursos › Prepara).
+    let traspas = null;
+    if (modul === 'alumnat') { const cfg0 = llegeixConfig_(); cfg0.curs = curs; desaCursosPla_(cursosPla_(cfg0));
+      if (!cursosPla_(cfg0).some((c) => c.curs === cursNou)) { try { traspas = preparaCursPla_(cfg0, cursNou, ctx.email); } catch (e) { traspas = { ok: false, error: String(e && e.message || e) }; } } }
     posaConfig_(clauCurs_(modul), cursNou); posaConfig_(clauCopia_(modul), nomCopia + '|' + curs);
     reanomenaGrups_(cursNou, modul);
     historial_(ctx.email, 'tancament', M.full, curs + ' → ' + cursNou, JSON.stringify({ copia: nomCopia, resum: comptes }));
     marcaVersio_(modul, ctx.email);
-    return { ok: true, curs: cursNou, copia: nomCopia, resum: comptes };
+    return { ok: true, curs: cursNou, copia: nomCopia, resum: comptes, traspas: traspas || undefined };
   } finally { lock.releaseLock(); }
 }
 function reanomenaGrups_(curs, modul) {
@@ -7115,7 +7218,7 @@ function transfereixSubstitucions_(email) {
   });
   if (!moviments.length) return nDes;
   let n = nDes;
-  const shC = SpreadsheetApp.getActive().getSheetByName(FULL.curg), shH = SpreadsheetApp.getActive().getSheetByName(FULL.hres);
+  const shC = SpreadsheetApp.getActive().getSheetByName(FULL.curg), shH = (ssHorari_() || SpreadsheetApp.getActive()).getSheetByName(FULL.hres);   // PAS 165: l'horari del curs actual
   const vC = shC && shC.getLastRow() > 1 ? shC.getDataRange().getValues() : null, capC = vC ? vC[0].map(norm_) : [];
   const vH = shH && shH.getLastRow() > 1 ? shH.getDataRange().getValues() : null, capH = vH ? vH[0].map(norm_) : [];
   const ip = capC.indexOf('professor'), ia = capC.indexOf('id_assignacio'), id = capH.indexOf('docents'), ha = capH.indexOf('id_assignacio');
@@ -8094,7 +8197,9 @@ function horarisReunionsDesa_(ctx, req) {
 // juntes), «ordre» (hora dins de la sessió) i les aules preferent i alternatives (assistent d'espais)
 const CAP_HRES = ['dia', 'franja', 'tipus', 'materia', 'nivell', 'grup', 'grups_classe', 'docents', 'aula', 'aula_on', 'durada', 'id_assignacio', 'unitat', 'ordre', 'aula_preferent', 'aules_alternatives', 'recursos'];   // PAS 76: recursos = itineraris que ocupa
 const TIPUS_HORARI = ['classe', 'reunio', 'reduccio_lectiva', 'reduccio_guardia', 'guardia', 'guardia_b', 'guardia_p'];
-function horariMeta_(cfg) { try { return JSON.parse(String((cfg || llegeixConfig_()).horari_meta || '')) || null; } catch (e) { return null; } }
+function horariMeta_() {   // PAS 165: la del curs (el nucli per al curs heretat; si no, el full del curs)
+  try { const ss = ssHorari_(); if (!ss) return null; const v = ss.getId() === SpreadsheetApp.getActive().getId() ? llegeixConfig_().horari_meta : c2Conf_(ss).horari_meta; return JSON.parse(String(v || '')) || null; } catch (e) { return null; } }
+function posaHorariMeta_(json) { const ss = ssHorari_(); if (!ss || ss.getId() === SpreadsheetApp.getActive().getId()) posaConfig_('horari_meta', json); else c2PosaConf_(ss, 'horari_meta', json); }
 // PAS 72: jornada de cada docent (per avisar a l'editor de la regla «mitja jornada → dilluns o divendres lliure»)
 function jornadaDe_() { const o = {}; try { professoratHores_().forEach((p) => { o[p.id] = p.jornada || ''; }); } catch (e) { /* sense professorat */ } return o; }
 // PAS 95: la categoria «Horaris» agrupa el planificador, l'editor i la consulta (només si encara són a «Organització del curs»);
@@ -8119,8 +8224,8 @@ function horariConsultaDades_(ctx) {
 }
 function horariEditorDades_(ctx, consulta) {
   if (!consulta && !pot_(ctx, 'horaris_editor', 'consulta')) return { ok: false, error: 'sense_permis' };
-  const meta = horariMeta_(), sh = SpreadsheetApp.getActive().getSheetByName(FULL.hres);
-  const sessions = meta && sh && sh.getLastRow() > 1 ? llegeix_(FULL.hres).map((r) => ({ dia: r.dia, franja: r.franja, tipus: r.tipus, materia: r.materia, nivell: r.nivell, grup: r.grup,
+  const ssH = ssHorari_(), meta = horariMeta_(), sh = ssH && ssH.getSheetByName(FULL.hres);   // PAS 165: l'horari del curs
+  const sessions = meta && sh && sh.getLastRow() > 1 ? llegeixFull_(sh).map((r) => ({ dia: r.dia, franja: r.franja, tipus: r.tipus, materia: r.materia, nivell: r.nivell, grup: r.grup,
     grups_classe: String(r.grups_classe || '').split(' | ').filter(Boolean), docents: String(r.docents || '').split(' | ').filter(Boolean), aula: r.aula || '', aula_on: r.aula_on || '',
     durada: Number(r.durada) || 1, id_assignacio: r.id_assignacio || '', unitat: r.unitat || '', ordre: Number(r.ordre) || 0, aula_preferent: r.aula_preferent || '',
     aules_alternatives: String(r.aules_alternatives || '').split(' | ').filter(Boolean), recursos: String(r.recursos || '').split(' | ').filter(Boolean) })) : [];
@@ -8162,7 +8267,7 @@ function filaHres_(s, net) {
     (s.recursos || []).map((x) => net(x, 80)).join(' | ')];
 }
 function escriuHres_(files) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = ssHorari_(); if (!ss) throw new Error('El curs no té full (Sistema › Cursos)');   // PAS 165
   let sh = ss.getSheetByName(FULL.hres);
   if (!sh) sh = ss.insertSheet(FULL.hres);
   sh.clearContents();
@@ -8188,7 +8293,7 @@ function horariEditorDesa_(ctx, req) {
   try {
     escriuHres_(files);
     meta.editat = ara_(); meta.editat_per = ctx.email; meta.canvis = (Number(meta.canvis) || 0) + Math.max(0, Math.min(500, Number(req.canvis) || 0));
-    posaConfig_('horari_meta', JSON.stringify(meta));
+    posaHorariMeta_(JSON.stringify(meta));
     historial_(ctx.email, 'horari_edita', FULL.hres, '', (Number(req.canvis) || 0) + ' canvis');
     marcaVersio_('horaris_editor', ctx.email);
   } finally { lock.releaseLock(); }
@@ -8226,7 +8331,7 @@ function horariEditorImporta_(ctx, req) {
       relacions: (h.relacions || []).slice(0, 400).map((r) => ({ tipus: r.tipus === 'mateix_dia' ? 'mateix_dia' : 'dies_diferents', nom: net(r.nom, 80), unitats: (r.unitats || []).slice(0, 20).map((g) => (g || []).slice(0, 10).map((u) => net(u, 80))) })) };
     // la meta va a una cel·la (màx. 50.000 caràcters): si cal, es retallen les relacions i les posicions
     while (JSON.stringify(meta).length > 48000 && (meta.posicions.length || meta.relacions.length)) { if (meta.posicions.length) meta.posicions = meta.posicions.slice(0, Math.floor(meta.posicions.length * 0.8)); else meta.relacions = meta.relacions.slice(0, Math.floor(meta.relacions.length * 0.8)); }
-    posaConfig_('horari_meta', JSON.stringify(meta));
+    posaHorariMeta_(JSON.stringify(meta));
     historial_(ctx.email, 'horari_importa', FULL.hres, '', files.length + ' hores · ' + net(h.generat, 30));
     marcaVersio_('horaris_editor', ctx.email);
   } finally { lock.releaseLock(); }

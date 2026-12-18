@@ -772,6 +772,20 @@
             "Té **consulta** a Professorat, Alumnat ESO, Alumnat Batxillerat, Control d'entrada i Calendari. **No** té accés a Amonestacions: ara només hi entren els administradors i els equips que hi tinguin permís. Els permisos es canvien a la pestanya Permisos com els de qualsevol equip (p. ex., per obrir les amonestacions a tot el professorat, poseu Consulta al Claustre a la columna Amonestacions).",
             "Com que no té grups, el professorat veu tot l'alumnat (abans, els equips docents de nivell amb grups només en veien una part). Reviseu a **Gestió camps** de cada mòdul quins camps es veuen des de consulta."
           ]
+        },
+        {
+          "id": "cursos",
+          "titol": "Cursos escolars (mòduls de planificació)",
+          "claus": "curs cursos escolar traspàs prepara curs següent arxivat planificació currículum desiderata planificador editor",
+          "text": [
+            "Pestanya **Cursos** (només direcció). Els mòduls de planificació —**Currículum 2**, **Desiderata 2**, **Planificador 2** i **Editor d'horaris**— treballen per curs escolar: cada curs té el seu full de càlcul i, a cada mòdul, el selector **Curs** (al costat del vostre nivell) tria amb quin es treballa. El navegador recorda el darrer triat.",
+            "- **Actual**: el curs de config › curs. El fa avançar el **tancament de curs de l'ESO** (Alumnat ESO): és el mateix acte que activa el curs següent als mòduls de planificació.",
+            "- **En preparació**: un curs posterior a l'actual (normalment, de maig a juliol). És el que obren per defecte els mòduls de planificació.",
+            "- **Arxivat**: un curs anterior a l'actual. Només es pot consultar.",
+            "**Prepara el curs següent** crea el full del curs nou amb una còpia de les dades del curs anterior (**traspàs**). Si no s'ha preparat abans del tancament de curs de l'ESO, el traspàs es fa en aquell moment. **Treu** treu del registre un curs en preparació (el full no s'esborra), p. ex. per tornar-lo a preparar.",
+            "Traspàs · **es conserven**: matèries, hores, tipus i especialitats, agrupaments, EC1, codocències i EC3, grups concrets, PCC de 4t, marc horari, aules, conjunts i guàrdies, la graella i la distribució de cada EC4 i el Taulell del Planificador 2 (el que ja no existeixi es neteja sol). Cal revisar quants grups-classe hi ha a cada nivell i quines optatives s'ofereixen. **Com a proposta**: càrrecs i tutories. **De zero**: qui imparteix què (EC4), la Desiderata 2, les hores oferides, les graelles del professorat i l'horari de l'editor; totes les fases del Currículum 2, obertes.",
+            "El curs que ja hi havia abans d'aquesta funció (2026-2027) fa servir les dades de sempre: no s'ha mogut res."
+          ]
         }
       ]
     },
@@ -1377,6 +1391,14 @@
             "Amb la desiderata tancada, la direcció la **valida**: el repartiment passa al Currículum i les hores i els càrrecs de cada docent, a Càrrecs i Ocupació. La direcció també pot veure i retocar el repartiment des del Currículum 2 (Tauler de repartiment).",
             "Abans de validar, la direcció veu què canviarà a Càrrecs i Ocupació. Si es torna a validar, es treuen els càrrecs que aquella mateixa desiderata hi havia posat i s'hi posen els d'ara; els càrrecs posats a mà no es toquen. A Càrrecs i Ocupació, els que venen d'una desiderata porten l'etiqueta «Desiderata»."
           ]
+        },
+        {
+          "id": "curs",
+          "titol": "Curs escolar (selector «Curs»)",
+          "claus": "curs selector curs escolar preparació arxivat",
+          "text": [
+            "Al costat del vostre nivell hi ha el selector **Curs**: les dades d'aquest mòdul són les del curs triat (cada curs té les seves). Per defecte, el curs en preparació o, si no n'hi ha, l'actual. Els cursos **arxivats** (anteriors a l'actual) només es poden consultar. Els cursos es gestionen a Administració del sistema › Cursos."
+          ]
         }
       ]
     },
@@ -1790,6 +1812,14 @@
           "text": [
             "L'assistent i els moviments respecten també la regla **classe cada dia** (jornada reduïda: fins a dos dies lliures): no proposa cap moviment que deixi un docent un dia sense classe si abans en tenia.",
             "Amb **itineraris** (batxillerat), les classes de dos itineraris del mateix grup-classe poden coincidir: no és cap conflicte."
+          ]
+        },
+        {
+          "id": "curs",
+          "titol": "Curs escolar (selector «Curs»)",
+          "claus": "curs selector curs escolar preparació arxivat",
+          "text": [
+            "Al costat del vostre nivell hi ha el selector **Curs**: les dades d'aquest mòdul són les del curs triat (cada curs té les seves). Per defecte, el curs en preparació o, si no n'hi ha, l'actual. Els cursos **arxivats** (anteriors a l'actual) només es poden consultar. Els cursos es gestionen a Administració del sistema › Cursos."
           ]
         }
       ]

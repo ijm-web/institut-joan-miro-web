@@ -15,32 +15,52 @@ function tabulatorLocal(ext) { try { return require.resolve('tabulator-tables/di
 
 // Servidor simulat: estat de la configuració del Planificador 2 i registre de crides
 function servidor() {
-  const C2 = D.c2(), H = D.horaris(), conf = { h2: {} }, crides = [];
+  // PAS 165: cursos escolars dels mòduls de planificació (com Code.gs): cada curs, les seves dades (C2 i config h2_*)
+  const H = D.horaris(), crides = [], cp = (x) => JSON.parse(JSON.stringify(x));
+  const srv = { H, crides, actual: '2026-2027', cursos: { '2026-2027': { C2: D.c2(), conf: { h2: {} }, heretada: true, origen: '', creat: '' } } };
+  const seg = (c) => (Number(c.slice(0, 4)) + 1) + '-' + (Number(c.slice(5)) + 1);
+  const estat = (c) => (c === srv.actual ? 'actual' : c > srv.actual ? 'preparacio' : 'arxivat');
+  const llista = () => Object.keys(srv.cursos).sort().map((c) => ({ curs: c, estat: estat(c), heretada: !!srv.cursos[c].heretada, url: srv.cursos[c].heretada ? '' : 'https://docs.google.com/spreadsheets/d/prova-' + c, creat: srv.cursos[c].creat, origen: srv.cursos[c].origen, per: '', sense_full: false }));
   const resposta = (req) => {
     const a = req.accio; crides.push({ accio: a, cos: req, t: Date.now() });
-    if (a === 'inici') return D.INICI;
-    if (a === 'c2_dades') return Object.assign({}, JSON.parse(JSON.stringify(C2)), { h2: JSON.parse(JSON.stringify(conf.h2)) },
-      ...['marc', 'aules', 'prof', 'guardies', 'mat', 'dist'].map((k) => ({ ['h2_' + k]: conf['h2_' + k] ? JSON.parse(JSON.stringify(conf['h2_' + k])) : null })));
-    if (a === 'horaris_dades') return JSON.parse(JSON.stringify(H));
-    if (a === 'h2_dades') { if (process.env.PROVES_SENSE_H2DADES) return { ok: false, error: 'accio_desconeguda' }; const c = resposta(Object.assign({}, req, { accio: 'c2_dades' })); crides.pop(); return Object.assign(c, { hor: JSON.parse(JSON.stringify(H)), hor_error: '' }); }
+    if (req.curs_pla && !srv.cursos[req.curs_pla]) return { ok: false, error: 'curs_desconegut' };
+    const curs = req.curs_pla || srv.actual, K = srv.cursos[curs], C2 = K.C2, conf = K.conf;
+    if (req.curs_pla && estat(curs) === 'arxivat' && /^(c2_|d2_|h2_)|^horari_editor_(desa|importa)$/.test(a) && !/_dades$/.test(a)) return { ok: false, error: 'curs_arxivat' };
+    if (a === 'inici') return Object.assign(cp(D.INICI), { cursos_pla: llista().map((c) => ({ curs: c.curs, estat: c.estat, sense_full: false })) });
+    if (a === 'equips') return { ok: true, equips: [], moduls: D.INICI.moduls.map((m) => ({ id: m.id, nom: m.nom })), grups: [] };
+    if (a === 'cursos_dades') { const L = Object.keys(srv.cursos).sort(); return { ok: true, cursos: llista(), actual: srv.actual, seguent: seg(L[L.length - 1]), mode_base: 'copia' }; }
+    if (a === 'cursos_prepara') {   // traspàs: es conserva el disseny i el Taulell; EC4, Desiderata i graelles del professorat, de zero
+      const L = Object.keys(srv.cursos).sort(), ori = L[L.length - 1]; if (req.curs !== seg(ori)) return { ok: false, error: 'curs_invalid' };
+      const O = srv.cursos[ori], C = cp(O.C2); C.ec4 = []; C.d2 = {}; C.oferides = []; const cf = cp(O.conf); delete cf.h2_prof;
+      srv.cursos[req.curs] = { C2: C, conf: cf, origen: ori, creat: '2026-12-18 10:00:00' }; return { ok: true, curs: req.curs, cursos: llista() };
+    }
+    if (a === 'cursos_treu') { if (estat(req.curs) !== 'preparacio') return { ok: false, error: 'curs_no_es_pot_treure' }; delete srv.cursos[req.curs]; return { ok: true, cursos: llista() }; }
+    if (a === 'c2_dades') return Object.assign({}, cp(C2), { h2: cp(conf.h2) },
+      ...['marc', 'aules', 'prof', 'guardies', 'mat', 'dist'].map((k) => ({ ['h2_' + k]: conf['h2_' + k] ? cp(conf['h2_' + k]) : null })));
+    if (a === 'horaris_dades') return cp(H);
+    if (a === 'h2_dades') { if (process.env.PROVES_SENSE_H2DADES) return { ok: false, error: 'accio_desconeguda' }; const c = resposta(Object.assign({}, req, { accio: 'c2_dades' })); crides.pop(); return Object.assign(c, { hor: cp(H), hor_error: '' }); }
     if (a === 'h2_desa') {   // com Code.gs (PAS 159)
       for (const k of ['prof', 'guardies', 'mat', 'dist']) if (req[k]) { conf['h2_' + k] = req[k]; return { ok: true, ['h2_' + k]: req[k] }; }
       if (req.marc) { conf.h2_marc = { dies: req.marc.dies, franges: req.marc.franges, no_lectives: {}, reunions: [] }; return { ok: true, h2_marc: conf.h2_marc }; }
       if (req.aules) { conf.h2_aules = { aules: req.aules.aules, conjunts: req.aules.conjunts || [] }; return { ok: true, h2_aules: conf.h2_aules }; }
       if (!req.nivell || !req.estat) return { ok: false, error: 'peticio_invalida' };
       conf.h2[req.nivell] = typeof req.estat === 'string' ? JSON.parse(req.estat) : req.estat; if (Array.isArray(req.inter)) conf.h2._inter = req.inter;
-      return { ok: true, h2: JSON.parse(JSON.stringify(conf.h2)) };
+      return { ok: true, h2: cp(conf.h2) };
     }
     if (a === 'dades' && req.modul === 'pas') return D.graella();
     if (a === 'destacats_desa') return { ok: true, destacats: req.destacats || [] };
     return { ok: false, error: 'accio_desconeguda', detall: 'simulador: ' + a };
   };
-  return { C2, H, conf, crides, resposta };
+  // tancament de curs de l'ESO: el curs actual avança (i, si no s'havia preparat, es fa el traspàs)
+  srv.tancaCurs = () => { const n = seg(srv.actual); if (!srv.cursos[n]) resposta({ accio: 'cursos_prepara', curs: n }); srv.actual = n; };
+  srv.resposta = resposta;
+  Object.defineProperty(srv, 'conf', { get: () => srv.cursos[srv.actual].conf }); Object.defineProperty(srv, 'C2', { get: () => srv.cursos[srv.actual].C2 });
+  return srv;
 }
 
 async function obre(op) {
   op = op || {};
-  const browser = await chromium.launch(), srv = servidor(); OBERTS.push(browser);
+  const browser = await chromium.launch(), srv = op.srv || servidor(); OBERTS.push(browser);
   const ctx = await browser.newContext({ viewport: { width: op.amplada || 1600, height: op.alcada || 900 }, acceptDownloads: true });
   if (op.max !== undefined) await ctx.addInitScript((on) => { try { localStorage.setItem('gs_max_horaris2', on ? '1' : ''); } catch (e) { /* res */ } }, !!op.max);
   const page = await ctx.newPage(), errors = [];

@@ -59,7 +59,8 @@ function horaris() {
     subgrups: [], tipus_subgrup: ['diversitat', 'hores_b', 'optativa', 'altres', 'itinerari'], guardies: { demanda: {} }, tipus_guardia: { o: 'Ordinàries', b: 'Biblioteca', p: 'Pati' }, grups_nivell: {}, regles_motor: {}, reunions: [], reunions_proposta: [] };
 }
 const INICI = { ok: true, email: 'prova@exemple.cat', nom: 'Usuari Prova', id_persona: 'P00', admin_global: true, dev: true, estat: 'obert', destacats: [], com_a: null, pot_entrar_com_a: false, avisos: { amonestacions: 0 },
-  moduls: [{ id: 'horaris2', nom: 'Horaris · planificador 2', descripcio: '', ordre: 1, nivell: 'admin', grup: 'Ocult', ocult: true }, { id: 'pas', nom: 'PAS', descripcio: '', ordre: 2, nivell: 'consulta', grup: 'Personal' }] };
+  moduls: [{ id: 'horaris2', nom: 'Horaris · planificador 2', descripcio: '', ordre: 1, nivell: 'admin', grup: 'Ocult', ocult: true }, { id: 'pas', nom: 'PAS', descripcio: '', ordre: 2, nivell: 'consulta', grup: 'Personal' },
+    { id: 'sistema', nom: 'Administració del sistema', descripcio: '', ordre: 99, nivell: 'admin', grup: 'Sistema' }] };
 // PAS 164: un mòdul de graella genèric (Tabulator amb els filtres de capçalera) amb un desplegable llarg (40 valors)
 function graella() {
   const grups = []; ['1r ESO', '2n ESO', '3r ESO', '4t ESO', '1r BAT', '2n BAT'].forEach((n) => ['A', 'B', 'C', 'D', 'E', 'F', 'G'].forEach((l) => grups.push(n + ' ' + l)));

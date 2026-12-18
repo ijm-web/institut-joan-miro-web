@@ -1707,6 +1707,19 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Proves e2e: `proves/e2e/filtres.cjs` (mòdul de graella simulat amb 42 grups; 4 mides de finestra i finestra baixa): 16 comprovacions correctes (amb el codi anterior, 5 errors).
 - Cursos escolars (gestió a Sistema i traspàs de dades del Currículum 2, Desiderata 2, Planificador 2 i Editor): proposta al document de disseny, pendent de decisions; no s'ha fet cap canvi a les dades.
 
+## PAS 165 (18/12/2026)
+
+- **Cursos escolars als mòduls de planificació** (Currículum 2, Desiderata 2, Planificador 2 i Editor d'horaris). Decisions de Romà: un full de càlcul per curs; l'activació és el tancament de curs de l'ESO; qui imparteix què comença de zero; el Taulell del Planificador 2 es conserva.
+  - **Registre**: config › `cursos` (JSON: curs, id i URL del full, origen, data, qui). El curs que ja hi havia (**2026-2027**) és «heretat»: les seves dades són on eren (base dels mòduls 2 —`GESTIO_MODULS2_DB` real/còpia, igual que abans— i l'horari de l'editor al nucli). **No s'ha mogut cap dada.** Mentre el registre és buit, el curs actual és l'heretat.
+  - **Estat** (surt de config › curs): **actual** · **en preparació** (posterior) · **arxivat** (anterior; només lectura: el servidor rebutja les escriptures `c2_*`, `d2_*`, `h2_*` i de l'editor, error `curs_arxivat`).
+  - **Selector «Curs»** a sota del títol dels quatre mòduls (al costat del nivell). Per defecte, el curs en preparació o, si no n'hi ha, l'actual; el navegador recorda el triat. Cada petició porta `curs_pla`; el servidor obre el full d'aquell curs (`ssModuls2_`, `ssHorari_`). La resta (signatura de Sancions, organigrama, càrrecs al Professorat, lectives a l'Ocupació, consulta d'horaris, substitucions) fa servir el curs actual. Canviar de curs amb canvis sense desar, avisa.
+  - **Sistema › Cursos** (només direcció): llista, **Prepara el curs següent** (traspàs) i **Treu** (un curs en preparació; el full no s'esborra).
+  - **Traspàs** (`preparaCursPla_`): full nou `gestio_planificacio_<curs>` a la carpeta del nucli amb còpia de `c2_materies`, `c2_agrupaments`, `c2_ec1_agr`, `c2_ec1`, `c2_ec2_esp`, `c2_ec2_codo`, `c2_ec3_esp`, `c2_grups_concrets`, `c2_carrecs` i `c2_tutors_grup`; `c2_ec4_prof`, `c2_des2` i `c2_hores_oferides`, només la capçalera; config: les claus `c2_*` i `h2_*` (Taulell, marc, aules, guàrdies, graella i distribució de cada EC4…) menys `h2_prof`, i `c2_fases` amb totes les fases obertes. L'horari de l'editor comença buit. Els identificadors no canvien. El curs d'origen no es toca.
+  - **Tancament de curs de l'ESO** (= activació): abans d'avançar, el registre queda escrit; si el curs nou no s'havia preparat, se'n fa el traspàs (si falla, el tancament continua i el curs queda «sense full»: Sistema › Cursos › Prepara). El missatge del tancament ho diu. Desfer el tancament (`desfesTancament`) torna l'estat dels cursos sol (surt de config › curs).
+  - **Ara** (desembre, preparant el 2026-2027, que és l'actual): no cal fer res; tot continua igual al curs 2026-2027. Quan toqui preparar el 2027-2028: Sistema › Cursos › Prepara el curs 2027-2028.
+- Ajuda: Sistema (Cursos), Desiderata 2 i Editor d'horaris (selector «Curs»).
+- Proves e2e: `proves/e2e/cursos.cjs` (servidor simulat amb cursos): 20 comprovacions correctes; Planificador 2 (72) i filtres (16), correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -38,6 +38,8 @@
     c2_fase_tancada: 'Aquesta fase és tancada: reobriu-la per fer canvis.', c2_fase_anterior_oberta: 'Primer cal tancar la fase anterior.',   // PAS 120–123
     c2_fase_posterior_tancada: 'Primer cal reobrir la fase següent.', d2_no_bloquejada: 'Per forçar el tancament, primer cal bloquejar la desiderata.', d2_no_tancada: 'La desiderata encara no està tancada pel cap.', amonestacio_sancionada: 'Aquesta amonestació forma part d’una sanció: primer cal anul·lar la sanció (Sancions › Gestió).', d2_avisos: 'Hi ha desiderates amb avisos que no s’han marcat per validar.', d2_cap_tancada: 'Cap desiderata no està tancada: no n’hi ha cap per validar.',
     d2_amagada: 'La direcció encara no ha fet visible aquesta desiderata.', d2_tancada_direccio: 'L’edició de la desiderata està tancada per la direcció.', d2_bloquejada: 'La desiderata està bloquejada: només es pot consultar.', d2_ordre: 'Primer cal acabar la fase anterior (o tornar-la a obrir).', c2_ja_importat: 'Ja hi ha dades importades.', c2_sense_base: 'Encara no hi ha la còpia de la base de dades (copiaDbDesenvolupament).',
+    curs_arxivat: 'Aquest curs és arxivat: només es pot consultar. Trieu el curs actual o el que es prepara al selector «Curs».', curs_desconegut: 'Aquest curs ja no existeix: torneu a carregar la pàgina.',   // PAS 165
+    curs_ja_existeix: 'Aquest curs ja existeix.', sense_curs_origen: 'No hi ha el curs anterior per copiar-ne les dades.', curs_invalid: 'Curs no vàlid (aaaa-aaaa).', curs_no_es_pot_treure: 'Només es pot treure del registre un curs en preparació.',
     informes_sense_destinataris: 'Marqueu almenys un destinatari (tutor/a, coordinació de nivell o direcció) i deseu.',   // PAS 95
     smtp_no_configurat: 'L’enviament de correus no està configurat: falten GESTIO_SMTP_USER i GESTIO_SMTP_PASS a Netlify.',
     tr_sense_alumnat: 'No hi ha alumnat de 1r de batxillerat al mòdul Alumnat Batxillerat.',
@@ -264,11 +266,33 @@
     return pregunta('Desar en nom d’un altre docent', '<p class="gs-coma__avis">⚠ Esteu fent servir GESTIO com a <b>' + esc(comA.nom) + '</b>. Aquest canvi es desarà <b>en nom seu</b>, amb els seus permisos.</p><p>A l’historial quedarà marcat amb el vostre correu i el seu («… (com a …)»).</p>',
       [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Desa en nom seu', valor: 1, tipus: 'danger' }]);
   }
+  // PAS 165 · CURSOS ESCOLARS dels mòduls de planificació (Currículum 2, Desiderata 2, Planificador 2 i Editor d'horaris):
+  // selector «Curs» a sota del títol; cada petició d'aquests mòduls porta el curs triat (curs_pla). Per defecte, el curs en
+  // preparació (si n'hi ha) o l'actual; es recorda al navegador. Un curs arxivat és només de lectura (el servidor ho impedeix).
+  var MODULS_PLA = ['curriculum2', 'desiderata2', 'horaris2', 'horaris_editor'];
+  function cursosPla() { return (S.sessio && S.sessio.cursos_pla) || []; }
+  function cursPlaDefecte() { var L = cursosPla(), p = L.filter(function (c) { return c.estat === 'preparacio'; }), a = L.filter(function (c) { return c.estat === 'actual'; });
+    return (p.length ? p[p.length - 1] : a[0] || L[L.length - 1] || {}).curs || ''; }
+  function cursPla() { var L = cursosPla(), v = ''; try { v = localStorage.getItem('gs_curs_pla') || ''; } catch (e) { v = ''; }
+    return L.some(function (c) { return c.curs === v; }) ? v : cursPlaDefecte(); }
+  function cursPlaCos(accio) { return S.modul && MODULS_PLA.indexOf(S.modul.id) >= 0 && cursosPla().length && !/^(inici|versio|com_a_llista|cursos_)/.test(accio) ? { curs_pla: cursPla() } : {}; }
+  function htmlCursPla() {
+    var L = cursosPla(), c = cursPla(), e = (L.filter(function (x) { return x.curs === c; })[0] || {}).estat;
+    if (!L.length) return '';
+    return ' · <label class="gs-cursp">Curs <select id="gsCursPla" aria-label="Curs dels mòduls de planificació">' + L.map(function (x) { return '<option value="' + esc(x.curs) + '"' + (x.curs === c ? ' selected' : '') + '>' + esc(x.curs) + ' · ' + ({ actual: 'actual', preparacio: 'en preparació', arxivat: 'arxivat' }[x.estat] || x.estat) + (x.sense_full ? ' (sense dades)' : '') + '</option>'; }).join('') + '</select></label>' +
+      (e === 'arxivat' ? ' <span class="gs-tag gs-tag--consulta" title="Els cursos anteriors a l’actual només es poden consultar">només lectura</span>' : '');
+  }
+  function canviaCursPla(v) {
+    var fes = function () { try { localStorage.setItem('gs_curs_pla', v); } catch (e) { /* res */ }
+      S.cache = {}; S.llegit = {}; S.hor = null; S.he = null; S.c2 = null; S.brut = false; toast('Curs ' + v); obreModul(S.modul); };
+    if (!S.brut) return fes();
+    pregunta('Canvis sense desar', '<p>Hi ha canvis sense desar. Si canvieu de curs, es perdran.</p>', [{ t: 'Continua editant', valor: 0, tipus: 'ghost' }, { t: 'Canvia de curs', valor: 1, tipus: 'danger' }]).then(function (q) { if (q) fes(); else $('gsCursPla').value = cursPla(); });
+  }
   function api(accio, cos, progres) {
     if (comA && !LECTURA_COM_A.test(accio) && !(cos && cos.com_a_confirmat))
       return avisComA().then(function (v) { return v === 1 ? api(accio, Object.assign({}, cos || {}, { com_a_confirmat: true }), progres) : { ok: false, error: 'com_a_cancel' }; });
     var crida = fetch(API + 'api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', cache: 'no-store',
-      body: JSON.stringify(Object.assign({ accio: accio }, cos || {}, comA && accio !== 'com_a_llista' ? { com_a: comA.id } : {})) })
+      body: JSON.stringify(Object.assign({ accio: accio }, cos || {}, comA && accio !== 'com_a_llista' ? { com_a: comA.id } : {}, cursPlaCos(accio))) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'error_servidor', detall: 'HTTP ' + r.status + (r.status === 502 || r.status === 504 || r.status === 500 ? ': el servidor no ha respost a temps (la resposta ha tardat massa); torneu-ho a provar' : '') } /* PAS 142: també el 500 sense JSON */; }).then(function (d) { d.status = r.status; if (r.status === 401) avisSessio(); marcaFrescor(accio, d); return d; }); })
       .catch(function () { return { ok: false, error: 'error_servidor' }; });
     return progres && window.Progres ? Progres.amb(crida, progres) : crida;
@@ -550,7 +574,8 @@
     document.body.classList.toggle('gs-max', MAX_GS.indexOf(m.id) >= 0 && lsMaxGs(m.id)); lligaMaxGs();   // PAS 157: pantalla completa (Currículum 2, Desiderata 2 i Planificador 2), recordada per mòdul
     $('gsModul').hidden = false; $('gsCrumbModul').hidden = false; $('gsCrumbModulNom').textContent = m.nom;
     $('gsModulKicker').textContent = 'Mòdul'; $('gsModulTitol').textContent = m.nom.toUpperCase();
-    $('gsNivell').innerHTML = 'El vostre nivell: <span class="gs-tag gs-tag--' + esc(m.nivell) + '">' + esc(NOM_NIVELL[m.nivell]) + '</span>';
+    $('gsNivell').innerHTML = 'El vostre nivell: <span class="gs-tag gs-tag--' + esc(m.nivell) + '">' + esc(NOM_NIVELL[m.nivell]) + '</span>' + (MODULS_PLA.indexOf(m.id) >= 0 ? htmlCursPla() : '');   // PAS 165
+    if ($('gsCursPla')) $('gsCursPla').addEventListener('change', function (e) { canviaCursPla(e.target.value); });
     $('gsManual').href = '/assets/docs/gestio/manual-' + m.id.replace(/_/g, '-') + '.pdf'; $('gsManual').hidden = !!m.ocult;   // PAS 119: els mòduls en desenvolupament no tenen manual
     tancaAjuda();
     $('gsAvis').hidden = true; $('gsEines').innerHTML = ''; $('gsTaula').innerHTML = ''; $('gsMobil').hidden = true; $('gsBarra').hidden = true;
@@ -1293,7 +1318,9 @@
         }
         delete S.cache[S.modul.id];
         pregunta('Curs tancat', '<p>Ara el curs és <strong>' + esc(r.curs) + '</strong>. Còpia de seguretat: pestanya <code>' + esc(r.copia) + '</code> d’ijm_alumnat_db.</p><ul>' +
-          Object.keys(r.resum || {}).map(function (k) { return '<li>' + esc(k) + ': ' + r.resum[k] + '</li>'; }).join('') + '</ul><p>Ara cal assignar el grup del curs vinent i fer l’alta de l’alumnat nou (botó «Importa fitxer»).</p>', [{ t: 'Entesos', valor: 1 }]);
+          Object.keys(r.resum || {}).map(function (k) { return '<li>' + esc(k) + ': ' + r.resum[k] + '</li>'; }).join('') + '</ul><p>Ara cal assignar el grup del curs vinent i fer l’alta de l’alumnat nou (botó «Importa fitxer»).</p>' +
+          (r.traspas ? (r.traspas.ok ? '<p>Mòduls de planificació: s’ha preparat el curs ' + esc(r.curs) + ' amb les dades del curs anterior (Sistema › Cursos).</p>' : '<p class="prog-avis">Mòduls de planificació: no s’ha pogut preparar el curs ' + esc(r.curs) + ' (' + esc(text(r.traspas.error)) + '). Feu-ho a Sistema › Cursos › Prepara.</p>') : ''), [{ t: 'Entesos', valor: 1 }]);
+        if (S.modul.id === 'alumnat' && S.sessio) api('inici', {}).then(function (q) { if (q.ok) S.sessio.cursos_pla = q.cursos_pla; });   // PAS 165: el curs actual ha canviat
         carregaDades();
       });
     });
@@ -10923,6 +10950,7 @@
     if (S.vistaEquips === 'persona') return pintaPermisosPersona(r);   // PAS 58
     if (S.vistaEquips === 'moduls') return pintaModulsOcults();   // PAS 140
     if (S.vistaEquips === 'correus') return pintaCorreusEquips();   // PAS 150
+    if (S.vistaEquips === 'cursos') return pintaCursosEquips();   // PAS 165
     $('gsTaula').innerHTML = ''; marcaBrut(false);
     $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist">' +
         '<button type="button" role="tab" data-accio="vista-equips" aria-selected="' + !perm + '">Equips i membres</button>' +
@@ -10965,7 +10993,43 @@
   // PAS 140 · MÒDULS OCULTS (només el desenvolupador): mostrar o amagar els mòduls de la categoria «Ocult». Un mòdul mostrat
   // funciona com qualsevol altre (permisos de la matriu; la Desiderata 2, a més, els caps de departament/àmbit).
   function tabModulsOcults(actiu) { return (S.sessio && S.sessio.dev ? '<button type="button" role="tab" data-accio="vista-moduls" aria-selected="' + !!actiu + '">Mòduls ocults</button>' : '') +
-    (S.sessio && S.sessio.admin_global ? '<button type="button" role="tab" data-accio="vista-correus" aria-selected="' + (S.vistaEquips === 'correus') + '">Correus</button>' : ''); }   // PAS 150
+    (S.sessio && S.sessio.admin_global ? '<button type="button" role="tab" data-accio="vista-correus" aria-selected="' + (S.vistaEquips === 'correus') + '">Correus</button>' : '') +   // PAS 150
+    (S.sessio && S.sessio.admin_global ? '<button type="button" role="tab" data-accio="vista-cursos" aria-selected="' + (S.vistaEquips === 'cursos') + '">Cursos</button>' : ''); }   // PAS 165
+  // PAS 165 · CURSOS (administració global): els cursos escolars dels mòduls de planificació (Currículum 2, Desiderata 2,
+  // Planificador 2 i Editor d'horaris). Cada curs té el seu full; «Prepara» fa el traspàs des del curs anterior. El curs
+  // ACTUAL el fa avançar el tancament de curs de l'ESO (Alumnat ESO): és el mateix acte que activa el curs nou aquí.
+  function pintaCursosEquips() {
+    destrueixTaula(); marcaBrut(false);
+    $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist"><button type="button" role="tab" data-accio="vista-equips" aria-selected="false">Equips i membres</button><button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button>' +
+      '<button type="button" role="tab" data-accio="vista-persona" aria-selected="false">Per persona</button>' + tabModulsOcults(false) + '</div>';
+    $('gsTaula').innerHTML = '<p class="gs-gris">Carregant…</p>';
+    var NOM = { actual: 'Actual', preparacio: 'En preparació', arxivat: 'Arxivat · només lectura' };
+    var pinta = function (r) {
+      if (!r.ok) { $('gsTaula').innerHTML = ''; $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      if (S.sessio) S.sessio.cursos_pla = r.cursos.map(function (c) { return { curs: c.curs, estat: c.estat, sense_full: c.sense_full }; });
+      var jaSeg = r.cursos.some(function (c) { return c.curs === r.seguent && !c.sense_full; });
+      $('gsTaula').innerHTML = '<div class="gs-cursos"><p class="gs-ajuda">Els mòduls de planificació (<b>Currículum 2</b>, <b>Desiderata 2</b>, <b>Planificador 2</b> i <b>Editor d’horaris</b>) treballen per curs escolar: cada curs té el seu full de càlcul i, a cada mòdul, el selector <b>Curs</b> tria quin. El curs <b>actual</b> és el de config › curs (ara <b>' + esc(r.actual) + '</b>): el fa avançar el <b>tancament de curs de l’ESO</b> (Alumnat ESO), que alhora activa aquí el curs següent (si no s’havia preparat, en fa el traspàs). Els cursos anteriors queden arxivats, només de lectura.</p>' +
+        '<table class="gs-form-taula gs-informe__taula"><thead><tr><th>Curs</th><th>Estat</th><th>Dades</th><th>Origen</th><th>Creat</th><th></th></tr></thead><tbody>' +
+        r.cursos.slice().reverse().map(function (c) { return '<tr><td><b>' + esc(c.curs) + '</b></td><td><span class="gs-tag gs-tag--' + (c.estat === 'actual' ? 'admin' : c.estat === 'preparacio' ? 'edicio' : 'consulta') + '">' + esc(NOM[c.estat] || c.estat) + '</span></td>' +
+          '<td>' + (c.heretada ? 'Les de sempre (base dels mòduls 2' + (r.mode_base === 'copia' ? ', còpia de desenvolupament' : '') + ', i l’horari de l’editor al nucli)' : c.sense_full ? '<span class="gs-c2__falta">sense full: cal preparar-lo</span>' : '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">Full del curs ↗</a>') + '</td>' +
+          '<td>' + (c.origen ? 'Traspàs de ' + esc(c.origen) : '—') + '</td><td>' + esc(c.creat ? dataVista(c.creat.slice(0, 10)) : '—') + '</td>' +
+          '<td>' + (c.sense_full ? '<button type="button" class="prog-btn prog-btn--sm" data-cursos="prepara" data-c="' + esc(c.curs) + '">Prepara</button>' : '') + (c.estat === 'preparacio' ? ' <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-cursos="treu" data-c="' + esc(c.curs) + '" title="Treu el curs del registre (el full no s’esborra), p. ex. per tornar-lo a preparar">Treu</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
+        (jaSeg ? '' : '<p><button type="button" class="prog-btn" data-cursos="prepara" data-c="' + esc(r.seguent) + '">Prepara el curs ' + esc(r.seguent) + '</button></p>') +
+        '<details class="gs-ajuda"><summary>Què es copia en preparar un curs (traspàs)</summary><ul>' +
+          '<li><b>Es conserven</b>: matèries, hores, tipus i especialitats; agrupaments; EC1, codocències i EC3; grups concrets; PCC de 4t; marc horari, aules, conjunts i guàrdies; la graella i la distribució de cada EC4; el Taulell del Planificador 2 (blocs, parts i relacions: el que ja no existeixi es neteja sol). Cal revisar quants grups-classe hi ha a cada nivell i quines optatives s’ofereixen.</li>' +
+          '<li><b>Es copien com a proposta</b> (per revisar): càrrecs i tutories.</li>' +
+          '<li><b>Comencen de zero</b>: qui imparteix què (EC4), la Desiderata 2, les hores oferides, les graelles del professorat i l’horari de l’editor. Totes les fases del Currículum 2 tornen a ser obertes.</li></ul>' +
+          '<p>Com que es copien els fulls sencers, els identificadors no canvien. El curs d’origen no es toca.</p></details></div>';
+    };
+    api('cursos_dades', {}, 'Carregant els cursos…').then(pinta);
+    $('gsTaula').onclick = function (e) {
+      var b = e.target.closest('[data-cursos]'); if (!b) return; var c = b.dataset.c;
+      if (b.dataset.cursos === 'prepara') return pregunta('Prepara el curs ' + c, '<p>Es crearà el full del curs <b>' + esc(c) + '</b> amb una còpia de les dades del curs anterior (vegeu «Què es copia»). El curs anterior no es toca. Pot trigar un minut.</p>', [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Prepara', valor: 1 }]).then(function (q) {
+        if (q) api('cursos_prepara', { curs: c }, 'Preparant el curs ' + c + '…').then(function (r) { if (!r.ok) return toast(text(r.error), true); toast('Curs ' + c + ' preparat'); api('cursos_dades', {}).then(pinta); }); });
+      if (b.dataset.cursos === 'treu') return pregunta('Treu el curs ' + c, '<p>El curs <b>' + esc(c) + '</b> sortirà del registre i dels selectors. El seu full <b>no s’esborra</b> (es pot esborrar a mà del Drive). Després el podeu tornar a preparar.</p>', [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Treu', valor: 1, tipus: 'danger' }]).then(function (q) {
+        if (q) api('cursos_treu', { curs: c }, 'Traient el curs…').then(function (r) { if (!r.ok) return toast(text(r.error), true); api('cursos_dades', {}).then(pinta); }); });
+    };
+  }
   // PAS 150 · Correus (administració global): la cua de correus de GESTIO (no-reply@), amb filtres per tipus i estat, i
   // «Atura» (no s'enviaran) i «Torna a enviar» (tornen a pendent; els envia la funció programada o «Envia ara»)
   var NOM_TIPUS_COR = { tr_assignacio: 'TR · vist-i-plau (docent)', tr_alumne: 'TR · alumne/a', tr_professor: 'TR · professor/a', tr_cap: 'TR · cap', amon_setmanal: 'Amonestacions · informe setmanal' };
@@ -11345,9 +11409,9 @@
       case 'xlsx': exporta('xlsx'); break;
       case 'pdf': exporta('pdf'); break;
       case 'camps': if (S.brut) toast('Primer deseu o descarteu els canvis de la graella.', true); else editaCamps(); break;
-      case 'vista-equips': case 'vista-permisos': case 'vista-persona': case 'vista-moduls': case 'vista-correus':
+      case 'vista-equips': case 'vista-permisos': case 'vista-persona': case 'vista-moduls': case 'vista-correus': case 'vista-cursos':
         if (S.brut) { toast('Primer deseu o descarteu els canvis.', true); break; }
-        S.vistaEquips = b.dataset.accio === 'vista-permisos' ? 'permisos' : b.dataset.accio === 'vista-persona' ? 'persona' : b.dataset.accio === 'vista-moduls' ? 'moduls' : b.dataset.accio === 'vista-correus' ? 'correus' : 'equips'; pintaVistaEquips(); break;
+        S.vistaEquips = b.dataset.accio === 'vista-permisos' ? 'permisos' : b.dataset.accio === 'vista-persona' ? 'persona' : b.dataset.accio === 'vista-moduls' ? 'moduls' : b.dataset.accio === 'vista-correus' ? 'correus' : b.dataset.accio === 'vista-cursos' ? 'cursos' : 'equips'; pintaVistaEquips(); break;
       case 'nou-equip': nouEquip(); break;
     }
   });

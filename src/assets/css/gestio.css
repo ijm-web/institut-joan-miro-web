@@ -1654,3 +1654,8 @@ body.gs-max .gs-c2__cap{ margin-top: 0; }
 .prog-modal__box .gs-h2__fsel { padding: 7px 10px; border: 1px solid #c9c6ef; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; color: #1d1b4b; }
 /* PAS 162 · els espais alternatius són els conjunts d'aules alternatives (pestanya Aules) */
 .prog-modal__box .gs-h2__fesp > div:last-child .gs-h2__fsel { max-width: 460px; }
+/* PAS 165 · selector «Curs» dels mòduls de planificació i Sistema › Cursos */
+.gs-cursp select { margin-left: 4px; padding: 3px 8px; border: 1px solid #c9c6ef; border-radius: 8px; background: #fff; font: 600 13px var(--font-main); color: var(--color-blue); }
+.gs-cursos { padding: 4px 0; }
+.gs-cursos table { margin: 8px 0 12px; }
+.gs-cursos details { margin-top: 10px; }
