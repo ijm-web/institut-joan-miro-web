@@ -152,7 +152,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await p.click('[data-h2="niv"][data-n="1r ESO"]');
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(200); if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
     const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    ok(J.versio === 4 && Array.isArray(J.conjunts) && J.conjunts.length === 3 && J.s0.length === 31 && J.s0[0].sessions[0].graella && Array.isArray(J.s0[0].sessions[0].permeses), 'JSON v2: 31 S0, cada sessió amb la graella i les distribucions possibles');
+    ok(J.versio === 5 && Array.isArray(J.conjunts) && J.conjunts.length === 3 && J.s0.length === 31 && J.s0[0].sessions[0].graella && Array.isArray(J.s0[0].sessions[0].permeses), 'JSON v2: 31 S0, cada sessió amb la graella i les distribucions possibles');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   await prova('10 · Coherència: parts del Taulell, blocs entre nivells i graella de l’EC4 contra la del docent', async () => {
@@ -234,7 +234,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await tab(p, 'ses');
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(200); if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
     const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    ok(J.versio === 4 && J.regles.pati_lliure === true && J.reunions.length === 1 && J.reunions[0].franja === 'dimecres F6', 'exportació v4 amb les regles i les reunions');
+    ok(J.versio === 5 && J.regles.pati_lliure === true && J.reunions.length === 1 && J.reunions[0].franja === 'dimecres F6', 'exportació v4 amb les regles i les reunions');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   resum();

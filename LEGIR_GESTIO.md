@@ -1729,6 +1729,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - En preparar un curs (Sistema › Cursos), les reunions i les regles es copien (claus `h2_*`).
 - Proves e2e: prova 12 (Planificador 2: 84 comprovacions correctes).
 
+## PAS 167 (18/12/2026)
+
+- **Motor d'horaris i Planificador 2**: el generador d'horaris (repositori `generador-horaris`, pedaç `generador-horaris-pas167.patch`) ja llegeix el fitxer de **Exporta per al motor** del Planificador 2 (format `planificador2-motor`): abans deia «no és una exportació de GESTIO (format «horaris-dades»)». El converteix al model de sempre: valida, calcula i fa el fitxer per a l'editor com abans (vegeu-ne el README, secció «Planificador 2»).
+- **Exporta per al motor**: versió 5, amb el curs, la demanda de **guàrdies**, i de cada docent l'especialitat, la jornada, les guàrdies i la clau de Clickedu; de cada sessió, l'especialitat (per a la regla de Matemàtiques i el pati). El motor també llegeix la versió 4.
+- Proves e2e: Planificador 2, 84 correctes.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
