@@ -1696,6 +1696,11 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Exporta per al motor**: versió 3; `conjunts` (els de la pestanya Aules) i, a cada S0, `alternatius` (ids dels conjunts, per ordre) i `alternatius_aules` (les seves aules, sense l'espai principal).
 - Proves e2e: 72 comprovacions, totes correctes.
 
+## PAS 163 (18/12/2026)
+
+- **Sancions · permisos**: amb **edició** al mòdul Sancions ja es pot **sancionar** (crear, modificar, aplicar i registrar estats), a més de qui hi té administració i dels administradors de Control d'entrada o d'Amonestacions. La **signatura i el segell** de la direcció (botó Signatura) continuen sent **només de l'administració de Sancions**. Pensat per als coordinadors de nivell: edició a Sancions (amb els grups del seu nivell a l'equip, només el seu alumnat).
+- Code.gs (`potSancionar_`), missatge de la finestra i ajuda (`gestioAjuda.json`: mòdul Sancions i guies de sancions). Per tornar a generar els manuals en PDF: `python3 lib/gestio/manual.py`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -1,4 +1,4 @@
-// PAS 160 · 17/12/2026 · versió del Code.gs (Planificador 2: h2_dades carrega de cop el Currículum 2 i les dades del planificador)
+// PAS 163 · 18/12/2026 · versió del Code.gs (Sancions: amb edició al mòdul Sancions ja es pot sancionar; la signatura, només administració)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -4169,7 +4169,9 @@ const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expuls
 const ESTATS_SANCIO_ = { 'en tràmit': 'vermell', 'sancionat': 'verd', 'anul·lada': 'blanc' };   // PAS 73: anul·lada = de baixa (els registres queden lliures)
 const TIPUS_SANCIO_ = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d\'amonestacions lleus', greu: 'Falta greu' };   // PAS 76 (PAS 115: «Falta greu»)
 // Mòduls de sancions: qui les gestiona (admin d'algun d'aquests) i qui les veu
-const potSancionar_ = (ctx) => ['sancions', 'control_entrada', 'amonestacions'].some((m) => pot_(ctx, m, 'admin'));
+// PAS 163: sancionar (crear, modificar, aplicar i registrar estats) → edició o administració a Sancions, o administració a Control
+// d'entrada o Amonestacions. La signatura i el segell de la direcció (sancionsSignatura_), només l'administració de Sancions
+const potSancionar_ = (ctx) => pot_(ctx, 'sancions', 'edicio') || ['control_entrada', 'amonestacions'].some((m) => pot_(ctx, m, 'admin'));
 function fullSancions_() {
   const ss = ssAlumnat_(); let sh = ss.getSheetByName(FULL.sanc);
   if (!sh) { sh = ss.insertSheet(FULL.sanc); sh.getRange(1, 1, sh.getMaxRows(), Math.max(sh.getMaxColumns(), CAP_SANCIONS_.length)).setNumberFormat('@');

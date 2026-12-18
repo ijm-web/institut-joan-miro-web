@@ -2170,7 +2170,7 @@
           "claus": "avís retards amonestacions criteri compta les verdes etiqueta alumnes obre llista botó",
           "text": [
             "Pestanya **Control d'entrada**: el mateix **avís de retards** del mòdul Control d'entrada (N retards o més en un període; compta les verdes; ⚠ N alumnes, que obre la llista). Al costat de l'alumne/a, l'**etiqueta** ⚠ amb els retards del període i quants ja són sancionats.",
-            "A la llista de l'avís (⚠ N alumnes), l'administració té un botó **Obre** a cada alumne/a: obre la seva finestra («Entrades i sancions» o «Amonestacions lleus i sancions») amb els **registres lliures ja marcats**, a punt per crear la sanció.",
+            "A la llista de l'avís (⚠ N alumnes), qui pot sancionar té un botó **Obre** a cada alumne/a: obre la seva finestra («Entrades i sancions» o «Amonestacions lleus i sancions») amb els **registres lliures ja marcats**, a punt per crear la sanció.",
             "Pestanya **Amonestacions lleus**: el mateix **avís d'amonestacions** del mòdul Amonestacions (ESO N · BAT N o més en el període; NOFC: ESO 5 · BAT 2). Al costat de l'alumne/a, l'etiqueta ⚠ amb les amonestacions.",
             "El criteri és el mateix dels altres mòduls: només el canvia qui administra el Control d'entrada o les Amonestacions, i val per a tothom. L'avís es compta sempre fins avui (no depèn del curs triat).",
             "L'estat **Res** (blanc) es mostra només amb la boleta blanca."
@@ -2212,7 +2212,7 @@
         },
         {
           "id": "sa-nova",
-          "titol": "Nova sanció, edició i icones (administració)",
+          "titol": "Nova sanció, edició i icones (edició i administració)",
           "claus": "nova sanció falta greu edita anul·la recupera esborra mesura signada descripció pdf família comunicació signatura altres",
           "text": [
             "Les sancions es creen amb **doble clic** a les pestanyes Control d'entrada (retards) i Amonestacions lleus (mòbil, acumulació d'amonestacions lleus o falta greu). **+ Falta greu**: trieu l'alumne/a; s'obre «Amonestacions lleus i sancions» amb el tipus Falta greu (s'hi poden associar amonestacions lleus). (PAS 117: el botó «+ Nova sanció» ja no hi és.)",
@@ -2222,7 +2222,7 @@
             "El document per a la família porta a l'apartat «La direcció» la **signatura i el segell** del centre, si l'administració de Sancions els ha posat amb **Signatura** (secció Documents): una imatge retallada, que es desa a la configuració (no al web) Sota la línia hi surt el **nom i cognoms de la directora o el director**, del càrrec directiu «Director/a» de Càrrecs i Ocupació.",
             "**PDF per a la família** (icona del document): la comunicació de la sanció amb el logo, les dades de l'alumne/a, el tipus, la descripció, la **mesura**, els **registres** que la motiven (entrades o amonestacions amb els fets) i espais per a la **signatura** de la família i de la direcció. És el document per retornar signat (després, marqueu **Signada? Sí**).",
             "**Anul·lar o esborrar?** **Anul·lar** = la sanció deixa de comptar però **es conserva** (estat anul·lada, amb la data, la mesura i la signatura): els registres tornen a blanc i es pot **recuperar**. Surt a l'informe com a anul·lada. **Esborrar** = la sanció **desapareix** del full (només en queda una còpia a l'historial): els registres tornen a blanc i no es pot recuperar des de GESTIO. Per a una sanció feta per error, esborreu-la; per a una que es deixa sense efecte, anul·leu-la.",
-            "Ho poden fer els administradors dels mòduls Sancions, Control d'entrada o Amonestacions (cal que tinguin accés al mòdul Sancions)."
+            "Ho pot fer qui té **edició** o **administració** al mòdul Sancions, i els administradors de Control d'entrada o d'Amonestacions (cal que tinguin accés al mòdul Sancions). La **signatura i el segell** de la direcció només els pot posar o canviar l'administració de Sancions."
           ]
         },
         {
@@ -2409,7 +2409,7 @@
           "titol": "Entrar",
           "text": [
             "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
-            "Cal ser **administrador** de Sancions, de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
+            "Cal tenir **edició** o **administració** a Sancions, o ser **administrador** de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
           ]
         },
         {
@@ -2456,7 +2456,7 @@
           "titol": "Entrar",
           "text": [
             "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
-            "Cal ser **administrador** de Sancions, de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
+            "Cal tenir **edició** o **administració** a Sancions, o ser **administrador** de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
           ]
         },
         {
