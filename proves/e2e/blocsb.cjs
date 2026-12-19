@@ -111,12 +111,43 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
 
   await prova('7 · Exporta per al motor (PAS 173): hores per grup-classe sense comptar dues vegades la codocència, i amb el detall', async () => {
     const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
-    await p.click('[data-h2="exporta"]'); await p.waitForSelector('#gsModal:not([hidden])');
+    await p.click('[data-h2="exporta"]'); await p.waitForSelector('[data-h2exp]'); await p.locator('#gsModalBtns button', { hasText: /^Exporta$/ }).click(); await p.waitForSelector('.gs-h2__avs');
     const li = (await p.$$eval('#gsModalText li', (L) => L.map((l) => l.textContent))).filter((t) => /franges lectives/.test(t));
     const A = li.find((t) => /^1r ESO A:/.test(t)) || '', B = li.find((t) => /^1r ESO B:/.test(t)) || '', txt = li.join(' ');
     ok(/^1r ESO A: 19 h al Taulell \(12 h grup sencer \+ 1 h codocència \+ 2 h hores B sense bloc \+ 4 h optatives sense bloc\)/.test(A), '1r ESO A: la tutoria en codocència compta 1 h, no 2 (' + A + ')');
     ok(/^1r ESO B: 19 h al Taulell \(13 h grup sencer \+ 2 h hores B sense bloc \+ 4 h optatives sense bloc\)/.test(B), '1r ESO B: 19 h (' + B + ')');
     ok(!/ajunteu-los en blocs/.test(txt), 'amb menys hores que franges no cal el consell dels blocs');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+  await prova('8 · Exporta per al motor (PAS 174): tria de nivells (un, uns quants o tots)', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    await p.click('[data-h2="niv"][data-n="2n ESO"]'); await p.waitForTimeout(150); await totAlTaulell(p); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    await p.click('[data-h2="exporta"]'); await p.waitForSelector('[data-h2exp]');
+    const marcats = await p.$$eval('[data-h2exp]', (L) => L.filter((c) => c.checked).map((c) => c.dataset.h2exp));
+    ok(marcats.join() === '2n ESO', 'per defecte, el nivell obert (' + marcats + ')');
+    await p.check('#h2ExpTots'); ok((await p.$$eval('[data-h2exp]', (L) => L.every((c) => c.checked))), '«Tots els nivells» els marca tots');
+    await p.uncheck('[data-h2exp="3r ESO"]').catch(() => {}); await p.uncheck('[data-h2exp="4t ESO"]').catch(() => {});
+    for (const n of ['1r BAT', '2n BAT']) await p.uncheck('[data-h2exp="' + n + '"]').catch(() => {});
+    ok(!(await p.isChecked('#h2ExpTots')), 'en desmarcar-ne un, «Tots» es desmarca');
+    const fet = async () => { const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.locator('#gsModalBtns button', { hasText: /^Exporta$/ }).click(); await p.waitForTimeout(250); if (await p.isVisible('#gsModal')) await p.locator('#gsModalBtns button', { hasText: 'Exporta igualment' }).click(); })()]);
+      return { nom: dl.suggestedFilename(), J: JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8')) }; };
+    const r = await fet();
+    const nivs = [...new Set(r.J.s0.map((z) => z.id.split('|')[0]))].sort();
+    ok(nivs.join() === '1r ESO,2n ESO', 'S0 de 1r i 2n ESO (' + nivs + ')');
+    ok(r.J.filtre.nivell === '1r ESO, 2n ESO' && r.J.filtre.tots === false, 'filtre: els dos nivells, no tots (' + JSON.stringify(r.J.filtre) + ')');
+    ok(/^planificador2-motor-1resO-2nesO|^planificador2-motor-1reso-2neso/i.test(r.nom), 'nom del fitxer amb els nivells (' + r.nom + ')');
+    await p.click('[data-h2="exporta"]'); await p.waitForSelector('[data-h2exp]');
+    ok((await p.$$eval('[data-h2exp]', (L) => L.filter((c) => c.checked).map((c) => c.dataset.h2exp))).join() === '1r ESO,2n ESO', 'recorda l’última tria');
+    await p.check('#h2ExpTots'); const t = await fet();
+    ok(t.J.filtre.nivell === '' && t.J.filtre.tots === true && /-tots-/.test(t.nom), 'tots els nivells: filtre buit (regla «cada dia») i fitxer «tots»');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+
+  await prova('9 · En tornar a carregar, el Planificador 2 obre l’últim nivell (PAS 174)', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    await p.click('[data-h2="niv"][data-n="2n ESO"]'); await p.waitForTimeout(150);
+    await p.reload(); await p.waitForSelector('[data-h2="buida"]');
+    ok((await p.textContent('.gs-c2__nivs .is-on')).trim() === '2n ESO', 'continua a 2n ESO');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
   resum();
