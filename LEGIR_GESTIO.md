@@ -1652,7 +1652,7 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - Pestanyes noves **Professorat** i **Guàrdies**: els editors del Planificador (`htmlProfessoratH`, `htmlGuardies`, `lligaHoraris`) sobre dades pròpies: config › `h2_prof` (per docent, només `fixes`, `prohibides`, `no_preferents`, `observacions` i `guardies`; per sobre del professorat del Planificador, `profsH2`) i `h2_guardies` (la demanda). «Importa del Planificador» les torna a copiar. Desar les Guàrdies desa també les guàrdies de cada docent (són del professorat).
   - Pestanya nova **Matèries** (config › `h2_mat`, `{id_matèria: {fixes, prohibides, no_preferents, dist}}`): per nivell, cada matèria amb les seves hores (A + B), les **distribucions permeses** (totes les particions: 3 → 3 · 2+1 · 1+1+1; cap de marcada = qualsevol) i la **graella d'ocupació** (l'editor de graelles del docent).
   - **Doble clic** a una targeta: la **fitxa de la S0** amb l'espai i els alternatius (al Taulell), la graella de cada docent i, de cada matèria, les distribucions i la graella. Les graelles i les distribucions es desen en tancar-les; l'espai, amb Desa (i Desfés).
-  - **Maj+clic** selecciona targetes; amb la selecció: Espai… (a totes), Bloc simultani, Codocència, Al repositori, Treu la selecció.
+  - **Ctrl+clic** (Cmd+clic al Mac) selecciona targetes; **Maj+clic**, l'interval des de l'última clicada (PAS 172); amb la selecció: Espais… (a totes), Bloc simultani, Codocència, Al repositori, Treu la selecció.
   - Acció `h2_desa` amb `prof`, `guardies` o `mat`; `c2_dades` torna `h2_prof`, `h2_guardies` i `h2_mat`.
 - Proposta (no feta): blocs simultanis internivell (vegeu la nota del pas).
 - Proves: no s'han pogut passar les e2e (no hi ha l'entorn de proves); sintaxi i eslint (no-undef) sense errors nous.
@@ -1665,7 +1665,7 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - **Professorat**: les «hores assignades» surten del **Currículum 2** (suma de les EC4 de cada docent, `horesC2H2`).
   - **Distribució matèries** (abans «Matèries»): la distribució és **per EC4** (el que fa l'alumnat d'un grup o subgrup), no per matèria: Tecnologia 1r ESO A → A 1 h · G1 1 h · G2 1 h (no les 3 h del docent). Config › `h2_dist` (`{clau EC3: ['2+1', …]}`); la graella d'ocupació continua per matèria (`h2_mat`).
   - **Doble clic** (fitxa de la S0): finestra més gran i selector **Espais · Graella ocupació docent · Graella ocupació matèria · Distribució matèria**; les graelles s'editen a la mateixa finestra (`graellaInlineH2`); amb D'acord l'espai va al Taulell i les graelles i distribucions es desen.
-  - **Blocs simultanis entre nivells** (`S.h2.inter`, desat a `h2_s0` › `_inter` amb el Desa del Taulell): la selecció (Maj+clic) es manté en canviar de nivell; «⇆ Bloc entre nivells»; insígnia ⇆N a cada membre (⚠ si ja no compleix: targeta partida o canviada, al repositori, hores diferents o docent repetit); clic: membres i «Desfés el bloc». Entren al Desfés.
+  - **Blocs simultanis entre nivells** (`S.h2.inter`, desat a `h2_s0` › `_inter` amb el Desa del Taulell): la selecció (Ctrl+clic) es manté en canviar de nivell; «⇆ Bloc entre nivells»; insígnia ⇆N a cada membre (⚠ si ja no compleix: targeta partida o canviada, al repositori, hores diferents o docent repetit); clic: membres i «Desfés el bloc». Entren al Desfés.
   - **⇩ Exporta per al motor** (botó arrodonit taronja, al costat de «Bloc optatives»): segons el filtre actiu (nivell i especialitat). Abans comprova i avisa: S0 al repositori, sense docent, sense espai, parts que no són cap distribució permesa, «dies diferents» i «mateix dia» alhora, blocs entre nivells incorrectes, hores de cada grup-classe ≠ franges lectives de la setmana (sense filtre d'especialitat) i docents amb més hores que franges disponibles. Fitxer `planificador2-motor-<nivell>[-<especialitat>]-<data>.json` (format `planificador2-motor` v1: marc, aules, s0 amb les sessions, dies diferents, mateix dia, itineraris, vincles, blocs entre nivells, docents i matèries).
   - Acció `h2_desa` amb `dist`, i amb `inter` en desar un nivell; `c2_dades` torna `h2_dist`.
 - Proves: no s'han pogut passar les e2e (no hi ha l'entorn de proves); sintaxi i eslint (no-undef) sense errors nous.
@@ -1681,7 +1681,7 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - **Distribució matèries**: una fila per **EC4** amb la seva **graella d'ocupació** (1r ESO A i 1r ESO B poden ser diferents) i les seves distribucions; una **codocència és una sola fila** (mateixa graella i distribució). `h2_mat` i `h2_dist` per clau d'EC3 (la de la 1a EC2 a la codocència); les graelles antigues per matèria es passen a cada EC4 en carregar (es desen en el format nou el primer cop).
   - **Coherència en desar** (Distribució matèries, Professorat i fitxa; avís al Desa del Taulell, que es pot desar igualment, i a l'exportació): les parts del Taulell (tisores) han de poder donar alguna de les distribucions permeses; cada bloc (simultani, codocència, hores B, optatives) i cada bloc entre nivells ha de tenir una distribució comuna; les graelles d'un bloc no poden fixar més franges que hores ni fixar on una altra S0 del bloc (o el seu docent) té prohibit; la graella d'una EC4 no pot tenir més fixes que hores ni fixar on el seu docent té prohibit.
   - **Fitxa (doble clic)**: el títol porta el docent; finestra més gran; Espais: selector estret i els **espais alternatius triats, per ordre de preferència** (▲▼✕ i «Afegeix…»), en comptes de la llista de totes les aules; les graelles i les distribucions són **les mateixes** de les pestanyes (Professorat i Distribució matèries) i es comproven abans de desar (la fitxa es queda oberta amb els errors).
-  - **Esc** treu la selecció (Maj+clic); sense selecció, surt de la pantalla completa com sempre.
+  - **Esc** treu la selecció (Ctrl+clic); sense selecció, surt de la pantalla completa com sempre.
   - **Exporta per al motor**: format v2; cada sessió porta la `graella` de la seva EC4 i les distribucions `permeses` (amb les parts del Taulell); fora el bloc `materies`.
 - Code.gs: acció `h2_dades`.
 
@@ -1777,6 +1777,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
   - El número de subgrup es llegeix del nom de l'agrupament (G1, G2…: «1ESOA-G1», «G1-A-B», «2n ESO A G1»).
 - **Generador** (generador-horaris-pas171.patch): un subgrup per itinerari i grup-classe (si dos itineraris tenen el mateix nom, s'hi afegeix el grup-classe). Els vincles entre itineraris d'un mateix grup-classe ja no donen avís (van alhora perquè l'alumnat no pot tenir forats); avís si no tenen les mateixes hores. Els vincles entre grups-classe diferents encara no s'apliquen.
 - Proves: `proves/e2e/blocsb.cjs` (15) i `tests/test_itineraris_hb.py` al generador (4).
+
+## PAS 172 (19/12/2026)
+
+- **Planificador 2 · selecció com a tot arreu**: **Ctrl+clic** (Cmd+clic al Mac) afegeix o treu una targeta; **Maj+clic** selecciona totes les targetes entre l'última clicada i aquesta (del mateix lloc: Taulell o repositori) i les afegeix a la selecció.
+- **Espais…** (abans «Espai…») de la selecció: espai (per defecte «no el canviïs») i **espais alternatius** (conjunts d'aules alternatives) amb cinc opcions: no els canviïs, afegeix els marcats (al final), posa només els marcats (per aquest ordre), treu els marcats, treu-los tots. Els blocs simultanis no en canvien; les codocències, sí.
+- Proves: `proves/e2e/blocsb.cjs` (24); `planificador2.cjs` fa servir Ctrl+clic.
 
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).

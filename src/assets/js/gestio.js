@@ -7915,11 +7915,11 @@
       '<button type="button" class="gs-h2__exp" data-h2="exporta" title="Comprova les dades i descarrega-les per al motor (segons el filtre actiu: nivell i especialitat)">⇩ Exporta per al motor</button>' +
       '<span class="gs-espai"></span><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="undo"' + (H.undo.length ? '' : ' disabled') + ' title="Desfés (Ctrl+Z)">↶ Desfés</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="redo"' + (H.redo.length ? '' : ' disabled') + ' title="Refés (Ctrl+Y)">↷ Refés</button>' +
       (brutH2() ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta">Descarta</button>' : '') + '<button type="button" class="prog-btn"' + (brutH2() ? '' : ' disabled') + ' data-h2="desa">Desa</button></div>';
-    H.sel = (H.sel || []).filter(function (id) { return vis.indexOf(id) >= 0; });   // PAS 158: Maj+clic selecciona targetes
+    H.sel = (H.sel || []).filter(function (id) { return vis.indexOf(id) >= 0; });   // PAS 158 · PAS 172: Ctrl+clic (o Maj+clic, interval) selecciona targetes
     var nivsSel = H.selX.map(function (z) { return z.niv; }).filter(function (v, i, a) { return a.indexOf(v) === i; });   // PAS 159: la selecció d'altres nivells
     if (H.sel.length || H.selX.length) barra += '<div class="gs-c2__barra gs-h2__selb"><b>' + H.sel.length + ' seleccionades</b>' + (H.selX.length ? ' <span>+ ' + H.selX.length + ' d’altres nivells (' + esc(nivsSel.join(', ')) + ')</span>' : '') + ' <span class="gs-gris">(Maj+clic per afegir-ne o treure’n; Esc la treu; es manté en canviar de nivell)</span><span class="gs-espai"></span>' +
       (H.selX.length && H.sel.length ? '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-inter" title="Bloc simultani amb targetes de diversos nivells (mateixes hores, docents i espais diferents)">⇆ Bloc entre nivells</button>' : '') +
-      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-espai">Espai…</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="manual">Bloc simultani</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="codo">Codocència</button>' +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-espai">Espais…</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="manual">Bloc simultani</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="codo">Codocència</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-repo">Al repositori</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-cap">Treu la selecció</button></div>';
     var cG = 'grid-template-columns: repeat(' + Math.max(1, G.length) + ', minmax(170px, 1fr))';
     var taulell = G.length ? '<div class="gs-h2__taulell" id="gsH2Taulell" style="' + cG + '">' + G.map(function (g, i) { return '<div class="gs-h2__g" style="grid-column: ' + (i + 1) + '; grid-row: 1"><span>' + esc(H.niv + ' ' + g) + '</span><button type="button" data-h2="nou-itin" data-g="' + esc(g) + '" title="Tisores: nou itinerari dins d’aquest grup-classe">✂</button></div>'; }).join('') +
@@ -8023,6 +8023,25 @@
       if (tot) { var ks = []; M.franges.forEach(function (f) { if (f.esbarjo) return; M.dies.forEach(function (d) { if ((tot.dataset.dia && d === tot.dataset.dia) || (tot.dataset.franja && f.id === tot.dataset.franja)) ks.push(d + ' ' + f.id); }); }); var nou = seg[estat(ks[0])]; ks.forEach(function (k) { posa(k, nou); }); if (enCanvi) enCanvi(); return pinta(); }
       var td = e.target.closest('[data-pos]'); if (!td) return; posa(td.dataset.pos, seg[estat(td.dataset.pos)]); if (enCanvi) enCanvi(); pinta(); });
   }
+  // PAS 172 · «Espais…» de la selecció: espai i espais alternatius (conjunts d'aules alternatives) de totes les targetes alhora
+  function espaisSelH2() {
+    var se = S.h2.sel.filter(function (k) { return !posH2(k).rep; }), Ae = aulesH2().filter(function (z) { return z.id; }).slice().sort(function (x, y) { return String(x.nom).localeCompare(String(y.nom), 'ca', { numeric: true }); }), CJs = conjuntsH2();
+    return pregunta('Espais · ' + se.length + ' targetes', '<label class="gs-h2__camp">Espai<select id="h2EspS"><option value="__">— no el canviïs —</option><option value="">— cap —</option>' + Ae.map(function (z) { return '<option value="' + esc(z.id) + '">' + esc(z.nom) + '</option>'; }).join('') + '</select></label>' +
+      '<fieldset class="gs-h2__camp gs-h2__altm"><legend>Espais alternatius</legend>' + (CJs.length ? '<select id="h2AltM"><option value="no">No els canviïs</option><option value="afegeix">Afegeix els marcats (al final)</option><option value="posa">Posa només els marcats (per aquest ordre)</option><option value="treu">Treu els marcats</option><option value="buida">Treu-los tots</option></select>' +
+        CJs.map(function (c) { return '<label class="gs-h2__chk"><input type="checkbox" data-h2alt="' + esc(c.id) + '"> ' + esc(c.nom) + ' <small class="gs-gris">(' + (c.aules || []).length + ' aules)</small></label>'; }).join('') : '<p class="gs-gris">Encara no hi ha conjunts d’aules alternatives (pestanya Aules, secció 2).</p>') + '</fieldset>' +
+      '<p class="gs-gris">Els blocs simultanis no en canvien (cada S0 té els seus espais); les codocències, sí.</p>', [{ t: 'D’acord', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (q) {
+      if (!q) return; var ve = $('h2EspS') ? $('h2EspS').value : '__', mo = $('h2AltM') ? $('h2AltM').value : 'no';
+      var marcats = Array.prototype.slice.call(document.querySelectorAll('[data-h2alt]')).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.h2alt; });
+      if (ve === '__' && (mo === 'no' || (mo !== 'buida' && !marcats.length))) return toast('No heu canviat res', true);
+      canviH2(function () { se.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc' && z.cls !== 'codo') return; var P = posWH2(k);
+        if (ve !== '__') P.espai = ve;
+        var al = altsH2(P);
+        if (mo === 'afegeix') marcats.forEach(function (c) { if (al.indexOf(c) < 0) al.push(c); });
+        if (mo === 'posa') al = marcats.slice();
+        if (mo === 'treu') al = al.filter(function (c) { return marcats.indexOf(c) < 0; });
+        if (mo === 'buida') al = [];
+        if (mo !== 'no') P.alt = al; }); }); });
+  }
   function espaiH2(id) { horDadesH2(function () { fitxaH2(id); }); }
   // PAS 159 · PAS 160: FITXA de la S0 (doble clic). Les dades són les MATEIXES que les de les pestanyes (no es pot canviar de
   // secció amb canvis sense desar, de manera que les còpies de treball són les desades): la graella del docent és la de
@@ -8107,7 +8126,7 @@
     canviH2(function () { var pw = posWH2(id), q = posWH2(cand.id), o = pw.ordre || 0; pw.ordre = q.ordre || 0; q.ordre = o; if (pw.ordre === q.ordre) pw.ordre += dir * 0.5; });
   }
   // ---- PAS 159 · BLOCS SIMULTANIS ENTRE NIVELLS: llista global S.h2.inter = [{ id, membres: [{ niv, id }] }] (h2_s0 › _inter).
-  // Es fan amb la selecció (Maj+clic), que es manté en canviar de nivell. Regles d'un bloc simultani: mateixes hores, docents (i
+  // Es fan amb la selecció (Ctrl+clic; Maj+clic, interval), que es manté en canviar de nivell. Regles d'un bloc simultani: mateixes hores, docents (i
   // espais) diferents. El motor el tracta com una sola peça que ocupa la mateixa franja a tots els nivells.
   function infoNivH2(niv, id) { var n0 = S.h2.niv, B0 = S.h2.B; S.h2.niv = niv; S.h2.B = basesH2(niv); var I = null, ok = false, rep = true;
     try { I = infoH2(id); ok = !!I && visiblesH2().indexOf(id) >= 0; rep = posH2(id).rep; if (I) I.etiq = etiqH2(id); } finally { S.h2.niv = n0; S.h2.B = B0; } return I ? { I: I, ok: ok, rep: rep } : null; }
@@ -8228,9 +8247,7 @@
         var nousB = []; sb.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc') nousB = nousB.concat(z.fills); else nousB.push(k); });
         canviH2(function () { var r = blocH2(nousB, b.dataset.t); if (r.err) { errB = r.err; return false; } sb.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc') { delete EH2().n[k]; delete EH2().pos[k]; } }); });
         if (errB) return toast(errB, true); S.h2.sel = []; pintaH2(); return toast(b.dataset.t === 'codo' ? 'Codocència creada' : 'Bloc simultani creat'); }
-      if (a === 'sel-espai') { var se = S.h2.sel.filter(function (k) { return !posH2(k).rep; }), Ae = aulesH2().filter(function (z) { return z.id; }); if (!se.length) return toast('Seleccioneu targetes del Taulell', true);
-        return pregunta('Espai · ' + se.length + ' targetes', '<label class="gs-h2__camp">Espai<select id="h2EspS"><option value="">— cap —</option>' + Ae.map(function (z) { return '<option value="' + esc(z.id) + '">' + esc(z.nom) + '</option>'; }).join('') + '</select></label><p class="gs-gris">Els blocs simultanis no en canvien (cada S0 té el seu espai); les codocències, sí.</p>', [{ t: 'D’acord', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (q) {
-          if (!q) return; var ve = $('h2EspS').value; canviH2(function () { se.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc' && z.cls !== 'codo') return; var P = posWH2(k); P.espai = ve; }); }); }); }
+      if (a === 'sel-espai') { if (!S.h2.sel.some(function (k) { return !posH2(k).rep; })) return toast('Seleccioneu targetes del Taulell', true); return horDadesH2(espaisSelH2); }
       // PAS 159: aquests controls del Taulell es van perdre per error al PAS 158 (canvi de nivell, Desfés/Refés, Descarta i Desa)
       if (a === 'niv') { if (b.dataset.n === S.h2.niv) return; if (bloqSeccioH2('nivell')) return;
         (S.h2.sel || []).forEach(function (k) { if (!S.h2.selX.some(function (z) { return z.niv === S.h2.niv && z.id === k; })) S.h2.selX.push({ niv: S.h2.niv, id: k }); }); S.h2.sel = [];   // la selecció passa als altres nivells
@@ -8263,9 +8280,18 @@
         I.grups.slice(1).forEach(function (g, j) { var k = seqH2('i'); E.itin.push({ id: k, grups: [g], nom: I.nom + ' · ' + g }); var p = posWH2(k); p.rep = false; p.ordre = o + (j + 1) * 0.01; nous[g] = k; });
         Object.keys(E.pos).forEach(function (k) { if (E.pos[k].itin !== id) return; var g = (infoH2(k) || { grups: [] }).grups[0]; if (nous[g]) E.pos[k].itin = nous[g]; }); I.grups = I.grups.slice(0, 1); I.nom = I.nom + ' · ' + I.grups[0]; });
     });
-    $('gsModul').addEventListener('click', function (e) {   // PAS 158: Maj+clic a una targeta: la selecciona (o la treu de la selecció)
-      if (!actiu() || !e.shiftKey || e.target.closest('button')) return; var c = e.target.closest('[data-h2t]'); if (!c || !c.matches('article')) return;
-      e.preventDefault(); var L = S.h2.sel = S.h2.sel || [], k = L.indexOf(c.dataset.h2t); if (k >= 0) L.splice(k, 1); else L.push(c.dataset.h2t); pintaH2();
+    // PAS 158 · PAS 172: selecció com a tot arreu: Ctrl+clic (Cmd+clic al Mac) afegeix o treu una targeta; Maj+clic selecciona
+    // totes les targetes entre l'última clicada i aquesta (del mateix lloc: Taulell o repositori)
+    $('gsModul').addEventListener('click', function (e) {
+      var ctrl = e.ctrlKey || e.metaKey;
+      if (!actiu() || !(ctrl || e.shiftKey) || e.target.closest('button')) return; var c = e.target.closest('[data-h2t]'); if (!c || !c.matches('article')) return;
+      e.preventDefault(); var L = S.h2.sel = S.h2.sel || [], id = c.dataset.h2t, anc = S.h2.selAnc;
+      var cont = c.parentElement && c.closest('#gsH2Taulell, .gs-h2__repo, [data-h2repo]') || document.getElementById('gsModul');
+      var tots = Array.prototype.slice.call(cont.querySelectorAll('article[data-h2t]')).map(function (a) { return a.dataset.h2t; });
+      var i0 = anc ? tots.indexOf(anc) : -1, i1 = tots.indexOf(id);
+      if (e.shiftKey && !ctrl && i0 >= 0 && i1 >= 0) { tots.slice(Math.min(i0, i1), Math.max(i0, i1) + 1).forEach(function (k) { if (L.indexOf(k) < 0) L.push(k); }); }
+      else { var k = L.indexOf(id); if (k >= 0) L.splice(k, 1); else L.push(id); S.h2.selAnc = id; }
+      pintaH2();
     }, true);
     $('gsModul').addEventListener('dblclick', function (e) {
       if (!actiu()) return; var c = e.target.closest('[data-h2c]') || e.target.closest('[data-h2t]'); if (!c || e.target.closest('button')) return;
@@ -8275,7 +8301,7 @@
       espaiH2(id);
     });
     $('gsModul').addEventListener('change', function (e) { if (!actiu()) return; var f = e.target.closest('[data-h2f]'); if (f && f.dataset.h2f === 'esp') { S.h2.esp = f.value; pintaH2(); } if (f && f.dataset.h2f === 'matniv') { S.h2.matNiv = f.value; pintaH2(); } });
-    window.addEventListener('keydown', function (e) {   // PAS 160: Esc treu la selecció (Maj+clic); si no n'hi ha, Esc fa el de sempre (surt de la pantalla completa)
+    window.addEventListener('keydown', function (e) {   // PAS 160: Esc treu la selecció (Ctrl+clic); si no n'hi ha, Esc fa el de sempre (surt de la pantalla completa)
       if (e.key !== 'Escape' || !actiu() || !$('gsModal').hidden || S.h2.tab !== 'ses' || !((S.h2.sel || []).length || (S.h2.selX || []).length)) return;
       e.preventDefault(); e.stopImmediatePropagation(); S.h2.sel = []; S.h2.selX = []; pintaH2(); toast('Selecció treta');
     }, true);

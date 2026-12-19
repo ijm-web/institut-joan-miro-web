@@ -1746,3 +1746,7 @@ body.gs-max .gs-avflot{ top: 12px; }
 /* PAS 170 · Butlletins: publicació programada */
 .gs-but__badge--prog{ background: #E8F0FF; color: #1C0CBC; }
 .gs-but fieldset input[type=date], .gs-avg__form fieldset input[type=date]{ margin-left: 6px; }
+/* PAS 172: Espais… de la selecció (espai i espais alternatius) */
+.gs-h2__altm { border: 1px solid var(--gs-linia, #d0d5dd); border-radius: 6px; padding: .4rem .6rem .5rem; margin: .6rem 0 0; display: flex; flex-direction: column; gap: .25rem; }
+.gs-h2__altm legend { padding: 0 .3rem; }
+.gs-h2__chk { display: flex; align-items: center; gap: .4rem; font-weight: 400; }

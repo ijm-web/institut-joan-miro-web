@@ -119,7 +119,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
   await prova('7 · Desar comprova la coherència amb les Sessions lectives (blocs)', async () => {
     const x = await obre(); const p = x.page; await taula(p);
     await p.click('[data-h2="buida"]');
-    await card(p, 'Català', '1r ESO A').click({ modifiers: ['Shift'] }); await card(p, 'Castellà', '1r ESO A').click({ modifiers: ['Shift'] });
+    await card(p, 'Català', '1r ESO A').click({ modifiers: ['Control'] }); await card(p, 'Castellà', '1r ESO A').click({ modifiers: ['Control'] });
     await p.click('[data-h2="sel-bloc"][data-t="manual"]'); await p.click('[data-h2="desa"]'); await p.waitForTimeout(150);
     ok(desats(x, 'nivell').length === 1, 'Taulell amb el bloc Català A + Castellà A desat');
     await tab(p, 'materies');
@@ -136,7 +136,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
 
   await prova('8 · Esc treu la selecció (i no surt de la pantalla completa)', async () => {
     const x = await obre({ max: true }); const p = x.page; await taula(p); await p.click('[data-h2="buida"]');
-    await card(p, 'Català', '1r ESO A').click({ modifiers: ['Shift'] }); await card(p, 'Català', '1r ESO B').click({ modifiers: ['Shift'] });
+    await card(p, 'Català', '1r ESO A').click({ modifiers: ['Control'] }); await card(p, 'Català', '1r ESO B').click({ modifiers: ['Control'] });
     ok(await p.locator('article.is-sel').count() === 2, 'dues targetes seleccionades');
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     ok(await p.locator('article.is-sel').count() === 0, 'Esc: cap de seleccionada');
@@ -176,9 +176,9 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await tab(p, 'materies'); await fila('Bernat Beta', '1r ESO B').locator('[data-d="3"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(150);
     await p.selectOption('[data-h2f="matniv"]', '2n ESO'); await fila('Català', '2n ESO A').locator('[data-d="2+1"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(150);
     ok(!(await p.isVisible('#gsModal')), 'encara sense bloc entre nivells, es desa');
-    await tab(p, 'ses'); await card(p, 'Català', '1r ESO B').click({ modifiers: ['Shift'] }); await p.click('[data-h2="niv"][data-n="2n ESO"]');
+    await tab(p, 'ses'); await card(p, 'Català', '1r ESO B').click({ modifiers: ['Control'] }); await p.click('[data-h2="niv"][data-n="2n ESO"]');
     await p.click('[data-h2="buida"]'); await p.click('[data-h2="desa"]'); await p.waitForTimeout(150); if (await p.isVisible('#gsModal')) await BTN(p, 'Desa igualment').click();
-    await card(p, 'Català', '2n ESO A').click({ modifiers: ['Shift'] }); await p.click('[data-h2="sel-inter"]'); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    await card(p, 'Català', '2n ESO A').click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-inter"]'); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
     ok(await p.isVisible('#gsModal') && /Bloc entre nivells ⇆1: no hi ha cap distribució comuna/.test(await p.textContent('#gsModalText')), 'Desa del Taulell: avís del bloc entre nivells sense distribució comuna');
     await BTN(p, 'Desa igualment').click(); await p.waitForTimeout(150); ok(x.srv.conf.h2._inter && x.srv.conf.h2._inter.length === 1, '«Desa igualment» desa el Taulell');
     await tab(p, 'materies'); await fila('Català', '2n ESO A').locator('[data-d="1+1+1"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(150);

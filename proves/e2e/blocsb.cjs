@@ -1,4 +1,4 @@
-// PAS 171 · Planificador 2 › «Blocs hores B» (dades inventades). Ús: /home/claude/pw.sh proves/e2e/blocsb.cjs (vegeu README.md)
+// PAS 171 · PAS 172 · Planificador 2 › «Blocs hores B», selecció (Ctrl/Maj+clic) i «Espais…» de la selecció (dades inventades). Ús: /home/claude/pw.sh proves/e2e/blocsb.cjs (vegeu README.md)
 //  · 2n ESO: 3 matèries amb 1 h B (Tecnologia, Anglès, Biologia) → 3 blocs per rotació (G1 d'una + G2 d'una altra), cap fora
 //  · 1r ESO: 4 matèries amb 1 h B → un itinerari per subgrup (G1, G2) de cada grup-classe, vinculats
 'use strict';
@@ -63,6 +63,37 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     await p.click('[data-c2="actualitza"]'); await p.waitForTimeout(250);
     ok(x.srv.crides.filter((c) => c.accio === 'c2_dades').length === n0 + 1, 'una crida nova a c2_dades');
     ok(/Dades actualitzades/.test(await p.textContent('#gsToast')), 'toast «Dades actualitzades»');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+  await prova('4 · Selecció (PAS 172): Ctrl+clic afegeix o treu; Maj+clic, l’interval', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p);
+    const C = p.locator('#gsH2Taulell article[data-h2t]'), n = () => p.locator('#gsH2Taulell article.is-sel, #gsH2Taulell article[aria-selected="true"]').count();
+    const sel = () => p.evaluate(() => (document.querySelector('.gs-h2__selb b') || { textContent: '0' }).textContent);
+    await C.nth(0).click({ modifiers: ['Control'] }); await C.nth(2).click({ modifiers: ['Control'] });
+    ok(/^2 /.test(await sel()), 'Ctrl+clic a dues targetes: 2 seleccionades (' + await sel() + ')');
+    await C.nth(2).click({ modifiers: ['Control'] }); ok(/^1 /.test(await sel()), 'Ctrl+clic a una de seleccionada la treu');
+    await C.nth(1).click({ modifiers: ['Control'] });
+    await C.nth(4).click({ modifiers: ['Shift'] }); ok(/^5 /.test(await sel()), 'Maj+clic: de l’última clicada (2a) a la 5a, més la 1a: 5 seleccionades (' + await sel() + ')');
+    await C.nth(0).click(); ok(/^5 /.test(await sel()), 'un clic normal no toca la selecció');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); void n;
+  });
+
+  await prova('5 · Espais… de la selecció (PAS 172): espai i espais alternatius', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p);
+    const C = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)'), ids = [await C.nth(0).getAttribute('data-h2t'), await C.nth(1).getAttribute('data-h2t')];
+    await C.nth(0).click({ modifiers: ['Control'] }); await C.nth(1).click({ modifiers: ['Control'] });
+    await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2AltM');
+    ok(await p.locator('[data-h2alt]').count() === 3, 'surten els 3 conjunts d’aules alternatives');
+    await p.selectOption('#h2EspS', 'A101'); await p.selectOption('#h2AltM', 'posa'); await p.check('[data-h2alt="C1"]'); await p.check('[data-h2alt="C3"]');
+    await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(150);
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    const P = x.srv.conf.h2['1r ESO'].pos;
+    ok(ids.every((k) => P[k].espai === 'A101' && JSON.stringify(P[k].alt) === '["C1","C3"]'), 'les dues: espai A101 i alternatius C1, C3');
+    await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2AltM');
+    await p.selectOption('#h2AltM', 'treu'); await p.check('[data-h2alt="C1"]');
+    await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(150); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    const Q = x.srv.conf.h2['1r ESO'].pos;
+    ok(ids.every((k) => Q[k].espai === 'A101' && JSON.stringify(Q[k].alt) === '["C3"]'), '«Treu els marcats» treu C1; l’espai no canvia («no el canviïs»)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
   resum();
