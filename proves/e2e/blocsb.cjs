@@ -172,5 +172,25 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok(q && q.codocencia.length === 2 && q.docents.length === 2 && q.codocencia.every((z) => z.docents.length === 1 && z.espai === q.espai), 'exportació: la sessió de codocència porta les dues sessions (un docent cadascuna, la mateixa aula)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
+  await prova('11 · Arrossegant (PAS 175): la codocència tampoc es desfà en fer el bloc simultani', async () => {
+    for (const cas of ['codo sobre targeta', 'targeta sobre codo', 'codo sobre bloc']) {
+      const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p);
+      const T = p.locator('#gsH2Taulell article.is-codo:not(.gs-h2__bloc)', { hasText: 'Tutoria' });
+      await T.nth(0).click({ modifiers: ['Control'] }); await T.nth(1).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-bloc"][data-t="codo"]'); await p.waitForTimeout(150);
+      const C = p.locator('#gsH2Taulell article.gs-h2__bloc--codo').first(), BTNx = (t) => p.locator('#gsModalBtns button', { hasText: t });
+      const tec = () => p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)', { hasText: 'G1-A-B' }).first();
+      const tec2 = () => p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)', { hasText: 'G1-B-B' }).first();
+      if (cas === 'codo sobre targeta') { await C.dragTo(tec()); await BTNx(/^Bloc simultani$/).click(); }
+      if (cas === 'targeta sobre codo') { await tec().dragTo(C); await BTNx(/^Bloc simultani$/).click(); }
+      if (cas === 'codo sobre bloc') {   // primer un bloc Tec G1-A-B + Tec G1-B-B (docents diferents?) i després la codocència a sobre
+        await tec().dragTo(tec2()); await BTNx(/^Bloc simultani$/).click(); await p.waitForTimeout(150);
+        const B0 = p.locator('#gsH2Taulell article.gs-h2__bloc--manual').first(); await C.dragTo(B0); await BTNx(/^Bloc simultani$/).click(); }
+      await p.waitForTimeout(200);
+      const B = p.locator('#gsH2Taulell article.gs-h2__bloc--manual', { hasText: 'Tutoria' });
+      const t = (await p.textContent('#gsToast').catch(() => '')) || '';
+      ok(await B.count() === 1 && await B.locator('li.gs-h2__fcodo').count() === 1, cas + ': el bloc té la codocència sencera (una fila «Codocència») ' + (/Bloc simultani creat/.test(t) ? '' : '[' + t + ']'));
+      ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+    }
+  });
   resum();
 })();

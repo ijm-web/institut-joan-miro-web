@@ -1805,6 +1805,11 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Els blocs fets abans d'aquest pas amb la codocència desfeta s'han de refer: ✕ al bloc, Codocència amb les dues S0 i, després, Bloc simultani amb la codocència i la resta.
 - Proves: `proves/e2e/blocsb.cjs` (49); al generador, `tests/test_codo_en_bloc.py`.
 
+## PAS 175b (19/12/2026)
+
+- Correcció del PAS 175: la codocència tampoc es desfà quan el bloc simultani es fa **arrossegant** (una codocència sobre una targeta, una targeta sobre una codocència o una codocència sobre un bloc). Abans només funcionava amb la selecció i el botó «Bloc simultani».
+- Proves: `proves/e2e/blocsb.cjs` (55).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

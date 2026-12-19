@@ -7982,10 +7982,15 @@
           var jaRel = function (L) { return (L || []).some(function (w) { return (w[0] === id && w[1] === sobre) || (w[0] === sobre && w[1] === id); }); };
           if (q === 'mdia') { var E0 = EH2(); if (jaRel(E0.mdia)) return toast('Ja hi ha aquesta relació'); if (jaRel(E0.rel)) return toast('Aquestes dues ja han d’anar en dies diferents: primer traieu aquella relació (≠)', true);
             canviH2(function () { (E0.mdia = E0.mdia || []).push([id, sobre]); if (posH2(id).rep) posaTaulellH2(id); }); return toast('El mateix dia'); }
-          if (q === 'bloc' || q === 'codo') { var clsN = q === 'codo' ? 'codo' : 'manual'; var err = ''; var fet = canviH2(function () { var pare = pareBlocH2(sobre), destBloc = pare || (EH2().n[sobre] && EH2().n[sobre].t === 'bloc' ? sobre : '');
-              var nous = EH2().n[id] && EH2().n[id].t === 'bloc' ? EH2().n[id].fills.slice() : [id];   // un bloc sobre un altre: s'ajunten (sense blocs dins de blocs)
-              if (destBloc) { var z = EH2().n[destBloc], r0 = blocH2(z.fills.concat(nous), q === 'codo' ? 'codo' : z.cls === 'codo' ? 'manual' : z.cls); if (r0.err) { err = r0.err; return false; } var nouId = r0.id; delete EH2().n[destBloc]; if (nous[0] !== id) { delete EH2().n[id]; delete EH2().pos[id]; } var pD = posH2(destBloc), pN = posH2(nouId); pN.ordre = pD.ordre; pN.itin = pD.itin; delete EH2().pos[destBloc]; return; }
-              var r = blocH2([sobre].concat(nous), clsN); if (r.err) { err = r.err; return false; } if (nous[0] !== id) { delete EH2().n[id]; delete EH2().pos[id]; } });
+          if (q === 'bloc' || q === 'codo') { var clsN = q === 'codo' ? 'codo' : 'manual'; var err = ''; var fet = canviH2(function () { var N = EH2().n;
+              // PAS 175: en un BLOC SIMULTANI, una codocència és una unitat (no es desfà: la mateixa aula per als dos docents); els
+              // altres blocs s'ajunten (sense blocs dins de blocs, fora de la codocència)
+              var unitat = function (k) { var z = N[k]; return z && z.t === 'bloc' && !(q === 'bloc' && z.cls === 'codo') ? z.fills.slice() : [k]; };
+              var nous = unitat(id);
+              var dest = sobre, pa = pareBlocH2(dest); if (pa) { dest = pa; pa = pareBlocH2(dest); if (pa) dest = pa; }   // el bloc de més amunt
+              var Z = N[dest] && N[dest].t === 'bloc' ? N[dest] : null;
+              if (Z && !(q === 'bloc' && Z.cls === 'codo')) { var r0 = blocH2(Z.fills.concat(nous), q === 'codo' ? 'codo' : Z.cls); if (r0.err) { err = r0.err; return false; } var nouId = r0.id; delete N[dest]; if (nous[0] !== id) { delete N[id]; delete EH2().pos[id]; } var pD = posH2(dest), pN = posWH2(nouId); pN.ordre = pD.ordre; pN.itin = pD.itin; delete EH2().pos[dest]; return; }
+              var r = blocH2([dest].concat(nous), clsN); if (r.err) { err = r.err; return false; } if (nous[0] !== id) { delete N[id]; delete EH2().pos[id]; } });
             if (err) toast(err, true); else if (fet) toast(q === 'codo' ? 'Codocència creada' : 'Bloc simultani creat'); }
           if (q === 'dies') { var E = EH2(); if (jaRel(E.rel)) return toast('Ja hi ha aquesta relació'); if (jaRel(E.mdia)) return toast('Aquestes dues ja han d’anar el mateix dia: primer traieu aquella relació (=)', true); canviH2(function () { E.rel.push([id, sobre]); if (posH2(id).rep) posaTaulellH2(id); }); toast('En dies diferents'); }
         });
