@@ -150,5 +150,27 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok((await p.textContent('.gs-c2__nivs .is-on')).trim() === '2n ESO', 'continua a 2n ESO');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
+  await prova('10 · Codocència dins d’un bloc simultani (PAS 175): es manté i s’exporta com una sola sessió amb dos docents', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p);
+    const T = p.locator('#gsH2Taulell article.is-codo:not(.gs-h2__bloc)', { hasText: 'Tutoria' });
+    ok(await T.count() === 2, 'les dues targetes de la tutoria de 1r ESO A (codocència)');
+    await T.nth(0).click({ modifiers: ['Control'] });
+    await T.nth(1).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-bloc"][data-t="codo"]'); await p.waitForTimeout(150);
+    const C = p.locator('#gsH2Taulell article.gs-h2__bloc--codo'); ok(await C.count() === 1, 'codocència creada');
+    const tec = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)', { hasText: 'G1-A-B' }).first();
+    await C.click({ modifiers: ['Control'] }); await tec.click({ modifiers: ['Control'] });
+    await p.click('[data-h2="sel-bloc"][data-t="manual"]'); await p.waitForTimeout(150);
+    const B = p.locator('#gsH2Taulell article.gs-h2__bloc--manual', { hasText: 'Tutoria' });
+    ok(await B.count() === 1, 'bloc simultani creat');
+    ok(await B.locator('li.gs-h2__fcodo').count() === 1 && /Codocència/.test(await B.locator('li.gs-h2__fcodo').textContent()), 'dins del bloc, la codocència és una sola fila marcada «Codocència»');
+    ok(await B.locator('ul.gs-h2__fills > li').count() === 2, 'el bloc té 2 files: la codocència i Tecnologia');
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(150); if (await p.isVisible('[data-h2exp]')) { await p.locator('#gsModalBtns button', { hasText: /^Exporta$/ }).click(); await p.waitForTimeout(200); } if (await p.isVisible('#gsModal')) await p.locator('#gsModalBtns button', { hasText: 'Exporta igualment' }).click(); })()]);
+    const J = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
+    const bl = J.s0.find((z) => z.tipus === 'bloc_simultani' && z.sessions.some((q) => q.codocencia));
+    const q = bl && bl.sessions.find((z) => z.codocencia);
+    ok(q && q.codocencia.length === 2 && q.docents.length === 2 && q.codocencia.every((z) => z.docents.length === 1 && z.espai === q.espai), 'exportació: la sessió de codocència porta les dues sessions (un docent cadascuna, la mateixa aula)');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
   resum();
 })();

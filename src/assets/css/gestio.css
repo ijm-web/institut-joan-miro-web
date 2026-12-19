@@ -1752,3 +1752,5 @@ body.gs-max .gs-avflot{ top: 12px; }
 .gs-h2__chk { display: flex; align-items: center; gap: .4rem; font-weight: 400; }
 /* PAS 174: Exporta per al motor · tria de nivells */
 .gs-h2__expn { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .5rem 0 0 1.4rem; }
+/* PAS 175: codocència dins d'un bloc simultani */
+.gs-h2__xcodo { display: inline-block; font-size: .72em; padding: 0 .35rem; border-radius: 999px; background: #efe7fb; color: #5b2a9e; margin-left: .25rem; }

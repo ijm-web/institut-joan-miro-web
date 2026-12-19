@@ -1798,6 +1798,13 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Generador** (generador-horaris-pas174.patch; aplicar amb `git am --keep-cr`): les hores d'un grup repartit en diverses S0 (parts de les tisores en blocs diferents, o un agrupament de diversitat amb dos docents alhora) són la suma de les seves S0: ja no surt «les parts sumen 6 h i en calen 3». **Executable**: `Crea l'executable.bat` fa `Motor-horaris.exe` (PyInstaller) a la carpeta del generador.
 - Proves: `proves/e2e/blocsb.cjs` (42); al generador, `tests/test_parts_grup.py`.
 
+## PAS 175 (19/12/2026)
+
+- **Planificador 2 · codocència dins d'un bloc simultani** (p. ex. Castellà (div.) LS2-CD-DIV amb dos docents a la mateixa aula, alhora que LS2-C i LS2-D). Abans, en fer el bloc simultani amb una codocència seleccionada, la codocència es desfeia i els dos docents quedaven com dues S0 independents (dues aules). Ara la codocència es manté sencera dins del bloc: una sola fila marcada «Codocència», amb els dos docents i un sol espai (doble clic per canviar-lo). Els altres blocs seleccionats es continuen desfent.
+- **Exportació**: la sessió del bloc porta `codocencia: [sessió de cada docent]`; el generador (generador-horaris-pas175.patch) en fa una codocència (una sola sessió amb els dos docents i una aula) a la mateixa hora que la resta del bloc. A l'editor surt com una sola targeta.
+- Els blocs fets abans d'aquest pas amb la codocència desfeta s'han de refer: ✕ al bloc, Codocència amb les dues S0 i, després, Bloc simultani amb la codocència i la resta.
+- Proves: `proves/e2e/blocsb.cjs` (49); al generador, `tests/test_codo_en_bloc.py`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

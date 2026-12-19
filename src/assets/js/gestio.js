@@ -7712,7 +7712,8 @@
       (I.t === 'bloc' ? '<button type="button" data-h2="desfa-bloc" data-id="' + esc(id) + '" title="Desfà el bloc">✕</button>' : '') + '</span>';
     var codo = I.t === 'bloc' && I.cls === 'codo';
     var cos = I.t === 'bloc' ? '<header><b>' + esc(CLS_H2[I.cls] || 'Bloc') + '</b> <small>· ' + (codo ? 'alhora, la mateixa aula' : 'alhora') + '</small></header><ul class="gs-h2__fills">' + EH2().n[id].fills.map(function (f) { var q = infoH2(f), z = q.xs[0];
-        return '<li data-h2c="' + esc(f) + '" title="Doble clic: espai ' + (codo ? 'de la codocència' : 'd’aquesta S0') + '">' + esc(z.m.materia) + ' <small>' + esc(nomAgrC2(agrActG7(z))) + '</small> · ' + profsTxtH2(q) + ' ' + (alRepo || codo ? '' : espaiTxtH2(f)) + '</li>'; }).join('') + '</ul>' + (codo && !alRepo ? espaiTxtH2(id) : '')
+        var fc = q.t === 'bloc' && EH2().n[f].cls === 'codo';   // PAS 175: una codocència dins del bloc: una sola fila, amb els dos docents i un espai
+        return '<li data-h2c="' + esc(f) + '"' + (fc ? ' class="gs-h2__fcodo"' : '') + ' title="Doble clic: espai ' + (codo || fc ? 'de la codocència' : 'd’aquesta S0') + '">' + esc(z.m.materia) + ' <small>' + esc(nomAgrC2(agrActG7(z))) + '</small>' + (fc ? ' <span class="gs-h2__xcodo">Codocència</span>' : '') + ' · ' + profsTxtH2(q) + ' ' + (alRepo || codo ? '' : espaiTxtH2(f)) + '</li>'; }).join('') + '</ul>' + (codo && !alRepo ? espaiTxtH2(id) : '')
       : '<header><b>' + esc(x.m.materia) + '</b></header><p class="gs-c7__prof">' + profsTxtH2(I) + '</p>';
     return '<article class="gs-c2__card gs-h2__card gs-c2t--' + esc(x.m.tipus || 'cap') + cls + (x.e2.codo ? ' is-codo' : '') + ((S.h2.sel || []).indexOf(id) >= 0 ? ' is-sel' : '') + '" draggable="true" data-h2t="' + esc(id) + '" tabindex="0" title="' + esc(etiqH2(id)) + '">' + eines + cos +
       '<p class="gs-c2__hores">' + (I.t !== 'bloc' ? '<span class="gs-c2__h gs-c2s--' + esc((agrActG7(x) || {}).tipus || '') + '">' + esc(nomAgrC2(agrActG7(x))) + '</span>' + (x.e1.part === 'B' ? '<span class="gs-c2__sub">B</span>' : '') + (x.e2.codo ? '<span class="gs-c2__sub">' + (x.e2.k === 2 ? '②' : '①') + '</span>' : '') : '') +
@@ -8236,7 +8237,11 @@
         ids.forEach(function (id) { infoH2(id).profs.forEach(function (pr) { hP[pr] = 1; }); });
         var s0 = ids.filter(function (id) { return !posH2(id).rep; }).map(function (id) { var I = infoH2(id), p = posH2(id), z = E.n[id] || { t: 'base' };
           return { id: niv + '|' + id, tipus: I.t === 'bloc' ? (z.cls === 'codo' ? 'codocencia' : 'bloc_simultani') : I.t, hores: I.h, grups: I.grups, docents: I.profs, espai: p.espai || '', espai_nom: p.espai ? nomA(p.espai) : '', alternatius: altsH2(p), alternatius_aules: altsH2(p).reduce(function (o, c) { (conjuntsH2().filter(function (x) { return x.id === c; })[0] || { aules: [] }).aules.forEach(function (a) { if (a !== p.espai && o.indexOf(a) < 0) o.push(a); }); return o; }, []), itinerari: p.itin ? niv + '|' + p.itin : '',
-            part_de: I.t === 'part' ? niv + '|' + z.de : '', sessions: (z.t === 'bloc' ? z.fills : [id]).map(function (f) { var q = infoH2(f), x = q.xs[0], pf = posH2(f); return { id: niv + '|' + f, ec3: x.k, materia: x.m.materia, id_materia: x.m.id, especialitat: x.y.especialitat || '', agrupament: nomAgrC2(agrActG7(x)), grups: q.grups, docents: q.profs, hores: q.h, espai: z.cls === 'codo' ? p.espai || '' : pf.espai || '', distribucions: q.t === 'base' ? D[clauDistH2(x)] || [] : [], permeses: permesesH2(f, D), graella: Mt[clauDistH2(x)] || { fixes: [], prohibides: [], no_preferents: [] } }; }) }; });
+            part_de: I.t === 'part' ? niv + '|' + z.de : '', sessions: (z.t === 'bloc' ? z.fills : [id]).map(function (f) { var q = infoH2(f), x = q.xs[0], pf = posH2(f), zf = E.n[f];
+              var ses = function (g, esp) { var qq = infoH2(g), xx = qq.xs[0]; return { id: niv + '|' + g, ec3: xx.k, materia: xx.m.materia, id_materia: xx.m.id, especialitat: xx.y.especialitat || '', agrupament: nomAgrC2(agrActG7(xx)), grups: qq.grups, docents: qq.profs, hores: qq.h, espai: esp, distribucions: qq.t === 'base' ? D[clauDistH2(xx)] || [] : [], permeses: permesesH2(g, D), graella: Mt[clauDistH2(xx)] || { fixes: [], prohibides: [], no_preferents: [] } }; };
+              // PAS 175: una codocència dins del bloc simultani: una sessió amb les sessions de cada docent a «codocencia» (la mateixa aula)
+              if (zf && zf.t === 'bloc' && zf.cls === 'codo') return Object.assign(ses(zf.fills[0], pf.espai || ''), { id: niv + '|' + f, docents: q.profs, codocencia: zf.fills.map(function (g) { return ses(g, pf.espai || ''); }) });
+              return Object.assign(ses(f, z.cls === 'codo' ? p.espai || '' : pf.espai || ''), { ec3: x.k }); }) }; });
         var dins = {}; s0.forEach(function (x) { dins[x.id.split('|')[1]] = 1; });
         var rel = function (L) { return (L || []).filter(function (r) { return dins[r[0]] && dins[r[1]]; }).map(function (r) { return [niv + '|' + r[0], niv + '|' + r[1]]; }); };
         O.s0 = O.s0.concat(s0); O.dies_diferents = O.dies_diferents.concat(rel(E.rel)); O.mateix_dia = O.mateix_dia.concat(rel(E.mdia));
@@ -8302,8 +8307,11 @@
       if (a === 'sel-cap') { S.h2.sel = []; S.h2.selX = []; return pintaH2(); }
       if (a === 'sel-repo') { var sr = S.h2.sel.slice(); S.h2.sel = []; return canviH2(function () { sr.forEach(alRepoH2); }); }
       if (a === 'sel-bloc') { var sb = S.h2.sel.filter(function (k) { return !posH2(k).rep; }), errB = ''; if (sb.length < 2) return toast('Seleccioneu almenys dues targetes del Taulell', true);
-        var nousB = []; sb.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc') nousB = nousB.concat(z.fills); else nousB.push(k); });
-        canviH2(function () { var r = blocH2(nousB, b.dataset.t); if (r.err) { errB = r.err; return false; } sb.forEach(function (k) { var z = EH2().n[k]; if (z && z.t === 'bloc') { delete EH2().n[k]; delete EH2().pos[k]; } }); });
+        // PAS 175: una codocència dins d'un bloc simultani es manté sencera (p. ex. la diversitat amb dos docents a la mateixa aula,
+        // alhora que els altres grups); els altres blocs seleccionats es desfan i se n'agafen les S0
+        var dinsB = function (z) { return z && z.t === 'bloc' && !(b.dataset.t !== 'codo' && z.cls === 'codo'); };
+        var nousB = []; sb.forEach(function (k) { var z = EH2().n[k]; if (dinsB(z)) nousB = nousB.concat(z.fills); else nousB.push(k); });
+        canviH2(function () { var r = blocH2(nousB, b.dataset.t); if (r.err) { errB = r.err; return false; } sb.forEach(function (k) { var z = EH2().n[k]; if (dinsB(z)) { delete EH2().n[k]; delete EH2().pos[k]; } }); });
         if (errB) return toast(errB, true); S.h2.sel = []; pintaH2(); return toast(b.dataset.t === 'codo' ? 'Codocència creada' : 'Bloc simultani creat'); }
       if (a === 'sel-espai') { if (!S.h2.sel.some(function (k) { return !posH2(k).rep; })) return toast('Seleccioneu targetes del Taulell', true); return horDadesH2(espaisSelH2); }
       // PAS 159: aquests controls del Taulell es van perdre per error al PAS 158 (canvi de nivell, Desfés/Refés, Descarta i Desa)
