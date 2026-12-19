@@ -9,8 +9,9 @@ eleventyExcludeFromCollections: true
 extraCss:
   - /assets/css/programacions.css
   - https://cdnjs.cloudflare.com/ajax/libs/tabulator/6.3.1/css/tabulator.min.css
-  - /assets/css/gestio.css
 ---
+{#- PAS 169b: el gestio.css i el gestio.js porten la versió de la construcció (?v=, src/_data/build.js): després de cada desplegament el navegador baixa els nous -#}
+<link rel="stylesheet" href="/assets/css/gestio.css?v={{ build.v }}">
 {#- GESTIO: àrea privada de gestió (direcció, coordinacions, secretaria). Aquesta pàgina no conté cap dada:
     tot ho serveixen les funcions /api/gestio/* i només si la sessió és vàlida i el correu té permisos.
     Dades: full ijm_nucli_db (Apps Script apps-script/gestio_db/Code.gs). Script: /assets/js/gestio.js.
@@ -122,4 +123,4 @@ extraCss:
 <script src="/assets/js/progres.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tabulator/6.3.1/js/tabulator.min.js" defer></script>
 <script src="/assets/js/departament-pagina.js" defer></script>{# PAS 76: vista prèvia dels departaments/àmbits #}
-<script src="/assets/js/gestio.js" defer></script>
+<script src="/assets/js/gestio.js?v={{ build.v }}" defer></script>

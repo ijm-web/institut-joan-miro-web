@@ -1746,6 +1746,10 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Ajuda: tema comú «Avisos», mòduls Avisos i Butlletins, Pantalla completa a l'editor i Mediació a Sancions. **Manuals**: `python3 lib/gestio/manual.py` (surten `manual-avisos.pdf` i `manual-butlletins.pdf`).
 - Proves: noves `proves/gas/` (simulador de l'Apps Script: provem les funcions **reals** del `Code.gs` a Node) i `proves/e2e/avisos.cjs`, que fa servir el `Code.gs` real com a servidor d'Avisos i Butlletins. Avisos i Butlletins (servidor) 45 correctes; e2e Avisos, Butlletins i pantalla completa 40; Planificador 2 84; Cursos 20; Filtres 16; accions 122 de 122.
 
+## PAS 169b (19/12/2026)
+
+- **Memòria cau del navegador**: el `gestio.js` i el `gestio.css` porten la versió de cada construcció del web (`?v=…`, `src/_data/build.js`). Abans, després d'un desplegament el navegador podia continuar fent servir el `gestio.js` antic: amb el `Code.gs` nou, el mòdul Avisos responia «modul_desconegut». Ara, cada desplegament (i cada vegada que s'arrenca `netlify dev`) obliga a baixar els fitxers nous.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
