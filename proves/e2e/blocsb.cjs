@@ -1,0 +1,69 @@
+// PAS 171 · Planificador 2 › «Blocs hores B» (dades inventades). Ús: /home/claude/pw.sh proves/e2e/blocsb.cjs (vegeu README.md)
+//  · 2n ESO: 3 matèries amb 1 h B (Tecnologia, Anglès, Biologia) → 3 blocs per rotació (G1 d'una + G2 d'una altra), cap fora
+//  · 1r ESO: 4 matèries amb 1 h B → un itinerari per subgrup (G1, G2) de cada grup-classe, vinculats
+'use strict';
+/* global document */
+const { obre, ok, prova, resum, servidor } = require('./entorn.cjs');
+
+function ambHoresB() {
+  const srv = servidor(), C = srv.C2;
+  const nouId = (pre, L) => pre + (L.length + 900);
+  const afegeix = (niv, materia, profs) => {
+    const m = { id: nouId('M', C.materies), nivell: niv, materia, tipus: 'comuna', hores_a: 2, hores_b: 1, clau: '', especialitat_propia: 'Català', origen: '', observacions: '' }; C.materies.push(m);
+    C.agrupaments.filter((a) => a.nivell === niv && a.tipus === 'hores_b').forEach((a, i) => {
+      const e = { id: nouId('E', C.ec1), ec0: m.id, agr: a.id, part: 'B', hores: 1 }; C.ec1.push(e);
+      C.ec3.push({ ec2: e.id, sub: '', hores: 1, especialitat: 'Català', separat: false, observacions: '', nou: false });
+      C.ec4.push({ ec3: e.id + '|', prof: profs[i % 2], observacions: '' });
+    });
+  };
+  afegeix('2n ESO', 'Anglès', ['P01', 'P02']); afegeix('2n ESO', 'Biologia', ['P03', 'P04']);
+  ['Anglès', 'Biologia', 'Projecte'].forEach((m, i) => afegeix('1r ESO', m, [['P01', 'P02'], ['P03', 'P04'], ['P05', 'P06']][i]));
+  return srv;
+}
+const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.locator('[data-h2="al-taulell"]').first(); if (!(await b.count())) break; await b.click(); } };
+
+(async () => {
+  await prova('1 · 2n ESO, 3 matèries amb les mateixes hores B: rotació sense deixar-ne cap', async () => {
+    const x = await obre({ srv: ambHoresB() }); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    await p.click('[data-h2="niv"][data-n="2n ESO"]'); await p.waitForTimeout(150); await totAlTaulell(p);
+    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(150);
+    const t = await p.textContent('#gsToast').catch(() => '');
+    ok(/6 blocs creats/.test(t) && !/no s’hi han pogut posar/.test(t), 'toast: 6 blocs (3 per grup-classe A i B), cap fora (' + t + ')');
+    const blocs = await p.$$eval('#gsH2Taulell article.gs-h2__bloc--hb', (L) => L.map((a) => a.textContent));
+    const A = blocs.filter((s) => /G\d-A-B/.test(s));
+    ok(A.length === 3, '2n ESO A: 3 blocs d’hores B (' + A.length + ')');
+    ok(A.every((s) => !/Tecnologia[\s\S]*Tecnologia|Anglès[\s\S]*Anglès|Biologia[\s\S]*Biologia/.test(s)) && A.every((s) => /G1-A-B[\s\S]*G2-A-B/.test(s)), 'cada bloc ajunta el G1 d’una matèria amb el G2 d’una altra');
+    const G1 = A.map((s) => (/(Tecnologia|Anglès|Biologia) G1/.exec(s) || [])[1]).sort().join(','), G2 = A.map((s) => (/(Tecnologia|Anglès|Biologia) G2/.exec(s) || [])[1]).sort().join(',');
+    ok(G1 === 'Anglès,Biologia,Tecnologia' && G2 === G1, 'cada G1 i cada G2 surt una sola vegada (G1: ' + G1 + ' · G2: ' + G2 + ')');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+
+  await prova('2 · 1r ESO, 4 matèries amb hores B: itineraris G1 i G2 vinculats', async () => {
+    const x = await obre({ srv: ambHoresB() }); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    await totAlTaulell(p);
+    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(150);
+    const t = await p.textContent('#gsToast').catch(() => '');
+    ok(/8 itineraris vinculats/.test(t), 'toast: 8 itineraris (G1 i G2 dels 4 grups-classe) (' + t + ')');
+    const its = await p.$$eval('#gsH2Taulell section[data-h2i] > header b', (L) => L.map((b) => b.textContent));
+    ok(its.indexOf('1r ESO A · G1') >= 0 && its.indexOf('1r ESO A · G2') >= 0, 'noms: «1r ESO A · G1» i «1r ESO A · G2»');
+    const n = await p.$$eval('#gsH2Taulell section[data-h2i]', (L) => L.filter((s) => /1r ESO A · G1/.test(s.querySelector('header').textContent)).map((s) => s.querySelectorAll('article[data-h2t]').length));
+    ok(n[0] === 4, 'l’itinerari G1 de 1r ESO A té les 4 targetes (' + n + ')');
+    ok(await p.locator('#gsH2Taulell [data-h2="treu-vinc"]').count() >= 8, 'els itineraris de cada grup-classe estan vinculats');
+    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(150);
+    ok(/Cap bloc nou/.test(await p.textContent('#gsToast')), 'tornar-hi no en crea més');
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(250);
+    const E = x.srv.conf.h2;
+    ok(JSON.stringify(E).indexOf('1r ESO A · G1') >= 0, 'es desa');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+
+  await prova('3 · Currículum 2: «Actualitza les dades» torna a llegir', async () => {
+    const x = await obre({ modul: 'curriculum2' }); const p = x.page; await p.waitForSelector('[data-c2="actualitza"]');
+    const n0 = x.srv.crides.filter((c) => c.accio === 'c2_dades').length;
+    await p.click('[data-c2="actualitza"]'); await p.waitForTimeout(250);
+    ok(x.srv.crides.filter((c) => c.accio === 'c2_dades').length === n0 + 1, 'una crida nova a c2_dades');
+    ok(/Dades actualitzades/.test(await p.textContent('#gsToast')), 'toast «Dades actualitzades»');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+  resum();
+})();

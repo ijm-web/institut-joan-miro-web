@@ -110,4 +110,4 @@ function ok(c, t) { if (c) { RES.ok++; console.log('  ✓ ' + t); } else { RES.k
 async function prova(nom, fn) { console.log('• ' + nom); try { await fn(); } catch (e) { RES.ko++; RES.fallades.push(nom + ': ' + e.message); console.log('  ✗ ERROR ' + e.message.split('\n')[0]); }
   while (OBERTS.length) { const b = OBERTS.pop(); await b.close().catch(() => {}); } }
 function resum() { console.log('\n' + RES.ok + ' correctes, ' + RES.ko + ' errors'); if (RES.ko) { RES.fallades.forEach((f) => console.log('  - ' + f)); process.exitCode = 1; } }
-module.exports = { obre, ok, prova, resum, SORTIDA: path.join(__dirname, 'sortida') };
+module.exports = { obre, ok, prova, resum, servidor, SORTIDA: path.join(__dirname, "sortida") };

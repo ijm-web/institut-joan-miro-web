@@ -1767,6 +1767,17 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Butlletins: data de publicació**. Al formulari, **Publicació**: Esborrany, Publicat ara o **Es publica el** dia triat. Programat, l'administració el veu amb l'etiqueta «Programat · dd/mm» i el professorat el veu a partir d'aquell dia (sense fer res més). **Avisa…** proposa per defecte el dia de publicació, i l'avís no pot sortir abans. Full `butlletins`: columna nova `data_publicacio` (s'afegeix sola).
 - Proves: noves `proves/e2e/desiderata2.cjs` (Desiderata 2 sense fases tancades; Currículum 2 fase 4 a 1366×768 i 2560×1440; fase 7 de 2n d'ESO), 16 correctes. Avisos i Butlletins: servidor 62, e2e 49.
 
+## PAS 171 (19/12/2026)
+
+- **Currículum 2**: botó **Actualitza les dades** a la capçalera (torna a llegir la base, p. ex. després de canvis a Desiderata 2 o d'una altra persona). Si hi ha canvis sense desar, primer cal desar-los o desfer-los.
+- **Planificador 2 › Blocs hores B** (per grup-classe, només les targetes d'hores B del Taulell):
+  - 1 matèria: el G1 amb el G2 (si els fan docents diferents);
+  - 2 o 3 matèries amb les mateixes hores B: blocs per parelles, el G1 d'una matèria amb el G2 d'una altra, sense deixar-se'n cap (rotació: Anglès G1 + Experimentals G2, Experimentals G1 + Tecnologia G2, Tecnologia G1 + Anglès G2); cada parella amb docents diferents;
+  - 4 matèries o més, hores B diferents, parts o cap rotació possible: un **itinerari per subgrup** («3r ESO A · G1» amb els G1 de totes les matèries, «3r ESO A · G2» amb els G2), **vinculats**. El generador hi posa les hores B alhora lliurement.
+  - El número de subgrup es llegeix del nom de l'agrupament (G1, G2…: «1ESOA-G1», «G1-A-B», «2n ESO A G1»).
+- **Generador** (generador-horaris-pas171.patch): un subgrup per itinerari i grup-classe (si dos itineraris tenen el mateix nom, s'hi afegeix el grup-classe). Els vincles entre itineraris d'un mateix grup-classe ja no donen avís (van alhora perquè l'alumnat no pot tenir forats); avís si no tenen les mateixes hores. Els vincles entre grups-classe diferents encara no s'apliquen.
+- Proves: `proves/e2e/blocsb.cjs` (15) i `tests/test_itineraris_hb.py` al generador (4).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
