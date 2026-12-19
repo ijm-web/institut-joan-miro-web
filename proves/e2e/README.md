@@ -13,6 +13,9 @@ Proves automàtiques al navegador de la pàgina `/gestio/` amb el servidor (`/ap
 | `planificador2.cjs` | Proves del Planificador 2 (Horaris · planificador 2). |
 | `cursos.cjs` | Cursos escolars dels mòduls de planificació: selector «Curs», Sistema › Cursos (traspàs) i curs arxivat. |
 | `filtres.cjs` | Filtres de capçalera de les graelles: el desplegable de valors (amb els botons) sempre dins de la finestra. |
+| `avisos.cjs` | PAS 169: Avisos (finestra flotant i mòdul), Butlletins i pantalla completa de l'Editor d'horaris. El servidor d'Avisos i Butlletins és el **`Code.gs` real** (`proves/gas/gas.cjs`). |
+| `accions.cjs` | PAS 169: cada acció que crida `gestio.js` és a la funció de Netlify `gestio-api.mjs` i al `Code.gs` (sense navegador). |
+| `../gas/` | PAS 169: simulador de l'Apps Script (fulls en memòria, Utilities, LockService, CacheService) per provar funcions reals del `Code.gs` a Node: `node proves/gas/avisos-butlletins.cjs`. |
 | `sortida/` | Captures de pantalla (no es puja: `.gitignore`). |
 
 ## Com s'executen
@@ -31,6 +34,9 @@ Després, cada vegada (des de l'arrel del repositori):
 node proves/e2e/planificador2.cjs
 node proves/e2e/cursos.cjs
 node proves/e2e/filtres.cjs
+node proves/e2e/avisos.cjs
+node proves/e2e/accions.cjs
+node proves/gas/avisos-butlletins.cjs
 ```
 
 Només algunes proves: `PROVES_NOMES=6,7 node proves/e2e/planificador2.cjs` (a PowerShell: `$env:PROVES_NOMES="6,7"; node proves/e2e/planificador2.cjs`).

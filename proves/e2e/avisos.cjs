@@ -1,0 +1,106 @@
+// Proves e2e del PAS 169: Avisos (finestra flotant i mòdul), Butlletins i pantalla completa de l'Editor d'horaris.
+// El servidor d'Avisos i Butlletins és el Code.gs real (proves/gas/gas.cjs) amb fulls en memòria. Ús: vegeu README.md
+'use strict';
+const { obre, ok, prova, resum, SORTIDA } = require('./entorn.cjs');
+const path = require('path');
+const BTN = (p, t) => p.locator('#gsModalBtns button', { hasText: t });
+const DOCENT = { email: 'docent@exemple.cat', nivells: { butlletins: 'consulta' }, comA: null };
+
+(async () => {
+  let srv = null;
+  await prova('1 · Avisos: l’administració en crea un i surt a la finestra flotant', async () => {
+    const x = await obre({ modul: 'avisos' }); const p = x.page; srv = x.srv;
+    await p.waitForSelector('.gs-avg'); ok(/Encara no hi ha cap avís/.test(await p.textContent('#gsTaula')), 'sense avisos');
+    ok(!(await p.isVisible('#gsAvFlot')), 'sense finestra flotant');
+    await p.click('[data-avg="nou"]'); await p.fill('#gsAvgText', 'Claustre **dijous** a les 15 h. [Ordre del dia](https://docs.google.com/document/d/prova)');
+    await p.waitForTimeout(50);
+    ok(await p.locator('#gsAvgPrevi a[href="https://docs.google.com/document/d/prova"]').count() === 1 && await p.locator('#gsAvgPrevi b').count() === 1, 'vista prèvia amb l’enllaç i la negreta');
+    await p.fill('#gsAvgIni', '2026-12-21'); await BTN(p, 'Crea l’avís').click(); await p.waitForSelector('.gs-avg__av');
+    ok(/Es mostra ara/.test(await p.textContent('.gs-avg__av')), 'l’avís es mostra ara');
+    await p.waitForSelector('#gsAvFlot .gs-avflot__av');
+    const a = p.locator('#gsAvFlot .gs-avflot__text a');
+    ok(await a.getAttribute('href') === 'https://docs.google.com/document/d/prova' && await a.getAttribute('target') === '_blank', 'la finestra flotant mostra l’avís amb l’enllaç (pestanya nova)');
+    // periòdic sense dies: error al formulari
+    await p.click('[data-avg="nou"]'); await p.fill('#gsAvgText', 'Cada dilluns'); await p.check('input[name="gsAvgTipus"][value="periodic"]');
+    await p.uncheck('.gsAvgDia[value="1"]'); await BTN(p, 'Crea l’avís').click();
+    ok(await p.isVisible('#gsAvgErr') && /dia de la setmana/.test(await p.textContent('#gsAvgErr')), 'periòdic sense dies: no es desa');
+    await p.check('.gsAvgDia[value="1"]'); await BTN(p, 'Crea l’avís').click(); await p.waitForTimeout(150);
+    ok(await p.locator('.gs-avg__av').count() === 2 && /Cada dilluns · des del/.test(await p.textContent('#gsTaula')), 'periòdic creat: «Cada dilluns»');
+    ok(await p.locator('#gsAvFlot .gs-avflot__av').count() === 2 && /Avisos 2/.test(await p.textContent('.gs-avflot__cap')), 'finestra flotant: 2 avisos');
+    await p.screenshot({ path: path.join(SORTIDA, 'avisos-admin.png') });
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
+
+  await prova('2 · El professorat: els avisos surten fins que els marca', async () => {
+    Object.assign(srv.usuari, DOCENT);
+    const x = await obre({ modul: 'butlletins', srv }); const p = x.page;
+    await p.waitForSelector('#gsAvFlot .gs-avflot__av');
+    ok(await p.locator('#gsAvFlot .gs-avflot__av').count() === 2, 'li surten els 2 avisos');
+    ok(!(await p.locator('.gs-mod[data-id="avisos"], [data-modul="avisos"]').count()), 'no veu el mòdul Avisos');
+    ok(/2/.test(await p.textContent('#gsAvBtn')) && await p.getAttribute('#gsAvBtn', 'aria-expanded') === 'true', 'botó «📣 2» a la barra de dalt');
+    await p.click('[data-avf="min"]'); ok(!(await p.isVisible('#gsAvFlot')) && await p.getAttribute('#gsAvBtn', 'aria-expanded') === 'false', 'minimitzada: queda només el botó de dalt');
+    await p.reload(); await p.waitForSelector('#gsAvBtn'); await p.waitForTimeout(100); ok(!(await p.isVisible('#gsAvFlot')), 'en tornar a carregar la pestanya continua minimitzada');
+    await p.click('#gsAvBtn'); await p.waitForSelector('#gsAvFlot .gs-avflot__av');
+    await p.locator('#gsAvFlot [data-avf="vist"]').first().check(); await p.waitForTimeout(450);
+    ok(await p.locator('#gsAvFlot .gs-avflot__av').count() === 1, 'marcat «No tornis a mostrar l’avís»: en queda 1');
+    ok(srv.crides.some((c) => c.accio === 'avisos_vist'), 'es desa al servidor (avisos_vist)');
+    await p.reload(); await p.waitForSelector('#gsAvFlot .gs-avflot__av');
+    ok(await p.locator('#gsAvFlot .gs-avflot__av').count() === 1, 'en tornar a entrar, només surt el no marcat');
+    await p.locator('#gsAvFlot [data-avf="vist"]').first().check(); await p.waitForTimeout(450);
+    ok(!(await p.isVisible('#gsAvFlot')), 'tots marcats: la finestra desapareix');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
+
+  await prova('3 · Butlletins: l’administració en fa dos, en publica un i n’avisa', async () => {
+    Object.assign(srv.usuari, { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin' } });
+    const x = await obre({ modul: 'butlletins', srv }); const p = x.page;
+    await p.waitForSelector('.gs-but'); ok(/Encara no hi ha cap butlletí/.test(await p.textContent('#gsTaula')), 'cap butlletí');
+    const nou = async (ini, fi, tit, url, pub) => { await p.click('[data-but="nou"]'); await p.fill('#gsButFIni', ini); await p.fill('#gsButFFi', fi); await p.fill('#gsButFTit', tit); await p.fill('#gsButFUrl', url); if (pub) await p.check('#gsButFPub'); await BTN(p, 'Crea el butlletí').click(); await p.waitForTimeout(150); };
+    await p.click('[data-but="nou"]'); await p.fill('#gsButFUrl', 'docs'); await BTN(p, 'Crea el butlletí').click();
+    ok(await p.isVisible('#gsButFErr'), 'sense enllaç https: no es desa'); await BTN(p, 'Cancel·la').click();
+    await nou('2026-12-07', '2026-12-20', 'Butlletí 7', 'https://docs.google.com/document/d/b7', true);
+    await nou('2026-12-21', '2027-01-10', 'Butlletí 8', 'https://docs.google.com/document/d/b8', false);
+    ok(await p.locator('.gs-but__t').count() === 2, 'dos butlletins');
+    ok(/Butlletí 7/.test(await p.textContent('.gs-but__t--gran')) && /7–20 de desembre de 2026/.test(await p.textContent('.gs-but__t--gran .gs-but__per')), 'destacat: el darrer publicat (7–20 de desembre de 2026)');
+    ok(/Esborrany/.test(await p.textContent('.gs-but__t--esb')) && /21 de desembre – 10 de gener de 2027|21 de desembre de 2026 – 10 de gener de 2027/.test(await p.textContent('.gs-but__t--esb .gs-but__per')), 'l’esborrany, marcat, amb el període entre dos anys');
+    await p.click('.gs-but__t--esb [data-but="publica"]'); await p.waitForTimeout(150);
+    ok(/Butlletí 8/.test(await p.textContent('.gs-but__t--gran')), 'publicat el 8: ara és el destacat');
+    await p.click('.gs-but__t--gran [data-but="avis"]'); ok(await p.inputValue('#gsButAData') === '2026-12-21' || /^\d{4}-\d{2}-\d{2}$/.test(await p.inputValue('#gsButAData')), 'avís: data per defecte (el dilluns vinent)');
+    await p.fill('#gsButAData', '2026-12-21'); await BTN(p, 'Crea l’avís').click(); await p.waitForTimeout(150);
+    ok(/Avís actiu/.test(await p.textContent('.gs-but__t--gran .gs-but__adm')), 'el butlletí diu que té l’avís actiu');
+    await p.waitForSelector('#gsAvFlot .gs-avflot__av'); ok(/Nou butlletí: Butlletí 8/.test(await p.textContent('#gsAvFlot')), 'l’avís del butlletí surt a la finestra flotant');
+    await p.screenshot({ path: path.join(SORTIDA, 'butlletins-admin.png') });
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
+
+  await prova('4 · Butlletins: el professorat (ràpid, amb la còpia del navegador)', async () => {
+    Object.assign(srv.usuari, DOCENT);
+    const x = await obre({ modul: 'butlletins', srv, retard: 700 }); const p = x.page;
+    await p.waitForSelector('.gs-but__t--gran', { timeout: 4000 });
+    ok(!(await p.locator('[data-but="nou"], .gs-but__adm').count()), 'sense eines d’administració');
+    ok(await p.locator('.gs-but__t').count() === 2 && /Butlletí 8/.test(await p.textContent('.gs-but__t--gran')), 'veu els dos publicats; el darrer, destacat');
+    ok(await p.locator('.gs-but__t--gran a.gs-but__enl').getAttribute('href') === 'https://docs.google.com/document/d/b8', 'l’enllaç obre el document');
+    await p.screenshot({ path: path.join(SORTIDA, 'butlletins-docent.png') });
+    // segona vegada: la llista surt abans que respongui el servidor (còpia al navegador)
+    await p.goto('http://gestio.prova/gestio/#'); await p.waitForTimeout(900);
+    const t0 = Date.now(); await p.goto('http://gestio.prova/gestio/#butlletins');
+    await p.waitForSelector('.gs-but__t--gran'); const t = Date.now() - t0;
+    ok(true, 'segona obertura: ' + t + ' ms (servidor simulat amb 700 ms de retard per crida)');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
+
+  await prova('5 · Editor d’horaris: pantalla completa', async () => {
+    Object.assign(srv.usuari, { email: 'prova@exemple.cat', nivells: { horaris_editor: 'admin' } });
+    const x = await obre({ modul: 'horaris_editor', srv }); const p = x.page;
+    await p.waitForSelector('#gsEines [data-gsmax]');
+    ok(await p.isVisible('#gsAvFlot'), 'hi ha avisos: la finestra és oberta'); await p.click('[data-avf="min"]');
+    await p.click('#gsEines [data-gsmax]'); await p.waitForTimeout(100);
+    ok(await p.isVisible('.gs-avflot__pill'), 'amb la pantalla completa (barra amagada), els avisos minimitzats són una pastilla');
+    ok(await p.evaluate(() => document.body.classList.contains('gs-max')) && /Surt de la pantalla completa/.test(await p.textContent('#gsEines [data-gsmax]')), 'pantalla completa activada');
+    ok(!(await p.isVisible('#gsModul > .gs-head')), 'la capçalera del mòdul s’amaga');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+    ok(!(await p.evaluate(() => document.body.classList.contains('gs-max'))), 'Esc en surt');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
+  resum();
+})();

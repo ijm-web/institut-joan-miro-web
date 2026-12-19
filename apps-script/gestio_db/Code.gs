@@ -1,4 +1,4 @@
-// PAS 166 · 18/12/2026 · versió del Code.gs (Planificador 2: Reunions i Regles pròpies, h2_reunions i h2_regles)
+// PAS 169 · 19/12/2026 · versió del Code.gs (AVISOS i BUTLLETINS; Sancions: mesura «Mediació»)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -164,6 +164,9 @@ const MODULS_PER_DEFECTE = [
   ['llibres', 'Llibres de text', 'Llibres de text, lectures i materials de cada matèria i curs (pàgina pública Estudis › Llibres): el cap de cada departament/àmbit edita els de les seves especialitats; l\'administració en fa el seguiment, les observacions, prepara el curs següent i en tria el publicat.', 15, 'si', 'Organització del curs'],   // PAS 88
   ['calendari', 'Calendari', 'Calendari del curs: esdeveniments generals i interns (per nivells), dates clau i festius; vistes de dia, setmana, mes i trimestre amb PDF, i publicació al web (Secretaria › Calendari escolar).', 14, 'si', 'Organització del curs'],
   ['notificacions', 'Notificacions', 'Avisos importants i excepcionals al mòbil o a l\'ordinador (notificacions del web) a qui s\'hi ha subscrit a la pàgina Avisos del web: a tot el centre, per etapa o per curs. Només els envia l\'administració del mòdul.', 98, 'si', 'Administració'],   // PAS 81
+  // PAS 169: avisos interns (finestra flotant; només l'administració els gestiona) i butlletins del centre
+  ['avisos', 'Avisos', 'Avisos interns de GESTIO (text breu amb enllaços) a la finestra flotant de dalt a la dreta, puntuals o periòdics, fins que cadascú marca «No tornis a mostrar l\'avís». Només els gestiona l\'administració.', 30, 'si', 'Administració'],
+  ['butlletins', 'Butlletins', 'Butlletins del centre (document de Drive amb els esdeveniments de les properes setmanes) per curs escolar: el professorat veu els publicats; l\'administració els gestiona, els publica i n\'avisa.', 14, 'si', 'Comunicació'],
   ['sistema', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
 // Camps inicials (els admins del mòdul en poden afegir, canviar i arxivar des del web)
@@ -807,6 +810,11 @@ function doPost(e) {
       case 'notificacions_resultat': return json_(notifResultat_(ctx, req));
       case 'notificacions_tros': return json_(notifTros_(ctx, req));          // PAS 83: enviament per trossos
       case 'notificacions_atura': return json_(notifAtura_(ctx, req));
+      case 'avisos_dades': return json_(avisosDades_(ctx));                  // PAS 169: AVISOS (administració)
+      case 'avisos_desa': case 'avisos_esborra': return json_(avisosAccio_(ctx, req));
+      case 'avisos_vist': return json_(avisosVist_(ctx, req));                 // «No tornis a mostrar l'avís» (tothom)
+      case 'butlletins_dades': return json_(butllDades_(ctx, req));          // PAS 169: BUTLLETINS
+      case 'butlletins_desa': case 'butlletins_publica': case 'butlletins_esborra': case 'butlletins_avis': return json_(butllAccio_(ctx, req));
       default:             return json_({ ok: false, error: 'accio_desconeguda' });
     }
   } catch (err) {
@@ -1917,6 +1925,7 @@ function inici_(ctx) {
     admin_global: ctx.global, dev: !!ctx.dev, moduls: moduls, estat: norm_(ctx.cfg.estat || 'obert'), destacats: destacatsDe_(ctx.email, moduls),
     com_a: ctx.comA ? { id: ctx.comA.id, nom: ctx.comA.nom } : null, pot_entrar_com_a: !!(ctx.global || ctx.comA),   // PAS 106
     avisos: { amonestacions: moduls.some((m) => m.id === 'amonestacions') ? amonNoves_(ctx) : 0 },   // PAS 126c
+    avisos_gs: avisosPersona_(ctx),   // PAS 169: avisos interns (finestra flotant), els vigents que encara no ha marcat
     cursos_pla: moduls.some((m) => MODULS_PLA_.indexOf(m.id) >= 0) ? cursosPla_(ctx.cfg).map((c) => ({ curs: c.curs, estat: estatCursPla_(c.curs, ctx.cfg), sense_full: !c.heretada && !c.ss })) : undefined };   // PAS 165
 }
 // PAS 85 · DESTACATS: mòduls que cada persona tria per veure'ls a dalt de la portada (pestanya «preferencies» del nucli,
@@ -4269,7 +4278,7 @@ function entradaNova_(ctx, req) {
 // d'entrada i les d'amonestacions (lleus o greu) poden agrupar amonestacions. Els registres associats prenen l'estat
 // vermell (sanció en curs) o verd (sancionat); quan en surten, blanc. Full ijm_alumnat_db › sancions.
 const CAP_SANCIONS_ = ['id_sancio', 'id_alumne', 'alumne', 'nivell', 'grup', 'descripcio', 'data', 'estat', 'entrades', 'creat', 'creat_per', 'actualitzat', 'actualitzat_per', 'tipus', 'amonestacions', 'mesura', 'mesura_descripcio', 'signada', 'suspensio'];   // PAS 143: + suspensio (dies, 0-5)   // PAS 115: data = de la sanció; creat = registre (automàtic)
-const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió', altres: 'Altres' };   // PAS 115 · PAS 126c: + Altres
+const MESURES_SANCIO_ = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió', mediacio: 'Mediació', altres: 'Altres' };   // PAS 115 · PAS 126c: + Altres · PAS 169: + Mediació
 const ESTATS_SANCIO_ = { 'en tràmit': 'vermell', 'sancionat': 'verd', 'anul·lada': 'blanc' };   // PAS 73: anul·lada = de baixa (els registres queden lliures)
 const TIPUS_SANCIO_ = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d\'amonestacions lleus', greu: 'Falta greu' };   // PAS 76 (PAS 115: «Falta greu»)
 // Mòduls de sancions: qui les gestiona (admin d'algun d'aquests) i qui les veu
@@ -4356,7 +4365,7 @@ function sancioDesa_(ctx, req) {
   const signada = req.signada === undefined ? undefined : (req.signada === true || req.signada === 'sí' ? 'sí' : 'no');
   const susp = req.suspensio === undefined ? undefined : Number(req.suspensio);   // PAS 143: dies de suspensió (0-5)
   if (susp !== undefined && (!Number.isInteger(susp) || susp < 0 || susp > 5)) return { ok: false, error: 'dades_invalides', errors: ['La suspensió ha de ser de 0 a 5 dies.'] };
-  if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió, totes dues o altres.');
+  if (mesura && !MESURES_SANCIO_[mesura]) err.push('La mesura ha de ser tarda(s), expulsió, totes dues, mediació o altres.');
   // PAS 116: totes les sancions es creen i es gestionen al mòdul Sancions (també les d'acumulació de retards)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) err.push('Cal la data.');
   if (!ESTATS_SANCIO_[estat]) err.push('L\'estat ha de ser «en tràmit», «sancionat» o «anul·lada».');
@@ -8510,6 +8519,234 @@ function notifAtura_(ctx, req) {
     if (x.estat === 'enviant') { desaAvisNotif_(F, x, { estat: 'aturat' }); historial_(ctx.email, 'notificacio_atura', 'notificacions', x.id, (x.enviats || 0) + ' de ' + x.destinataris); }
   } finally { lock.releaseLock(); }
   return notifDades_(ctx);
+}
+
+// ------------------------------------------------------------------ PAS 169 · AVISOS INTERNS DE GESTIO
+// Avisos breus (text amb enllaços) que surten a la finestra flotant de dalt a la dreta a TOTHOM qui entra a GESTIO, fins que
+// cadascú marca «No tornis a mostrar l'avís». Només l'administració del mòdul AVISOS els gestiona (el professorat no hi té
+// accés ni el veu: els avisos li arriben amb inici_). Puntuals (des d'una data) o periòdics (uns dies de la setmana: cada
+// setmana és una ocurrència nova, que torna a sortir encara que s'hagi marcat la de la setmana anterior). Opcionalment, fins a
+// una data. Fulls del nucli: avisos_gestio (un avís per fila) i avisos_vistos (qui ha marcat quina ocurrència). Les dates es
+// desen com a text AAAA-MM-DD (format de text pla, perquè el full no les converteixi).
+const FULL_AVIS_ = 'avisos_gestio', FULL_AVIS_VIST_ = 'avisos_vistos';
+const CAP_AVIS_ = ['id_avis', 'text', 'tipus', 'data_inici', 'data_fi', 'dies', 'actiu', 'origen', 'creat', 'creat_per', 'data', 'desat_per'];
+const CAP_AVIS_VIST_ = ['email', 'id_avis', 'ocurrencia', 'data'];
+const MAX_TEXT_AVIS_ = 500;
+const ISO_ = /^\d{4}-\d{2}-\d{2}$/;
+const avuiIso_ = () => ara_().slice(0, 10);
+const diaSetmanaIso_ = (iso) => { const d = new Date(iso + 'T12:00:00Z').getUTCDay(); return d === 0 ? 7 : d; };   // 1 = dilluns … 7 = diumenge
+const sumaDiesIso_ = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// Un full de text pla amb la capçalera donada (es crea si no hi és; les columnes que falten s'afegeixen)
+function fullText_(nom, cap) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(nom);
+  if (!sh) {
+    sh = ss.insertSheet(nom);
+    sh.getRange(1, 1, sh.getMaxRows(), Math.max(cap.length, sh.getMaxColumns())).setNumberFormat('@');
+    sh.getRange(1, 1, 1, cap.length).setValues([cap]).setFontWeight('bold'); sh.setFrozenRows(1);
+    return sh;
+  }
+  const act = sh.getLastColumn() > 0 ? sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(norm_) : [];
+  const falten = cap.filter((k) => act.indexOf(k) < 0);
+  if (falten.length) sh.getRange(1, act.length + 1, 1, falten.length).setValues([falten]).setFontWeight('bold');
+  return sh;
+}
+function filesText_(nom, cap) {
+  const sh = fullText_(nom, cap), v = sh.getDataRange().getDisplayValues(), c = v[0].map(norm_);
+  return { sh: sh, cap: c, files: v.slice(1).map((r, i) => { const o = { _fila: i + 2 }; c.forEach((k, j) => { if (k) o[k] = String(r[j] == null ? '' : r[j]).trim(); }); return o; }) };
+}
+const filaText_ = (F, o) => F.cap.map((k) => (k in o && o[k] != null ? String(o[k]) : ''));
+const diesAvis_ = (x) => String(x.dies || '').split('|').map(Number).filter((n) => n >= 1 && n <= 7);
+// L'ocurrència vigent d'un avís (la data de l'última aparició, AAAA-MM-DD) o '' si avui no s'ha de mostrar
+function ocurrenciaAvis_(x, avui) {
+  if (norm_(x.actiu) === 'no' || !ISO_.test(x.data_inici) || x.data_inici > avui) return '';
+  if (x.data_fi && ISO_.test(x.data_fi) && avui > x.data_fi) return '';
+  if (x.tipus !== 'periodic') return x.data_inici;
+  const D = diesAvis_(x);
+  for (let k = 0; k < 7; k++) { const d = sumaDiesIso_(avui, -k); if (d < x.data_inici) return ''; if (D.indexOf(diaSetmanaIso_(d)) >= 0) return d; }
+  return '';
+}
+// Avisos que ha de veure una persona (inici_): els vigents que encara no ha marcat
+function avisosPersona_(ctx) {
+  try {
+    const sh = SpreadsheetApp.getActive().getSheetByName(FULL_AVIS_); if (!sh || sh.getLastRow() < 2) return [];
+    const avui = avuiIso_(), vig = llegeixFullSenseMemo_(sh).map((x) => Object.assign(x, { ocurrencia: ocurrenciaAvis_(x, avui) })).filter((x) => x.ocurrencia);
+    if (!vig.length) return [];
+    const shv = SpreadsheetApp.getActive().getSheetByName(FULL_AVIS_VIST_), vist = {};
+    if (shv && shv.getLastRow() > 1) llegeixFullSenseMemo_(shv).forEach((r) => { if (String(r.email).toLowerCase() === ctx.email) vist[r.id_avis + '|' + r.ocurrencia] = 1; });
+    return vig.filter((x) => !vist[x.id_avis + '|' + x.ocurrencia]).sort((a, b) => (b.ocurrencia > a.ocurrencia ? 1 : b.ocurrencia < a.ocurrencia ? -1 : 0))
+      .map((x) => ({ id: x.id_avis, text: x.text, ocurrencia: x.ocurrencia, tipus: x.tipus === 'periodic' ? 'periodic' : 'puntual' }));
+  } catch (e) { return []; }   // els avisos no han d'impedir entrar a GESTIO
+}
+// «No tornis a mostrar l'avís»: queda marcada l'ocurrència vigent (amb «Entra com a» no es desa res)
+function avisosVist_(ctx, req) {
+  if (!ctx.email || ctx.comA) return { ok: true };
+  const id = String(req.id || ''), oc = String(req.ocurrencia || '');
+  if (!/^AVI-\d+$/.test(id) || !ISO_.test(oc)) return { ok: false, error: 'peticio_invalida' };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: 'ocupat' };
+  try {
+    const F = filesText_(FULL_AVIS_VIST_, CAP_AVIS_VIST_);
+    if (!F.files.some((r) => String(r.email).toLowerCase() === ctx.email && r.id_avis === id && r.ocurrencia === oc)) F.sh.appendRow(filaText_(F, { email: ctx.email, id_avis: id, ocurrencia: oc, data: ara_() }));
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+// Mòdul AVISOS (administració): tots els avisos, amb l'ocurrència vigent i quantes persones l'han marcat
+function avisosDades_(ctx) {
+  if (!pot_(ctx, 'avisos', 'consulta')) return { ok: false, error: 'sense_permis' };
+  const avui = avuiIso_(), A = filesText_(FULL_AVIS_, CAP_AVIS_).files.filter((x) => x.id_avis);
+  const vist = {}; filesText_(FULL_AVIS_VIST_, CAP_AVIS_VIST_).files.forEach((r) => { const k = r.id_avis + '|' + r.ocurrencia; vist[k] = (vist[k] || 0) + 1; });
+  const avisos = A.map((x) => { const oc = ocurrenciaAvis_(x, avui);
+    return { id: x.id_avis, text: x.text, tipus: x.tipus === 'periodic' ? 'periodic' : 'puntual', data_inici: x.data_inici, data_fi: x.data_fi, dies: diesAvis_(x), actiu: norm_(x.actiu) !== 'no',
+      origen: x.origen, creat: x.creat, creat_per: x.creat_per, data: x.data, desat_per: x.desat_per, ocurrencia: oc, vistos: oc ? vist[x.id_avis + '|' + oc] || 0 : 0 }; })
+    .sort((a, b) => (b.data_inici > a.data_inici ? 1 : b.data_inici < a.data_inici ? -1 : 0) || (b.id > a.id ? 1 : -1));
+  return { ok: true, esquema: ESQUEMA, nivell: ctx.nivell('avisos'), obert: obert_(ctx), pot_gestionar: pot_(ctx, 'avisos', 'admin') && obert_(ctx), avui: avui, avisos: avisos, visibles: avisosPersona_(ctx) };
+}
+// Valida un avís; torna [errors, objecte normalitzat]
+function validaAvis_(req) {
+  const err = [], text = String(req.text || '').replace(/\r/g, '').trim(), tipus = req.tipus === 'periodic' ? 'periodic' : 'puntual';
+  const di = String(req.data_inici || ''), df = String(req.data_fi || ''), dies = (Array.isArray(req.dies) ? req.dies : []).map(Number).filter((n, i, a) => n >= 1 && n <= 7 && a.indexOf(n) === i).sort();
+  if (!text) err.push('Cal el text de l\'avís.');
+  if (text.length > MAX_TEXT_AVIS_) err.push('El text pot tenir com a molt ' + MAX_TEXT_AVIS_ + ' caràcters.');
+  if (/<\s*\/?\s*[a-z]/i.test(text)) err.push('El text no pot contenir HTML: els enllaços s\'escriuen [text](https://…) o amb l\'adreça sola.');
+  (text.match(/\]\(([^)]*)\)/g) || []).forEach((m) => { if (!/^\]\(https:\/\/[^\s()<>"]+\)$/.test(m)) err.push('Enllaç no vàlid: ' + m.slice(1) + ' (ha de començar per https://).'); });
+  if (!ISO_.test(di)) err.push('Cal la data ' + (tipus === 'periodic' ? 'd\'inici' : 'de l\'avís') + '.');
+  if (df && (!ISO_.test(df) || df < di)) err.push('La data «fins al» ha de ser posterior o igual a la d\'inici.');
+  if (tipus === 'periodic' && !dies.length) err.push('Trieu algun dia de la setmana.');
+  return [err, { text: text, tipus: tipus, data_inici: di, data_fi: df, dies: tipus === 'periodic' ? dies.join('|') : '', actiu: req.actiu === false ? 'no' : 'sí' }];
+}
+const nouIdAvis_ = (F) => 'AVI-' + String(F.files.reduce((m, x) => Math.max(m, Number(String(x.id_avis || '').replace(/^AVI-/, '')) || 0), 0) + 1).padStart(5, '0');
+// Desa un avís (nou si no porta id). origen: '' o «butlleti:BUT-…» (el crea el mòdul BUTLLETINS)
+function desaAvisGs_(ctx, req, origen) {
+  const [err, o] = validaAvis_(req);
+  if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
+  const F = filesText_(FULL_AVIS_, CAP_AVIS_), id = String(req.id || ''), x = id ? F.files.filter((r) => r.id_avis === id)[0] : null;
+  if (id && !x) return { ok: false, error: 'no_trobat' };
+  if (x) { const n = Object.assign({}, x, o, { data: ara_(), desat_per: ctx.email }); F.sh.getRange(x._fila, 1, 1, F.cap.length).setValues([filaText_(F, n)]); return { ok: true, id: x.id_avis }; }
+  const nid = nouIdAvis_(F);
+  F.sh.appendRow(filaText_(F, Object.assign({ id_avis: nid, origen: origen || '', creat: ara_(), creat_per: ctx.email, data: ara_(), desat_per: ctx.email }, o)));
+  return { ok: true, id: nid };
+}
+function avisosAccio_(ctx, req) {
+  if (!pot_(ctx, 'avisos', 'admin')) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (req.action === 'avisos_desa') {
+      const r = desaAvisGs_(ctx, req, '');
+      if (!r.ok) return r;
+      historial_(ctx.email, req.id ? 'avis_edita' : 'avis_nou', FULL_AVIS_, r.id, String(req.text || '').slice(0, 120));
+    } else if (req.action === 'avisos_esborra') {
+      const F = filesText_(FULL_AVIS_, CAP_AVIS_), x = F.files.filter((r) => r.id_avis === String(req.id || ''))[0];
+      if (!x) return { ok: false, error: 'no_trobat' };
+      F.sh.deleteRow(x._fila);
+      const V = filesText_(FULL_AVIS_VIST_, CAP_AVIS_VIST_); V.files.filter((r) => r.id_avis === x.id_avis).map((r) => r._fila).sort((a, b) => b - a).forEach((f) => V.sh.deleteRow(f));
+      historial_(ctx.email, 'avis_esborra', FULL_AVIS_, x.id_avis, x.text.slice(0, 120));
+    } else return { ok: false, error: 'accio_desconeguda' };
+  } finally { lock.releaseLock(); }
+  return avisosDades_(ctx);
+}
+
+// ------------------------------------------------------------------ PAS 169 · BUTLLETINS
+// Enllaços als butlletins del centre (un document de Drive amb els esdeveniments de les ~2 setmanes següents), associats a un
+// curs escolar. El professorat (consulta) veu els PUBLICATS del curs triat (per defecte, l'actual), el darrer destacat;
+// l'administració els dona d'alta, els modifica, els publica o els retira, els esborra i en fa l'«avís»: crea (o actualitza)
+// un avís del mòdul AVISOS en una data (per defecte, el dilluns següent) amb l'enllaç al butlletí. Full: butlletins (nucli).
+// Perquè el professorat el tingui de seguida, la llista publicada de cada curs es guarda a la memòria cau de l'script
+// (es buida en desar) i el navegador en guarda una còpia que mostra mentre arriba la resposta.
+const FULL_BUTLL_ = 'butlletins';
+const CAP_BUTLL_ = ['id_butlleti', 'curs', 'titol', 'data_inici', 'data_fi', 'url', 'descripcio', 'estat', 'publicat', 'id_avis', 'creat', 'creat_per', 'data', 'desat_per'];
+const CURS_RE_BUTLL_ = /^\d{4}-\d{4}$/;
+const clauCauButll_ = (c) => 'gestio_butll_' + c;
+function butllPublicats_(curs) {
+  let cache = null;
+  try { cache = CacheService.getScriptCache(); const t = cache.get(clauCauButll_(curs)); if (t) return JSON.parse(t); } catch (e) { /* sense memòria cau */ }
+  const ll = filesText_(FULL_BUTLL_, CAP_BUTLL_).files.filter((x) => x.id_butlleti && x.curs === curs && x.estat === 'publicat').map(vistaButll_).sort(ordreButll_);
+  try { const t = JSON.stringify(ll); if (cache && t.length < 95000) cache.put(clauCauButll_(curs), t, 21600); } catch (e) { /* res */ }
+  return ll;
+}
+const vistaButll_ = (x) => ({ id: x.id_butlleti, curs: x.curs, titol: x.titol, data_inici: x.data_inici, data_fi: x.data_fi, url: x.url, descripcio: x.descripcio, estat: x.estat === 'publicat' ? 'publicat' : 'esborrany', publicat: x.publicat, id_avis: x.id_avis });
+const ordreButll_ = (a, b) => (b.data_inici > a.data_inici ? 1 : b.data_inici < a.data_inici ? -1 : (b.id > a.id ? 1 : -1));
+function butllDades_(ctx, req) {
+  if (!pot_(ctx, 'butlletins', 'consulta')) return { ok: false, error: 'sense_permis' };
+  const actual = String(ctx.cfg.curs || ''), curs = CURS_RE_BUTLL_.test(String(req.curs || '')) ? String(req.curs) : actual, adm = pot_(ctx, 'butlletins', 'admin');
+  const base = { ok: true, nivell: ctx.nivell('butlletins'), obert: obert_(ctx), pot_gestionar: adm && obert_(ctx), curs: curs, curs_actual: actual };
+  if (!adm) {
+    const ll = butllPublicats_(curs);
+    // cursos amb algun butlletí publicat (es desa a la memòria cau amb la llista de l'actual)
+    let cursos = null; try { const t = CacheService.getScriptCache().get('gestio_butll_cursos'); if (t) cursos = JSON.parse(t); } catch (e) { /* res */ }
+    if (!cursos) { cursos = filesText_(FULL_BUTLL_, CAP_BUTLL_).files.filter((x) => x.estat === 'publicat').map((x) => x.curs).filter((c, i, a) => CURS_RE_BUTLL_.test(c) && a.indexOf(c) === i);
+      try { CacheService.getScriptCache().put('gestio_butll_cursos', JSON.stringify(cursos), 21600); } catch (e) { /* res */ } }
+    return Object.assign(base, { cursos: cursos.concat([actual]).filter((c, i, a) => c && a.indexOf(c) === i).sort().reverse(), butlletins: ll });
+  }
+  const tots = filesText_(FULL_BUTLL_, CAP_BUTLL_).files.filter((x) => x.id_butlleti);
+  const cursos = tots.map((x) => x.curs).concat([actual, cursSeguent_(actual)]).filter((c, i, a) => CURS_RE_BUTLL_.test(c) && a.indexOf(c) === i).sort().reverse();
+  const A = filesText_(FULL_AVIS_, CAP_AVIS_).files, avui = avuiIso_();
+  const ll = tots.filter((x) => x.curs === curs).map((x) => { const v = vistaButll_(x), a = A.filter((y) => y.id_avis === x.id_avis)[0];
+    v.avis = a ? { id: a.id_avis, data: a.data_inici, actiu: norm_(a.actiu) !== 'no', vigent: !!ocurrenciaAvis_(a, avui), text: a.text } : null; return v; }).sort(ordreButll_);
+  return Object.assign(base, { cursos: cursos, butlletins: ll });
+}
+function validaButll_(req) {
+  const err = [], o = { curs: String(req.curs || ''), titol: String(req.titol || '').replace(/\s+/g, ' ').trim(), data_inici: String(req.data_inici || ''), data_fi: String(req.data_fi || ''),
+    url: String(req.url || '').trim(), descripcio: String(req.descripcio || '').replace(/\s+/g, ' ').trim(), estat: req.estat === 'publicat' ? 'publicat' : 'esborrany' };
+  if (!CURS_RE_BUTLL_.test(o.curs)) err.push('Cal el curs escolar (aaaa-aaaa).');
+  if (!o.titol || o.titol.length > 120) err.push('El títol ha de tenir entre 1 i 120 caràcters.');
+  if (!ISO_.test(o.data_inici)) err.push('Cal la data d\'inici del període.');
+  if (o.data_fi && (!ISO_.test(o.data_fi) || o.data_fi < o.data_inici)) err.push('La data de final ha de ser posterior o igual a la d\'inici.');
+  if (!/^https:\/\/[^\s<>"]+$/.test(o.url) || o.url.length > 500) err.push('Cal l\'enllaç al document (https://…, p. ex. el de Google Drive).');
+  if (o.descripcio.length > 300) err.push('La descripció pot tenir com a molt 300 caràcters.');
+  return [err, o];
+}
+function butllAccio_(ctx, req) {
+  if (!pot_(ctx, 'butlletins', 'admin')) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let curs = '';
+  try {
+    const F = filesText_(FULL_BUTLL_, CAP_BUTLL_), id = String(req.id || ''), x = id ? F.files.filter((r) => r.id_butlleti === id)[0] : null;
+    if (id && !x) return { ok: false, error: 'no_trobat' };
+    const escriu = (o) => F.sh.getRange(o._fila, 1, 1, F.cap.length).setValues([filaText_(F, o)]);
+    if (req.action === 'butlletins_desa') {
+      const [err, o] = validaButll_(req);
+      if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
+      if (o.estat === 'publicat' && !(x && x.estat === 'publicat')) o.publicat = ara_();
+      if (x) { escriu(Object.assign({}, x, o, { data: ara_(), desat_per: ctx.email })); curs = o.curs; if (x.curs !== o.curs) buidaCauButll_(x.curs); }
+      else {
+        const nid = 'BUT-' + String(F.files.reduce((m, r) => Math.max(m, Number(String(r.id_butlleti || '').replace(/^BUT-/, '')) || 0), 0) + 1).padStart(4, '0');
+        F.sh.appendRow(filaText_(F, Object.assign({ id_butlleti: nid, creat: ara_(), creat_per: ctx.email, data: ara_(), desat_per: ctx.email, publicat: o.estat === 'publicat' ? ara_() : '' }, o)));
+        curs = o.curs; req.id = nid;
+      }
+      historial_(ctx.email, id ? 'butlleti_edita' : 'butlleti_nou', FULL_BUTLL_, req.id, o.titol + ' · ' + o.estat);
+    } else if (req.action === 'butlletins_publica') {
+      if (!x) return { ok: false, error: 'no_trobat' };
+      const pub = req.publicat !== false;
+      escriu(Object.assign({}, x, { estat: pub ? 'publicat' : 'esborrany', publicat: pub ? (x.publicat || ara_()) : x.publicat, data: ara_(), desat_per: ctx.email }));
+      curs = x.curs; historial_(ctx.email, pub ? 'butlleti_publica' : 'butlleti_retira', FULL_BUTLL_, x.id_butlleti, x.titol);
+      if (!pub && x.id_avis) desactivaAvisButll_(x.id_avis);   // retirat: el seu avís ja no surt
+    } else if (req.action === 'butlletins_esborra') {
+      if (!x) return { ok: false, error: 'no_trobat' };
+      F.sh.deleteRow(x._fila); curs = x.curs;
+      if (x.id_avis) desactivaAvisButll_(x.id_avis);
+      historial_(ctx.email, 'butlleti_esborra', FULL_BUTLL_, x.id_butlleti, x.titol);
+    } else if (req.action === 'butlletins_avis') {
+      // Crea o actualitza l'avís del butlletí (mòdul AVISOS): puntual, des de la data triada i fins al final del període
+      if (!x) return { ok: false, error: 'no_trobat' };
+      if (x.estat !== 'publicat') return { ok: false, error: 'butlleti_no_publicat' };
+      const data = String(req.data || '');
+      const text = String(req.text || '').trim() || ('📰 Nou butlletí: ' + x.titol + ' · [Obre el butlletí](' + x.url + ')');
+      const r = desaAvisGs_(ctx, { id: x.id_avis && filesText_(FULL_AVIS_, CAP_AVIS_).files.some((a) => a.id_avis === x.id_avis) ? x.id_avis : '', text: text, tipus: 'puntual', data_inici: data,
+        data_fi: x.data_fi && x.data_fi >= data ? x.data_fi : '', actiu: true }, 'butlleti:' + x.id_butlleti);
+      if (!r.ok) return r;
+      escriu(Object.assign({}, x, { id_avis: r.id, data: ara_(), desat_per: ctx.email })); curs = x.curs;
+      historial_(ctx.email, 'butlleti_avis', FULL_BUTLL_, x.id_butlleti, r.id + ' · ' + data);
+    } else return { ok: false, error: 'accio_desconeguda' };
+  } finally { lock.releaseLock(); }
+  buidaCauButll_(curs);
+  return Object.assign(butllDades_(ctx, { curs: curs || req.curs }), { visibles: avisosPersona_(ctx) });   // la pròpia finestra d'avisos, al dia
+}
+function buidaCauButll_(curs) { try { CacheService.getScriptCache().removeAll([clauCauButll_(curs), 'gestio_butll_cursos']); } catch (e) { /* res */ } }
+function desactivaAvisButll_(idAvis) {
+  const F = filesText_(FULL_AVIS_, CAP_AVIS_), a = F.files.filter((r) => r.id_avis === idAvis)[0];
+  if (a && norm_(a.actiu) !== 'no') F.sh.getRange(a._fila, 1, 1, F.cap.length).setValues([filaText_(F, Object.assign({}, a, { actiu: 'no', data: ara_() }))]);
 }
 
 // ------------------------------------------------------------------ PAS 89 · CÀRRECS (Currículum › Assignacions › Càrrecs)

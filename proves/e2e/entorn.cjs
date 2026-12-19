@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const D = require('./dades.cjs');
+const { carrega: carregaGas } = require('../gas/gas.cjs');   // PAS 169: les funcions REALS del Code.gs (Avisos i Butlletins) amb fulls en memòria
 const ARREL = path.resolve(__dirname, '..', '..');
 const ARRELS = (process.env.PROVES_ARRELS || '').split(path.delimiter).filter(Boolean).concat([path.join(ARREL, 'src'), path.join(ARREL, '_site')]);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
@@ -17,7 +18,11 @@ function tabulatorLocal(ext) { try { return require.resolve('tabulator-tables/di
 function servidor() {
   // PAS 165: cursos escolars dels mòduls de planificació (com Code.gs): cada curs, les seves dades (C2 i config h2_*)
   const H = D.horaris(), crides = [], cp = (x) => JSON.parse(JSON.stringify(x));
-  const srv = { H, crides, actual: '2026-2027', cursos: { '2026-2027': { C2: D.c2(), conf: { h2: {} }, heretada: true, origen: '', creat: '' } } };
+  // PAS 169: Avisos i Butlletins els respon el Code.gs real (simulador gas.cjs); srv.usuari = qui ha entrat (correu i nivells)
+  const G = carregaGas({ ara: '2026-12-21 09:00:00' });
+  const usuari = { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin', horaris_editor: 'admin' }, comA: null };
+  const ctxGas = () => G.ctx(usuari.email, usuari.nivells, { comA: usuari.comA, cfg: { curs: srv.actual, estat: 'obert' } });
+  const srv = { G, usuari, H, crides, actual: '2026-2027', cursos: { '2026-2027': { C2: D.c2(), conf: { h2: {} }, heretada: true, origen: '', creat: '' } } };
   const seg = (c) => (Number(c.slice(0, 4)) + 1) + '-' + (Number(c.slice(5)) + 1);
   const estat = (c) => (c === srv.actual ? 'actual' : c > srv.actual ? 'preparacio' : 'arxivat');
   const llista = () => Object.keys(srv.cursos).sort().map((c) => ({ curs: c, estat: estat(c), heretada: !!srv.cursos[c].heretada, url: srv.cursos[c].heretada ? '' : 'https://docs.google.com/spreadsheets/d/prova-' + c, creat: srv.cursos[c].creat, origen: srv.cursos[c].origen, per: '', sense_full: false }));
@@ -26,7 +31,15 @@ function servidor() {
     if (req.curs_pla && !srv.cursos[req.curs_pla]) return { ok: false, error: 'curs_desconegut' };
     const curs = req.curs_pla || srv.actual, K = srv.cursos[curs], C2 = K.C2, conf = K.conf;
     if (req.curs_pla && estat(curs) === 'arxivat' && /^(c2_|d2_|h2_)|^horari_editor_(desa|importa)$/.test(a) && !/_dades$/.test(a)) return { ok: false, error: 'curs_arxivat' };
-    if (a === 'inici') return Object.assign(cp(D.INICI), { cursos_pla: llista().map((c) => ({ curs: c.curs, estat: c.estat, sense_full: false })) });
+    if (a === 'inici') { const I = cp(D.INICI); I.email = usuari.email;
+      I.moduls = I.moduls.map((m) => (m.id in usuari.nivells ? Object.assign(m, { nivell: usuari.nivells[m.id] }) : m)).filter((m) => m.nivell);
+      return Object.assign(I, { avisos_gs: G.f.avisosPersona_(ctxGas()), cursos_pla: llista().map((c) => ({ curs: c.curs, estat: c.estat, sense_full: false })) }); }
+    if (/^avisos_(dades)$/.test(a)) return G.f.avisosDades_(ctxGas());
+    if (/^avisos_(desa|esborra)$/.test(a)) return G.f.avisosAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    if (a === 'avisos_vist') return G.f.avisosVist_(ctxGas(), req);
+    if (a === 'butlletins_dades') return G.f.butllDades_(ctxGas(), req);
+    if (/^butlletins_(desa|publica|esborra|avis)$/.test(a)) return G.f.butllAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    if (a === 'horari_editor_dades') return { ok: true, esquema: 80, nivell: 'admin', obert: true, meta: null, docents: [], sessions: [], aules: [], marc_horari: cp(D.MARC) };
     if (a === 'equips') return { ok: true, equips: [], moduls: D.INICI.moduls.map((m) => ({ id: m.id, nom: m.nom })), grups: [] };
     if (a === 'cursos_dades') { const L = Object.keys(srv.cursos).sort(); return { ok: true, cursos: llista(), actual: srv.actual, seguent: seg(L[L.length - 1]), mode_base: 'copia' }; }
     if (a === 'cursos_prepara') {   // traspàs: es conserva el disseny i el Taulell; EC4, Desiderata i graelles del professorat, de zero

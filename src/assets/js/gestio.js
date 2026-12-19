@@ -61,6 +61,7 @@
     carrec_a_carrecs: 'El càrrec es posa a Càrrecs i Ocupació › Càrrecs.', organigrama_buit: 'No hi ha cap càrrec amb docent per publicar.', lectives_a_curriculum: 'Les hores lectives amb alumnat surten del Currículum 2: no es canvien aquí.', carrec_desconegut: 'Hi ha un càrrec que no és a la llista.', professor_desconegut: 'Hi ha un docent que no és al professorat actiu.', massa_carrecs: 'Massa càrrecs a la llista (màxim 200).',
     llibres_sense_escriptura: 'GESTIO no pot escriure al full joanmiro_db. Compartiu-lo amb permís d’edició amb el compte que executa l’Apps Script de GESTIO i, si la pestanya «materies» o «llibres» està protegida, afegiu-hi aquest compte com a editor.',
     llibres_no_configurat: 'Els llibres encara no estan connectats: cal posar l’adreça del full joanmiro_db a config › db_llibres i executar configura.', llibres_tancat: 'El període per indicar llibres està tancat.', curs_nomes_lectura: 'Aquest curs és només de consulta.', departament_sense_materies: 'Aquest departament/àmbit no té matèries en aquest curs.',
+    butlleti_no_publicat: 'Primer cal publicar el butlletí: el professorat no veu els esborranys.', dades_invalides: 'Hi ha dades que no són vàlides.', no_trobat: 'No s’ha trobat (potser algú l’ha esborrat). Actualitzeu.', ocupat: 'El servidor està ocupat. Torneu-ho a provar.',   // PAS 169
     notificacions_no_configurat: 'Les notificacions encara no estan configurades: cal posar l’adreça del full notificacions_db a config › db_notificacions i executar configura.', vapid_no_configurat: 'Falten les claus de les notificacions (VAPID_PUBLIC i VAPID_PRIVATE) a les variables d’entorn de Netlify.', vapid_no_coincideixen: 'Les claus VAPID_PUBLIC i VAPID_PRIVATE de Netlify no fan parella (són de dues generacions diferents o una està mal copiada). Genereu-ne un parell nou, poseu-les totes dues, torneu a publicar i torneu a activar els avisos als dispositius.', vapid_invalid: 'Una de les claus VAPID de Netlify no és vàlida (mal copiada?). Genereu-ne un parell nou amb «npx web-push generate-vapid-keys».', cap_destinatari: 'Cap dispositiu subscrit no rebria aquest avís (ningú no ha triat aquests cursos).', avis_invalid: 'Reviseu l’avís.', massa_subscripcions: 'S’ha arribat al màxim de subscripcions.', avis_en_curs: 'Hi ha un avís que no s’ha acabat d’enviar: continueu-lo o atureu-lo abans d’enviar-ne un altre.', no_en_curs: 'Aquest avís ja no s’està enviant.',
     conflicte_versio: 'Algú altre ha desat o importat l’horari mentre l’editàveu. Torneu-lo a carregar (els vostres canvis sense desar es perdran).',
     sense_horari: 'Encara no s’ha importat cap horari.',
@@ -253,8 +254,8 @@
   }
   // PAS 72 · Frescor de les dades: quan es llegeixen les dades d'un mòdul i quan un mòdul desa. Les dades d'un mòdul són
   // fresques si cap ALTRE mòdul ha desat res després de llegir-les (els canvis propis ja s'apliquen a la memòria local).
-  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
-  var NOMES_LECTURA = /(^destacats_desa$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
+  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
+  var NOMES_LECTURA = /(^destacats_desa$|^avisos_vist$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
   function fresc(m) { return S.llegit[m] && S.llegit[m].t >= S.escrit; }
   // PAS 106 · «Entra com a»: el docent triat (per pestanya: sessionStorage) viatja amb cada crida; el servidor comprova
   // que qui crida és administrador i només deixa fer lectures
@@ -373,6 +374,7 @@
       $('gsComABanner').innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> ' +
         'Esteu fent servir GESTIO amb el rol de <b>' + esc(d.com_a.nom) + '</b> (' + esc(d.email) + '): els seus mòduls, permisos i dades. <b>Cada vegada que deseu</b>, us demanarà confirmació i quedarà marcat a l’historial. <button type="button" class="gs-enllac" id="gsComABannerTorna">Torna al meu perfil</button>'; }
     pintaPortada(); encamina();
+    pintaAvisosFlot();   // PAS 169: avisos interns (finestra flotant)
   }
   // PAS 106: canviar de rol recarrega GESTIO de nou (memòria del navegador neta, a la portada)
   function canviaRol(x) {
@@ -419,6 +421,8 @@
     control_entrada: ic('<circle cx="24" cy="26" r="15"/><path d="M24 17v9l6 4"/>' + A_('M19 5h10M24 5v6M37 13l3-3')),
     amonestacions: ic('<path d="M10 6h20l8 8v28H10z"/><path d="M30 6v8h8"/>' + A_('M24 19v10M24 34v.5')),
     llibres: ic('<path d="M8 8h13a3 3 0 0 1 3 3v29a3 3 0 0 0-3-3H8z"/><path d="M40 8H27a3 3 0 0 0-3 3v29a3 3 0 0 1 3-3h13z"/>' + A_('M13 16h6M13 22h6M29 16h6M29 22h6')),   // PAS 88: llibre obert
+    avisos: ic('<path d="M8 20v8l22 9V11L8 20z"/><path d="M8 20H5v8h3"/>' + A_('M14 30l3 9h5l-2-7M36 17a7 7 0 0 1 0 14')),   // PAS 169: megàfon
+    butlletins: ic('<path d="M8 9h26v30a3 3 0 0 0 3 3H11a3 3 0 0 1-3-3z"/><path d="M34 17h6v22a3 3 0 0 1-6 0"/>' + A_('M14 16h14M14 22h14M14 28h9M14 34h9')),   // PAS 169: diari
     notificacions: ic('<path d="M14 20a10 10 0 0 1 20 0c0 11 5 14 5 14H9s5-3 5-14"/><path d="M21 39a3.4 3.4 0 0 0 6 0"/>' + A_('M38 8a12 12 0 0 1 4 9M10 8a12 12 0 0 0-4 9')),   // PAS 81: campana
     sancions: ic('<path d="M8 42h24M12 38h16"/><path d="M17 33 30 20M27 12l9 9-6 6-9-9z"/>' + A_('M34 10l4-4M40 16l4-4')),   // PAS 76: mall del jutge
     consell_orientador: ic('<circle cx="24" cy="24" r="17"/>' + A_('M31 17l-4 10-10 4 4-10z') + '<path d="M24 5v4M24 39v4M5 24h4M39 24h4"/>'),
@@ -443,7 +447,7 @@
   };
   // PAS 49: portada amb els mòduls agrupats (Personal, Alumnat, Organització del curs, Administració…). El grup surt de la
   // pestanya «moduls» (columna grup). Amb més de 4 mòduls, a dalt hi ha pestanyes per veure'n només un grup (es recorda).
-  var ORDRE_GRUPS = ['Personal', 'Alumnat', 'Secretaria', 'Organització del curs', 'Horaris', 'Administració', 'Altres', 'Ocult'];   // PAS 95: + Horaris · PAS 119: + Ocult (només el desenvolupador)
+  var ORDRE_GRUPS = ['Comunicació', 'Personal', 'Alumnat', 'Secretaria', 'Organització del curs', 'Horaris', 'Administració', 'Altres', 'Ocult'];   // PAS 95: + Horaris · PAS 119: + Ocult (només el desenvolupador)
   // PAS 98 · Mòduls en l'ordre de la portada: primer per grup (ORDRE_GRUPS) i, dins del grup, en l'ordre de la pestanya «moduls»
   function ordenaModulsGrup(ms) {
     var ix = function (g) { var i = ORDRE_GRUPS.indexOf(g || 'Altres'); return i < 0 ? 50 : i; };
@@ -552,7 +556,7 @@
   // PAS 156-157 · PANTALLA COMPLETA: amaga la capçalera del web, la barra de GESTIO i la capçalera del mòdul perquè la zona de
   // treball tingui més espai. Currículum 2, Desiderata 2 i Planificador 2. Botó [data-gsmax] (⛶ / ⤡) i Esc per sortir.
   // Es recorda en aquest navegador, per a cada mòdul.
-  var MAX_GS = ['curriculum2', 'desiderata2', 'horaris2'];
+  var MAX_GS = ['curriculum2', 'desiderata2', 'horaris2', 'horaris_editor', 'horaris_consulta'];   // PAS 169: + Horaris · editor (i la consulta, que en comparteix la pantalla)
   function maxGs() { return document.body.classList.contains('gs-max'); }
   function lsMaxGs(id) { try { return localStorage.getItem('gs_max_' + id) === '1' || (id === 'horaris2' && localStorage.getItem('gs_h2_max') === '1'); } catch (e) { return false; } }
   function botoMaxGs(cls) { var on = maxGs(); return '<button type="button" class="' + cls + '" data-gsmax="1" aria-pressed="' + on + '" title="' + (on ? 'Torna a mostrar les capçaleres (Esc)' : 'Amaga les capçaleres del web i del mòdul per tenir més superfície de treball (Esc per sortir)') + '">' + (on ? '⤡ Surt de la pantalla completa' : '⛶ Pantalla completa') + '</button>'; }
@@ -560,6 +564,7 @@
     document.body.classList.toggle('gs-max', !!on);
     try { if (S.modul) { localStorage.setItem('gs_max_' + S.modul.id, on ? '1' : ''); if (S.modul.id === 'horaris2') localStorage.removeItem('gs_h2_max'); } } catch (e) { /* res */ }
     [].forEach.call(document.querySelectorAll('[data-gsmax]'), function (b) { var t = document.createElement('div'); t.innerHTML = botoMaxGs(b.className); b.replaceWith(t.firstChild); });
+    pintaAvisosFlot();   // PAS 169: amb la barra amagada, els avisos minimitzats són una pastilla flotant
     if (S.modul && (S.modul.id === 'curriculum2' || S.modul.id === 'desiderata2') && S.c2 && typeof ajustaAlcadaC2 === 'function') ajustaAlcadaC2();
     else setTimeout(ajustaAlcada, 0);   // PAS 160: el Planificador 2 (i la resta) recalcula l'alçada; abans quedava la de sense pantalla completa i la part de sota no es veia
   }
@@ -588,6 +593,8 @@
     if (m.id === 'amonestacions' && S.sessio && S.sessio.avisos) S.sessio.avisos.amonestacions = 0;   // PAS 126c: en obrir-lo, el comptador de la targeta torna a zero
     if (m.id === 'sancions') return carregaSancions();   // PAS 76
     if (m.id === 'notificacions') return carregaNotificacions();   // PAS 81
+    if (m.id === 'avisos') return carregaAvisosGs();   // PAS 169
+    if (m.id === 'butlletins') return carregaButll();   // PAS 169
     if (m.ocult) return carregaDev(m);   // PAS 119: mòduls en desenvolupament (categoria «Ocult»)
     if (m.id === 'llibres') return carregaLlibres();   // PAS 88
     if (m.id === 'treball_recerca') return carregaTr();   // PAS 95
@@ -3191,7 +3198,7 @@
   var COLOR_SANCIO = { 'en tràmit': 'vermell', 'sancionat': 'verd', 'anul·lada': 'blanc' };   // PAS 73: anul·lada = de baixa
   var TIPUS_SANCIO = { retards: 'Acumulació de retards', mobil: 'Ús indegut del mòbil', amonestacions: 'Acumulació d’amonestacions lleus', greu: 'Falta greu' };   // PAS 115: «Falta greu»
   // PAS 115 · Mesura (tarda/expulsió/totes dues, sempre amb una descripció) i «Signada?» (per defecte, no) de cada sanció
-  var MESURES_SANCIO = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió', altres: 'Altres' };   // PAS 126c: + Altres
+  var MESURES_SANCIO = { tarda: 'Tarda(s)', expulsio: 'Expulsió', tarda_expulsio: 'Tarda(s) + Expulsió', mediacio: 'Mediació', altres: 'Altres' };   // PAS 126c: + Altres · PAS 169: + Mediació
   var textMesura = function (x) { return (MESURES_SANCIO[x.mesura] || '') + (x.mesura_descripcio ? (x.mesura ? ' · ' : '') + x.mesura_descripcio : ''); };
   function campsSancioExtra(ed, pre) {
     var m = ed ? ed.mesura || '' : '', sg = ed && ed.signada === 'sí' ? 'sí' : 'no', cr = ed && ed.creat ? String(ed.creat) : '';
@@ -4213,9 +4220,9 @@
     $('gsEines').innerHTML = (R.meta ? (P.length < 3 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="afegeix" title="Fins a tres graelles alhora, de tipus diferents (docent, grup-classe, espai, guàrdies)">+ Graella</button>' : '') +
         (edHE() ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="desfes"' + (S.he.desfer.length ? ' title="Desfés: ' + esc(S.he.desfer[S.he.desfer.length - 1].t) + '"' : ' disabled') + '>↶ Desfés</button>' +
           '<button type="button" class="prog-btn' + (S.he.canvis ? '' : ' prog-btn--ghost') + '" data-he="desa"' + (S.he.canvis ? '' : ' disabled') + '>Desa els canvis' + (S.he.canvis ? ' (' + S.he.canvis + ')' : '') + '</button>' : '') +
-        '<span class="gs-espai"></span>' + '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades (p. ex. si algú altre les ha canviat)">Actualitza</button>' + '<button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tots" title="Un full per a cada element del tipus de la primera graella">PDF de tots</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tutories" title="Mapa de tutories (grup-classe i tutor/a) i reunions de nivell, per dies i franges">Tutories i reunions (PDF)</button>' +
+        '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost') + '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades (p. ex. si algú altre les ha canviat)">Actualitza</button>' + '<button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tots" title="Un full per a cada element del tipus de la primera graella">PDF de tots</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tutories" title="Mapa de tutories (grup-classe i tutor/a) i reunions de nivell, per dies i franges">Tutories i reunions (PDF)</button>' +
         (S.he.mod === 'horaris_consulta' ? (R.jo && itemsHE('docent').length ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="xls-meu" title="El vostre horari en un full de càlcul (Excel)">El meu horari (XLS)</button>' : '') : '<button type="button" class="prog-btn prog-btn--ghost" data-he="fulls-guardia" title="Un full per dia: què fa cada docent a cada franja i la taula de les absències">Fulls de guàrdia (PDF)</button><button type="button" class="prog-btn prog-btn--ghost" data-he="informe" title="Tots els comptatges per docent (ocupació, lectives, guàrdies, forats i permanència) amb estadístiques; s’exporta a XLS i PDF">Informe</button>') +
-        (nivellIdx(R.nivell) >= 2 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="declaracio" title="Declaració horària de cada docent per a l’administració (dades, horari i quadre resum)">Declaració horària (PDF)</button>' : '') : '<span class="gs-espai"></span>') +
+        (nivellIdx(R.nivell) >= 2 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="declaracio" title="Declaració horària de cada docent per a l’administració (dades, horari i quadre resum)">Declaració horària (PDF)</button>' : '') : '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost')) +
       (ed ? '<button type="button" class="prog-btn" data-he="importa">Importa horari</button><input type="file" id="gsHeFitxer" accept=".json,application/json" hidden>' : '') +
       '<p class="gs-ajuda gs-cal__ajuda">' + (meta && S.he.mod === 'horaris_consulta' ? 'Horari del curs <b>' + esc(meta.curs || '') + '</b>' + (meta.editat ? ', actualitzat el ' + esc(dataHoraHE(meta.editat)) : '') + '. Trieu el tipus de graella (el vostre horari o el de qualsevol docent, grup-classe, espai, guàrdies, reunions o espais lliures) i l’element; <b>+ Graella</b> en posa fins a tres alhora. Un clic a una sessió ressalta totes les hores de la matèria.' :
         !meta && S.he.mod === 'horaris_consulta' ? 'Encara no hi ha cap horari publicat.' : meta ? 'Horari calculat el <b>' + esc(dataHoraHE(meta.generat)) + '</b> (curs ' + esc(meta.curs || '?') + ') · mode: nivells <b>' + esc(Array.isArray(meta.mode.nivells) ? meta.mode.nivells.join(', ') : meta.mode.nivells || 'tots') + '</b>, lectives <b>' + esc((meta.mode.lectives || []).join(' + ') || 'cap') + '</b>, guàrdies <b>' + esc((meta.mode.guardies || []).join(' + ') || 'cap') + '</b> · ' + meta.sessions + ' hores · importat el ' + esc(dataHoraHE(meta.importat)) +
@@ -6056,7 +6063,7 @@
       perNivell: Object.keys(compta(act, function (x) { return x.nivell || '—'; })).sort(function (a, b) { return ordreNivell(a) - ordreNivell(b); }).map(function (n) { var l = act.filter(function (x) { return (x.nivell || '—') === n; }); return [n].concat(TT.map(function (t) { return l.filter(function (x) { return x.tipus === t; }).length; }), [l.length]); }),
       perGrup: Object.keys(compta(act, function (x) { return x.grup || '—'; })).sort(ordreGrup).map(function (g) { var l = act.filter(function (x) { return (x.grup || '—') === g; }); return [g].concat(TT.map(function (t) { return l.filter(function (x) { return x.tipus === t; }).length; }), [l.length]); }),
       perMes: (function () { var o = compta(act, function (x) { return String(x.data).slice(0, 7); }); return Object.keys(o).sort().map(function (m) { return [MESOS_CA[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4), o[m]]; }); })(),
-      mesures: [['Tarda(s)', act.filter(function (x) { return x.mesura === 'tarda'; }).length], ['Expulsió', act.filter(function (x) { return x.mesura === 'expulsio'; }).length], ['Tarda(s) + Expulsió', act.filter(function (x) { return x.mesura === 'tarda_expulsio'; }).length], ['Altres', act.filter(function (x) { return x.mesura === 'altres'; }).length], ['Encara sense mesura', act.filter(function (x) { return !x.mesura; }).length]],
+      mesures: [['Tarda(s)', act.filter(function (x) { return x.mesura === 'tarda'; }).length], ['Expulsió', act.filter(function (x) { return x.mesura === 'expulsio'; }).length], ['Tarda(s) + Expulsió', act.filter(function (x) { return x.mesura === 'tarda_expulsio'; }).length], ['Mediació', act.filter(function (x) { return x.mesura === 'mediacio'; }).length], ['Altres', act.filter(function (x) { return x.mesura === 'altres'; }).length], ['Encara sense mesura', act.filter(function (x) { return !x.mesura; }).length]],
       pendentsSignar: act.filter(function (x) { return x.signada !== 'sí'; }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)); }),
       tramitLlarg: act.filter(function (x) { return x.estat === 'en tràmit' && String(x.data) <= fa15; }).sort(function (a, b) { return String(a.data).localeCompare(String(b.data)); }),
       reincidents: Object.keys(perAlu).map(function (k) { return perAlu[k]; }).filter(function (a) { return a.l.length >= 2; }).sort(function (a, b) { return b.l.length - a.l.length || plega(a.nom).localeCompare(plega(b.nom), 'ca'); }),
@@ -8841,6 +8848,248 @@
     $('gsModul').addEventListener('click', function (e) { var el = e.target.closest('[data-c2f="tipus"]'); if (el) filtre(e); });
   }
 
+  // ------------------------------------------------------------------ PAS 169 · AVISOS INTERNS (finestra flotant)
+  // Els avisos vigents que la persona encara no ha marcat arriben amb «inici» (S.sessio.avisos_gs) i surten a dalt a la
+  // dreta, apilats. Cada avís té «No tornis a mostrar l'avís»: fins que no es marca, torna a sortir cada vegada que s'entra.
+  // «–» minimitza la finestra (només en aquesta pestanya). Text: [text](https://…), adreces soles i **negreta**.
+  function htmlTextAvisGs(t) {
+    var enl = [], h = esc(String(t || ''));
+    h = h.replace(/\[([^\]\n]{1,200})\]\((https:\/\/[^\s()<>"]+)\)/g, function (m, tx, u) { enl.push('<a href="' + u + '" target="_blank" rel="noopener">' + tx + '</a>'); return '\u0000' + (enl.length - 1) + '\u0000'; });
+    h = h.replace(/(^|[\s(])(https:\/\/[^\s<>"()]+[^\s<>"().,;:!?])/g, function (m, a, u) { enl.push('<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https:\/\//, '').slice(0, 60) + '</a>'); return a + '\u0000' + (enl.length - 1) + '\u0000'; });
+    h = h.replace(/\*\*([^*\n]{1,200})\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    return h.replace(/\u0000(\d+)\u0000/g, function (m, i) { return enl[Number(i)]; });
+  }
+  function pintaAvisosFlot() {
+    var L = (S.sessio && S.sessio.avisos_gs) || [], el = $('gsAvFlot'), bt = $('gsAvBtn');
+    if (!L.length) { if (el) el.remove(); if (bt) bt.remove(); return; }
+    // botó «📣 n» a la barra de dalt (al costat del nom): obre i tanca la finestra; amb la pantalla completa (barra amagada),
+    // la finestra minimitzada és una pastilla flotant
+    if (!bt && $('gsUsuari')) { bt = document.createElement('button'); bt.type = 'button'; bt.id = 'gsAvBtn'; bt.className = 'gs-avbtn'; $('gsUsuari').parentNode.insertBefore(bt, $('gsUsuari'));
+      bt.addEventListener('click', function () { var m = minAvFlot(); try { sessionStorage.setItem('gs_avflot_min', m ? '' : '1'); } catch (e) { /* res */ } pintaAvisosFlot(); }); }
+    if (!el) { el = document.createElement('aside'); el.id = 'gsAvFlot'; el.className = 'gs-avflot'; el.setAttribute('aria-label', 'Avisos'); document.body.appendChild(el); lligaAvisosFlot(el); }
+    var min = minAvFlot(), pill = min && document.body.classList.contains('gs-max');
+    if (bt) { bt.innerHTML = '📣 <b>' + L.length + '</b><span class="gs-avbtn__t"> ' + (L.length === 1 ? 'avís' : 'avisos') + '</span>'; bt.setAttribute('aria-expanded', String(!min)); bt.title = min ? 'Mostra els avisos' : 'Amaga els avisos'; }
+    el.hidden = min && !pill; el.classList.toggle('is-min', pill);
+    el.innerHTML = pill ? '<button type="button" class="gs-avflot__pill" data-avf="max" title="Mostra els avisos">📣 <b>' + L.length + '</b> ' + (L.length === 1 ? 'avís' : 'avisos') + '</button>' : min ? '' :
+      '<div class="gs-avflot__cap"><span>📣 Avisos <b>' + L.length + '</b></span><button type="button" class="gs-avflot__min" data-avf="min" title="Minimitza (al botó 📣 de dalt; tornen a sortir en tornar a entrar)" aria-label="Minimitza els avisos">–</button></div>' +
+      '<div class="gs-avflot__llista">' + L.map(function (a) {
+        return '<article class="gs-avflot__av" data-id="' + esc(a.id) + '" data-oc="' + esc(a.ocurrencia) + '"><div class="gs-avflot__text">' + htmlTextAvisGs(a.text) + '</div>' +
+          '<div class="gs-avflot__peu"><small>' + esc(dataVista(a.ocurrencia)) + '</small><label class="gs-avflot__no"><input type="checkbox" data-avf="vist"> No tornis a mostrar l’avís</label></div></article>'; }).join('') + '</div>';
+  }
+  function minAvFlot() { try { return sessionStorage.getItem('gs_avflot_min') === '1'; } catch (e) { return false; } }
+  function lligaAvisosFlot(el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-avf]'); if (!b || b.dataset.avf === 'vist') return;
+      try { sessionStorage.setItem('gs_avflot_min', b.dataset.avf === 'min' ? '1' : ''); } catch (er) { /* res */ }
+      pintaAvisosFlot();
+    });
+    el.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-avf="vist"]') || !e.target.checked) return;
+      var art = e.target.closest('.gs-avflot__av'), id = art.dataset.id, oc = art.dataset.oc;
+      art.classList.add('is-fora');
+      // amb «Entra com a» no es desa (és el perfil d'un altre docent): només s'amaga
+      if (!comA) api('avisos_vist', { id: id, ocurrencia: oc }).then(function (r) { if (!r.ok) toast('No s’ha pogut desar «No tornis a mostrar l’avís» (' + text(r.error) + '). Tornarà a sortir.', true); });
+      setTimeout(function () { S.sessio.avisos_gs = (S.sessio.avisos_gs || []).filter(function (a) { return !(a.id === id && a.ocurrencia === oc); }); pintaAvisosFlot(); }, 260);
+    });
+  }
+
+  // ------------------------------------------------------------------ PAS 169 · Mòdul AVISOS (administració)
+  var DIES_AV = [[1, 'dilluns', 'Dl'], [2, 'dimarts', 'Dt'], [3, 'dimecres', 'Dc'], [4, 'dijous', 'Dj'], [5, 'divendres', 'Dv'], [6, 'dissabte', 'Ds'], [7, 'diumenge', 'Dg']];
+  function carregaAvisosGs(forca) {
+    return (!forca && S.avg && fresc('avisos') ? Promise.resolve(S.avg) : api('avisos_dades', {}, 'Carregant els avisos…')).then(function (r) {
+      if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      S.avg = r; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert };
+      if (r.visibles && S.sessio) { S.sessio.avisos_gs = r.visibles; pintaAvisosFlot(); }   // la pròpia finestra, al dia
+      lligaAvisosGs(); pintaAvisosGs();
+    });
+  }
+  function quanAvisGs(a) {
+    var fins = a.data_fi ? ' fins al ' + dataVista(a.data_fi) : '';
+    if (a.tipus !== 'periodic') return 'Puntual · des del ' + dataVista(a.data_inici) + (fins || ' (fins que es marqui)');
+    var d = DIES_AV.filter(function (x) { return a.dies.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; });
+    return 'Cada ' + (d.length > 1 ? d.slice(0, -1).join(', ') + ' i ' + d[d.length - 1] : d[0] || '?') + ' · des del ' + dataVista(a.data_inici) + fins;
+  }
+  function estatAvisGs(a, avui) {
+    if (!a.actiu) return ['inactiu', 'Desactivat'];
+    if (a.ocurrencia) return ['ara', 'Es mostra ara'];
+    if (a.data_inici > avui) return ['prog', 'Programat'];
+    if (a.data_fi && a.data_fi < avui) return ['fi', 'Acabat'];
+    return ['prog', 'Esperant el dia'];
+  }
+  function pintaAvisosGs() {
+    var R = S.avg, A = R.avisos || [];
+    $('gsEines').innerHTML = (R.pot_gestionar ? '<button type="button" class="prog-btn" data-avg="nou">+ Nou avís</button>' : '') + '<span class="gs-espai"></span>' +
+      '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir els avisos">Actualitza</button>' +
+      '<p class="gs-ajuda gs-cal__ajuda">Avisos interns de GESTIO: surten a <b>tothom qui entra</b>, a la finestra flotant de dalt a la dreta, fins que cadascú marca <b>No tornis a mostrar l’avís</b>. <b>Puntuals</b> (des d’una data) o <b>periòdics</b> (uns dies de la setmana: cada setmana torna a sortir). Text breu; enllaços amb <code>[text](https://…)</code> o l’adreça sola.' + (R.pot_gestionar ? '' : ' Només els gestiona l’administració del mòdul.') + '</p>';
+    var t = $('gsTaula'); t.className = 'gs-ocu gs-avg';
+    t.innerHTML = !A.length ? '<p class="gs-gris" style="padding:12px">Encara no hi ha cap avís.' + (R.pot_gestionar ? ' Feu-ne un amb <b>+ Nou avís</b>.' : '') + '</p>' :
+      '<div class="gs-avg__llista">' + A.map(function (a) { var e = estatAvisGs(a, R.avui);
+        return '<article class="gs-avg__av gs-avg__av--' + e[0] + '"><div class="gs-avg__cap"><span class="gs-avg__estat">' + esc(e[1]) + '</span><span class="gs-gris">' + esc(quanAvisGs(a)) + '</span>' +
+          (a.origen && /^butlleti:/.test(a.origen) ? '<span class="gs-avg__orig" title="Creat des del mòdul Butlletins">📰 ' + esc(a.origen.slice(9)) + '</span>' : '') + '<small class="gs-gris">' + esc(a.id) + '</small></div>' +
+          '<div class="gs-avg__text">' + htmlTextAvisGs(a.text) + '</div>' +
+          '<div class="gs-avg__peu"><small class="gs-gris">' + (a.ocurrencia ? a.vistos + (a.vistos === 1 ? ' persona l’ha marcat' : ' persones l’han marcat') + (a.tipus === 'periodic' ? ' (ocurrència del ' + esc(dataVista(a.ocurrencia)) + ')' : '') + ' · ' : '') + 'desat per ' + esc(a.desat_per || a.creat_per) + ' el ' + esc(dataVista(a.data)) + '</small>' +
+          (R.pot_gestionar ? '<span class="gs-avg__acc"><button type="button" class="gs-enllac" data-avg="edita" data-id="' + esc(a.id) + '">Edita</button> · <button type="button" class="gs-enllac" data-avg="actiu" data-id="' + esc(a.id) + '">' + (a.actiu ? 'Desactiva' : 'Activa') + '</button> · <button type="button" class="gs-enllac gs-perill" data-avg="esborra" data-id="' + esc(a.id) + '">Esborra</button></span>' : '') + '</div></article>'; }).join('') + '</div>';
+    ajustaAlcada();
+  }
+  function avuiIsoGs() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function formAvisGs(a) {
+    a = a || { text: '', tipus: 'puntual', data_inici: avuiIsoGs(), data_fi: '', dies: [1], actiu: true };
+    var html = '<div class="gs-avg__form"><label class="gs-not__camp">Text de l’avís <small id="gsAvgN"></small><textarea id="gsAvgText" rows="4" maxlength="500" placeholder="P. ex. Recordeu omplir la desiderata abans de divendres: [Desiderata](https://institutjoanmiro.cat/gestio/#desiderata2)">' + esc(a.text) + '</textarea></label>' +
+      '<p class="gs-ajuda">Enllaços: <code>[text](https://…)</code> o l’adreça sola · <code>**negreta**</code> · fins a 500 caràcters.</p>' +
+      '<fieldset class="gs-not__dest"><legend>Quan surt</legend><label class="gs-check"><input type="radio" name="gsAvgTipus" value="puntual"' + (a.tipus !== 'periodic' ? ' checked' : '') + '> Puntual: des d’una data</label>' +
+      '<label class="gs-check"><input type="radio" name="gsAvgTipus" value="periodic"' + (a.tipus === 'periodic' ? ' checked' : '') + '> Periòdic: cada setmana, els dies</label>' +
+      '<div class="gs-avg__dies">' + DIES_AV.map(function (d) { return '<label class="gs-check" title="' + d[1] + '"><input type="checkbox" class="gsAvgDia" value="' + d[0] + '"' + (a.dies.indexOf(d[0]) >= 0 ? ' checked' : '') + '> ' + d[2] + '</label>'; }).join('') + '</div>' +
+      '<div class="gs-avg__dates"><label>Des del <input type="date" id="gsAvgIni" value="' + esc(a.data_inici) + '"></label><label>Fins al (opcional) <input type="date" id="gsAvgFi" value="' + esc(a.data_fi || '') + '"></label></div></fieldset>' +
+      '<label class="gs-check"><input type="checkbox" id="gsAvgActiu"' + (a.actiu ? ' checked' : '') + '> Actiu</label>' +
+      '<p class="gs-gris gs-not__previtit">Vista prèvia</p><div class="gs-avflot__av gs-avg__previ" id="gsAvgPrevi"></div><p class="prog-avis" id="gsAvgErr" hidden></p></div>';
+    var previ = function () { var x = $('gsAvgText'); if (!x) return; $('gsAvgPrevi').innerHTML = '<div class="gs-avflot__text">' + (htmlTextAvisGs(x.value) || '<span class="gs-gris">(sense text)</span>') + '</div>'; $('gsAvgN').textContent = x.value.length + '/500';
+      var per = document.querySelector('input[name="gsAvgTipus"]:checked').value === 'periodic'; [].forEach.call(document.querySelectorAll('.gsAvgDia'), function (c) { c.disabled = !per; }); };
+    var llig = function () { var m = $('gsModalText'); m.oninput = previ; m.onchange = previ; previ(); };
+    var llegeix = function () { return { id: a.id || '', text: $('gsAvgText').value, tipus: document.querySelector('input[name="gsAvgTipus"]:checked').value, data_inici: $('gsAvgIni').value, data_fi: $('gsAvgFi').value,
+      dies: [].filter.call(document.querySelectorAll('.gsAvgDia'), function (c) { return c.checked; }).map(function (c) { return Number(c.value); }), actiu: $('gsAvgActiu').checked }; };
+    var valida = function () { var o = llegeix(), e = [];
+      if (!o.text.trim()) e.push('Cal el text.'); if (!o.data_inici) e.push('Cal la data.'); if (o.data_fi && o.data_fi < o.data_inici) e.push('«Fins al» ha de ser posterior a «Des del».');
+      if (o.tipus === 'periodic' && !o.dies.length) e.push('Trieu algun dia de la setmana.');
+      if (/\]\((?!https:\/\/)/.test(o.text)) e.push('Els enllaços han de començar per https://.');
+      $('gsAvgErr').textContent = e.join(' '); $('gsAvgErr').hidden = !e.length; return !e.length; };
+    var p = pregunta(a.id ? 'Edita l’avís ' + a.id : 'Nou avís', html, [{ t: a.id ? 'Desa' : 'Crea l’avís', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false);
+    llig();
+    p.then(function (v) {
+      $('gsModalText').oninput = null; $('gsModalText').onchange = null;
+      if (v !== 1) return;
+      desaAvisGs('avisos_desa', llegeix(), 'Desant l’avís…');
+    });
+  }
+  function desaAvisGs(accio, cos, msg) {
+    return api(accio, cos, msg).then(function (r) {
+      if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+      S.avg = r; S.llegit.avisos = { t: Date.now() };
+      if (r.visibles && S.sessio) { S.sessio.avisos_gs = r.visibles; pintaAvisosFlot(); }
+      pintaAvisosGs(); toast(accio === 'avisos_esborra' ? 'Avís esborrat.' : 'Avís desat.');
+    });
+  }
+  function lligaAvisosGs() {
+    if (lligaAvisosGs.fet) return; lligaAvisosGs.fet = true;
+    $('gsModul').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-avg]'); if (!b || !S.modul || S.modul.id !== 'avisos' || !S.avg) return;
+      var a = (S.avg.avisos || []).filter(function (x) { return x.id === b.dataset.id; })[0];
+      if (b.dataset.avg === 'nou') return formAvisGs(null);
+      if (!a) return;
+      if (b.dataset.avg === 'edita') return formAvisGs(a);
+      if (b.dataset.avg === 'actiu') return desaAvisGs('avisos_desa', { id: a.id, text: a.text, tipus: a.tipus, data_inici: a.data_inici, data_fi: a.data_fi, dies: a.dies, actiu: !a.actiu }, a.actiu ? 'Desactivant…' : 'Activant…');
+      if (b.dataset.avg === 'esborra') pregunta('Esborra l’avís', '<div class="gs-avflot__av gs-avg__previ"><div class="gs-avflot__text">' + htmlTextAvisGs(a.text) + '</div></div><p>S’esborrarà l’avís i qui l’ha marcat. No es pot desfer' + (a.origen ? ' (és l’avís d’un butlletí: el butlletí es manté)' : '') + '. Si només voleu que deixi de sortir, desactiveu-lo.</p>',
+        [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) desaAvisGs('avisos_esborra', { id: a.id }, 'Esborrant…'); });
+    });
+  }
+
+  // ------------------------------------------------------------------ PAS 169 · Mòdul BUTLLETINS
+  // El professorat veu els publicats del curs triat (per defecte, l'actual): el darrer, destacat; la resta, en targetes. Per
+  // carregar de seguida: la darrera llista de cada curs es guarda al navegador i es mostra mentre arriba la resposta (sense
+  // barra de progrés); després es pinta de nou si ha canviat. L'administració també veu els esborranys i els gestiona.
+  var MESOS_CA = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+  var deMes = function (m) { var n = MESOS_CA[m]; return (/^[aeiou]/.test(n) ? 'd’' : 'de ') + n; };
+  function periodeButll(di, df) {
+    var p = function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''); return m ? { a: Number(m[1]), m: Number(m[2]) - 1, d: Number(m[3]) } : null; };
+    var a = p(di), b = p(df); if (!a) return '';
+    if (!b || di === df) return a.d + ' ' + deMes(a.m) + ' de ' + a.a;
+    if (a.a === b.a && a.m === b.m) return a.d + '–' + b.d + ' ' + deMes(a.m) + ' de ' + a.a;
+    if (a.a === b.a) return a.d + ' ' + deMes(a.m) + ' – ' + b.d + ' ' + deMes(b.m) + ' de ' + a.a;
+    return a.d + ' ' + deMes(a.m) + ' de ' + a.a + ' – ' + b.d + ' ' + deMes(b.m) + ' de ' + b.a;
+  }
+  var cauButll = { llegeix: function (c) { try { return JSON.parse(localStorage.getItem('gs_butll_' + c) || 'null'); } catch (e) { return null; } },
+    desa: function (c, r) { try { localStorage.setItem('gs_butll_' + c, JSON.stringify({ cursos: r.cursos, butlletins: r.butlletins, curs: r.curs, curs_actual: r.curs_actual, nivell: r.nivell })); } catch (e) { /* ple */ } } };
+  function carregaButll(curs, forca) {
+    curs = curs || (S.but && S.but.curs) || '';
+    var c0 = curs || (S.but && S.but.curs_actual) || (function () { try { return localStorage.getItem('gs_butll_darrer') || ''; } catch (e) { return ''; } })();
+    var cau = !forca && c0 ? cauButll.llegeix(c0) : null;
+    if (cau && S.modul && S.modul.nivell !== 'admin') { S.but = Object.assign({ ok: true, pot_gestionar: false, deCau: true }, cau); S.d = { files: [], camps: [], nivell: S.modul.nivell, obert: true }; lligaButll(); pintaButll(); }
+    return api('butlletins_dades', curs ? { curs: curs } : {}, cau ? null : 'Carregant els butlletins…').then(function (r) {
+      if (!r.ok) { if (!cau) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; } return; }
+      if (!S.modul || S.modul.id !== 'butlletins') return;
+      var igual = cau && JSON.stringify(cau.butlletins) === JSON.stringify(r.butlletins) && JSON.stringify(cau.cursos) === JSON.stringify(r.cursos);
+      S.but = r; S.llegit.butlletins = { t: Date.now() }; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert };
+      if (!r.pot_gestionar) { cauButll.desa(r.curs, r); try { localStorage.setItem('gs_butll_darrer', r.curs); } catch (e) { /* res */ } }
+      lligaButll(); if (!igual) pintaButll();
+    });
+  }
+  function htmlTargetaButll(b, gran, adm) {
+    var mes = Number(String(b.data_inici).slice(5, 7)) || 1;
+    var av = b.avis ? (b.avis.actiu ? (b.avis.vigent ? '📣 Avís actiu (des del ' + dataVista(b.avis.data) + ')' : '📣 Avís el ' + dataVista(b.avis.data)) : '📣 Avís desactivat') : '';
+    return '<article class="gs-but__t gs-but__t--m' + mes + (gran ? ' gs-but__t--gran' : '') + (b.estat !== 'publicat' ? ' gs-but__t--esb' : '') + '">' +
+      '<a class="gs-but__enl" href="' + esc(b.url) + '" target="_blank" rel="noopener">' +
+      '<span class="gs-but__banda"><span class="gs-but__ico" aria-hidden="true">📰</span>' + (gran ? '<span class="gs-but__badge">Darrer butlletí</span>' : '') + (b.estat !== 'publicat' ? '<span class="gs-but__badge gs-but__badge--esb">Esborrany</span>' : '') + '</span>' +
+      '<span class="gs-but__cos"><span class="gs-but__per">' + esc(periodeButll(b.data_inici, b.data_fi)) + '</span><span class="gs-but__tit">' + esc(b.titol) + '</span>' + (b.descripcio ? '<span class="gs-but__desc">' + esc(b.descripcio) + '</span>' : '') +
+      '<span class="gs-but__obre">Obre el butlletí <span aria-hidden="true">↗</span></span></span></a>' +
+      (adm ? '<div class="gs-but__adm">' + (av ? '<small class="gs-gris">' + esc(av) + '</small>' : '') + '<span><button type="button" class="gs-enllac" data-but="edita" data-id="' + esc(b.id) + '">Edita</button> · <button type="button" class="gs-enllac" data-but="publica" data-id="' + esc(b.id) + '">' + (b.estat === 'publicat' ? 'Retira' : 'Publica') + '</button>' +
+        (b.estat === 'publicat' ? ' · <button type="button" class="gs-enllac" data-but="avis" data-id="' + esc(b.id) + '">' + (b.avis ? 'Avís…' : 'Avisa…') + '</button>' : '') + ' · <button type="button" class="gs-enllac gs-perill" data-but="esborra" data-id="' + esc(b.id) + '">Esborra</button></span></div>' : '') + '</article>';
+  }
+  function pintaButll() {
+    var R = S.but, L = R.butlletins || [], adm = !!R.pot_gestionar;
+    $('gsEines').innerHTML = '<label class="gs-but__curs">Curs <select id="gsButCurs">' + (R.cursos || [R.curs]).map(function (c) { return '<option value="' + esc(c) + '"' + (c === R.curs ? ' selected' : '') + '>' + esc(c) + (c === R.curs_actual ? ' (actual)' : '') + '</option>'; }).join('') + '</select></label>' +
+      (adm ? '<button type="button" class="prog-btn" data-but="nou">+ Nou butlletí</button>' : '') + '<span class="gs-espai"></span><button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir els butlletins">Actualitza</button>' +
+      (adm ? '<p class="gs-ajuda gs-cal__ajuda">El professorat veu els butlletins <b>publicats</b> del curs (el darrer, destacat). <b>Avisa…</b> crea l’avís del mòdul Avisos (per defecte, el dilluns següent) amb l’enllaç al butlletí.</p>' : '');
+    var t = $('gsTaula'); t.className = 'gs-ocu gs-but';
+    var pub = adm ? L : L.filter(function (b) { return b.estat === 'publicat'; });
+    var darrer = pub.filter(function (b) { return b.estat === 'publicat'; })[0];
+    var resta = pub.filter(function (b) { return b !== darrer; });
+    t.innerHTML = !pub.length ? '<div class="gs-but__buit"><span aria-hidden="true">📰</span><p>Encara no hi ha cap butlletí ' + (adm ? '' : 'publicat ') + 'del curs ' + esc(R.curs) + '.</p></div>' :
+      (darrer ? htmlTargetaButll(darrer, true, adm) : '') + (resta.length ? '<h3 class="gs-but__sub">' + (darrer ? 'Anteriors' : 'Butlletins') + '</h3><div class="gs-but__graella">' + resta.map(function (b) { return htmlTargetaButll(b, false, adm); }).join('') + '</div>' : '');
+    ajustaAlcada();
+  }
+  var sumaDiesGs = function (iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  function dillunsVinent() { var a = avuiIsoGs(), w = new Date(a + 'T12:00:00').getDay(); return sumaDiesGs(a, w === 1 ? 0 : (8 - w) % 7 || 7); }
+  function formButll(b) {
+    var R = S.but, nou = !b; b = b || { curs: R.curs, titol: '', data_inici: dillunsVinent(), data_fi: sumaDiesGs(dillunsVinent(), 13), url: '', descripcio: '', estat: 'esborrany' };
+    var html = '<div class="gs-avg__form"><div class="gs-avg__dates"><label>Curs <select id="gsButFCurs">' + (R.cursos || [R.curs]).map(function (c) { return '<option' + (c === b.curs ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Del <input type="date" id="gsButFIni" value="' + esc(b.data_inici) + '"></label><label>Al <input type="date" id="gsButFFi" value="' + esc(b.data_fi) + '"></label></div>' +
+      '<label class="gs-not__camp">Títol <input type="text" id="gsButFTit" maxlength="120" value="' + esc(b.titol) + '" placeholder="P. ex. Butlletí núm. 7"></label>' +
+      '<label class="gs-not__camp">Enllaç al document (Google Drive) <input type="url" id="gsButFUrl" maxlength="500" value="' + esc(b.url) + '" placeholder="https://docs.google.com/document/d/…"></label>' +
+      '<p class="gs-ajuda">Comproveu que el document és compartit amb el professorat del centre (amb l’enllaç, com a lector).</p>' +
+      '<label class="gs-not__camp">Descripció (opcional) <textarea id="gsButFDesc" rows="2" maxlength="300" placeholder="Una frase: què hi ha de destacat">' + esc(b.descripcio) + '</textarea></label>' +
+      '<label class="gs-check"><input type="checkbox" id="gsButFPub"' + (b.estat === 'publicat' ? ' checked' : '') + '> Publicat (el veu el professorat)</label><p class="prog-avis" id="gsButFErr" hidden></p></div>';
+    var llegeix = function () { return { id: b.id || '', curs: $('gsButFCurs').value, data_inici: $('gsButFIni').value, data_fi: $('gsButFFi').value, titol: $('gsButFTit').value.trim() || ('Butlletí ' + periodeButll($('gsButFIni').value, $('gsButFFi').value)),
+      url: $('gsButFUrl').value.trim(), descripcio: $('gsButFDesc').value, estat: $('gsButFPub').checked ? 'publicat' : 'esborrany' }; };
+    var valida = function () { var o = llegeix(), e = [];
+      if (!o.data_inici) e.push('Cal la data d’inici.'); if (o.data_fi && o.data_fi < o.data_inici) e.push('La data final ha de ser posterior a la d’inici.');
+      if (!/^https:\/\/\S+$/.test(o.url)) e.push('Cal l’enllaç al document (https://…).');
+      $('gsButFErr').textContent = e.join(' '); $('gsButFErr').hidden = !e.length; return !e.length; };
+    pregunta(nou ? 'Nou butlletí' : 'Edita el butlletí', html, [{ t: nou ? 'Crea el butlletí' : 'Desa', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
+      if (v === 1) accioButll('butlletins_desa', llegeix(), 'Desant el butlletí…');
+    });
+  }
+  function formAvisButll(b) {
+    var d0 = b.avis ? b.avis.data : dillunsVinent(), t0 = b.avis ? b.avis.text : '📰 Nou butlletí: ' + b.titol + ' · [Obre el butlletí](' + b.url + ')';
+    var html = '<p>' + (b.avis ? 'Aquest butlletí ja té l’avís <b>' + esc(b.avis.id) + '</b>: es tornarà a activar amb aquestes dades.' : 'Es crearà un avís al mòdul <b>Avisos</b>: sortirà a tothom a la finestra flotant des del dia triat fins que el marqui (o fins al final del període del butlletí).') + '</p>' +
+      '<div class="gs-avg__form"><label>Des del <input type="date" id="gsButAData" value="' + esc(d0) + '"></label><label class="gs-not__camp">Text <textarea id="gsButAText" rows="3" maxlength="500">' + esc(t0) + '</textarea></label><p class="prog-avis" id="gsButAErr" hidden></p></div>';
+    var valida = function () { var ok = !!$('gsButAData').value && !!$('gsButAText').value.trim(); $('gsButAErr').textContent = 'Cal la data i el text.'; $('gsButAErr').hidden = ok; return ok; };
+    pregunta('Avís del butlletí', html, [{ t: b.avis ? 'Actualitza l’avís' : 'Crea l’avís', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
+      if (v === 1) accioButll('butlletins_avis', { id: b.id, data: $('gsButAData').value, text: $('gsButAText').value, curs: b.curs }, 'Creant l’avís…');
+    });
+  }
+  function accioButll(accio, cos, msg) {
+    return api(accio, cos, msg).then(function (r) {
+      if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+      S.but = r; S.llegit.butlletins = { t: Date.now() }; delete S.llegit.avisos; pintaButll();
+      if (r.visibles && S.sessio) { S.sessio.avisos_gs = r.visibles; pintaAvisosFlot(); }
+      toast({ butlletins_desa: 'Butlletí desat.', butlletins_publica: 'Fet.', butlletins_esborra: 'Butlletí esborrat.', butlletins_avis: 'Avís creat: sortirà a tothom a partir del ' + dataVista(cos.data) + '.' }[accio]);
+    });
+  }
+  function lligaButll() {
+    if (lligaButll.fet) return; lligaButll.fet = true;
+    $('gsModul').addEventListener('change', function (e) { if (e.target.id === 'gsButCurs' && S.modul && S.modul.id === 'butlletins') carregaButll(e.target.value); });
+    $('gsModul').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-but]'); if (!el || !S.modul || S.modul.id !== 'butlletins' || !S.but) return;
+      var b = (S.but.butlletins || []).filter(function (x) { return x.id === el.dataset.id; })[0];
+      if (el.dataset.but === 'nou') return formButll(null);
+      if (!b) return;
+      if (el.dataset.but === 'edita') return formButll(b);
+      if (el.dataset.but === 'avis') return formAvisButll(b);
+      if (el.dataset.but === 'publica') return b.estat === 'publicat' ? pregunta('Retira el butlletí', '<p>«' + esc(b.titol) + '» deixarà de sortir al professorat' + (b.avis ? ' i el seu avís es desactivarà' : '') + '. Es podrà tornar a publicar.</p>', [{ t: 'Retira', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) accioButll('butlletins_publica', { id: b.id, publicat: false, curs: b.curs }, 'Retirant…'); })
+        : accioButll('butlletins_publica', { id: b.id, publicat: true, curs: b.curs }, 'Publicant…');
+      if (el.dataset.but === 'esborra') pregunta('Esborra el butlletí', '<p>S’esborrarà «' + esc(b.titol) + '» (el document de Drive no es toca)' + (b.avis ? ' i se’n desactivarà l’avís' : '') + '. No es pot desfer.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) accioButll('butlletins_esborra', { id: b.id, curs: b.curs }, 'Esborrant…'); });
+    });
+  }
+
   function carregaNotificacions(forca) {
     if (forca) S.notVapid = null;
     return (!forca && S.not && fresc('notificacions') ? Promise.resolve(S.not) : api('notificacions_dades', {}, 'Carregant les notificacions…')).then(function (r) {
@@ -11399,7 +11648,7 @@
       case 'mod-actualitza':   // PAS 72: ocupació i editor
         (S.brut ? pregunta('Actualitza', '<p>Hi ha canvis sense desar. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {
           if (v !== 1) return; S.brut = false; if (S.modul.id === 'ocupacio') carregaOcupacio(); else if (S.modul.id === 'horaris_editor' || S.modul.id === 'horaris_consulta') carregaEditorHoraris(S.modul.id);
-          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
+          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
         break;
       case 'hor-actualitza':   // PAS 68
         if (Object.keys(S.horBrut || {}).some(function (k) { return S.horBrut[k]; })) { pregunta('Actualitza', '<p>Hi ha canvis sense desar al planificador. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) { S.horBrut = {}; S.brut = false; carregaHoraris(); } }); }

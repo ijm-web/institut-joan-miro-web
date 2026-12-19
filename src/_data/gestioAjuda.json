@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "12 de desembre de 2026",
+  "versio": "19 de desembre de 2026",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -187,6 +187,17 @@
           "Les dades de cada mòdul es llegeixen un cop per sessió de la pàgina. Tornar a un mòdul o desar no les torna a demanar: desar actualitza només el que ha canviat.",
           "Si un altre mòdul ha desat alguna cosa després (p. ex. el Currículum abans d'obrir l'Ocupació o el Planificador), en tornar-hi es tornen a llegir soles.",
           "**Actualitza** les torna a llegir quan cal (p. ex. si una altra persona hi ha fet canvis)."
+        ]
+      },
+      {
+        "id": "comu-avisos",
+        "titol": "Avisos (finestra de dalt a la dreta)",
+        "claus": "avisos finestra flotant no tornis a mostrar minimitza megàfon botó",
+        "text": [
+          "Quan hi ha avisos de GESTIO per a vosaltres, surten en una **finestra a dalt a la dreta** en entrar, i a la barra de dalt hi ha el botó **Avisos** (amb un megàfon i quants n'hi ha).",
+          "Cada avís té la casella **No tornis a mostrar l'avís**: fins que no la marqueu, l'avís torna a sortir cada vegada que entreu. Els enllaços s'obren en una pestanya nova.",
+          "**–** minimitza la finestra al botó **Avisos** de la barra de dalt (en aquesta pestanya); el mateix botó la torna a obrir. Amb la pantalla completa, els avisos minimitzats són una pastilla a dalt a la dreta.",
+          "Els avisos **periòdics** (p. ex. cada dilluns) tornen a sortir cada setmana, encara que haguéssiu marcat el de la setmana anterior."
         ]
       }
     ]
@@ -1700,6 +1711,14 @@
           ]
         },
         {
+          "id": "he-max",
+          "titol": "Pantalla completa",
+          "claus": "pantalla completa capçaleres amaga superfície esc",
+          "text": [
+            "**Pantalla completa** amaga la capçalera del web, la barra de GESTIO i la capçalera del mòdul perquè les graelles tinguin més espai. **Surt de la pantalla completa** o la tecla **Esc** ho desfan. Es recorda en aquest navegador."
+          ]
+        },
+        {
           "id": "he-tutories",
           "titol": "Mapa de tutories i reunions de nivell (PDF)",
           "claus": "tutories tutoria reunions nivell mapa pdf tutor",
@@ -2246,7 +2265,7 @@
           "claus": "nova sanció falta greu edita anul·la recupera esborra mesura signada descripció pdf família comunicació signatura altres",
           "text": [
             "Les sancions es creen amb **doble clic** a les pestanyes Control d'entrada (retards) i Amonestacions lleus (mòbil, acumulació d'amonestacions lleus o falta greu). **+ Falta greu**: trieu l'alumne/a; s'obre «Amonestacions lleus i sancions» amb el tipus Falta greu (s'hi poden associar amonestacions lleus). (PAS 117: el botó «+ Nova sanció» ja no hi és.)",
-            "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió, Tarda(s) + Expulsió o **Altres**, amb una descripció), la **Suspensió** (0 a 5 dies; surt al document per a la família si no és 0) i **Signada?**. A la graella de Gestió, la columna **Suspensió** (entre Estat i Signada) mostra una boleta **blava** amb els dies o una de **blanca** (0 dies).",
+            "A la finestra: la **descripció** (opcional), la **data de la sanció**, l'estat, la **mesura** (Tarda(s), Expulsió, Tarda(s) + Expulsió, **Mediació** o **Altres**, amb una descripció), la **Suspensió** (0 a 5 dies; surt al document per a la família si no és 0) i **Signada?**. A la graella de Gestió, la columna **Suspensió** (entre Estat i Signada) mostra una boleta **blava** amb els dies o una de **blanca** (0 dies).",
             "**Sanció nova**: el botó **Document Família** crea la sanció i baixa el PDF per a la família; després queda **desactivat** (no es poden crear dues sancions per error). **Tanca** tanca la finestra. Editant una sanció: **Desa la sanció**.",
             "Icones: ✎ **Edita** · 📄 **PDF per a la família** · ⊘ **Anul·la** · ↺ **Recupera** (torna a en tràmit) · 🗑 **Esborra**.",
             "El document per a la família porta a l'apartat «La direcció» la **signatura i el segell** del centre, si l'administració de Sancions els ha posat amb **Signatura** (secció Documents): una imatge retallada, que es desa a la configuració (no al web) Sota la línia hi surt el **nom i cognoms de la directora o el director**, del càrrec directiu «Director/a» de Càrrecs i Ocupació.",
@@ -2316,6 +2335,71 @@
             "Claus **VAPID** a les variables d'entorn de Netlify: VAPID_PUBLIC, VAPID_PRIVATE i VAPID_SUBJECT (mai al repositori).",
             "Full **notificacions_db**: l'adreça a config › db_notificacions i, després, executar **configura** (crea les pestanyes subscripcions i avisos).",
             "Si es canvien les claus, els dispositius ja subscrits deixen de rebre avisos: cal tornar a activar-los a la pàgina Avisos."
+          ]
+        }
+      ]
+    },
+    "avisos": {
+      "titol": "Avisos",
+      "graella": false,
+      "intro": "Avisos interns de GESTIO: surten a **tothom qui entra**, a la finestra de dalt a la dreta, fins que cadascú marca **No tornis a mostrar l'avís**. Només els gestiona l'administració del mòdul; el professorat no hi té accés (només rep els avisos).",
+      "temes": [
+        {
+          "id": "av-nou",
+          "titol": "Crear un avís",
+          "claus": "nou avís text enllaç negreta puntual periòdic dies setmana des del fins al actiu vista prèvia",
+          "text": [
+            "**+ Nou avís**: escriviu el **text** (fins a 500 caràcters). Enllaços: `[text](https://…)` o l'adreça sola (https://…); **negreta**: `**text**`. No s'hi pot posar HTML. La **vista prèvia** mostra com quedarà.",
+            "**Puntual**: surt des de la data triada. **Periòdic**: surt els dies de la setmana marcats (p. ex. cada dilluns); cada setmana és un avís nou per a tothom.",
+            "**Fins al** (opcional): a partir de l'endemà ja no surt. Sense data final, l'avís surt fins que cadascú el marca.",
+            "**Actiu**: si no està marcat, l'avís no surt a ningú (es pot activar més endavant)."
+          ]
+        },
+        {
+          "id": "av-llista",
+          "titol": "Llista d'avisos",
+          "claus": "estat es mostra ara programat acabat desactivat persones marcat edita desactiva esborra butlletí",
+          "text": [
+            "Cada avís diu el seu **estat** (**Es mostra ara**, **Programat**, **Acabat** o **Desactivat**), quan surt, quantes persones l'han marcat (de l'avís vigent; en els periòdics, de la setmana) i qui l'ha desat.",
+            "**Edita** el canvia; **Desactiva** el deixa de mostrar sense esborrar-lo; **Esborra** l'esborra amb les marques de qui l'ha vist (no es pot desfer).",
+            "Els avisos creats des de **Butlletins** porten l'etiqueta del diari i el codi del butlletí."
+          ]
+        }
+      ]
+    },
+    "butlletins": {
+      "titol": "Butlletins",
+      "graella": false,
+      "intro": "Butlletins del centre: cada un és un enllaç a un document de Drive amb els esdeveniments de les properes setmanes. El professorat veu els **publicats** del curs; l'administració els gestiona.",
+      "temes": [
+        {
+          "id": "bu-consulta",
+          "titol": "Consultar els butlletins",
+          "claus": "butlletins darrer destacat curs anteriors obre document drive",
+          "text": [
+            "El **darrer butlletí** surt destacat a dalt; a sota, els **anteriors** del curs. **Obre el butlletí** obre el document en una pestanya nova.",
+            "A dalt, el selector **Curs** (per defecte, l'actual) mostra els butlletins d'altres cursos.",
+            "La llista es guarda al navegador: la propera vegada surt de seguida i s'actualitza sola si hi ha canvis."
+          ]
+        },
+        {
+          "id": "bu-gestio",
+          "titol": "Gestionar els butlletins (administració)",
+          "claus": "nou butlletí títol període enllaç drive compartit descripció publicat esborrany retira esborra edita",
+          "text": [
+            "**+ Nou butlletí**: curs, període (del … al …; per defecte, dues setmanes des del dilluns vinent), **títol** (si el deixeu buit, «Butlletí» i el període), **enllaç** al document de Drive i una descripció opcional.",
+            "Comproveu que el document és **compartit** amb el professorat (amb l'enllaç, com a lector).",
+            "Un butlletí **esborrany** només el veu l'administració (amb l'etiqueta Esborrany). **Publica** el mostra al professorat; **Retira** el torna a amagar (i en desactiva l'avís). **Esborra** l'esborra de la llista (el document de Drive no es toca)."
+          ]
+        },
+        {
+          "id": "bu-avis",
+          "titol": "Avisar d'un butlletí",
+          "claus": "avís avisa dilluns vinent finestra flotant tothom",
+          "text": [
+            "**Avisa…** (només en els publicats) crea un avís al mòdul **Avisos**: surt a tothom des del dia triat (per defecte, el **dilluns vinent**) fins que el marquen o fins al final del període del butlletí, amb l'enllaç al document.",
+            "Si el butlletí ja en té, **Avís…** el torna a activar i el canvia (no se'n fa cap altre). El text de l'avís es pot editar.",
+            "A cada butlletí es veu l'estat del seu avís (actiu, programat o desactivat)."
           ]
         }
       ]
@@ -2455,7 +2539,7 @@
           "text": [
             "S'obre la finestra **Entrades i sancions**: a dalt, les sancions que ja té; a sota, la **Nova sanció**.",
             "Les entrades **blanques** (lliures) ja surten **marcades**. Desmarqueu les que no hi vulgueu (cal deixar-ne almenys una). Les grogues (**obsoletes**) i les d'una altra sanció no es poden triar.",
-            "Reviseu la **data de la sanció**, deixeu l'estat **en tràmit**, escriviu una **descripció** (opcional) i trieu la **mesura**: Tarda(s), Expulsió, Tarda(s) + Expulsió o Altres (amb una descripció), i la **Suspensió** (0 a 5 dies). **Signada?** es queda a **No**.",
+            "Reviseu la **data de la sanció**, deixeu l'estat **en tràmit**, escriviu una **descripció** (opcional) i trieu la **mesura**: Tarda(s), Expulsió, Tarda(s) + Expulsió, Mediació o Altres (amb una descripció), i la **Suspensió** (0 a 5 dies). **Signada?** es queda a **No**.",
             "Premeu **Document Família**: es crea la sanció i es baixa el PDF per a la família (amb la signatura i el segell, si n'hi ha). El botó queda desactivat. Premeu **Tanca**. Les entrades marcades passen a **vermell** (sanció en curs).",
             "**Batxillerat**: la finestra és **Entrades i amonestació lleu**. Premeu **Genera l'amonestació lleu**: es crea una amonestació lleu amb els retards i les entrades queden sancionades (verd)."
           ]
