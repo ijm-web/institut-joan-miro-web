@@ -107,4 +107,21 @@ ok(H.f.amagat_('avisos') && H.f.amagat_('butlletins'), 'Avisos i Butlletins són
 ok(H.f.avisosPersona_(H.ctx('docent@exemple.cat', {})).length === 0, 'amagat: els avisos no surten al professorat');
 ok(H.f.avisosPersona_(H.ctx('dev@exemple.cat', {}, { dev: true })).length === 1, 'amagat: el desenvolupador sí que els veu');
 
+sec('Mòduls ocults: el desenvolupador decideix quins mòduls reals són amagats (PAS 169d)');
+const M = carrega({ visibles: 'desiderata2' });
+const sm = M.f.fullText_('moduls', M.f.CAP.moduls); M.f.MODULS_PER_DEFECTE.forEach((r) => sm.appendRow(r));
+const DEV = M.ctx('dev@exemple.cat', {}, { dev: true });
+ok(M.f.modulsOcults_(M.ctx('x@exemple.cat', {})).error === 'sense_permis', 'només el desenvolupador');
+let mo = M.f.modulsOcults_(DEV, {});
+const reals = mo.moduls.filter((m) => m.tipus === 'real');
+ok(reals.length === M.f.MODULS_PER_DEFECTE.filter((m) => m[0] !== 'sistema' && M.f.IDS_OCULTS_.indexOf(m[0]) < 0).length && !reals.some((m) => m.id === 'sistema'), 'surten tots els mòduls reals menys Administració del sistema (l’Ocupació, que és en desenvolupament, va a part)');
+ok(!reals.filter((m) => m.id === 'avisos')[0].visible && reals.filter((m) => m.id === 'professorat')[0].visible, 'de partida: amagats els de la llista per defecte (Avisos), visibles la resta (Professorat)');
+const vis = mo.moduls.filter((m) => m.visible).map((m) => m.id).filter((id) => id !== 'professorat').concat(['avisos', 'curriculum2']);
+mo = M.f.modulsOcults_(DEV, { visibles: vis });
+ok(M.f.amagat_('professorat') && !M.f.amagat_('avisos') && M.f.amagat_('butlletins'), 'amago Professorat i mostro Avisos: queda així');
+ok(!M.f.ocultMod_('curriculum2') && M.f.ocultMod_('horaris2'), 'en desenvolupament: Currículum 2 es mostra, el Planificador 2 no');
+ok(M.files('config').filter((r) => r.clau === 'moduls_amagats')[0].valor.split(',').indexOf('professorat') >= 0, 'es desa a config › moduls_amagats');
+mo = M.f.modulsOcults_(DEV, { visibles: [] });
+ok(!M.f.amagat_('sistema') && M.f.amagat_('professorat'), 'Administració del sistema no s’amaga mai');
+
 console.log('\n' + (n - ko) + ' correctes, ' + ko + ' errors'); if (ko) process.exitCode = 1;

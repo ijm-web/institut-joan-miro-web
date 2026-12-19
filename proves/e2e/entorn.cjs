@@ -20,6 +20,7 @@ function servidor() {
   const H = D.horaris(), crides = [], cp = (x) => JSON.parse(JSON.stringify(x));
   // PAS 169: Avisos i Butlletins els respon el Code.gs real (simulador gas.cjs); srv.usuari = qui ha entrat (correu i nivells)
   const G = carregaGas({ ara: '2026-12-21 09:00:00' });
+  { const sm = G.f.fullText_('moduls', G.f.CAP.moduls); G.f.MODULS_PER_DEFECTE.forEach((r) => sm.appendRow(r)); }   // PAS 169d: Mòduls ocults
   const usuari = { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin', horaris_editor: 'admin' }, comA: null };
   const ctxGas = () => G.ctx(usuari.email, usuari.nivells, { comA: usuari.comA, cfg: { curs: srv.actual, estat: 'obert' } });
   const srv = { G, usuari, H, crides, actual: '2026-2027', cursos: { '2026-2027': { C2: D.c2(), conf: { h2: {} }, heretada: true, origen: '', creat: '' } } };
@@ -38,6 +39,7 @@ function servidor() {
     if (/^avisos_(desa|esborra)$/.test(a)) return G.f.avisosAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     if (a === 'avisos_vist') return G.f.avisosVist_(ctxGas(), req);
     if (a === 'butlletins_dades') return G.f.butllDades_(ctxGas(), req);
+    if (a === 'moduls_ocults') return G.f.modulsOcults_(Object.assign(ctxGas(), { dev: true }), req);
     if (/^butlletins_(desa|publica|esborra|avis)$/.test(a)) return G.f.butllAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     if (a === 'horari_editor_dades') return { ok: true, esquema: 80, nivell: 'admin', obert: true, meta: null, docents: [], sessions: [], aules: [], marc_horari: cp(D.MARC) };
     if (a === 'equips') return { ok: true, equips: [], moduls: D.INICI.moduls.map((m) => ({ id: m.id, nom: m.nom })), grups: [] };

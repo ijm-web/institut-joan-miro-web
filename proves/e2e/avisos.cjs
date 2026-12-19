@@ -102,5 +102,23 @@ const DOCENT = { email: 'docent@exemple.cat', nivells: { butlletins: 'consulta' 
     ok(!(await p.evaluate(() => document.body.classList.contains('gs-max'))), 'Esc en surt');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
+  await prova('6 · Mòduls ocults: el desenvolupador amaga i mostra qualsevol mòdul', async () => {
+    Object.assign(srv.usuari, { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin' } });
+    const x = await obre({ modul: 'sistema', srv }); const p = x.page;
+    await p.click('[data-accio="vista-moduls"]'); await p.waitForSelector('.gs-mo__m');
+    const n = await p.locator('.gs-mo__m').count();
+    ok(n > 20 && await p.locator('.gs-mo__sec h3', { hasText: 'Personal' }).count() === 1, 'surten tots els mòduls per grups (' + n + ')');
+    const bt = (id) => p.locator('[data-mo="' + id + '"]');
+    ok(await bt('avisos').getAttribute('aria-pressed') === 'true' && await bt('notificacions').getAttribute('aria-pressed') === 'false' && await bt('professorat').getAttribute('aria-pressed') === 'true', 'de partida: Avisos visible (en aquestes proves), Notificacions ocult, Professorat visible');
+    await bt('professorat').click(); await p.waitForTimeout(150);
+    ok(await bt('professorat').getAttribute('aria-pressed') === 'false' && srv.G.f.amagat_('professorat'), 'Professorat: ara ocult (desat)');
+    await bt('notificacions').click(); await p.waitForTimeout(150);
+    ok(await bt('notificacions').getAttribute('aria-pressed') === 'true' && !srv.G.f.amagat_('notificacions') && srv.G.f.amagat_('professorat'), 'Notificacions: ara visible; Professorat continua ocult');
+    await bt('avisos').click(); await p.waitForTimeout(150);
+    ok(srv.G.f.amagat_('avisos') && srv.G.f.avisosPersona_(srv.G.ctx('docent@exemple.cat', {})).length === 0, 'Avisos ocult: els avisos ja no surten al professorat');
+    ok(!(await bt('sistema').count()), 'Administració del sistema no surt (no es pot amagar)');
+    await p.screenshot({ path: path.join(SORTIDA, 'moduls-ocults.png') });
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
   resum();
 })();

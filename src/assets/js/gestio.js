@@ -11341,7 +11341,7 @@
     destrueixTaula(); marcaBrut(false);
     $('gsEines').innerHTML = '<div class="gs-pestanyes" role="tablist"><button type="button" role="tab" data-accio="vista-equips" aria-selected="false">Equips i membres</button><button type="button" role="tab" data-accio="vista-permisos" aria-selected="false">Permisos</button>' +
       '<button type="button" role="tab" data-accio="vista-persona" aria-selected="false">Per persona</button>' + tabModulsOcults(true) + '</div>' +
-      '<p class="gs-ajuda" style="flex:1 1 100%;margin:4px 0 0">Mòduls de la categoria «Ocult»: en desenvolupament (mòduls 2) i reals amagats. <b>Ocult</b>: només el veieu vosaltres (desenvolupador). <b>Visible</b>: el veu qui hi tingui permís a la matriu (i els admins globals); la Desiderata 2, a més, els caps de departament/àmbit. Només el pot canviar el desenvolupador.</p>';
+      '<p class="gs-ajuda" style="flex:1 1 100%;margin:4px 0 0">Tots els mòduls: els que estan en desenvolupament (mòduls 2) i els reals (per grups de la portada). <b>Ocult</b>: només el veieu vosaltres (desenvolupador). <b>Visible</b>: el veu qui hi tingui permís a la matriu (i els admins globals); la Desiderata 2, a més, els caps de departament/àmbit. Només el pot canviar el desenvolupador.</p>';
     $('gsTaula').innerHTML = '<p class="gs-gris">Carregant…</p>';
     var pinta = function (r) {
       if (!r.ok) { $('gsTaula').innerHTML = ''; $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
@@ -11349,7 +11349,13 @@
         return '<section class="gs-mo__sec"><h3>' + tit + '<small>' + sub + '</small></h3><div class="gs-mo__llista">' + L.map(function (m) {
           return '<div class="gs-mo__m' + (m.visible ? ' is-vis' : '') + '"><span class="gs-mo__nom"><b>' + esc(m.nom) + '</b><small>' + esc(m.id) + '</small></span>' +
             '<button type="button" class="gs-mo__tg" data-mo="' + esc(m.id) + '" aria-pressed="' + m.visible + '" title="' + (m.visible ? 'Torna’l a amagar' : 'Mostra’l a qui hi tingui permís') + '"><span>' + (m.visible ? '👁 Visible' : 'Ocult') + '</span></button></div>'; }).join('') + '</div></section>'; };
-      $('gsTaula').innerHTML = '<div class="gs-mo">' + grup('desenvolupament', 'En desenvolupament', 'mòduls 2') + grup('amagat', 'Amagats', 'mòduls reals retirats de la portada') + '</div>';
+      // PAS 169d: tots els mòduls reals, per grups de la portada (abans, només una llista fixa d'amagats)
+      var grups = r.moduls.filter(function (m) { return m.tipus === 'real'; }).map(function (m) { return m.grup; }).filter(function (g, i, a) { return a.indexOf(g) === i; });
+      var grupReal = function (g) { var L = r.moduls.filter(function (m) { return m.tipus === 'real' && m.grup === g; });
+        return '<section class="gs-mo__sec"><h3>' + esc(g) + '<small>' + L.filter(function (m) { return !m.visible; }).length + ' ocults de ' + L.length + '</small></h3><div class="gs-mo__llista">' + L.map(function (m) {
+          return '<div class="gs-mo__m' + (m.visible ? ' is-vis' : '') + '"><span class="gs-mo__nom"><b>' + esc(m.nom) + '</b><small>' + esc(m.id) + (m.actiu ? '' : ' · inactiu a la pestanya moduls') + '</small></span>' +
+            '<button type="button" class="gs-mo__tg" data-mo="' + esc(m.id) + '" aria-pressed="' + m.visible + '" title="' + (m.visible ? 'Amaga’l (només el veureu vosaltres)' : 'Mostra’l a qui hi tingui permís') + '"><span>' + (m.visible ? '👁 Visible' : 'Ocult') + '</span></button></div>'; }).join('') + '</div></section>'; };
+      $('gsTaula').innerHTML = '<div class="gs-mo">' + grup('desenvolupament', 'En desenvolupament', 'mòduls 2') + grups.map(grupReal).join('') + '</div>';
       [].forEach.call($('gsTaula').querySelectorAll('[data-mo]'), function (b) { b.addEventListener('click', function () {
         var v = r.moduls.filter(function (m) { return m.id === b.dataset.mo ? !m.visible : m.visible; }).map(function (m) { return m.id; }), nou = v.indexOf(b.dataset.mo) >= 0;
         api('moduls_ocults', { visibles: v }, 'Desant…').then(function (r2) { pinta(r2); if (r2.ok) toast((r.moduls.filter(function (m) { return m.id === b.dataset.mo; })[0] || {}).nom + (nou ? ': visible' : ': ocult') + '. La portada ho mostrarà en actualitzar la pàgina.'); }); }); });

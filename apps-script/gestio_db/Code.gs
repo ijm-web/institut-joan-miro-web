@@ -1,4 +1,4 @@
-// PAS 169c · 19/12/2026 · versió del Code.gs (Avisos i Butlletins, amagats a «Ocult» mentre es proven)
+// PAS 169d · 19/12/2026 · versió del Code.gs (Mòduls ocults: el desenvolupador decideix quins mòduls reals són amagats)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -948,7 +948,11 @@ function modulsVisibles_() { const c = CTX_CFG_ || (function () { try { return l
   return (v === undefined || v === null ? 'desiderata2' : String(v)).split(/[,;\s]+/).filter(Boolean); }
 const visibleMod_ = (modul) => modulsVisibles_().indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0;
 const ocultMod_ = (modul) => IDS_OCULTS_.indexOf(modul) >= 0 && !visibleMod_(modul);
-const amagat_ = (modul) => IDS_AMAGATS_.indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0 && !visibleMod_(modul);
+// PAS 169d · Quins mòduls reals són amagats ho decideix el desenvolupador a Administració del sistema › Mòduls ocults
+// (config › moduls_amagats, separats per comes). Mentre no s'hi ha desat res, els de IDS_AMAGATS_. «sistema» no s'amaga mai.
+function idsAmagats_() { const c = CTX_CFG_ || (function () { try { return llegeixConfig_(); } catch (e) { return {}; } })(); const v = c.moduls_amagats;
+  return (v === undefined || v === null ? IDS_AMAGATS_.join(',') : String(v)).split(/[,;\s]+/).filter((x) => x && x !== 'sistema'); }
+const amagat_ = (modul) => idsAmagats_().indexOf(modul === 'curriculum_grups' ? 'curriculum' : modul) >= 0 && !visibleMod_(modul);
 function esDesenvolupador_(email) {
   const v = String(PropertiesService.getScriptProperties().getProperty('GESTIO_DESENVOLUPADOR') || '').toLowerCase();
   return !!email && v.split(/[,;\s]+/).filter(Boolean).indexOf(String(email).toLowerCase()) >= 0;
@@ -1559,14 +1563,20 @@ function c2ValidaAgr_(agr, err) {
 // PAS 140 · Mòduls ocults: llista (amb què es mostra) i canvi. Només el desenvolupador.
 function modulsOcults_(ctx, req) {
   if (!ctx.dev) return { ok: false, error: 'sense_permis' };
-  const tots = MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], tipus: 'desenvolupament' })).concat(IDS_AMAGATS_.map((id) => { const f = MODULS_INICIALS_NOM_(id); return { id: id, nom: f || id, tipus: 'amagat' }; }));
+  // PAS 169d: tots els mòduls reals (pestanya moduls, menys Administració del sistema) i els mòduls en desenvolupament
+  const reals = llegeix_(FULL.mod).filter((m) => m.id_modul && m.id_modul !== 'sistema' && IDS_OCULTS_.indexOf(m.id_modul) < 0)
+    .map((m) => ({ id: m.id_modul, nom: m.nom || m.id_modul, tipus: 'real', grup: String(m.grup || '').trim() || 'Altres', ordre: Number(m.ordre) || 50, actiu: norm_(m.actiu) !== 'no' }))
+    .sort((a, b) => a.grup.localeCompare(b.grup, 'ca') || a.ordre - b.ordre);
+  const dev = MODULS_OCULTS_.map((m) => ({ id: m[0], nom: m[1], tipus: 'desenvolupament' }));
   if (req.visibles !== undefined) {
-    const ids = tots.map((m) => m.id), v = (Array.isArray(req.visibles) ? req.visibles : []).map(String).filter((x, i, a) => ids.indexOf(x) >= 0 && a.indexOf(x) === i);
-    posaConfig_('moduls_visibles', v.join(',')); invalidaCtx_(); CTX_CFG_ = null;
-    historial_(ctx.email, 'moduls_ocults', 'config', 'moduls_visibles', v.join(', ') || '(cap)');
+    const v = (Array.isArray(req.visibles) ? req.visibles : []).map(String);
+    const devVis = dev.filter((m) => v.indexOf(m.id) >= 0).map((m) => m.id), amag = reals.filter((m) => v.indexOf(m.id) < 0).map((m) => m.id);
+    posaConfig_('moduls_visibles', devVis.join(','));   // ara només els mòduls en desenvolupament que es mostren
+    posaConfig_('moduls_amagats', amag.join(','));
+    invalidaCtx_(); CTX_CFG_ = null;
+    historial_(ctx.email, 'moduls_ocults', 'config', 'moduls_amagats', 'amagats: ' + (amag.join(', ') || '(cap)') + ' · en desenvolupament visibles: ' + (devVis.join(', ') || '(cap)'));
   }
-  const vis = req.visibles !== undefined ? (Array.isArray(req.visibles) ? req.visibles.map(String) : []) : modulsVisibles_();
-  return { ok: true, moduls: tots.map((m) => Object.assign(m, { visible: vis.indexOf(m.id) >= 0 })) };
+  return { ok: true, moduls: dev.map((m) => Object.assign(m, { visible: visibleMod_(m.id) })).concat(reals.map((m) => Object.assign(m, { visible: !amagat_(m.id) }))) };
 }
 function MODULS_INICIALS_NOM_(id) { try { const f = llegeix_(FULL.mod).filter((m) => m.id_modul === id)[0]; return f ? f.nom : ''; } catch (e) { return ''; } }
 // PAS 140 · DESIDERATA 2 per als caps de departament/àmbit (i la direcció): dades de les especialitats de cadascú i les

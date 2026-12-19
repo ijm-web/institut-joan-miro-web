@@ -1754,6 +1754,11 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 
 - **Avisos** i **Butlletins** passen a la categoria **Ocult** (mòduls amagats, `IDS_AMAGATS_`) mentre es proven: només els veu el desenvolupador (propietat GESTIO_DESENVOLUPADOR), ni els admins globals ni «Entra com a». Els avisos de la finestra flotant, també només el desenvolupador. Els permisos de la matriu es conserven. Per mostrar-los a tothom qui hi tingui permís: **Administració del sistema › Mòduls ocults** (config › moduls_visibles), sense tocar el codi.
 
+## PAS 169d (19/12/2026)
+
+- **Administració del sistema › Mòduls ocults** (només el desenvolupador): ara hi surten **tots els mòduls**, els que estan en desenvolupament (mòduls 2) i tots els reals, agrupats com a la portada, cadascun amb **Ocult / 👁 Visible**. Abans només hi havia una llista fixa de mòduls amagats. Ocult = només el veu el desenvolupador; visible = el veu qui hi tingui permís a la matriu (i els admins globals). Es desa a config › `moduls_amagats` (mòduls reals) i `moduls_visibles` (mòduls en desenvolupament). Mentre no s'hi desa res, els amagats són els d'abans (i Avisos i Butlletins). **Administració del sistema** no s'hi pot amagar.
+- **Avisos ocult**: els avisos de la finestra flotant només els veu el desenvolupador (per provar-los sense que surtin a ningú més). Quan es mostra Avisos, surten a tothom.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
