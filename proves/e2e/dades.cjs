@@ -66,7 +66,9 @@ const INICI = { ok: true, email: 'prova@exemple.cat', nom: 'Usuari Prova', id_pe
     { id: 'sistema', nom: 'Administració del sistema', descripcio: '', ordre: 99, nivell: 'admin', grup: 'Sistema' },
     // PAS 169 (el nivell real el posa el simulador segons srv.usuari)
     { id: 'avisos', nom: 'Avisos', descripcio: '', ordre: 30, nivell: 'admin', grup: 'Administració' }, { id: 'butlletins', nom: 'Butlletins', descripcio: '', ordre: 14, nivell: 'admin', grup: 'Comunicació' },
-    { id: 'horaris_editor', nom: 'Horaris · editor', descripcio: '', ordre: 13, nivell: 'admin', grup: 'Horaris' }] };
+    { id: 'horaris_editor', nom: 'Horaris · editor', descripcio: '', ordre: 13, nivell: 'admin', grup: 'Horaris' },
+    // PAS 170: Currículum 2 i Desiderata 2
+    { id: 'curriculum2', nom: 'Currículum 2', descripcio: '', ordre: 901, nivell: 'admin', grup: 'Ocult', ocult: true }, { id: 'desiderata2', nom: 'Desiderata 2', descripcio: '', ordre: 902, nivell: 'admin', grup: 'Ocult', ocult: true }] };
 // PAS 164: un mòdul de graella genèric (Tabulator amb els filtres de capçalera) amb un desplegable llarg (40 valors)
 function graella() {
   const grups = []; ['1r ESO', '2n ESO', '3r ESO', '4t ESO', '1r BAT', '2n BAT'].forEach((n) => ['A', 'B', 'C', 'D', 'E', 'F', 'G'].forEach((l) => grups.push(n + ' ' + l)));

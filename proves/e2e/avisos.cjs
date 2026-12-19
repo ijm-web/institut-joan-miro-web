@@ -55,7 +55,8 @@ const DOCENT = { email: 'docent@exemple.cat', nivells: { butlletins: 'consulta' 
     Object.assign(srv.usuari, { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin' } });
     const x = await obre({ modul: 'butlletins', srv }); const p = x.page;
     await p.waitForSelector('.gs-but'); ok(/Encara no hi ha cap butlletí/.test(await p.textContent('#gsTaula')), 'cap butlletí');
-    const nou = async (ini, fi, tit, url, pub) => { await p.click('[data-but="nou"]'); await p.fill('#gsButFIni', ini); await p.fill('#gsButFFi', fi); await p.fill('#gsButFTit', tit); await p.fill('#gsButFUrl', url); if (pub) await p.check('#gsButFPub'); await BTN(p, 'Crea el butlletí').click(); await p.waitForTimeout(150); };
+    const nou = async (ini, fi, tit, url, pub, dpub) => { await p.click('[data-but="nou"]'); await p.fill('#gsButFIni', ini); await p.fill('#gsButFFi', fi); await p.fill('#gsButFTit', tit); await p.fill('#gsButFUrl', url);
+      if (pub) await p.check('input[name="gsButFPub"][value="' + (dpub ? 'prog' : 'ara') + '"]'); if (dpub) await p.fill('#gsButFDPub', dpub); await BTN(p, 'Crea el butlletí').click(); await p.waitForTimeout(150); };
     await p.click('[data-but="nou"]'); await p.fill('#gsButFUrl', 'docs'); await BTN(p, 'Crea el butlletí').click();
     ok(await p.isVisible('#gsButFErr'), 'sense enllaç https: no es desa'); await BTN(p, 'Cancel·la').click();
     await nou('2026-12-07', '2026-12-20', 'Butlletí 7', 'https://docs.google.com/document/d/b7', true);
@@ -69,6 +70,11 @@ const DOCENT = { email: 'docent@exemple.cat', nivells: { butlletins: 'consulta' 
     await p.fill('#gsButAData', '2026-12-21'); await BTN(p, 'Crea l’avís').click(); await p.waitForTimeout(150);
     ok(/Avís actiu/.test(await p.textContent('.gs-but__t--gran .gs-but__adm')), 'el butlletí diu que té l’avís actiu');
     await p.waitForSelector('#gsAvFlot .gs-avflot__av'); ok(/Nou butlletí: Butlletí 8/.test(await p.textContent('#gsAvFlot')), 'l’avís del butlletí surt a la finestra flotant');
+    // PAS 170: publicació programada
+    await nou('2027-01-11', '2027-01-24', 'Butlletí 9', 'https://docs.google.com/document/d/b9', true, '2027-01-08');
+    const t9 = p.locator('.gs-but__t', { hasText: 'Butlletí 9' });
+    ok(/Programat · 08\/01/.test(await t9.textContent()) && /Butlletí 8/.test(await p.textContent('.gs-but__t--gran')), 'Butlletí 9: «Programat · 08/01»; el destacat continua sent el 8');
+    await t9.locator('[data-but="avis"]').click(); ok(await p.inputValue('#gsButAData') === '2027-01-08', 'Avisa…: per defecte, el dia de publicació'); await BTN(p, 'Cancel·la').click();
     await p.screenshot({ path: path.join(SORTIDA, 'butlletins-admin.png') });
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
@@ -78,7 +84,7 @@ const DOCENT = { email: 'docent@exemple.cat', nivells: { butlletins: 'consulta' 
     const x = await obre({ modul: 'butlletins', srv, retard: 700 }); const p = x.page;
     await p.waitForSelector('.gs-but__t--gran', { timeout: 4000 });
     ok(!(await p.locator('[data-but="nou"], .gs-but__adm').count()), 'sense eines d’administració');
-    ok(await p.locator('.gs-but__t').count() === 2 && /Butlletí 8/.test(await p.textContent('.gs-but__t--gran')), 'veu els dos publicats; el darrer, destacat');
+    ok(await p.locator('.gs-but__t').count() === 2 && /Butlletí 8/.test(await p.textContent('.gs-but__t--gran')), 'veu els dos publicats; el darrer, destacat (el programat, encara no)');
     ok(await p.locator('.gs-but__t--gran a.gs-but__enl').getAttribute('href') === 'https://docs.google.com/document/d/b8', 'l’enllaç obre el document');
     await p.screenshot({ path: path.join(SORTIDA, 'butlletins-docent.png') });
     // segona vegada: la llista surt abans que respongui el servidor (còpia al navegador)

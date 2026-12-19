@@ -53,6 +53,14 @@ function servidor() {
     if (a === 'c2_dades') return Object.assign({}, cp(C2), { h2: cp(conf.h2) },
       ...['marc', 'aules', 'prof', 'guardies', 'mat', 'dist', 'regles', 'reunions'].map((k) => ({ ['h2_' + k]: conf['h2_' + k] ? cp(conf['h2_' + k]) : null })));
     if (a === 'horaris_dades') return cp(H);
+    // PAS 170 · Desiderata 2 (com Code.gs): estat per especialitat; sense fases tancades (només la desiderata sencera, tancada3)
+    if (a === 'd2_dades') { const c = resposta(Object.assign({}, req, { accio: 'c2_dades' })); crides.pop(); return Object.assign(c, { d2: cp(K.d2 || (K.d2 = {})), d2_admin: true }); }
+    if (a === 'd2_fase' || a === 'd2_desa') {
+      const M = K.d2 || (K.d2 = {}), e = String(req.especialitat || ''), X = M[e] || (M[e] = { especialitat: e, estat: { visible: true, obert: true }, assignacions: [], observacions: '' }), E = X.estat;
+      if (a === 'd2_fase') { if (req.pas === 'revisat') E.revisat = true; else if (req.pas === 'tanca3') E.tancada3 = true; else if (req.pas === 'obre3') E.tancada3 = false; else return { ok: false, error: 'peticio_invalida' }; }
+      else { if (E.tancada3) return { ok: false, error: 'd2_ordre' }; if (req.assignacions) X.assignacions = req.assignacions; if (req.observacions !== undefined) X.observacions = req.observacions; }
+      return resposta({ accio: 'd2_dades' });
+    }
     if (a === 'h2_dades') { if (process.env.PROVES_SENSE_H2DADES) return { ok: false, error: 'accio_desconeguda' }; const c = resposta(Object.assign({}, req, { accio: 'c2_dades' })); crides.pop(); return Object.assign(c, { hor: cp(H), hor_error: '' }); }
     if (a === 'h2_desa') {   // com Code.gs (PAS 159)
       for (const k of ['prof', 'guardies', 'mat', 'dist', 'regles', 'reunions']) if (req[k]) { conf['h2_' + k] = req[k]; return { ok: true, ['h2_' + k]: req[k] }; }

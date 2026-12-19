@@ -1374,13 +1374,14 @@
           "titol": "Les tres fases",
           "claus": "fases assignacions repartiment resum revisat tanca obre",
           "text": [
-            "**1 · Assignacions**: el document per especialitat (hores de l'especialitat, cedides, assignades d'altres especialitats, professorat i balanç), també en PDF. A la taula del professorat hi ha el **càrrec** i les **hores lectives oferides inicials** de cada docent: la proposta de la direcció per al repartiment (les assignades poden ser diferents, però el total de l'especialitat es manté). Quan l'hàgiu revisat, premeu **Revisat**: s'obre la fase 2.",
-            "**2 · Repartiment**: una columna per docent del departament/àmbit i, a la dreta, el **repositori** amb les entitats sense docent. Arrossegueu cada targeta al docent que la farà (o cliqueu-la i trieu el docent). Una targeta arrossegada al repositori es queda sense docent. **Desa** i, quan estigui acabat, **Tanca el repartiment**: s'obre la fase 3.",
-            "**3 · Resum**: per a cada docent, les **hores oferides**, les hores d'**ESO** i de **Batxillerat** d'aquesta especialitat (amb la tutoria; l'Atenció individual i l'Aula d'acollida compten com a ESO), les hores **d'altres especialitats**, el total i la diferència; i les **observacions pedagògiques**. **Desa** i **Tanca la desiderata**: la direcció ja la pot validar.",
+            "**Les fases no es tanquen**: podeu anar a qualsevol de les tres i treballar-hi en l'ordre que vulgueu. El ✓ de cada fase només diu com està (revisada, repartiment complet, desiderata tancada). L'única cosa que es tanca és la **desiderata sencera**, a la fase 3.",
+            "**1 · Assignacions**: el document per especialitat (hores de l'especialitat, cedides, assignades d'altres especialitats, professorat i balanç), també en PDF. A la taula del professorat hi ha el **càrrec** i les **hores lectives oferides inicials** de cada docent: la proposta de la direcció per al repartiment (les assignades poden ser diferents, però el total de l'especialitat es manté). **Revisat** marca que l'heu revisat (és opcional: no fa falta per passar a les altres fases).",
+            "**2 · Repartiment**: una columna per docent del departament/àmbit i, a la dreta, el **repositori** amb les entitats sense docent. Arrossegueu cada targeta al docent que la farà (o cliqueu-la i trieu el docent). Una targeta arrossegada al repositori es queda sense docent. **Desa** quan vulgueu: el repartiment no cal tancar-lo.",
+            "**3 · Resum**: per a cada docent, les **hores oferides**, les hores d'**ESO** i de **Batxillerat** d'aquesta especialitat (amb la tutoria; l'Atenció individual i l'Aula d'acollida compten com a ESO), les hores **d'altres especialitats**, el total i la diferència; i les **observacions pedagògiques**. El resum (i el seu PDF) es pot fer en qualsevol moment, encara que el repartiment no sigui complet. Quan tot estigui a punt, **Tanca la desiderata**: la direcció ja la pot validar (si queden entitats sense docent, us ho recorda).",
             "Les targetes només diuen el **nivell** i el tipus d'agrupament (grup-classe, diversitat, hores B…): el grup concret es decideix més endavant. Amb el repositori obert, les columnes dels docents es reorganitzen per no quedar tapades.",
             "**Regla de les diversitats** (Català, Castellà i Matemàtiques): una diversitat es fa a la mateixa hora que els agrupaments de la mateixa matèria dels seus grups-classe (p. ex. LC1-AB-div amb LC1-A i LC1-B). **Un mateix docent no pot fer dos d'aquests agrupaments**. Els grups-classe del repartiment són una **proposta** (el definitiu es fa després, als grups concrets): per això, si el repartiment no compleix la regla però sí amb una **permuta de grups**, és vàlid. Abans de **desar** cal prémer **Comprova diversitats**: si ja la compleix, queda comprovat; si no, busca una permuta de grups que la compleixi, la fa i desa; i si no n'hi ha cap, ho diu (cal canviar algun docent). La barra avisa de les diversitats «per comprovar (té solució)» o «sense solució». Qualsevol canvi de docent obliga a tornar a comprovar. Les targetes diuen «Agrupament» (p. ex. Català) o «Diversitat» (la matèria «(div.)»).",
             "El **PDF** i l'**XLS** del repartiment respecten les hores B compactades (una fila per targeta) i recorda que l'assignació dels grups-classe és orientativa. El **resum** també té el seu PDF, amb les observacions pedagògiques, que **es desen soles** en sortir del quadre. A «D'altres especialitats» compten els repartiments de les altres desiderates (o, si una especialitat encara no en té, el que ja hi havia al Currículum) i les hores de matèries d'una altra especialitat que fa aquesta (p. ex. 3 h d'Educació Física). **Actualitza dades** torna a llegir-ho tot. A Assignacions, la columna Grups compta el grup-classe i les seves hores B com un sol grup si estan compactades, s'indica la **codocència** i les matèries sense alumnat (Buit) surten amb 0 grups i 0 h.",
-            "Mentre la direcció no l'hagi bloquejada, podeu tornar a obrir el repartiment o el resum (reobrir el repartiment també reobre el resum)."
+            "Mentre la direcció no l'hagi bloquejada, podeu tornar a obrir la desiderata (fase 3 · **Obre la desiderata**). Amb la desiderata tancada, les tres fases són de només consulta."
           ]
         },
         {
@@ -2385,11 +2386,11 @@
         {
           "id": "bu-gestio",
           "titol": "Gestionar els butlletins (administració)",
-          "claus": "nou butlletí títol període enllaç drive compartit descripció publicat esborrany retira esborra edita",
+          "claus": "nou butlletí títol període enllaç drive compartit descripció publicat esborrany retira esborra edita programat data de publicació publica el",
           "text": [
             "**+ Nou butlletí**: curs, període (del … al …; per defecte, dues setmanes des del dilluns vinent), **títol** (si el deixeu buit, «Butlletí» i el període), **enllaç** al document de Drive i una descripció opcional.",
             "Comproveu que el document és **compartit** amb el professorat (amb l'enllaç, com a lector).",
-            "Un butlletí **esborrany** només el veu l'administració (amb l'etiqueta Esborrany). **Publica** el mostra al professorat; **Retira** el torna a amagar (i en desactiva l'avís). **Esborra** l'esborra de la llista (el document de Drive no es toca)."
+            "**Publicació**: **Esborrany** (només el veu l'administració, amb l'etiqueta Esborrany), **Publicat ara** o **Es publica el** dia triat (etiqueta «Programat · dd/mm»: el professorat el veurà a partir d'aquell dia, sense que calgui fer res més). **Publica** el publica ara; **Retira** el torna a amagar (i en desactiva l'avís). **Esborra** l'esborra de la llista (el document de Drive no es toca)."
           ]
         },
         {
@@ -2397,7 +2398,7 @@
           "titol": "Avisar d'un butlletí",
           "claus": "avís avisa dilluns vinent finestra flotant tothom",
           "text": [
-            "**Avisa…** (només en els publicats) crea un avís al mòdul **Avisos**: surt a tothom des del dia triat (per defecte, el **dilluns vinent**) fins que el marquen o fins al final del període del butlletí, amb l'enllaç al document.",
+            "**Avisa…** (només en els publicats o programats) crea un avís al mòdul **Avisos**: surt a tothom des del dia triat (per defecte, el **dia de publicació** si és programat o, si no, el **dilluns vinent**) fins que el marquen o fins al final del període del butlletí, amb l'enllaç al document. No pot sortir abans que es publiqui el butlletí.",
             "Si el butlletí ja en té, **Avís…** el torna a activar i el canvia (no se'n fa cap altre). El text de l'avís es pot editar.",
             "A cada butlletí es veu l'estat del seu avís (actiu, programat o desactivat)."
           ]

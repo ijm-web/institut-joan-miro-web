@@ -14,6 +14,7 @@ Proves automàtiques al navegador de la pàgina `/gestio/` amb el servidor (`/ap
 | `cursos.cjs` | Cursos escolars dels mòduls de planificació: selector «Curs», Sistema › Cursos (traspàs) i curs arxivat. |
 | `filtres.cjs` | Filtres de capçalera de les graelles: el desplegable de valors (amb els botons) sempre dins de la finestra. |
 | `avisos.cjs` | PAS 169: Avisos (finestra flotant i mòdul), Butlletins i pantalla completa de l'Editor d'horaris. El servidor d'Avisos i Butlletins és el **`Code.gs` real** (`proves/gas/gas.cjs`). |
+| `desiderata2.cjs` | PAS 170: Desiderata 2 sense fases tancades; Currículum 2: fase 4 a tota la pantalla i fase 7 de 2n d'ESO. |
 | `accions.cjs` | PAS 169: cada acció que crida `gestio.js` és a la funció de Netlify `gestio-api.mjs` i al `Code.gs` (sense navegador). |
 | `../gas/` | PAS 169: simulador de l'Apps Script (fulls en memòria, Utilities, LockService, CacheService) per provar funcions reals del `Code.gs` a Node: `node proves/gas/avisos-butlletins.cjs`. |
 | `sortida/` | Captures de pantalla (no es puja: `.gitignore`). |
@@ -35,6 +36,7 @@ node proves/e2e/planificador2.cjs
 node proves/e2e/cursos.cjs
 node proves/e2e/filtres.cjs
 node proves/e2e/avisos.cjs
+node proves/e2e/desiderata2.cjs
 node proves/e2e/accions.cjs
 node proves/gas/avisos-butlletins.cjs
 ```

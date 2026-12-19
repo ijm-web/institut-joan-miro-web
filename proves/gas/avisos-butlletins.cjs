@@ -100,6 +100,24 @@ r = bd({ curs: '2025-2026', titol: 'Antic', data_inici: '2026-03-02', data_fi: '
 const rd = F.butllDades_(DOC, { curs: '2025-2026' });
 ok(rd.curs === '2025-2026' && rd.butlletins.length === 1 && rd.cursos.join() === '2026-2027,2025-2026', 'el professorat pot triar un curs anterior');
 
+sec('Butlletins: data de publicació (PAS 170)');
+G.rellotge.ara = '2026-12-21 09:00:00';
+r = bd({ curs: '2026-2027', titol: 'Programat', data_inici: '2027-01-11', data_fi: '2027-01-24', url: 'https://docs.google.com/document/d/bp', estat: 'publicat', data_publicacio: '2027-01-08' });
+const bp = r.butlletins.filter((b) => b.titol === 'Programat')[0];
+ok(r.ok && bp.estat === 'publicat' && bp.data_publicacio === '2027-01-08', 'butlletí programat per al 08/01/2027');
+ok(!F.butllDades_(DOC, {}).butlletins.some((b) => b.id === bp.id), 'abans de la data, el professorat no el veu');
+G.rellotge.ara = '2027-01-08 07:00:00';
+ok(F.butllDades_(DOC, {}).butlletins[0].id === bp.id, 'el dia de publicació ja el veu (i és el primer), sense cap canvi ni memòria cau a buidar');
+G.rellotge.ara = '2026-12-21 09:00:00';
+r = F.butllAccio_(ADM, { action: 'butlletins_avis', id: bp.id, data: '2027-01-04' });
+ok(r.error === 'avis_abans_publicacio', 'l’avís no pot sortir abans de la publicació');
+r = F.butllAccio_(ADM, { action: 'butlletins_avis', id: bp.id, data: '2027-01-08' });
+ok(r.ok && r.butlletins.filter((b) => b.id === bp.id)[0].avis.data === '2027-01-08', 'avís el dia de publicació');
+r = bd({ id: bp.id, curs: '2026-2027', titol: 'Programat', data_inici: '2027-01-11', data_fi: '2027-01-24', url: 'https://docs.google.com/document/d/bp', estat: 'publicat', data_publicacio: '2026-12-01' });
+ok(r.butlletins.filter((b) => b.id === bp.id)[0].data_publicacio === '' && F.butllDades_(DOC, {}).butlletins.some((b) => b.id === bp.id), 'una data de publicació passada = publicat ara');
+r = bd({ id: bp.id, curs: '2026-2027', titol: 'Programat', data_inici: '2027-01-11', data_fi: '2027-01-24', url: 'https://docs.google.com/document/d/bp', estat: 'esborrany', data_publicacio: '2027-02-01' });
+ok(r.butlletins.filter((b) => b.id === bp.id)[0].data_publicacio === '', 'un esborrany no té data de publicació');
+
 sec('Amagats a «Ocult» (PAS 169c)');
 const H = carrega({ ara: '2026-12-21 09:00:00', visibles: 'desiderata2' });
 H.f.avisosAccio_(H.ctx('dev@exemple.cat', { avisos: 'admin' }, { dev: true }), { action: 'avisos_desa', text: 'Prova', tipus: 'puntual', data_inici: '2026-12-21' });

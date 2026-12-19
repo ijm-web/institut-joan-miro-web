@@ -1,4 +1,4 @@
-// PAS 169d · 19/12/2026 · versió del Code.gs (Mòduls ocults: el desenvolupador decideix quins mòduls reals són amagats)
+// PAS 170 · 19/12/2026 · versió del Code.gs (Desiderata 2 sense fases tancades; Butlletins: data de publicació)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1140,7 +1140,7 @@ const C2_GRUP7_ = 'c2_grups_concrets', CAP_C2_GRUP7_ = ['id_ec3', 'id_agrupament
 const C2_OFE_ = 'c2_hores_oferides', CAP_C2_OFE_ = ['id_professor', 'especialitat', 'hores', 'carrec', 'data', 'desat_per'];
 const C2_BAL_ = 'c2_balanc_posicions';   // PAS 137: config › posició de les caixes del Balanç i transferències (fase 4), JSON {especialitat: {x, y}}
 // PAS 138 · DESIDERATA 2 (per especialitat): estat que controla la direcció (visible, obert, bloquejat) i el progrés del cap
-// (revisat = fase 1; tancada2 = repartiment; tancada3 = resum; forcada = tancada per la direcció amb la desiderata
+// (revisat = fase 1; tancada2 = repartiment (PAS 170: ja no s'usa); tancada3 = desiderata tancada; forcada = tancada per la direcció amb la desiderata
 // bloquejada) i l'esborrany d'EC4 del cap (assignacions [{ec3, prof}], que «Aplica» passa a la fase 5) i les observacions.
 // PAS 142: «Aplica» passa a dir-se «Valida»: a més de passar l'esborrany a les EC4 (fase 6), desa les hores de cada docent
 // (validades, JSON {id: {lectives_eso, …}}) que surten a Càrrecs i Ocupació
@@ -1857,16 +1857,16 @@ function c2_(ctx, req) {
       if (req.action === 'd2_fase') {
         const a = String(req.pas || '');   // («accio» és el nom de l'acció a Netlify)
         if (a === 'revisat') E.revisat = true;
-        else if (a === 'tanca2') { if (!E.revisat) return { ok: false, error: 'd2_ordre' }; E.tancada2 = true; }
+        else if (a === 'tanca2') E.tancada2 = true;   // (PAS 170: ja no es fa servir; es manté per compatibilitat)
         else if (a === 'obre2') { E.tancada2 = false; E.tancada3 = false; E.forcada = false; }   // reobrir el repartiment reobre el resum
-        else if (a === 'tanca3') { if (!E.tancada2) return { ok: false, error: 'd2_ordre' }; E.tancada3 = true; }
+        else if (a === 'tanca3') E.tancada3 = true;   // PAS 170: sense fases tancades: es pot tancar encara que el repartiment no sigui complet
         else if (a === 'obre3') { E.tancada3 = false; E.forcada = false; }
         else return { ok: false, error: 'peticio_invalida' };
         c2D2Escriu_(ss, M, email); historial_(email, 'd2_fase', 'c2', esp, a); return torna();
       }
       if (req.action === 'd2_desa') {
         if (req.assignacions !== undefined) {
-          if (!E.revisat || E.tancada2) return { ok: false, error: 'd2_ordre' };
+          if (E.tancada3) return { ok: false, error: 'd2_ordre' };   // PAS 170: es pot repartir sense haver revisat la fase 1; només la desiderata tancada ho impedeix
           const K = {}; D.ec3.forEach((x) => { if ((x.especialitat || C2_SENSE_ESP_) === esp) K[c2ClauEc3_(x)] = 1; });
           const vist = {}, ll = (Array.isArray(req.assignacions) ? req.assignacions : []).slice(0, 5000).map((x) => ({ ec3: String(x.ec3 || ''), prof: String(x.prof || '').trim() }))
             .filter((x) => K[x.ec3] && x.prof && !vist[x.ec3] && (vist[x.ec3] = 1));
@@ -8665,7 +8665,7 @@ function avisosAccio_(ctx, req) {
 // Perquè el professorat el tingui de seguida, la llista publicada de cada curs es guarda a la memòria cau de l'script
 // (es buida en desar) i el navegador en guarda una còpia que mostra mentre arriba la resposta.
 const FULL_BUTLL_ = 'butlletins';
-const CAP_BUTLL_ = ['id_butlleti', 'curs', 'titol', 'data_inici', 'data_fi', 'url', 'descripcio', 'estat', 'publicat', 'id_avis', 'creat', 'creat_per', 'data', 'desat_per'];
+const CAP_BUTLL_ = ['id_butlleti', 'curs', 'titol', 'data_inici', 'data_fi', 'url', 'descripcio', 'estat', 'publicat', 'id_avis', 'creat', 'creat_per', 'data', 'desat_per', 'data_publicacio'];   // PAS 170: + data_publicacio (publicació programada)
 const CURS_RE_BUTLL_ = /^\d{4}-\d{4}$/;
 const clauCauButll_ = (c) => 'gestio_butll_' + c;
 function butllPublicats_(curs) {
@@ -8673,16 +8673,18 @@ function butllPublicats_(curs) {
   try { cache = CacheService.getScriptCache(); const t = cache.get(clauCauButll_(curs)); if (t) return JSON.parse(t); } catch (e) { /* sense memòria cau */ }
   const ll = filesText_(FULL_BUTLL_, CAP_BUTLL_).files.filter((x) => x.id_butlleti && x.curs === curs && x.estat === 'publicat').map(vistaButll_).sort(ordreButll_);
   try { const t = JSON.stringify(ll); if (cache && t.length < 95000) cache.put(clauCauButll_(curs), t, 21600); } catch (e) { /* res */ }
-  return ll;
+  return ll;   // (inclou els programats: qui la fa servir els filtra per la data de publicació, visibleButll_)
 }
-const vistaButll_ = (x) => ({ id: x.id_butlleti, curs: x.curs, titol: x.titol, data_inici: x.data_inici, data_fi: x.data_fi, url: x.url, descripcio: x.descripcio, estat: x.estat === 'publicat' ? 'publicat' : 'esborrany', publicat: x.publicat, id_avis: x.id_avis });
+const vistaButll_ = (x) => ({ id: x.id_butlleti, curs: x.curs, titol: x.titol, data_inici: x.data_inici, data_fi: x.data_fi, url: x.url, descripcio: x.descripcio, estat: x.estat === 'publicat' ? 'publicat' : 'esborrany', publicat: x.publicat, id_avis: x.id_avis, data_publicacio: ISO_.test(x.data_publicacio || '') ? x.data_publicacio : '' });
+// PAS 170: el professorat veu un butlletí publicat a partir de la seva data de publicació (si en té)
+const visibleButll_ = (b, avui) => b.estat === 'publicat' && (!b.data_publicacio || b.data_publicacio <= avui);
 const ordreButll_ = (a, b) => (b.data_inici > a.data_inici ? 1 : b.data_inici < a.data_inici ? -1 : (b.id > a.id ? 1 : -1));
 function butllDades_(ctx, req) {
   if (!pot_(ctx, 'butlletins', 'consulta')) return { ok: false, error: 'sense_permis' };
   const actual = String(ctx.cfg.curs || ''), curs = CURS_RE_BUTLL_.test(String(req.curs || '')) ? String(req.curs) : actual, adm = pot_(ctx, 'butlletins', 'admin');
-  const base = { ok: true, nivell: ctx.nivell('butlletins'), obert: obert_(ctx), pot_gestionar: adm && obert_(ctx), curs: curs, curs_actual: actual };
+  const base = { ok: true, nivell: ctx.nivell('butlletins'), obert: obert_(ctx), pot_gestionar: adm && obert_(ctx), curs: curs, curs_actual: actual, avui: avuiIso_() };
   if (!adm) {
-    const ll = butllPublicats_(curs);
+    const ll = butllPublicats_(curs).filter((b) => visibleButll_(b, base.avui));
     // cursos amb algun butlletí publicat (es desa a la memòria cau amb la llista de l'actual)
     let cursos = null; try { const t = CacheService.getScriptCache().get('gestio_butll_cursos'); if (t) cursos = JSON.parse(t); } catch (e) { /* res */ }
     if (!cursos) { cursos = filesText_(FULL_BUTLL_, CAP_BUTLL_).files.filter((x) => x.estat === 'publicat').map((x) => x.curs).filter((c, i, a) => CURS_RE_BUTLL_.test(c) && a.indexOf(c) === i);
@@ -8698,7 +8700,10 @@ function butllDades_(ctx, req) {
 }
 function validaButll_(req) {
   const err = [], o = { curs: String(req.curs || ''), titol: String(req.titol || '').replace(/\s+/g, ' ').trim(), data_inici: String(req.data_inici || ''), data_fi: String(req.data_fi || ''),
-    url: String(req.url || '').trim(), descripcio: String(req.descripcio || '').replace(/\s+/g, ' ').trim(), estat: req.estat === 'publicat' ? 'publicat' : 'esborrany' };
+    url: String(req.url || '').trim(), descripcio: String(req.descripcio || '').replace(/\s+/g, ' ').trim(), estat: req.estat === 'publicat' ? 'publicat' : 'esborrany',
+    data_publicacio: req.estat === 'publicat' ? String(req.data_publicacio || '') : '' };
+  if (o.data_publicacio && !ISO_.test(o.data_publicacio)) err.push('La data de publicació no és vàlida.');
+  if (o.data_publicacio && o.data_publicacio <= avuiIso_()) o.data_publicacio = '';   // avui o abans: es publica ara
   if (!CURS_RE_BUTLL_.test(o.curs)) err.push('Cal el curs escolar (aaaa-aaaa).');
   if (!o.titol || o.titol.length > 120) err.push('El títol ha de tenir entre 1 i 120 caràcters.');
   if (!ISO_.test(o.data_inici)) err.push('Cal la data d\'inici del període.');
@@ -8730,7 +8735,7 @@ function butllAccio_(ctx, req) {
     } else if (req.action === 'butlletins_publica') {
       if (!x) return { ok: false, error: 'no_trobat' };
       const pub = req.publicat !== false;
-      escriu(Object.assign({}, x, { estat: pub ? 'publicat' : 'esborrany', publicat: pub ? (x.publicat || ara_()) : x.publicat, data: ara_(), desat_per: ctx.email }));
+      escriu(Object.assign({}, x, { estat: pub ? 'publicat' : 'esborrany', publicat: pub ? (x.publicat || ara_()) : x.publicat, data_publicacio: '', data: ara_(), desat_per: ctx.email }));   // PAS 170: Publica = ara
       curs = x.curs; historial_(ctx.email, pub ? 'butlleti_publica' : 'butlleti_retira', FULL_BUTLL_, x.id_butlleti, x.titol);
       if (!pub && x.id_avis) desactivaAvisButll_(x.id_avis);   // retirat: el seu avís ja no surt
     } else if (req.action === 'butlletins_esborra') {
@@ -8743,6 +8748,7 @@ function butllAccio_(ctx, req) {
       if (!x) return { ok: false, error: 'no_trobat' };
       if (x.estat !== 'publicat') return { ok: false, error: 'butlleti_no_publicat' };
       const data = String(req.data || '');
+      if (ISO_.test(x.data_publicacio || '') && ISO_.test(data) && data < x.data_publicacio) return { ok: false, error: 'avis_abans_publicacio' };   // PAS 170
       const text = String(req.text || '').trim() || ('📰 Nou butlletí: ' + x.titol + ' · [Obre el butlletí](' + x.url + ')');
       const r = desaAvisGs_(ctx, { id: x.id_avis && filesText_(FULL_AVIS_, CAP_AVIS_).files.some((a) => a.id_avis === x.id_avis) ? x.id_avis : '', text: text, tipus: 'puntual', data_inici: data,
         data_fi: x.data_fi && x.data_fi >= data ? x.data_fi : '', actiu: true }, 'butlleti:' + x.id_butlleti);
