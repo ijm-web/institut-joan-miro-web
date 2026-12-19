@@ -1750,6 +1750,10 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 
 - **Memòria cau del navegador**: el `gestio.js` i el `gestio.css` porten la versió de cada construcció del web (`?v=…`, `src/_data/build.js`). Abans, després d'un desplegament el navegador podia continuar fent servir el `gestio.js` antic: amb el `Code.gs` nou, el mòdul Avisos responia «modul_desconegut». Ara, cada desplegament (i cada vegada que s'arrenca `netlify dev`) obliga a baixar els fitxers nous.
 
+## PAS 169c (19/12/2026)
+
+- **Avisos** i **Butlletins** passen a la categoria **Ocult** (mòduls amagats, `IDS_AMAGATS_`) mentre es proven: només els veu el desenvolupador (propietat GESTIO_DESENVOLUPADOR), ni els admins globals ni «Entra com a». Els avisos de la finestra flotant, també només el desenvolupador. Els permisos de la matriu es conserven. Per mostrar-los a tothom qui hi tingui permís: **Administració del sistema › Mòduls ocults** (config › moduls_visibles), sense tocar el codi.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

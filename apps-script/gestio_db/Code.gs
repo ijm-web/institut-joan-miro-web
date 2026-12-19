@@ -1,4 +1,4 @@
-// PAS 169 · 19/12/2026 · versió del Code.gs (AVISOS i BUTLLETINS; Sancions: mesura «Mediació»)
+// PAS 169c · 19/12/2026 · versió del Code.gs (Avisos i Butlletins, amagats a «Ocult» mentre es proven)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -940,7 +940,7 @@ const GRUP_MOD2_ = { desiderata2: 'Organització del curs', curriculum2: 'Organi
 // ara només els veu el desenvolupador (GESTIO_DESENVOLUPADOR), com els mòduls en desenvolupament. Ni els admins globals ni «*»
 // ni «Entra com a». Els permisos de la matriu (Administració del sistema) es conserven per quan es tornin a mostrar: n'hi ha prou de
 // treure'ls d'aquesta llista.
-const IDS_AMAGATS_ = ['matricula', 'curriculum', 'desiderata', 'llibres', 'horaris', 'horaris_editor', 'horaris_consulta', 'notificacions'];
+const IDS_AMAGATS_ = ['matricula', 'curriculum', 'desiderata', 'llibres', 'horaris', 'horaris_editor', 'horaris_consulta', 'notificacions', 'avisos', 'butlletins'];   // PAS 169c: + Avisos i Butlletins (en proves)
 // PAS 140 · Els mòduls ocults (en desenvolupament o amagats) es poden MOSTRAR (config › moduls_visibles, des d'Equips i
 // permisos › Mòduls ocults, només el desenvolupador). Mostrat = com qualsevol altre mòdul (permisos de la matriu; els admins
 // globals, administració) i, la Desiderata 2, a més, edició per als caps de departament/àmbit.
@@ -8569,6 +8569,7 @@ function ocurrenciaAvis_(x, avui) {
 // Avisos que ha de veure una persona (inici_): els vigents que encara no ha marcat
 function avisosPersona_(ctx) {
   try {
+    if (amagat_('avisos') && !ctx.dev) return [];   // PAS 169c: amb el mòdul Avisos amagat (Ocult), els avisos només els veu el desenvolupador
     const sh = SpreadsheetApp.getActive().getSheetByName(FULL_AVIS_); if (!sh || sh.getLastRow() < 2) return [];
     const avui = avuiIso_(), vig = llegeixFullSenseMemo_(sh).map((x) => Object.assign(x, { ocurrencia: ocurrenciaAvis_(x, avui) })).filter((x) => x.ocurrencia);
     if (!vig.length) return [];

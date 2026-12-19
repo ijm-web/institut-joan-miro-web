@@ -100,4 +100,11 @@ r = bd({ curs: '2025-2026', titol: 'Antic', data_inici: '2026-03-02', data_fi: '
 const rd = F.butllDades_(DOC, { curs: '2025-2026' });
 ok(rd.curs === '2025-2026' && rd.butlletins.length === 1 && rd.cursos.join() === '2026-2027,2025-2026', 'el professorat pot triar un curs anterior');
 
+sec('Amagats a «Ocult» (PAS 169c)');
+const H = carrega({ ara: '2026-12-21 09:00:00', visibles: 'desiderata2' });
+H.f.avisosAccio_(H.ctx('dev@exemple.cat', { avisos: 'admin' }, { dev: true }), { action: 'avisos_desa', text: 'Prova', tipus: 'puntual', data_inici: '2026-12-21' });
+ok(H.f.amagat_('avisos') && H.f.amagat_('butlletins'), 'Avisos i Butlletins són amagats si no es mostren');
+ok(H.f.avisosPersona_(H.ctx('docent@exemple.cat', {})).length === 0, 'amagat: els avisos no surten al professorat');
+ok(H.f.avisosPersona_(H.ctx('dev@exemple.cat', {}, { dev: true })).length === 1, 'amagat: el desenvolupador sí que els veu');
+
 console.log('\n' + (n - ko) + ' correctes, ' + ko + ' errors'); if (ko) process.exitCode = 1;

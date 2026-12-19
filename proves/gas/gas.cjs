@@ -51,6 +51,9 @@ function carrega(op) {
   const noms = [...src.matchAll(/^(?:function|const|let)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
   vm.runInContext(src + '\n;this.__f = {' + noms.filter((n, i, a) => a.indexOf(n) === i).map((n) => n + ': typeof ' + n + ' !== "undefined" ? ' + n + ' : undefined').join(',') + '};', ctxVm, { filename: 'Code.gs' });
   const f = ctxVm.__f;
+  // full config amb els mòduls ocults que es mostren (PAS 169c: Avisos i Butlletins són amagats; per a les proves, es mostren)
+  const cf = f.fullText_('config', ['clau', 'valor', 'descripcio']);
+  cf.appendRow(['moduls_visibles', op.visibles !== undefined ? op.visibles : 'desiderata2,avisos,butlletins', '']);
   const G = {
     f, fulls, cache, rellotge,
     // un context com el de context_(): nivell de cada mòdul (o '' si no en té), configuració i correu
