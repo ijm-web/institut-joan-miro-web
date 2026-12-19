@@ -7696,7 +7696,10 @@
   function conjuntsH2() { var A = S.aules && S.horMode === 'h2' ? S.aules : S.h2.aules || (S.hor && S.hor.aules) || {}; return (A.conjunts || []).filter(function (c) { return c && c.id; }); }
   function altsH2(p) { var C = conjuntsH2(); return (p.alt || []).filter(function (a) { return C.some(function (c) { return c.id === a; }); }); }   // PAS 155: les aules pròpies del Planificador 2 (si no n'hi ha, les del Planificador)
   function espaiTxtH2(id) { var p = posH2(id), nomA = function (a) { var q = aulesH2().filter(function (z) { return z.id === a; })[0]; return q ? q.nom : a; };
-    return p.rep ? '' : '<span class="gs-h2__esp' + (p.espai ? '' : ' is-buit') + '" title="Doble clic: espai i espais alternatius">' + (p.espai ? '📍 ' + esc(nomA(p.espai)) + (altsH2(p).length ? ' <small title="' + esc(altsH2(p).length + ' conjunts d’aules alternatives') + '">+' + altsH2(p).length + '</small>' : '') : 'sense espai') + '</span>'; }
+    if (p.rep) return '';
+    // PAS 173: en passar per sobre, l'espai i els espais alternatius (cada conjunt, amb les seves aules)
+    var CJ = conjuntsH2(), alts = altsH2(p), tit = 'Espai: ' + (p.espai ? nomA(p.espai) : 'cap') + (alts.length ? '\nEspais alternatius (per ordre):' + alts.map(function (a, i) { var c = CJ.filter(function (x) { return x.id === a; })[0] || { nom: a, aules: [] }; return '\n ' + (i + 1) + '. ' + c.nom + ((c.aules || []).length ? ': ' + c.aules.map(nomA).join(', ') : ''); }).join('') : '\nSense espais alternatius') + '\n(doble clic per canviar-los)';
+    return '<span class="gs-h2__esp' + (p.espai ? '' : ' is-buit') + '" title="' + esc(tit) + '">' + (p.espai ? '📍 ' + esc(nomA(p.espai)) + (alts.length ? ' <small>+' + alts.length + '</small>' : '') : 'sense espai' + (alts.length ? ' <small>+' + alts.length + '</small>' : '')) + '</span>'; }
   function relsH2(id) { return relsMdiaH2(id) + EH2().rel.map(function (r, i) { return r[0] === id || r[1] === id ? '<button type="button" class="gs-h2__rel" data-h2="treu-rel" data-i="' + i + '" title="En dies diferents de: ' + esc(etiqH2(r[0] === id ? r[1] : r[0])) + ' (clic: treu la relació)">≠' + (i + 1) + '</button>' : ''; }).join(''); }
   function relsMdiaH2(id) { return (EH2().mdia || []).map(function (r, i) { return r[0] === id || r[1] === id ? '<button type="button" class="gs-h2__rel gs-h2__rel--m" data-h2="treu-mdia" data-i="' + i + '" title="El mateix dia que: ' + esc(etiqH2(r[0] === id ? r[1] : r[0])) + ' (clic: treu la relació)">=' + (i + 1) + '</button>' : ''; }).join(''); }   // PAS 157
   function cartaH2(id, alRepo) {
@@ -8159,6 +8162,30 @@
         var bt = document.querySelector('#gsTaula [data-h2="' + (v === 1 ? (t === 'ses' ? 'desa' : 'desa-hor') : (t === 'ses' ? 'descarta' : 'descarta-hor')) + '"]'); if (v && bt) bt.click(); });
     return true;
   }
+  // PAS 173 · Hores de cada grup-classe al Taulell, com les comptarà el motor (cada S0 ocupa els seus grups-classe; un bloc,
+  // una sola vegada; els itineraris d'un grup, el més llarg), respecte a les franges lectives. La codocència sense bloc (les
+  // dues S0 d'una EC1 amb «docents a l'aula» = 2) compta UNA vegada: el motor les posa alhora. Si no quadra, es detalla d'on
+  // surten les hores: els subgrups (hores B, diversitat, optatives…) fora de cap bloc ocupen el grup-classe sencer un per un.
+  function horesGrupsH2(niv, vis, L0) {
+    var out = [], TIP = { grup_classe: 'grup sencer', hores_b: 'hores B sense bloc', diversitat: 'diversitat sense bloc', optativa: 'optatives sense bloc', itinerari: 'itineraris', modalitat: 'modalitat sense bloc' };
+    grupsClasseC2(niv).map(function (g) { return grupLletraC2(g.nom); }).forEach(function (g) {
+      var its = {}, det = {}, codo = {}, suma = function (k, h) { det[k] = (det[k] || 0) + h; };
+      vis.forEach(function (id) { var p = posH2(id); if (p.rep) return; var I = infoH2(id); if (!I || I.grups.indexOf(g) < 0) return;
+        if (p.itin) { its[p.itin] = (its[p.itin] || 0) + I.h; return; }
+        if (I.t === 'bloc') return suma(EH2().n[id].cls === 'codo' ? 'codocència' : 'blocs', I.h);
+        var x = I.xs[0], a = agrActG7(x);
+        if (x.e2 && x.e2.codo) { var kc = x.e2.ec1 + '|' + (x.y.sub || ''); if (codo[kc] !== undefined) { if (I.h > codo[kc]) { suma('codocència', I.h - codo[kc]); codo[kc] = I.h; } return; } codo[kc] = I.h; return suma('codocència', I.h); }
+        suma(TIP[(a && a.tipus) || ''] || ((a && a.tipus ? a.tipus : 'altres') + ' sense bloc'), I.h); });
+      var mx = Object.keys(its).reduce(function (m, k) { return Math.max(m, its[k]); }, 0); if (mx) det.itineraris = mx;
+      var t = Object.keys(det).reduce(function (m, k) { return m + det[k]; }, 0);
+      if (!L0 || Math.abs(t - L0) < 1e-6) return;
+      var ORD = ['grup sencer', 'blocs', 'codocència', 'itineraris'], ks = Object.keys(det).sort(function (a, b) { var i = ORD.indexOf(a), j = ORD.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b); });
+      var fora = ks.filter(function (k) { return / sense bloc$/.test(k); });
+      out.push(niv + ' ' + g + ': ' + fh(t) + ' h al Taulell (' + ks.map(function (k) { return fh(det[k]) + ' h ' + k; }).join(' + ') + ') i la setmana té ' + L0 + ' franges lectives' +
+        (t > L0 && fora.length ? '. Els subgrups sense bloc ocupen el grup-classe sencer un darrere l’altre: ajunteu-los en blocs (Blocs hores B, Optatives, Bloc simultani)' : ''));
+    });
+    return out;
+  }
   function exportaMotorH2() {
     if (brutTotH2()) return toast('Primer deseu (o descarteu) els canvis', true);
     horDadesH2(function () {
@@ -8176,10 +8203,7 @@
       E.rel.forEach(function (r) { if ((E.mdia || []).some(function (w) { return (w[0] === r[0] && w[1] === r[1]) || (w[0] === r[1] && w[1] === r[0]); })) av.push(etiqH2(r[0]) + ' i ' + etiqH2(r[1]) + ': «en dies diferents» i «el mateix dia» alhora'); });
       (H.inter || []).forEach(function (bl, i) { if (!bl.membres.some(function (z) { return z.niv === niv; })) return; errorsInterH2(bl).forEach(function (e) { av.push('Bloc entre nivells ⇆' + (i + 1) + ': ' + e); }); });
       // hores de cada grup-classe (els blocs una sola vegada; els itineraris d'un grup, el més llarg) respecte a les franges lectives
-      if (!H.esp) { var G = grupsClasseC2(niv).map(function (g) { return grupLletraC2(g.nom); });
-        G.forEach(function (g) { var t = 0, its = {}; vis.forEach(function (id) { var p = posH2(id); if (p.rep) return; var I = infoH2(id); if (I.grups.indexOf(g) < 0) return; if (p.itin) its[p.itin] = (its[p.itin] || 0) + I.h; else t += I.h; });
-          var mx = Object.keys(its).reduce(function (m, k) { return Math.max(m, its[k]); }, 0); t += mx;
-          if (L0 && Math.abs(t - L0) > 1e-6) av.push(niv + ' ' + g + ': ' + fh(t) + ' h al Taulell i la setmana té ' + L0 + ' franges lectives'); }); }
+      if (!H.esp) horesGrupsH2(niv, vis, L0).forEach(function (e) { av.push(e); });
       // docents: hores assignades (Currículum 2) respecte a les franges disponibles de la seva graella
       var hP = {}; ids.forEach(function (id) { infoH2(id).profs.forEach(function (pr) { hP[pr] = 1; }); });
       Object.keys(hP).forEach(function (pr) { var x = PR[pr]; if (!x) return; var disp = L0 - (x.prohibides || []).length; if (x.hores_assignades > disp) av.push(x.nom + ': ' + fh(x.hores_assignades) + ' h assignades i només ' + disp + ' franges disponibles a la seva graella'); });

@@ -96,5 +96,28 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok(ids.every((k) => Q[k].espai === 'A101' && JSON.stringify(Q[k].alt) === '["C3"]'), '«Treu els marcats» treu C1; l’espai no canvia («no el canviïs»)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
+  await prova('6 · Hover de l’espai (PAS 173): espai i espais alternatius', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p);
+    const C = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)');
+    await C.nth(0).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2AltM');
+    await p.selectOption('#h2EspS', 'A101'); await p.selectOption('#h2AltM', 'posa'); await p.check('[data-h2alt="C3"]'); await p.check('[data-h2alt="C1"]');
+    await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(150);
+    const t = await C.nth(0).locator('.gs-h2__esp').getAttribute('title');
+    ok(/Espai: Aula 101/.test(t) && /1\. Desdoblaments: Desdoblament 1, Desdoblament 2/.test(t) && /2\. Aules ordinàries/.test(t), 'el títol diu l’espai i els alternatius per ordre, amb les aules (' + t.replace(/\n/g, ' | ') + ')');
+    const t2 = await C.nth(1).locator('.gs-h2__esp').getAttribute('title');
+    ok(/Espai: cap/.test(t2) && /Sense espais alternatius/.test(t2), 'sense espai ni alternatius, també ho diu');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+
+  await prova('7 · Exporta per al motor (PAS 173): hores per grup-classe sense comptar dues vegades la codocència, i amb el detall', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    await p.click('[data-h2="exporta"]'); await p.waitForSelector('#gsModal:not([hidden])');
+    const li = (await p.$$eval('#gsModalText li', (L) => L.map((l) => l.textContent))).filter((t) => /franges lectives/.test(t));
+    const A = li.find((t) => /^1r ESO A:/.test(t)) || '', B = li.find((t) => /^1r ESO B:/.test(t)) || '', txt = li.join(' ');
+    ok(/^1r ESO A: 19 h al Taulell \(12 h grup sencer \+ 1 h codocència \+ 2 h hores B sense bloc \+ 4 h optatives sense bloc\)/.test(A), '1r ESO A: la tutoria en codocència compta 1 h, no 2 (' + A + ')');
+    ok(/^1r ESO B: 19 h al Taulell \(13 h grup sencer \+ 2 h hores B sense bloc \+ 4 h optatives sense bloc\)/.test(B), '1r ESO B: 19 h (' + B + ')');
+    ok(!/ajunteu-los en blocs/.test(txt), 'amb menys hores que franges no cal el consell dels blocs');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
   resum();
 })();

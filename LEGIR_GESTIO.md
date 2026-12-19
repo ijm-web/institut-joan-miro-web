@@ -1784,6 +1784,12 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Espais…** (abans «Espai…») de la selecció: espai (per defecte «no el canviïs») i **espais alternatius** (conjunts d'aules alternatives) amb cinc opcions: no els canviïs, afegeix els marcats (al final), posa només els marcats (per aquest ordre), treu els marcats, treu-los tots. Els blocs simultanis no en canvien; les codocències, sí.
 - Proves: `proves/e2e/blocsb.cjs` (24); `planificador2.cjs` fa servir Ctrl+clic.
 
+## PAS 173 (19/12/2026)
+
+- **Planificador 2 · hover de l'espai** d'una targeta: diu l'espai i els espais alternatius per ordre, cada conjunt amb les seves aules (o «Sense espais alternatius»). El «+N» també surt si hi ha alternatius sense espai.
+- **Exporta per al motor · hores per grup-classe** (`horesGrupsH2`): es compten com les comptarà el motor (cada S0 ocupa els seus grups-classe; un bloc, una vegada; els itineraris, el més llarg), però la **codocència sense bloc** (les dues S0 d'una EC1 amb «docents a l'aula» = 2) ara compta **una sola vegada** (abans, dues). Si no quadra amb les franges lectives, l'avís detalla d'on surten les hores (grup sencer, blocs, codocència, itineraris, hores B / diversitat / optatives sense bloc) i, si en sobren i hi ha subgrups sense bloc, recorda que cal ajuntar-los en blocs: el motor posa cada subgrup sense bloc ocupant el grup-classe sencer.
+- Proves: `proves/e2e/blocsb.cjs` (31).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
