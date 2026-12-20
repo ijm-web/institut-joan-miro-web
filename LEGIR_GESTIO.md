@@ -1819,6 +1819,14 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Generador** (generador-horaris-pas176.patch): interfície nova (capçalera blava, pestanyes en píndola, botons com GESTIO), s'obre maximitzada; a l'informe final, les targetes més difícils de col·locar; forats i mitja hora de descans al motor i a la comprovació; el validador llista les obligatòries opcionals actives. Cal refer l'executable (`Crea l'executable.bat`).
 - Proves: `proves/e2e/blocsb.cjs` (66); al generador, `tests/test_forats_descans.py` (7). Comptatge JS = Python en 3.000 casos aleatoris.
 
+## PAS 177 (20/12/2026)
+
+- **Regles · Classe cada dia** (dues caselles; per defecte, actives i obligatòries): **Jornada sencera: classe cada dia** (`classe_cada_dia_sencera`) i **Tot el professorat: classe cada dia** que és al centre (`classe_cada_dia_tots`; jornada reduïda, fins a dos dies del tot lliures). Guàrdies, reunions i reduccions no compten. Code.gs: `REGLES_PER_DEFECTE`, `horarisReglesDesa_`, `reglesMotor_` (substitueixen l'antiga `docencia_cada_dia` fixa).
+- **Per què hi havia docents amb un dia sense classe**: l'exportació era només de 2n ESO i, amb un sol nivell, el generador desactivava la regla per a tothom. Ara, amb uns quants nivells, s'aplica al professorat que hi té totes les classes (les hores exportades arriben a les hores assignades del Currículum 2: `regles.docencia_cada_dia_docents`); amb tots els nivells, a tothom. La comprovació final del generador també la revisa.
+- **Regles · PDF de les regles**: botó al costat de «Regles obligatòries»; les obligatòries (fixes + opcionals actives) i les toves (pes, activa), amb el logo, en una pestanya nova. La llista es calcula al client amb les caselles d'ara (`reglesAplicadesHor`), també abans de desar.
+- **Editor · assistent de moviments**: s'obre de seguida («Cercant solucions…») i la cerca es fa un sol cop (abans, a cada clic d'una solució o d'un pas); índexs per docent i per relació, ocupació incremental (només les franges de les unitats mogudes) i el «falta un dia» de partida en memòria; en una guàrdia que falta, primer les guàrdies que hi poden anar sense xocar; com a molt 5 s (abans 8). Amb un horari de 1.220 hores, les mateixes solucions entre 2 i 5 vegades més de pressa.
+- Proves: `proves/e2e/editor.cjs` (7, horari inventat `proves/e2e/horari-inventat.json`), `proves/e2e/blocsb.cjs` (73), `proves/forats.cjs` (10); al generador, `tests/test_classe_cada_dia.py`. L'entorn e2e serveix jsPDF i autoTable locals si hi són.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

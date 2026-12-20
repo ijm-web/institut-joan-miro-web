@@ -4780,6 +4780,11 @@
     S.he.posU = {}; ((R.meta || {}).posicions || []).forEach(function (x) { S.he.posU[x[0]] = { fixes: x[1] || [], proh: x[2] || [], dd: x[3] !== 0 }; });
     S.he.gbase = {}; R.sessions.forEach(function (s) { if (GUARDIES_HE[s.tipus]) { var k = s.dia + '|' + s.franja + '|' + s.tipus; S.he.gbase[k] = (S.he.gbase[k] || 0) + 1; } });
     S.he.canvis = S.he.canvis || 0; S.he.desfer = S.he.desfer || [];
+    // PAS 177 · Índexs per a l'assistent (abans es recorria tot l'horari a cada pas de la cerca): sessions de cada docent,
+    // relacions de cada unitat del motor, ocupació de partida (es calcula un cop) i el «falta un dia» de partida de cada docent
+    S.he.perDoc = {}; R.sessions.forEach(function (s) { s.docents.forEach(function (d) { (S.he.perDoc[d] = S.he.perDoc[d] || []).push(s); }); });
+    S.he.relIdx = {}; (((R.meta || {}).relacions) || []).forEach(function (rel) { rel.unitats.forEach(function (g, gi) { g.forEach(function (pf) { var l = S.he.relIdx[pf] = S.he.relIdx[pf] || []; if (!l.some(function (q) { return q.rel === rel; })) l.push({ rel: rel, gi: gi }); }); }); });
+    S.he.occ0 = null; S.he.falta0 = {};
   }
   // Franges (ordenades) que ocupa una unitat i les que ocuparia començant a «franja»
   function franjesUnitatHE(u) { var fs = []; u.ses.forEach(function (s) { if (fs.indexOf(s.franja) < 0) fs.push(s.franja); }); return fs.sort(function (a, b) { return S.he.fi[a] - S.he.fi[b]; }); }
@@ -4810,7 +4815,16 @@
   // Posicions virtuals: {clau d'unitat: {dia, map}} → on és cada sessió
   function onEsHE(s, mv) { var m = mv[s._u]; return m ? { dia: m.dia, franja: m.map[s.franja] } : { dia: s.dia, franja: s.franja }; }
   function ocupacioHE(mv) {
-    var o = {}; S.he.r.sessions.forEach(function (s) { var p = onEsHE(s, mv), k = p.dia + '|' + p.franja; (o[k] = o[k] || []).push(s); }); return o;
+    var ks = Object.keys(mv || {});
+    if (!ks.length || !S.he.U) { var o = {}; S.he.r.sessions.forEach(function (s) { var p = onEsHE(s, mv || {}), k = p.dia + '|' + p.franja; (o[k] = o[k] || []).push(s); }); return o; }
+    // PAS 177: a partir de l'ocupació de partida (calculada un cop), només es refan les franges que toquen les unitats mogudes
+    if (!S.he.occ0) S.he.occ0 = ocupacioHE({});
+    var b = S.he.occ0, r = {}, k;
+    for (k in b) r[k] = b[k];
+    var copia = {}, prop = function (q) { if (!copia[q]) { r[q] = (r[q] || []).slice(); copia[q] = 1; } return r[q]; };
+    ks.forEach(function (uk) { var u = S.he.U[uk]; if (!u) return; u.ses.forEach(function (s) { var a = s.dia + '|' + s.franja, l = prop(a), i = l.indexOf(s); if (i >= 0) l.splice(i, 1); var q = onEsHE(s, mv); prop(q.dia + '|' + q.franja).push(s); }); });
+    for (k in copia) if (!r[k].length) delete r[k];
+    return r;
   }
   // Conflictes d'una unitat a la seva posició (virtual): {unitats: {clau: [motius]}, durs: [motius sense solució], avisos: []}
   function conflictesHE(u, mv, occ) {
@@ -4832,8 +4846,8 @@
     // Regles del motor «mateix dia» i «en dies diferents» (de l'horari importat): avisos
     // PAS 75: una unitat de l'editor pot reunir sessions de diverses unitats del motor (bloc): es comproven totes
     var diaU = (mv[u.k] || { dia: u.ses[0].dia }).dia, P = S.he.pref || {}, pfs = u.ses.map(prefHE).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
-    pfs.forEach(function (pf) { (((S.he.r.meta || {}).relacions) || []).forEach(function (rel) {
-      var gi = -1; rel.unitats.forEach(function (g, i) { if (g.indexOf(pf) >= 0) gi = i; }); if (gi < 0) return;
+    pfs.forEach(function (pf) { ((S.he.relIdx || {})[pf] || []).forEach(function (q) {   // PAS 177: índex (abans, totes les relacions)
+      var rel = q.rel, gi = q.gi;
       var diesDe = function (g) { var o = {}; g.forEach(function (x) { (P[x] || []).forEach(function (y) { if (y._u !== u.k) o[onEsHE(y, mv).dia] = 1; }); }); return o; };
       // PAS 75: són regles obligatòries del motor → impedeixen la solució (abans només eren avisos)
       if (rel.tipus === 'mateix_dia') { var ds = {}; rel.unitats.forEach(function (g, i) { if (i !== gi) Object.assign(ds, diesDe(g)); }); if (Object.keys(ds).length && !ds[diaU]) durU('Trenca «Mateix dia» (' + rel.nom + '): els altres blocs són el ' + Object.keys(ds).join(', ') + '.'); }
@@ -4842,22 +4856,23 @@
     // PAS 72/75 · Obligatòria del motor: mitja jornada → dilluns o divendres lliure
     var docsU = {}; u.ses.forEach(function (s) { s.docents.forEach(function (d) { docsU[d] = 1; }); });
     Object.keys(docsU).forEach(function (d) { if (!S.he.mitja || !S.he.mitja[d]) return;
-      var dies = {}, abans = {}; S.he.r.sessions.forEach(function (x) { if (x.docents.indexOf(d) >= 0) { dies[onEsHE(x, mv).dia] = 1; abans[x.dia] = 1; } });
+      var dies = {}, abans = {}; ((S.he.perDoc || {})[d] || []).forEach(function (x) { dies[onEsHE(x, mv).dia] = 1; abans[x.dia] = 1; });
       if (dies.dilluns && dies.divendres && !(abans.dilluns && abans.divendres)) durU(nomCurtHE(d) + ' (mitja jornada) es queda sense el dilluns ni el divendres lliure.'); });
     // PAS 76 · Obligatòria del motor: classe amb alumnat cada dia (mitja jornada o 2/3: fins a dos dies del tot lliures). Només
     // si el moviment ho empitjora (un horari antic que ja no ho complia es pot continuar retocant)
     var diesHE = S.he.r.marc_horari.dies, faltaDia = function (d, m) {
-      var cls = {}, res = {}; S.he.r.sessions.forEach(function (x) { if (x.docents.indexOf(d) < 0) return; var q = m ? onEsHE(x, m).dia : x.dia; res[q] = 1; if (x.tipus === 'classe') cls[q] = 1; });
+      var cls = {}, res = {}; ((S.he.perDoc || {})[d] || []).forEach(function (x) { var q = m ? onEsHE(x, m).dia : x.dia; res[q] = 1; if (x.tipus === 'classe') cls[q] = 1; });
       var red = S.he.red && S.he.red[d], n = 0, lliures = 0; diesHE.forEach(function (dia) { if (!res[dia]) lliures++; if (!cls[dia] && (!red || res[dia])) n++; });
       return red ? n + Math.max(0, lliures - 2) : n;
     };
-    Object.keys(docsU).forEach(function (d) { if (faltaDia(d, mv) > faltaDia(d, null)) durU(nomCurtHE(d) + (S.he.red && S.he.red[d] ? ' (jornada reduïda)' : '') + ' es queda un dia sense classe amb alumnat' + (S.he.red && S.he.red[d] ? ' (només pot tenir fins a dos dies del tot lliures)' : '') + '.'); });
+    var falta0 = S.he.falta0 || (S.he.falta0 = {}), f0 = function (d) { if (falta0[d] === undefined) falta0[d] = faltaDia(d, null); return falta0[d]; };
+    Object.keys(docsU).forEach(function (d) { if (faltaDia(d, mv) > f0(d)) durU(nomCurtHE(d) + (S.he.red && S.he.red[d] ? ' (jornada reduïda)' : '') + ' es queda un dia sense classe amb alumnat' + (S.he.red && S.he.red[d] ? ' (només pot tenir fins a dos dies del tot lliures)' : '') + '.'); });
     // PAS 75 · Posicions fixes i prohibides de la unitat del motor (sessió) i fixes del docent
     pfs.forEach(function (pf) { if (!S.he.posU[pf]) return; var PU = S.he.posU[pf], on = {};
       (P[pf] || []).forEach(function (y) { var q = onEsHE(y, mv); on[q.dia + ' ' + q.franja] = 1; if (PU.proh.indexOf(q.dia + ' ' + q.franja) >= 0) durU(descUnitatHE(u) + ': ' + q.dia + ' ' + q.franja + ' és una posició prohibida.'); });
       PU.fixes.forEach(function (fx) { if (!on[fx]) durU(descUnitatHE(u) + ': ha de fer-se a la posició fixa ' + fx + '.'); }); });
     Object.keys(docsU).forEach(function (d) { (S.he.fixD[d] || []).forEach(function (fx) {
-      var hi = S.he.r.sessions.some(function (x) { if (x.tipus !== 'classe' || x.docents.indexOf(d) < 0) return false; var q = onEsHE(x, mv); return q.dia + ' ' + q.franja === fx; });
+      var hi = ((S.he.perDoc || {})[d] || []).some(function (x) { if (x.tipus !== 'classe') return false; var q = onEsHE(x, mv); return q.dia + ' ' + q.franja === fx; });
       if (!hi) durU(nomCurtHE(d) + ' ha de fer classe a ' + fx + ' (posició fixa).'); }); });
     // PAS 75 · Distribució (obligatòria): les sessions d'una mateixa unitat del motor van en dies diferents (excepte l'atenció
     // individual i el que el motor no reparteix)
@@ -4907,7 +4922,7 @@
     var origen = S.he.U[k0];
     var sigMv = function (mv) { return Object.keys(mv).sort().map(function (k) { return k + '>' + mv[k].dia + JSON.stringify(mv[k].map); }).join(';'); };
     function prova(mv, ordre) {
-      if (++nodes > LIM || Date.now() - t0 > 8000) return;
+      if (++nodes > LIM || Date.now() - t0 > 5000) return;   // PAS 177: 5 s com a molt (abans 8)
       var sig = sigMv(mv); if (vist[sig]) return; vist[sig] = 1;
       var occ = ocupacioHE(mv), pendents = [], aules = [], avisos = [];
       for (var i = 0; i < ordre.length; i++) { var c = conflictesHE(S.he.U[ordre[i]], mv, occ); if (c.durs.length) return;
@@ -4921,6 +4936,9 @@
           var d0 = def[0], gc = [];
           Object.keys(occ).forEach(function (pk) { var l = (occ[pk] || []).filter(function (y) { return y.tipus === d0.tipus; });
             if (l.length > (S.he.gbase[pk + '|' + d0.tipus] || 0)) l.forEach(function (y) { if (ordre.indexOf(y._u) < 0 && gc.indexOf(y._u) < 0) gc.push(y._u); }); });
+          // PAS 177: primer les guàrdies que poden anar a la franja que en falta sense xocar amb res
+          gc = gc.map(function (k2) { var x2 = destiHE(S.he.U[k2], d0.dia, d0.franja); return { k: k2, x: x2, n: x2 ? costHE(S.he.U[k2], x2, occ, ordre) : -1 }; })
+            .filter(function (c) { return c.n >= 0 && c.n <= max - ordre.length - 1; }).sort(function (a, b) { return a.n - b.n; }).map(function (c) { return c.k; });
           gc.forEach(function (k2) { var x2 = destiHE(S.he.U[k2], d0.dia, d0.franja); if (!x2) return; var m2 = Object.assign({}, mv); m2[k2] = x2; prova(m2, ordre.concat([k2])); });
           return;
         }
@@ -4988,8 +5006,14 @@
       $('gsHePrev').innerHTML = '<div class="gs-he__prevcap">' + sel + '</div>' + miniGraellaHE(P.tipus, P.id, mvSol(), pasK()) +
         '<p class="gs-gris gs-he__prevll"><span class="gs-he__m gs-he__m--pas">arriba</span> <span class="gs-he__m gs-he__m--orig">surt</span> <span class="gs-he__m gs-he__m--mou">altres sessions mogudes</span></p>';
     };
+    // PAS 177: la cerca només es fa en obrir l'assistent i en canviar el màxim de moviments (abans, també a cada clic d'una
+    // solució o d'un pas, i l'assistent no s'obria fins que acabava); mentrestant, «Cercant solucions…»
+    var cercat = false, cerca = function () {
+      $('gsHeSol').innerHTML = '<p class="gs-gris gs-he__cerca">Cercant solucions…</p>'; cercat = false;
+      setTimeout(function () { sols = c.durs.length ? [] : cercaHE(k, x, max); cercat = true; if (P.sol >= sols.length) P.sol = -1; pinta(); }, 30);
+    };
     var pinta = function () {
-      sols = c.durs.length ? [] : cercaHE(k, x, max);
+      if (!cercat) return;
       if (P.sol >= sols.length) P.sol = -1;
       $('gsHeSol').innerHTML = (c.durs.length ? '<p class="prog-avis prog-avis--error">' + c.durs.map(esc).join('<br>') + '</p>' : '') +
         (sols.length ? '<p><b>Solucions</b> (com a màxim ' + max + ' moviments; les primeres en fan menys). Un clic a un pas el mostra a la graella.</p><ol class="gs-he__sols">' + sols.map(function (s, i) {
@@ -5008,11 +5032,11 @@
     var obre = pregunta('Moure una sessió', '<div class="gs-he__ass"><div class="gs-he__assE"><p>' + textMovHE(k, x) + '</p>' + (conf.length ? '<p><b>Conflictes</b></p><ul>' + conf.join('') + '</ul>' : '') +
       '<p><label>Màxim de moviments <select id="gsHeMax">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option' + (n === max ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></p><div id="gsHeSol"></div></div>' +
       '<div class="gs-he__assD" id="gsHePrev"></div></div>',
-      [{ t: 'Aplica la solució', valor: 'sol', abans: function () { if (!sols.length) { toast('No hi ha cap solució triada.', true); return false; } } },
+      [{ t: 'Aplica la solució', valor: 'sol', abans: function () { if (!cercat) { toast('Encara s’estan cercant solucions.', true); return false; } if (!sols.length) { toast('No hi ha cap solució triada.', true); return false; } } },
         { t: 'Mou igualment', valor: 'forca', tipus: 'ghost' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false);
     $('gsModalText').closest('.prog-modal__box').classList.add('gs-modal--ample', 'gs-modal--assist');
     var canvi = function (e) { var t = e.target;
-      if (t.id === 'gsHeMax') { max = S.he.max = Number(t.value); P.sol = -1; P.pas = -1; pinta(); }
+      if (t.id === 'gsHeMax') { max = S.he.max = Number(t.value); P.sol = -1; P.pas = -1; cerca(); }
       else if (t.name === 'gsHeSol') { P.sol = Number(t.value); P.pas = -1; pinta(); }
       else if (t.id === 'gsHePrevT') { P.tipus = t.value; P.id = (itemsHE(P.tipus)[0] || {}).id || ''; pintaPrev(); }
       else if (t.id === 'gsHePrevS') { P.id = t.value; pintaPrev(); } };
@@ -5023,7 +5047,7 @@
       if (!hiEs) { var g = uu.tipus === 'classe' ? (uu.ses[0].grups_classe || [])[0] : ''; if (g) { P.tipus = 'grup'; P.id = g; } else { P.tipus = 'docent'; P.id = uu.ses[0].docents[0]; } }
       pinta(); };
     $('gsModal').addEventListener('change', canvi); $('gsModal').addEventListener('click', clic);
-    pinta();
+    pintaPrev(); cerca();
     obre.then(function (v) {
       $('gsModal').removeEventListener('change', canvi); $('gsModal').removeEventListener('click', clic);
       $('gsModalText').closest('.prog-modal__box').classList.remove('gs-modal--assist');
@@ -10182,6 +10206,9 @@
         // PAS 94: regla opcional de Matemàtiques i el pati (si està activa, és obligatòria) amb la subregla de les 13:45
         '<div class="gs-hor__opc"><label class="gs-check"><input type="checkbox" data-t="mates_pati"' + (T.mates_pati ? ' checked' : '') + dis + '> <strong>Matemàtiques i el pati</strong> (obligatòria si està activa): a les matèries de l’especialitat de Matemàtiques, excepte les optatives, com a molt la meitat de les hores per sota del pati (p. ex. 3 h → 2 per damunt + 1 per sota; 4 h → 2 + 2)</label>' +
         '<label class="gs-check gs-hor__sub"><input type="checkbox" data-t="mates_pati_ultima"' + (T.mates_pati && T.mates_pati_ultima ? ' checked' : '') + (ed && T.mates_pati ? '' : ' disabled') + '> Cap d’aquestes hores per sota del pati a les <strong>13:45</strong> (hora extrema)</label>' +
+        // PAS 177: classe amb alumnat cada dia (dues regles obligatòries si estan actives; per defecte, actives)
+        '<div class="gs-hor__opc"><label class="gs-check"><input type="checkbox" data-t="classe_cada_dia_sencera"' + (T.classe_cada_dia_sencera !== false ? ' checked' : '') + dis + '> <strong>Jornada sencera: classe cada dia</strong> (obligatòria si està activa): cap docent amb jornada sencera pot tenir un dia sense cap classe amb alumnat (les guàrdies, reunions i reduccions no compten).</label></div>' +
+        '<div class="gs-hor__opc"><label class="gs-check"><input type="checkbox" data-t="classe_cada_dia_tots"' + (T.classe_cada_dia_tots !== false ? ' checked' : '') + dis + '> <strong>Tot el professorat: classe cada dia</strong> (obligatòria si està activa): tothom té classe amb alumnat cada dia que és al centre; la jornada reduïda (½ o ⅔) pot tenir fins a dos dies del tot lliures (sense res; amb mitja jornada, el dilluns o el divendres).</label></div>' +
         // PAS 176: mitja hora de descans (obligatòria si està activa)
         '<div class="gs-hor__opc"><label class="gs-check"><input type="checkbox" data-t="mitja_hora_descans_actiu"' + (T.mitja_hora_descans_actiu ? ' checked' : '') + dis + '> <strong>Mitja hora de descans</strong> (obligatòria si està activa): qui fa una guàrdia de pati o de biblioteca no pot tenir <strong>ocupació real</strong> (classe, guàrdia o reunió; les reduccions no compten) a la franja just abans <strong>i</strong> a la just després de l’esbarjo.</label></div>' +
         // PAS 102: dues regles obligatòries opcionals amb valor (màxim de forats i màxim de permanència setmanal)
@@ -10191,9 +10218,44 @@
           '<input type="number" data-t="max_permanencia" min="21" max="27" step="1" value="' + (T.max_permanencia == null ? 25 : T.max_permanencia) + '"' + (ed && T.max_permanencia_actiu ? '' : ' disabled') + ' style="width:56px" aria-label="Màxim d’hores de permanència setmanal (21–27)"> <span class="gs-gris">(21–27 h; permanència = de la primera a la darrera ocupació de cada dia, amb els forats)</span></div></div>' +
         '<p class="gs-gris">Les regles d’aquesta taula són preferències: el motor intenta complir més les de pes alt. Les <strong>obligatòries</strong> (llista de sota) no es poden desactivar ni ponderar. Entre elles: la <strong>distribució</strong> mana («2 1» = dues hores seguides un dia i l’altra un altre dia; «1 1 1» = cada hora un dia diferent) i cada grup el fa el docent de Currículum › Assignacions (la <strong>desiderata</strong> aplicada).</p></section>' +
       // PAS 52: catàleg de regles (obligatòries i toves amb la seva penalització), tal com va a l'exportació per al motor
-      '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Regles obligatòries</h3><ol class="gs-hor__regles">' + (S.hor.regles_motor ? S.hor.regles_motor.obligatories : []).map(function (r) { return '<li>' + esc(r.text) + ' <span class="gs-gris">(' + esc(r.dades) + ')</span></li>'; }).join('') + '</ol>' +
-      '<h3 class="gs-amon__tit">Penalitzacions de les regles toves</h3><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Regla</th><th>Unitat</th><th class="gs-cen">Pes desat</th></tr></thead><tbody>' + (S.hor.regles_motor ? S.hor.regles_motor.toves : []).map(function (r) { return '<tr' + (r.activa ? '' : ' class="gs-gris"') + '><td>' + esc(r.text) + (r.activa ? '' : ' (desactivada)') + '</td><td>' + esc(r.unitat) + '</td><td class="gs-cen">' + r.pes + '</td></tr>'; }).join('') + '</tbody></table>' +
+      // PAS 177: la llista es fa amb les caselles d'ara (també abans de desar) i es pot treure en PDF
+      '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Regles obligatòries <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-a="regles-pdf" title="Les regles que s’apliquen ara (obligatòries i toves), en PDF">PDF de les regles</button></h3><ol class="gs-hor__regles">' + reglesAplicadesHor(T).obligatories.map(function (r) { return '<li>' + esc(r.text) + ' <span class="gs-gris">(' + esc(r.dades) + ')</span></li>'; }).join('') + '</ol>' +
+      '<h3 class="gs-amon__tit">Penalitzacions de les regles toves</h3><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Regla</th><th>Unitat</th><th class="gs-cen">Pes</th></tr></thead><tbody>' + reglesAplicadesHor(T).toves.map(function (r) { return '<tr' + (r.activa ? '' : ' class="gs-gris"') + '><td>' + esc(r.text) + (r.activa ? '' : ' (desactivada)') + '</td><td>' + esc(r.unitat) + '</td><td class="gs-cen">' + r.pes + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<p class="gs-gris">Penalització total = Σ pes × unitats. El motor busca l’horari amb la penalització més baixa i compleix sempre les obligatòries.</p></section>';
+  }
+  // PAS 177 · Les regles que s'apliquen, amb les caselles d'ara (com reglesMotor_ de Code.gs): les obligatòries fixes del
+  // servidor + les opcionals actives; i les toves amb el pes i si estan actives
+  var OPC_OBL_HOR = ['mates_pati', 'max_forats', 'max_permanencia', 'mitja_hora_descans', 'docencia_cada_dia', 'classe_cada_dia_sencera', 'classe_cada_dia_tots'];
+  function reglesAplicadesHor(T) {
+    var RM = S.hor && S.hor.regles_motor || { obligatories: [], toves: [] }, P = T.pesos || {}, ob = RM.obligatories.filter(function (r) { return OPC_OBL_HOR.indexOf(r.id) < 0; });
+    var afg = function (id, text, dades) { ob.push({ id: id, text: text, dades: dades }); };
+    if (T.classe_cada_dia_tots !== false) afg('classe_cada_dia_tots', 'Tot el professorat fa alguna classe amb alumnat cada dia que és al centre (les reduccions, les reunions i les guàrdies no compten). Jornada reduïda (½ o ⅔): fins a dos dies del tot lliures; la resta, amb classe.', 'regles.toves.classe_cada_dia_tots');
+    else if (T.classe_cada_dia_sencera !== false) afg('classe_cada_dia_sencera', 'Cap docent amb jornada sencera té un dia sense cap classe amb alumnat (les reduccions, les reunions i les guàrdies no compten).', 'regles.toves.classe_cada_dia_sencera');
+    if (T.mates_pati) afg('mates_pati', 'Matemàtiques (no les optatives): com a molt la meitat de les hores (arrodonida a la baixa) per sota del pati (3 h → 1; 4 h → 2)' + (T.mates_pati_ultima ? ', i cap d’aquestes hores a les 13:45.' : '.'), 'regles.toves.mates_pati');
+    if (T.max_forats_actiu) afg('max_forats', 'Cap docent té més de ' + (T.max_forats == null ? 2 : T.max_forats) + ' forats a la setmana (franges lectives lliures entre la primera i la darrera ocupació del dia, també les guàrdies d’esbarjo; la mitja hora de descans resta mig forat).', 'regles.toves.max_forats');
+    if (T.max_permanencia_actiu) afg('max_permanencia', 'Cap docent té més de ' + (T.max_permanencia == null ? 25 : T.max_permanencia) + ' h de permanència a la setmana.', 'regles.toves.max_permanencia');
+    if (T.mitja_hora_descans_actiu) afg('mitja_hora_descans', 'Mitja hora de descans: qui fa una guàrdia de pati o de biblioteca no té ocupació real (classe, guàrdia o reunió; les reduccions no compten) a la franja just abans i a la just després de l’esbarjo alhora.', 'regles.toves.mitja_hora_descans_actiu');
+    var act = { forats: !!T.minimitzar_forats_docents, aula_alternativa: true, aula_qualsevol: true, pati: !!T.pati_lliure, max_diaria: Number(T.max_ocupacio_diaria) > 0, permanencia: Number(T.max_permanencia_setmanal) > 0, no_preferent: T.evitar_no_preferents !== false };
+    var tv = RM.toves.map(function (r) { return Object.assign({}, r, { activa: act[r.id] !== undefined ? act[r.id] : r.activa, pes: P[r.id] || r.pes }); });
+    return { obligatories: ob, toves: tv };
+  }
+  function pdfReglesHor() {
+    var T = S.regles.toves, R = reglesAplicadesHor(T), net = function (t) { return String(t).replace(/½/g, '1/2').replace(/⅔/g, '2/3').replace(/→/g, '->').replace(/[’‘]/g, '\'').replace(/Σ/g, 'suma de'); };   // la lletra del PDF no té aquests signes
+    R = { obligatories: R.obligatories.map(function (r) { return { text: net(r.text) }; }), toves: R.toves.map(function (r) { return Object.assign({}, r, { text: net(r.text), unitat: net(r.unitat) }); }) };
+    var crida = logoPdf().then(function (logo) {
+      var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth(), M = 12;
+      var cap = function () { capPdf(doc, logo, net('REGLES DEL GENERADOR D’HORARIS · INSTITUT JOAN MIRÓ'), net('Les regles que s’apliquen ara · ') + new Date().toLocaleDateString('ca-ES'), M, W); };
+      cap();
+      var est = { font: 'helvetica', fontSize: 8.5, cellPadding: 1.6, lineColor: [225, 229, 238], lineWidth: 0.1, valign: 'top' };
+      doc.autoTable({ head: [['#', 'Regla obligatòria (el motor no la pot incomplir)']], body: R.obligatories.map(function (r, i) { return [String(i + 1), r.text]; }), startY: 25, margin: { top: 25, left: M, right: M, bottom: 12 }, styles: est,
+        headStyles: { fillColor: [28, 12, 188], textColor: 255, fontStyle: 'bold' }, columnStyles: { 0: { cellWidth: 9, halign: 'center' } }, didDrawPage: cap });
+      doc.autoTable({ head: [['Regla tova (preferència)', 'Penalització', 'Pes', 'Activa']], body: R.toves.map(function (r) { return [r.text, r.unitat, String(r.pes), r.activa ? 'Sí' : 'No']; }), startY: doc.lastAutoTable.finalY + 6, margin: { top: 25, left: M, right: M, bottom: 12 }, styles: est,
+        headStyles: { fillColor: [28, 12, 188], textColor: 255, fontStyle: 'bold' }, columnStyles: { 2: { cellWidth: 12, halign: 'center' }, 3: { cellWidth: 15, halign: 'center' } }, didDrawPage: cap });
+      doc.setFontSize(8); doc.setTextColor(90, 96, 120); doc.text(doc.splitTextToSize(net('Penalització total = Σ pes × unitats de les regles toves actives. El motor busca l’horari amb la penalització més baixa i compleix sempre les obligatòries.'), W - 2 * M), M, doc.lastAutoTable.finalY + 6);
+      var nom = 'regles-horaris-' + new Date().toISOString().slice(0, 10) + '.pdf';
+      try { var u = doc.output('bloburl'), w = window.open(u, '_blank'); if (!w) doc.save(nom); } catch (e) { doc.save(nom); }   // pestanya nova
+    });
+    return window.Progres ? window.Progres.amb(crida, 'Generant el PDF…') : crida;
   }
   // PAS 54 · SUBGRUPS i SESSIONS LECTIVES (amb parts i blocs simultanis)
   // Un subgrup és tot conjunt d'alumnes d'un nivell que no coincideix amb cap grup-classe. Cada assignació (matèria × grup)
@@ -10752,6 +10814,7 @@
     });
     cos.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'regles-pdf') return pdfReglesHor();   // PAS 177
       // PAS 57 · reunions
       if (b.dataset.a === 'nova-reunio') { S.reun.push({ id: '', nom: 'Reunió ' + (S.reun.length + 1), nivell: '', hores: 1, franja: '', docents: [] }); return canvia(true, 'reunions'); }
       if (b.dataset.a === 'treu-reunio') { S.reun.splice(Number(b.closest('tr').dataset.re), 1); return canvia(true, 'reunions'); }

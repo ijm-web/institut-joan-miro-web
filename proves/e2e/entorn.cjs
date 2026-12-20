@@ -12,6 +12,14 @@ const ARREL = path.resolve(__dirname, '..', '..');
 const ARRELS = (process.env.PROVES_ARRELS || '').split(path.delimiter).filter(Boolean).concat([path.join(ARREL, 'src'), path.join(ARREL, '_site')]);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 function troba(rel) { for (const a of ARRELS) { const f = path.join(a, rel); if (fs.existsSync(f) && fs.statSync(f).isFile()) return f; } return null; }
+// PAS 177: jsPDF i autoTable locals (si hi són), per provar els PDF
+function pdfLocal(p) {
+  const rel = /autotable/.test(p) ? 'jspdf-autotable/dist/jspdf.plugin.autotable.min.js' : /jspdf/.test(p) ? 'jspdf/dist/jspdf.umd.min.js' : null;
+  if (!rel) return null;
+  const dirs = (process.env.NODE_PATH || '').split(path.delimiter).concat([path.join(__dirname, '..', '..', 'node_modules')]);
+  for (const d of dirs) { const f = d && path.join(d, rel); if (f && fs.existsSync(f)) return f; }
+  return null;
+}
 function tabulatorLocal(ext) { try { return require.resolve('tabulator-tables/dist/' + (ext === 'css' ? 'css/tabulator.min.css' : 'js/tabulator.min.js')); } catch (e) { return null; } }
 
 // Servidor simulat: estat de la configuració del Planificador 2 i registre de crides
@@ -41,7 +49,7 @@ function servidor() {
     if (a === 'butlletins_dades') return G.f.butllDades_(ctxGas(), req);
     if (a === 'moduls_ocults') return G.f.modulsOcults_(Object.assign(ctxGas(), { dev: true }), req);
     if (/^butlletins_(desa|publica|esborra|avis)$/.test(a)) return G.f.butllAccio_(ctxGas(), Object.assign({}, req, { action: a }));
-    if (a === 'horari_editor_dades') return { ok: true, esquema: 80, nivell: 'admin', obert: true, meta: null, docents: [], sessions: [], aules: [], marc_horari: cp(D.MARC) };
+    if (a === 'horari_editor_dades') return srv.horariEditor ? cp(srv.horariEditor) : { ok: true, esquema: 80, nivell: 'admin', obert: true, meta: null, docents: [], sessions: [], aules: [], marc_horari: cp(D.MARC) };
     if (a === 'equips') return { ok: true, equips: [], moduls: D.INICI.moduls.map((m) => ({ id: m.id, nom: m.nom })), grups: [] };
     if (a === 'cursos_dades') { const L = Object.keys(srv.cursos).sort(); return { ok: true, cursos: llista(), actual: srv.actual, seguent: seg(L[L.length - 1]), mode_base: 'copia' }; }
     if (a === 'cursos_prepara') {   // traspàs: es conserva el disseny i el Taulell; EC4, Desiderata i graelles del professorat, de zero
@@ -93,6 +101,7 @@ async function obre(op) {
   await page.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === 'cdnjs.cloudflare.com' && /tabulator/.test(u.pathname)) { const f = tabulatorLocal(/\.css$/.test(u.pathname) ? 'css' : 'js'); return f ? route.fulfill({ path: f }) : route.continue(); }
+    if (u.hostname === 'cdnjs.cloudflare.com' && /jspdf/.test(u.pathname)) { const f = pdfLocal(u.pathname); if (f) return route.fulfill({ path: f, headers: { 'content-type': 'application/javascript' } }); }
     if (u.hostname !== 'gestio.prova') return route.fulfill({ status: 204, body: '' });   // res de fora
     if (u.pathname === '/api/gestio/api') { const req = JSON.parse(route.request().postData() || '{}'); const r = srv.resposta(req); if (op.retard) await new Promise((z) => setTimeout(z, op.retard)); return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(r) }); }
     if (u.pathname.startsWith('/api/gestio/')) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });

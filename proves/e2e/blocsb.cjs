@@ -218,5 +218,23 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok(d && d.cos.regles.toves.mitja_hora_descans_actiu === true, 'es desa a regles.toves.mitja_hora_descans_actiu');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
+  await prova('14 · Regles (PAS 177): «classe cada dia» (jornada sencera i tot el professorat) i PDF de les regles', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    await p.click('[data-h2="tab"][data-t="regles"]'); await p.waitForSelector('input[data-t="classe_cada_dia_sencera"]');
+    ok(await p.isChecked('input[data-t="classe_cada_dia_sencera"]') && await p.isChecked('input[data-t="classe_cada_dia_tots"]'), 'per defecte, totes dues actives');
+    const llista = () => p.textContent('.gs-hor__regles');
+    ok(/Tot el professorat fa alguna classe/.test(await llista()), 'a la llista d’obligatòries: tot el professorat');
+    await p.click('input[data-t="classe_cada_dia_tots"]'); await p.waitForTimeout(150);
+    ok(/Cap docent amb jornada sencera/.test(await llista()) && !/Tot el professorat fa alguna classe/.test(await llista()), 'sense «tot el professorat», hi surt la de jornada sencera (abans de desar)');
+    await p.click('input[data-t="mitja_hora_descans_actiu"]'); await p.waitForTimeout(150);
+    ok(/Mitja hora de descans/.test(await llista()), 'les opcionals actives també hi surten');
+    await p.evaluate(() => { window.__obert = []; window.open = (u) => { window.__obert.push(String(u)); return {}; }; });
+    await p.click('[data-a="regles-pdf"]'); await p.waitForFunction(() => window.__obert.length > 0, null, { timeout: 20000 });
+    ok(/^blob:/.test(await p.evaluate(() => window.__obert[0])), 'el PDF de les regles s’obre en una pestanya nova');
+    await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(250);
+    const d = x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.regles).pop();
+    ok(d && d.cos.regles.toves.classe_cada_dia_tots === false && d.cos.regles.toves.classe_cada_dia_sencera !== false, 'es desa (classe_cada_dia_tots = false)');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
   resum();
 })();

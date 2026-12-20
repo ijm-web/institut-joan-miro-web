@@ -1,4 +1,4 @@
-// PAS 176 · 20/12/2026 · versió del Code.gs (regla «mitja hora de descans»; forats amb la guàrdia d'esbarjo)
+// PAS 177 · 20/12/2026 · versió del Code.gs (regles «classe cada dia»: jornada sencera i tot el professorat)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -6266,6 +6266,7 @@ const REGLES_PER_DEFECTE = { blocs_parallels: [], toves: { max_hores_seguides_ma
   pati_lliure: true, max_ocupacio_diaria: 6, max_permanencia_setmanal: 30, mates_pati: false, mates_pati_ultima: false,   // PAS 94
   max_forats_actiu: false, max_forats: 2, max_permanencia_actiu: false, max_permanencia: 25,   // PAS 102: obligatòries opcionals
   mitja_hora_descans_actiu: false,   // PAS 176: mitja hora de descans (obligatòria si està activa)
+  classe_cada_dia_sencera: true, classe_cada_dia_tots: true,   // PAS 177: classe amb alumnat cada dia (obligatòries si estan actives)
   evitar_no_preferents: true,   // PAS 104: caselles no preferents del professorat (regla tova)
   pesos: { forats: 3, seguides: 5, dies: 4, desiderata: 2, aula_alternativa: 2, aula_qualsevol: 4, pati: 3, max_diaria: 3, permanencia: 2, no_preferent: 3 } } };
 const baseMateria_ = (m) => String(m || '').replace(/^Optativa:\s*/, '').split(' (')[0].trim();
@@ -6797,6 +6798,7 @@ function horarisReglesDesa_(ctx, req) {
     mates_pati: !!t.mates_pati, mates_pati_ultima: !!t.mates_pati && !!t.mates_pati_ultima,   // PAS 94
     max_forats_actiu: !!t.max_forats_actiu, max_forats: n(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n(t.max_permanencia, 21, 27, 25),   // PAS 102
     mitja_hora_descans_actiu: !!t.mitja_hora_descans_actiu,   // PAS 176
+    classe_cada_dia_sencera: t.classe_cada_dia_sencera !== false, classe_cada_dia_tots: t.classe_cada_dia_tots !== false,   // PAS 177
     evitar_no_preferents: t.evitar_no_preferents === undefined ? true : !!t.evitar_no_preferents, pesos: {} };   // PAS 104
   ['forats', 'seguides', 'dies', 'desiderata', 'aula_alternativa', 'aula_qualsevol', 'pati', 'max_diaria', 'permanencia', 'no_preferent'].forEach((k) => { toves.pesos[k] = n((t.pesos || {})[k], 1, 5, REGLES_PER_DEFECTE.toves.pesos[k]); });
   if (err.length) return { ok: false, error: 'regles_invalides', errors: err };
@@ -6902,8 +6904,10 @@ function reglesMotor_(cfg) {
     ['atencio_individual', 'Un dia qualsevol pot tenir tantes sessions d\'atenció individual com franges té el dia; per a la resta de matèries, mana la distribució.', 'assignacions[].multinivell'],   // PAS 73
     ['itineraris', 'Un grup-classe amb itineraris (subgrups de tipus «itinerari», p. ex. 1r BAT B Científic i Humanístic): les classes de cada itinerari només ocupen aquell itinerari i les dels altres itineraris poden anar a la mateixa hora; les del grup sencer ocupen tots els itineraris.', 'subgrups[].tipus = itinerari · subgrups[].itineraris'],   // PAS 76
     ['mitja_jornada', 'El professorat amb mitja jornada té un dia lliure, dilluns o divendres (aquell dia no fa classe, reducció, reunió ni guàrdia, tampoc de pati o de biblioteca).', 'docents[].jornada = 1/2'],   // PAS 72
-    ['docencia_cada_dia', 'Cada docent fa alguna classe amb alumnat cada dia (les reduccions, les reunions i les guàrdies no compten: cap dia amb només guàrdies). Mitja jornada o 2/3 de jornada: fins a dos dies del tot lliures; la resta, amb classe.', 'docents[].jornada, assignacions[].id_professor']   // PAS 76
   ];
+  // PAS 76 · PAS 177: classe amb alumnat cada dia, en dues regles (casella a Regles; per defecte, actives)
+  if (T.classe_cada_dia_tots !== false) ob.push(['classe_cada_dia_tots', 'Tot el professorat fa alguna classe amb alumnat cada dia que és al centre (les reduccions, les reunions i les guàrdies no compten). Jornada reduïda (½ o ⅔): fins a dos dies del tot lliures; la resta, amb classe.', 'regles.toves.classe_cada_dia_tots · docents[].jornada']);
+  else if (T.classe_cada_dia_sencera !== false) ob.push(['classe_cada_dia_sencera', 'Cap docent amb jornada sencera té un dia sense cap classe amb alumnat (les reduccions, les reunions i les guàrdies no compten).', 'regles.toves.classe_cada_dia_sencera · docents[].jornada']);
   // PAS 94: regla opcional (casella a Regles); si està activa, és obligatòria
   if (T.mates_pati) ob.push(['mates_pati', 'Matemàtiques (no les optatives): com a molt la meitat de les hores (arrodonida a la baixa) per sota del pati (3 h → 1; 4 h → 2)' + (T.mates_pati_ultima ? ', i cap d\'aquestes hores a les 13:45.' : '.'), 'regles.toves.mates_pati' + (T.mates_pati_ultima ? ' · mates_pati_ultima' : '') + ' · assignacions[].especialitat_materia']);
   // PAS 102: màxim de forats i màxim de permanència setmanal (opcionals, amb valor; si estan actives, són obligatòries)
