@@ -195,7 +195,7 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
   await prova('12 · Sessions lectives (PAS 176): les 5 fases, es pot anar a qualsevol i es ressalten les eines', async () => {
     const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
     ok(await p.locator('[data-h2="fase"]').count() === 5, '5 fases');
-    const noms = await p.$$eval('[data-h2="fase"] b', (L) => L.map((b) => b.textContent));
+    const noms = await p.$$eval('[data-h2="fase"] b', (L) => L.map((b) => b.firstChild.textContent.trim()));
     ok(noms.join('|') === 'Espais|Blocs i codocències|Dies|Itineraris|Exportació', 'noms: ' + noms.join(' · '));
     ok(/^1 · Espais/.test(await p.textContent('.gs-h2__fasep')), 'per defecte, la fase 1');
     await p.click('[data-h2="fase"][data-n="4"]'); await p.waitForTimeout(100);
@@ -235,6 +235,89 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     const d = x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.regles).pop();
     ok(d && d.cos.regles.toves.classe_cada_dia_tots === false && d.cos.regles.toves.classe_cada_dia_sencera !== false, 'es desa (classe_cada_dia_tots = false)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+  await prova('15 · Avisos dins la pantalla i comprovació prèvia (PAS 178)', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await p.click('[data-h2="autodesa"]'); await totAlTaulell(p);
+    await p.click('[data-h2="fase"][data-n="2"]'); await p.waitForTimeout(100);
+    const av = await p.textContent('.gs-h2__avs2');
+    ok(/codocència sense «Codocència»/.test(av), 'codocència desfeta (la tutoria de 1r ESO A)');
+    ok(/hores B sense bloc/.test(av) && /optativa sense bloc/.test(av), 'hores B i optatives sense bloc');
+    ok(/h al Taulell/.test(av), 'hores del grup-classe respecte a les franges');
+    ok(await p.locator('.gs-h2__g .gs-h2__gav').count() >= 2, 'al costat de cada grup-classe, el nombre d’avisos (⚠)');
+    ok(/\d/.test(await p.textContent('[data-h2="fase"][data-n="2"] .gs-h2__fav')), 'la fase 2 en mostra el nombre');
+    // es resolen: la codocència de la tutoria
+    const T = p.locator('#gsH2Taulell article.is-codo:not(.gs-h2__bloc)', { hasText: 'Tutoria' });
+    await T.nth(0).click({ modifiers: ['Control'] }); await T.nth(1).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-bloc"][data-t="codo"]'); await p.waitForTimeout(150);
+    ok(!/codocència sense «Codocència»/.test(await p.textContent('.gs-h2__avs2')), 'fet el bloc «Codocència», l’avís desapareix');
+    // itineraris vinculats amb hores diferents
+    await p.click('[data-h2="nou-itin"][data-g="A"]'); await p.click('[data-h2="nou-itin"][data-g="A"]'); await p.waitForTimeout(100);
+    await p.click('[data-h2="fase"][data-n="4"]'); await p.waitForTimeout(100);
+    ok(/itinerari buit/.test(await p.textContent('.gs-h2__avs2')), 'fase 4: itineraris buits');
+    await p.click('[data-h2="fase"][data-n="1"]'); await p.waitForTimeout(100);
+    ok(/sense espai/.test(await p.textContent('.gs-h2__avs2')), 'fase 1: targetes sense espai');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+
+  await prova('16 · Desament automàtic del Taulell (PAS 178)', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    ok(await p.isChecked('[data-h2="autodesa"]'), 'per defecte, activat');
+    const n0 = x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.nivell).length;
+    await p.click('[data-h2="buida"]'); await p.waitForTimeout(300);
+    ok(await p.isVisible('.gs-c2__brut'), 'just després del canvi: «Canvis sense desar»');
+    await p.waitForTimeout(3200);
+    ok(x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.nivell).length === n0 + 1, 'uns segons després, es desa sol');
+    ok(!(await p.isVisible('.gs-c2__brut')) && /Desat sol a les/.test(await p.textContent('.gs-h2__autoh')), 'i ho diu («Desat sol a les …»)');
+    // canvi i, de seguida, canvi de nivell: es desa i es canvia sense preguntar
+    await p.locator('#gsH2Taulell article[data-h2t]').first().click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-repo"]'); await p.waitForTimeout(100);
+    await p.click('[data-h2="niv"][data-n="2n ESO"]'); await p.waitForTimeout(400);
+    ok(!(await p.isVisible('#gsModal')) && (await p.textContent('.gs-c2__nivs .is-on')).trim() === '2n ESO', 'en canviar de nivell, es desa i es canvia (sense avís)');
+    ok(x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.nivell === '1r ESO').length === n0 + 2, 'amb els canvis de 1r ESO desats');
+    // desactivat: no es desa sol
+    await p.click('[data-h2="autodesa"]'); await p.click('[data-h2="buida"]'); await p.waitForTimeout(3200);
+    ok(x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.nivell === '2n ESO').length === 0, 'desactivat, no es desa sol');
+    await p.reload(); await p.waitForSelector('[data-h2="buida"]');
+    ok(!(await p.isChecked('[data-h2="autodesa"]')), 'i es recorda');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+  await prova('17 · Plantilles per nivell (PAS 178): desar el Taulell en un fitxer i aplicar-lo en un altre curs', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await p.click('[data-h2="autodesa"]'); await totAlTaulell(p);
+    // codocència de la tutoria, blocs d'hores B, un itinerari i un espai
+    const T = p.locator('#gsH2Taulell article.is-codo:not(.gs-h2__bloc)', { hasText: 'Tutoria' });
+    await T.nth(0).click({ modifiers: ['Control'] }); await T.nth(1).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-bloc"][data-t="codo"]'); await p.waitForTimeout(100);
+    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(100);
+    await p.click('[data-h2="nou-itin"][data-g="B"]'); await p.waitForTimeout(100);
+    const C = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)').first(); await C.click({ modifiers: ['Control'] });
+    await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2EspS'); await p.selectOption('#h2EspS', 'A101'); await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(100);
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    const abans = JSON.parse(JSON.stringify(x.srv.conf.h2['1r ESO']));
+    const nb = (E) => Object.values(E.n).filter((z) => z.t === 'bloc').length;
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-h2="plantilla"]')]);
+    const fit = await dl.path(); const J = JSON.parse(require('fs').readFileSync(fit, 'utf8'));
+    ok(J.format === 'planificador2-plantilla' && J.nivell === '1r ESO' && Object.keys(J.claus).length > 5 && !Object.values(J.claus).some((c) => /^b:/.test(c)), 'el fitxer identifica les S0 per matèria · agrupament · subgrup (' + Object.values(J.claus)[0] + ')');
+    ok(/^plantilla-planificador2-1reso-/.test(dl.suggestedFilename()), 'nom del fitxer: ' + dl.suggestedFilename());
+    // «curs nou»: un servidor sense res desat i les S0 amb identificadors diferents (les EC canvien cada curs)
+    const s2 = servidor(), C2n = s2.cursos[s2.actual].C2, nouId = (v) => 'N' + v;
+    C2n.ec1.forEach((e) => { e.id = nouId(e.id); }); C2n.codo = C2n.codo.map(nouId);
+    C2n.ec3.forEach((y3) => { y3.ec2 = nouId(y3.ec2); }); C2n.ec4.forEach((z4) => { z4.ec3 = nouId(z4.ec3); });
+    const y = await obre({ srv: s2 }); const q = y.page; await q.waitForSelector('[data-h2="buida"]');
+    const [fc] = await Promise.all([q.waitForEvent('filechooser'), q.click('[data-h2="aplica-plantilla"]')]); await fc.setFiles(fit);
+    await q.waitForSelector('#gsModal:not([hidden])'); const txt = await q.textContent('#gsModalText');
+    ok(/Substitueix el Taulell de 1r ESO/.test(txt) && /codocències/.test(txt), 'abans d’aplicar-la, resum i confirmació');
+    await q.locator('#gsModalBtns button', { hasText: /^Aplica$/ }).click(); await q.waitForTimeout(200);
+    await q.click('[data-h2="desa"]'); await q.waitForTimeout(250);
+    const nou = y.srv.conf.h2['1r ESO'];
+    ok(nb(nou) === nb(abans) && nb(nou) > 0, 'els mateixos blocs i codocències (' + nb(nou) + ')');
+    ok(Object.values(nou.n).every((z) => (z.fills || [z.de]).every((f) => !/^b:/.test(f) || /^b:N/.test(f))), 'amb les S0 del curs nou (identificadors diferents: b:N…)');
+    ok(nou.itin.length === abans.itin.length && Object.values(nou.pos).some((z) => z.espai === 'A101'), 'l’itinerari i l’espai');
+    await q.locator('#gsH2Taulell article[data-h2t]').first().waitFor();
+    ok(await q.locator('#gsH2Taulell .gs-h2__bloc--codo').count() === 1, 'al Taulell: la codocència de la tutoria');
+    // a un altre nivell: avisa que és d'un nivell diferent i que les S0 no hi són
+    await q.click('[data-h2="niv"][data-n="2n ESO"]'); await q.waitForTimeout(200);
+    const [fc2] = await Promise.all([q.waitForEvent('filechooser'), q.click('[data-h2="aplica-plantilla"]')]); await fc2.setFiles(fit);
+    await q.waitForSelector('#gsModal:not([hidden])'); const t2 = await q.textContent('#gsModalText');
+    ok(/nivell diferent/.test(t2) && /no hi són/.test(t2), 'en un altre nivell: «nivell diferent» i les S0 que no hi són');
+    await q.locator('#gsModalBtns button', { hasText: 'Cancel·la' }).click();
+    ok(!x.errors.length && !y.errors.length, 'sense errors de JavaScript ' + x.errors.concat(y.errors).join(' | ')); await y.tanca();
   });
   resum();
 })();

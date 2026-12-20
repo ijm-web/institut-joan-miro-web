@@ -28,6 +28,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
 
   await prova('2 · No es pot canviar de secció ni de nivell amb canvis sense desar', async () => {
     const x = await obre(); const p = x.page; await taula(p);
+    await p.click('[data-h2="autodesa"]');   // PAS 178: sense el desament automàtic (amb, es desa sol i es continua: vegeu blocsb.cjs)
     await p.click('[data-h2="buida"]'); await tab(p, 'professorat');
     ok(await p.isVisible('#gsModal') && (await p.textContent('#gsModalTitol')) === 'Hi ha canvis sense desar', 'surt l’avís en voler anar a Professorat');
     await BTN(p, 'Continua editant').click();

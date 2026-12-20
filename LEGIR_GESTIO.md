@@ -1832,6 +1832,14 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Regles**: la taula de pesos ocupa l'amplada (fins a 1.100 px; classe `gs-hor__pesos`) i tota la pestanya fa servir la mateixa lletra (.9rem; els aclariments en gris, .82rem). Cada regla opcional té la seva caixa (abans, les del PAS 176/177 quedaven dins la de Matemàtiques i el pati).
 - **Guàrdia de pati (tova) i Mitja hora de descans (obligatòria)** són compatibles: la tova penalitza cada costat de l'esbarjo ocupat (també amb una reducció); l'obligatòria només prohibeix ocupació real als dos costats alhora. El text de la tova ho explica.
 
+## PAS 178 (20/12/2026)
+
+Planificador 2 · Sessions lectives:
+- **Avisos dins la pantalla i comprovació prèvia** (`avisosNivH2`): sense passar pel generador, per fases i per grup-classe. 1 · targetes sense espai (també dins dels blocs); 2 · hores B / diversitat / optatives sense bloc, codocències sense «Codocència» o desfetes dins d'un bloc, hores de cada grup-classe respecte a les franges lectives; 3 · «en dies diferents» i «el mateix dia» alhora; 4 · itineraris buits, vinculats amb hores diferents, vincles entre grups-classe diferents; 5 · sense docent, targetes al repositori. Cada fase en mostra el nombre (vermell), la llista surt sota l'explicació de la fase (plegable, agrupada per grup-classe) i cada grup-classe del Taulell porta «⚠ n» amb els avisos de la fase (al passar-hi per sobre).
+- **Desament automàtic** (casella «Desa automàticament», per defecte activada; `localStorage gs_h2_autodesa`): 2,5 s després de cada canvi del Taulell es desa sol, sense repintar («Desat sol a les hh:mm»). Si hi ha canvis en canviar de nivell o de secció, es desen i es continua (sense l'avís). Desactivada, tot és com abans (avís en sortir, en canviar de nivell o de secció).
+- **Plantilles per nivell**: «⇩ Plantilla» desa en un fitxer el Taulell del nivell (blocs, codocències, parts, itineraris, vincles, relacions de dies i espais) amb cada S0 identificada per **matèria · agrupament · subgrup** (no pels identificadors del curs, que canvien cada any); «⇧ Aplica una plantilla…» la tradueix a les S0 d'aquest nivell, en mostra el resum (les S0 que no hi són, les noves) i, confirmada, substitueix el Taulell (es pot desfer). Els espais i conjunts que ja no existeixen es descarten.
+- Proves: `proves/e2e/blocsb.cjs` (100).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

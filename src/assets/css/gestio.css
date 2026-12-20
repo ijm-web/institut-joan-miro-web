@@ -1775,3 +1775,14 @@ body.gs-max .gs-avflot{ top: 12px; }
 .gs-hor__opc-num { margin: 10px 0 6px; padding: 8px 10px; border: 1px solid var(--color-border, #E1E5EE); border-radius: 8px; border-top: 1px solid var(--color-border, #E1E5EE); }
 .gs-h2.gs-hor .gs-hor__opc-num > label.gs-check { display: block; }
 .gs-h2.gs-hor .gs-hor__opc-num > label.gs-check input { margin: 0 6px 0 0; vertical-align: -2px; }
+/* PAS 178: avisos dins la pantalla (per fase i per grup-classe) i desament automàtic */
+.gs-h2 [hidden]{ display: none !important; }
+.gs-h2__fav{ font-style: normal; display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: #FDECEA; color: #B3261E; font-size: 11px; text-align: center; }
+.gs-h2__gav{ margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #FDECEA; color: #B3261E; font-size: 11px; cursor: help; }
+.gs-h2__avs2{ margin: 6px 2px 0; font-size: 13px; }
+.gs-h2__avs2 summary{ cursor: pointer; color: #B3261E; font-weight: 600; }
+.gs-h2__avs2 .gs-h2__avg{ display: inline-block; vertical-align: top; min-width: 260px; max-width: 520px; margin: 6px 18px 0 0; }
+.gs-h2__avs2 ul{ margin: 2px 0 0 18px; padding: 0; }
+.gs-h2__avok{ margin: 6px 2px 0; font-size: 13px; color: #1D7044; }
+.gs-h2__auto{ margin: 0 10px; font-size: 13px; white-space: nowrap; }
+.gs-h2__avs2[open]{ max-height: 230px; overflow: auto; border: 1px solid #F3D1CD; border-radius: 8px; padding: 4px 10px 8px; background: #FFFBFA; }

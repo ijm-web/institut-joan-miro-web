@@ -7637,9 +7637,31 @@
     var foto = function () { return JSON.stringify({ e: EH2(), i: S.h2.inter || [] }); };   // PAS 159: amb els blocs entre nivells
     var abans = foto(); var r = fn(); if (r === false) return false;
     netejaH2(EH2(), S.h2.niv); if (foto() === abans) return false;
-    S.h2.undo.push(abans); if (S.h2.undo.length > 150) S.h2.undo.shift(); S.h2.redo = []; S.brut = brutTotH2(); pintaH2(); return true;
+    S.h2.undo.push(abans); if (S.h2.undo.length > 150) S.h2.undo.shift(); S.h2.redo = []; S.brut = brutTotH2(); pintaH2(); programaDesaH2(); return true;
   }
-  function desfesH2(re) { var A = re ? S.h2.redo : S.h2.undo, B = re ? S.h2.undo : S.h2.redo; if (!A.length) return; B.push(JSON.stringify({ e: EH2(), i: S.h2.inter || [] })); var f = JSON.parse(A.pop()); S.h2.E[S.h2.niv] = f.e; S.h2.inter = f.i; S.brut = brutTotH2(); pintaH2(); toast(re ? 'Refet' : 'Desfet'); }
+  // PAS 178 · Desament automàtic del Taulell (casella al costat de «Desa»; per defecte, activat): uns segons després de cada
+  // canvi es desa sol (sense repintar, per no interrompre el que s'està fent). Abans de canviar de nivell o de secció, si hi ha
+  // canvis, es desen i es continua.
+  function autoH2() { try { return localStorage.getItem('gs_h2_autodesa') !== '0'; } catch (e) { return true; } }
+  function programaDesaH2() { if (!S.h2 || !autoH2()) return; clearTimeout(S.h2.tAuto); S.h2.tAuto = setTimeout(function () { if (S.h2 && autoH2() && S.h2.tab === 'ses' && brutH2()) desaTaulellH2(true); }, 2500); }
+  function estatDesaH2() {   // la barra, sense repintar
+    var bt = document.querySelector('#gsTaula [data-h2="desa"]'), br = brutH2(); if (bt) bt.disabled = !br;
+    var m = document.querySelector('#gsTaula .gs-c2__brut'); if (m) m.hidden = !br;
+    var d = document.querySelector('#gsTaula [data-h2="descarta"]'); if (d) d.hidden = !br;
+    var h = document.querySelector('#gsTaula .gs-h2__autoh'); if (h) h.textContent = S.h2.autoHora ? 'Desat sol a les ' + S.h2.autoHora : '';
+  }
+  function desaTaulellH2(auto) {
+    if (S.h2.desant) { S.h2.desaDeNou = true; return S.h2.desant; }
+    var niv = S.h2.niv, txt = JSON.stringify(EH2()), it = S.h2.inter || [];
+    S.h2.desant = api('h2_desa', { nivell: niv, estat: JSON.parse(txt), inter: it }, auto ? '' : 'Desant el Taulell…').then(function (r) {
+      S.h2.desant = null; if (!r.ok) return errorsC2(r);
+      S.h2.desat[niv] = txt; S.h2.desatInter = JSON.stringify(it); S.brut = brutTotH2();
+      if (auto) { S.h2.autoHora = new Date().toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); estatDesaH2(); } else { S.h2.autoHora = ''; pintaH2(); toast('Taulell desat'); }
+      if (S.h2.desaDeNou) { S.h2.desaDeNou = false; programaDesaH2(); }
+    });
+    return S.h2.desant;
+  }
+  function desfesH2(re) { var A = re ? S.h2.redo : S.h2.undo, B = re ? S.h2.undo : S.h2.redo; if (!A.length) return; B.push(JSON.stringify({ e: EH2(), i: S.h2.inter || [] })); var f = JSON.parse(A.pop()); S.h2.E[S.h2.niv] = f.e; S.h2.inter = f.i; S.brut = brutTotH2(); pintaH2(); programaDesaH2(); toast(re ? 'Refet' : 'Desfet'); }
   function posaTaulellH2(id, itin) { var p = posWH2(id); p.rep = false; p.itin = itin || ''; p.ordre = maxOrdreH2() + 1; }
   function alRepoH2(id) { var p = posWH2(id); p.rep = true; p.itin = ''; p.espai = ''; p.alt = []; }   // al repositori, sense espai
   function etiqH2(id) { var I = infoH2(id); if (!I) return id; var x = I.xs[0]; return I.t === 'bloc' ? 'Bloc (' + I.xs.map(function (z) { return z.m.materia; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + ')' : x.m.materia + ' · ' + nomAgrC2(agrActG7(x)) + (I.t === 'part' ? ' (' + fh(I.h) + ' h)' : ''); }
@@ -7950,22 +7972,26 @@
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="codo" title="Bloc simultani per a cada codocència (① + ②) del Taulell">Blocs codocència</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="hb" title="Hores B de cada grup-classe del Taulell: 1–3 matèries amb les mateixes hores, blocs per parelles (el G1 d’una matèria amb el G2 d’una altra); 4 o més, o hores diferents, un itinerari per subgrup (G1, G2), vinculats">Blocs hores B</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="opt" title="Bloc simultani amb les optatives del Taulell que tenen les mateixes hores">Bloc optatives</button>' +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="plantilla" title="Desa en un fitxer els blocs, les codocències, els itineraris, les relacions i els espais d’aquest nivell (per al curs vinent)">⇩ Plantilla</button>' +   // PAS 178
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="aplica-plantilla" title="Aplica a aquest nivell una plantilla desada (p. ex. la del curs passat)">⇧ Aplica una plantilla…</button>' +
       '<button type="button" class="gs-h2__exp" data-h2="exporta" title="Comprova les dades i descarrega-les per al motor (segons el filtre actiu: nivell i especialitat)">⇩ Exporta per al motor</button>' +
       '<span class="gs-espai"></span><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="undo"' + (H.undo.length ? '' : ' disabled') + ' title="Desfés (Ctrl+Z)">↶ Desfés</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="redo"' + (H.redo.length ? '' : ' disabled') + ' title="Refés (Ctrl+Y)">↷ Refés</button>' +
-      (brutH2() ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta">Descarta</button>' : '') + '<button type="button" class="prog-btn"' + (brutH2() ? '' : ' disabled') + ' data-h2="desa">Desa</button></div>';
+      '<label class="gs-check gs-h2__auto" title="Uns segons després de cada canvi del Taulell, es desa sol"><input type="checkbox" data-h2="autodesa"' + (autoH2() ? ' checked' : '') + '> Desa automàticament <small class="gs-gris gs-h2__autoh">' + (S.h2.autoHora && !brutH2() ? 'Desat sol a les ' + S.h2.autoHora : '') + '</small></label>' +   // PAS 178
+      '<span class="gs-c2__brut"' + (brutH2() ? '' : ' hidden') + '>Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta"' + (brutH2() ? '' : ' hidden') + '>Descarta</button><button type="button" class="prog-btn"' + (brutH2() ? '' : ' disabled') + ' data-h2="desa">Desa</button></div>';
     H.sel = (H.sel || []).filter(function (id) { return vis.indexOf(id) >= 0; });   // PAS 158 · PAS 172: Ctrl+clic (o Maj+clic, interval) selecciona targetes
     var nivsSel = H.selX.map(function (z) { return z.niv; }).filter(function (v, i, a) { return a.indexOf(v) === i; });   // PAS 159: la selecció d'altres nivells
     if (H.sel.length || H.selX.length) barra += '<div class="gs-c2__barra gs-h2__selb"><b>' + H.sel.length + ' seleccionades</b>' + (H.selX.length ? ' <span>+ ' + H.selX.length + ' d’altres nivells (' + esc(nivsSel.join(', ')) + ')</span>' : '') + ' <span class="gs-gris">(Ctrl+clic per afegir-ne o treure’n; Maj+clic, l’interval; Esc la treu; es manté en canviar de nivell)</span><span class="gs-espai"></span>' +
       (H.selX.length && H.sel.length ? '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-inter" title="Bloc simultani amb targetes de diversos nivells (mateixes hores, docents i espais diferents)">⇆ Bloc entre nivells</button>' : '') +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-espai">Espais…</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="manual">Bloc simultani</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="codo">Codocència</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-repo">Al repositori</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-cap">Treu la selecció</button></div>';
+    var AV = avisosNivH2(vis), fA = H.fase || 1, avG = function (g) { return AV.filter(function (a) { return a.f === fA && a.g === g; }); };   // PAS 178
     var cG = 'grid-template-columns: repeat(' + Math.max(1, G.length) + ', minmax(170px, 1fr))';
-    var taulell = G.length ? '<div class="gs-h2__taulell" id="gsH2Taulell" style="' + cG + '">' + G.map(function (g, i) { return '<div class="gs-h2__g" style="grid-column: ' + (i + 1) + '; grid-row: 1"><span>' + esc(H.niv + ' ' + g) + '</span><button type="button" data-h2="nou-itin" data-g="' + esc(g) + '" title="Tisores: nou itinerari dins d’aquest grup-classe">✂</button></div>'; }).join('') +
+    var taulell = G.length ? '<div class="gs-h2__taulell" id="gsH2Taulell" style="' + cG + '">' + G.map(function (g, i) { return '<div class="gs-h2__g" style="grid-column: ' + (i + 1) + '; grid-row: 1"><span>' + esc(H.niv + ' ' + g) + '</span>' + (avG(g).length ? '<b class="gs-h2__gav" title="' + esc(avG(g).map(function (a) { return a.t; }).join('\n')) + '">⚠ ' + avG(g).length + '</b>' : '') + '<button type="button" data-h2="nou-itin" data-g="' + esc(g) + '" title="Tisores: nou itinerari dins d’aquest grup-classe">✂</button></div>'; }).join('') +
         G.map(function (g, i) { return '<div class="gs-h2__colfons" style="grid-column: ' + (i + 1) + '; grid-row: 2 / span ' + Math.max(1, Math.max.apply(null, alt) + 1) + '"></div>'; }).join('') + els.map(htmlEl).join('') + '</div>'
       : '<p class="prog-avis">Aquest nivell no té grups-classe (Currículum 2 › Agrupaments › ⚙ Configuració).</p>';
     var repo = '<aside class="gs-c2__repo gs-h2__repo' + (H.repo ? ' is-obert' : '') + '" id="gsC2Repo" aria-label="Repositori"><button type="button" class="gs-c2__repot" data-h2="repo" aria-expanded="' + !!H.repo + '">' + (H.repo ? '»' : '«') + '</button><div class="gs-c2__repoc" data-h2repo="1"><h4>Repositori</h4><p class="gs-ajuda">S0 sense espai. Arrossegueu-les al Taulell (o →). Una targeta arrossegada aquí torna al repositori. <b>' + nR + '</b></p>' +
       (aRepo.filter(passa).map(function (id) { return cartaH2(id, true); }).join('') || '<p class="gs-gris">Buit.</p>') + '</div></aside>';
-    var fF = fasesH2(vis);   // PAS 176: les 5 fases del flux de treball (es pot anar a qualsevol)
+    var fF = fasesH2(vis, AV);   // PAS 176: les 5 fases del flux de treball (es pot anar a qualsevol); PAS 178: amb els avisos
     $('gsTaula').className = 'gs-c2 gs-h2 gs-h2--f' + fF.f; $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> Planificador 2 · S0 = EC4 + espais. ✥ arrossegar (la pantalla es desplaça sola a prop de les vores; la targeta queda on la deixeu) · doble clic: espai · una targeta sobre una altra: bloc simultani o dies diferents · ✂ tisores · ↶ desfés.</div>' + pestanyesH2() + fF.html + barra + taulell + repo;
     posaRepoC2(); lligaDragH2();
   }
@@ -7978,7 +8004,114 @@
     [3, 'Dies', 'dies diferents · mateix dia', 'Arrossegueu una targeta sobre una altra i trieu «En dies diferents» (≠) o «El mateix dia» (=). El repartiment en dies diferents de cada matèria ja el fa el generador.'],
     [4, 'Itineraris', 'subgrups en paral·lel', '✂ a la capçalera d’un grup-classe crea un itinerari; arrossegueu-hi targetes i vinculeu itineraris (un sobre l’altre). «Blocs hores B» els crea sols amb 4 matèries o més.'],
     [5, 'Exportació', 'per al motor', '«⇩ Exporta per al motor»: trieu els nivells (o tots) i reviseu els avisos (hores de cada grup-classe, targetes sense espai…).']];
-  function fasesH2(vis) {
+  // PAS 178 · PLANTILLES PER NIVELL: el Taulell d'un nivell (blocs, codocències, parts, itineraris, vincles, relacions, espais)
+  // en un fitxer, amb cada S0 identificada per la matèria, l'agrupament i el subgrup (no pels identificadors del curs, que
+  // canvien cada any). En aplicar-la a un altre curs, cada S0 es busca per aquesta clau; el que no hi és es descarta.
+  function clausBasesH2() {
+    var B = S.h2.B || {}, n = {}, o = {};
+    Object.keys(B).filter(function (k) { return B[k].t === 'base'; }).sort().forEach(function (k) { var x = B[k].x, c = x.m.materia + '|' + nomAgrC2(agrActG7(x)) + '|' + (x.y.sub || '');
+      n[c] = (n[c] || 0) + 1; o[k] = n[c] > 1 ? c + '#' + n[c] : c; });
+    return o;
+  }
+  function desaPlantillaH2() {
+    if (brutH2()) return toast('Primer deseu (o descarteu) els canvis', true);
+    var cl = clausBasesH2(), E = JSON.parse(JSON.stringify(EH2())), us = {};
+    JSON.stringify(E).replace(/"(b:[^"]+)"/g, function (m, k) { if (cl[k]) us[k] = cl[k]; return m; });
+    var o = { format: 'planificador2-plantilla', versio: 1, nivell: S.h2.niv, curs: cursPla(), generat: new Date().toISOString(), claus: us, estat: E };
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }));
+    a.download = 'plantilla-planificador2-' + plega(S.h2.niv).replace(/\s+/g, '') + '-' + String(cursPla()).replace(/[^0-9-]/g, '') + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    var nB = Object.keys(E.n).filter(function (k) { return E.n[k].t === 'bloc'; }).length;
+    toast('Plantilla de ' + S.h2.niv + ' desada (' + nB + ' blocs, ' + E.itin.length + ' itineraris)');
+  }
+  function triaPlantillaH2() {
+    if (brutH2()) return toast('Primer deseu (o descarteu) els canvis', true);
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true; document.body.appendChild(inp);
+    inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      var rd = new FileReader(); rd.onload = function () { var T; try { T = JSON.parse(rd.result); } catch (e) { return toast('El fitxer no és una plantilla (JSON)', true); }
+        if (!T || T.format !== 'planificador2-plantilla' || !T.estat) return toast('El fitxer no és una plantilla del Planificador 2', true);
+        aplicaPlantillaH2(T); }; rd.readAsText(f); });
+    inp.click();
+  }
+  function tradueixPlantillaH2(T) {   // l'estat de la plantilla, amb les S0 d'aquest nivell
+    var cl = clausBasesH2(), inv = {}, A = T.estat, cj = conjuntsH2().map(function (c) { return c.id; }), au = aulesH2().map(function (z) { return z.id; });
+    Object.keys(cl).forEach(function (k) { inv[cl[k]] = k; });
+    var mapa = {}, fora = [];
+    Object.keys(T.claus || {}).forEach(function (k) { if (inv[T.claus[k]]) mapa[k] = inv[T.claus[k]]; else fora.push(T.claus[k].split('|').slice(0, 2).join(' · ')); });
+    var E = { n: {}, pos: {}, rel: [], mdia: [], itin: JSON.parse(JSON.stringify(A.itin || [])), vinc: [], seq: A.seq || 0 };
+    var tr = function (id) { return /^b:/.test(id) ? mapa[id] || '' : (E.n[id] || A.n[id] ? id : ''); };
+    // nodes: parts i blocs (es repeteix fins que no canvia res, pels blocs dins de blocs)
+    var N = JSON.parse(JSON.stringify(A.n || {})), canvi = true;
+    while (canvi) { canvi = false;
+      Object.keys(N).forEach(function (k) { var z = N[k];
+        if (z.t === 'part') { var d = /^b:/.test(z.de) ? mapa[z.de] : (N[z.de] ? z.de : ''); if (!d) { delete N[k]; canvi = true; } else z.de = d; return; }
+        var fl = (z.fills || []).map(function (f) { return /^b:/.test(f) ? mapa[f] || '' : (N[f] ? f : ''); }).filter(Boolean);
+        if (fl.length !== (z.fills || []).length) canvi = true;
+        z.fills = fl; if (fl.length < 2) { delete N[k]; canvi = true; } }); }
+    E.n = N;
+    var ok = function (id) { return /^b:/.test(id) ? !!mapa[id] : !!N[id]; }, nou = function (id) { return /^b:/.test(id) ? mapa[id] : id; };
+    var nEsp = 0;
+    Object.keys(A.pos || {}).forEach(function (k) { if (!ok(k)) return; var p = JSON.parse(JSON.stringify(A.pos[k]));
+      if (p.espai && au.indexOf(p.espai) < 0) p.espai = ''; if (p.espai) nEsp++; p.alt = (p.alt || []).filter(function (c) { return cj.indexOf(c) >= 0; });
+      if (p.itin && !E.itin.some(function (it) { return it.id === p.itin; })) p.itin = '';
+      E.pos[nou(k)] = p; });
+    ['rel', 'mdia'].forEach(function (c) { (A[c] || []).forEach(function (r) { if (ok(r[0]) && ok(r[1])) E[c].push([nou(r[0]), nou(r[1])]); }); });
+    E.vinc = (A.vinc || []).filter(function (v) { return E.itin.some(function (it) { return it.id === v[0]; }) && E.itin.some(function (it) { return it.id === v[1]; }); });
+    var nB = Object.keys(N).filter(function (k) { return N[k].t === 'bloc' && N[k].cls !== 'codo'; }).length, nC = Object.keys(N).filter(function (k) { return N[k].t === 'bloc' && N[k].cls === 'codo'; }).length;
+    var nous = Object.keys(cl).filter(function (k) { return !Object.keys(mapa).some(function (o) { return mapa[o] === k; }); }).length;
+    return { E: E, r: { blocs: nB, codo: nC, itin: E.itin.length, rel: E.rel.length + E.mdia.length, espais: nEsp, fora: fora, nous: nous, trobades: Object.keys(mapa).length } };
+  }
+  function aplicaPlantillaH2(T) {
+    var X = tradueixPlantillaH2(T), r = X.r, niv = S.h2.niv;
+    var cos = '<p>Plantilla de <b>' + esc(T.nivell) + '</b>' + (T.curs ? ' (curs ' + esc(T.curs) + ')' : '') + ' → <b>' + esc(niv) + '</b>' + (T.nivell !== niv ? ' <span class="gs-c2__brut">nivell diferent</span>' : '') + '.</p>' +
+      '<ul class="gs-ajuda"><li>' + r.trobades + ' S0 de la plantilla trobades en aquest nivell' + (r.fora.length ? '; <b>' + r.fora.length + ' no hi són</b> (' + esc(r.fora.slice(0, 6).join('; ')) + (r.fora.length > 6 ? '…' : '') + ')' : '') + '.</li>' +
+      '<li>' + r.blocs + ' blocs simultanis, ' + r.codo + ' codocències, ' + r.itin + ' itineraris, ' + r.rel + ' relacions de dies i ' + r.espais + ' espais.</li>' +
+      (r.nous ? '<li>' + r.nous + ' S0 d’aquest nivell no són a la plantilla: queden al repositori.</li>' : '') + '</ul>' +
+      '<p><b>Substitueix el Taulell de ' + esc(niv) + '</b> (es pot desfer amb ↶ Desfés).</p>';
+    pregunta('Aplica una plantilla', cos, [{ t: 'Aplica', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
+      if (!v) return; canviH2(function () { S.h2.E[niv] = X.E; });
+      toast('Plantilla aplicada: ' + r.blocs + ' blocs, ' + r.codo + ' codocències, ' + r.itin + ' itineraris');
+    });
+  }
+  // PAS 178 · Comprovació prèvia al navegador (sense passar pel generador), per fases i per grup-classe: { f: fase, g: lletra
+  // del grup-classe ('' si és de tot el nivell), t: text }
+  function avisosNivH2(vis) {
+    var H = S.h2, E = EH2(), niv = H.niv, out = [], alTau = vis.filter(function (id) { return !posH2(id).rep; });
+    var add = function (f, gs, t) { if (!gs || !gs.length) out.push({ f: f, g: '', t: t }); else gs.forEach(function (g) { out.push({ f: f, g: g, t: t }); }); };
+    var TIPS = { hores_b: 'hores B', diversitat: 'diversitat', optativa: 'optativa' };
+    alTau.forEach(function (id) { var I = infoH2(id), z = E.n[id], p = posH2(id); if (!I) return;
+      // 1 · espais
+      if (z && z.t === 'bloc' && z.cls !== 'codo') z.fills.forEach(function (f) { if (!posH2(f).espai) add(1, infoH2(f).grups, etiqH2(f) + ': sense espai (dins d’un bloc)'); });
+      else if (!p.espai) add(1, I.grups, etiqH2(id) + ': sense espai');
+      // 2 · subgrups sense bloc i codocències desfetes
+      if (I.t !== 'bloc' && !p.itin) { var x = I.xs[0], a = agrActG7(x);
+        if (x.e2 && x.e2.codo) add(2, I.grups, etiqH2(id) + ': codocència sense «Codocència» (els dos docents anirien en hores diferents)');
+        else if (a && TIPS[a.tipus]) add(2, I.grups, etiqH2(id) + ': ' + TIPS[a.tipus] + ' sense bloc (ocupa el grup-classe sencer)'); }
+      if (z && z.t === 'bloc' && z.cls !== 'codo') z.fills.forEach(function (f) { var q = infoH2(f); if (q && q.t !== 'bloc' && q.xs[0].e2 && q.xs[0].e2.codo) add(2, q.grups, etiqH2(f) + ': codocència desfeta dins d’un bloc (feu-ne primer la «Codocència»)'); });
+      // 5 · sense docent
+      if (!I.profs.length) add(5, I.grups, etiqH2(id) + ': sense docent'); });
+    // 2 · hores de cada grup-classe respecte a les franges lectives
+    if (!H.esp) horesGrupsH2(niv, vis, lectivesSetmana()).forEach(function (t) { var g = t.slice(niv.length + 1).split(':')[0]; add(2, [g], t); });
+    // 3 · relacions contradictòries
+    (E.rel || []).forEach(function (r) { if ((E.mdia || []).some(function (w) { return (w[0] === r[0] && w[1] === r[1]) || (w[0] === r[1] && w[1] === r[0]); })) add(3, (infoH2(r[0]) || { grups: [] }).grups, etiqH2(r[0]) + ' i ' + etiqH2(r[1]) + ': «en dies diferents» i «el mateix dia» alhora'); });
+    // 4 · itineraris: buits, vinculats amb hores diferents, vincles entre grups-classe diferents
+    var hIt = {}; alTau.forEach(function (id) { var p = posH2(id); if (p.itin) hIt[p.itin] = (hIt[p.itin] || 0) + infoH2(id).h; });
+    E.itin.forEach(function (it) { if (!hIt[it.id]) add(4, it.grups, '«' + it.nom + '»: itinerari buit'); });
+    var itD = function (k) { return E.itin.filter(function (it) { return it.id === k; })[0]; };
+    (E.vinc || []).forEach(function (v) { var a = itD(v[0]), b = itD(v[1]); if (!a || !b) return;
+      if (a.grups.join() !== b.grups.join()) add(4, a.grups.concat(b.grups), '«' + a.nom + '» i «' + b.nom + '»: vincle entre grups-classe diferents (el generador encara no l’aplica)');
+      else if (Math.abs((hIt[a.id] || 0) - (hIt[b.id] || 0)) > 1e-6) add(4, a.grups, '«' + a.nom + '» (' + fh(hIt[a.id] || 0) + ' h) i «' + b.nom + '» (' + fh(hIt[b.id] || 0) + ' h): itineraris vinculats amb hores diferents'); });
+    // 5 · al repositori (no s'exporta)
+    var nR = vis.filter(function (id) { return posH2(id).rep; }).length; if (nR) add(5, [], nR + ' targetes al repositori: no s’exporten');
+    return out;
+  }
+  function llistaAvH2(L) {   // els avisos de la fase, agrupats per grup-classe
+    if (!L.length) return '<p class="gs-h2__avok">✓ Cap avís en aquesta fase.</p>';
+    var G = {}; L.forEach(function (a) { (G[a.g] = G[a.g] || []).push(a.t); });
+    return '<details class="gs-h2__avs2"' + (S.h2.avTancat ? '' : ' open') + '><summary>⚠ ' + L.length + ' avisos en aquesta fase</summary>' + Object.keys(G).sort().map(function (g) {
+      var u = G[g].filter(function (v, i, a) { return a.indexOf(v) === i; });
+      return '<div class="gs-h2__avg"><b>' + esc(g ? S.h2.niv + ' ' + g : 'Tot el nivell') + '</b><ul>' + u.slice(0, 12).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (u.length > 12 ? '<li class="gs-gris">… i ' + (u.length - 12) + ' més</li>' : '') + '</ul></div>'; }).join('') + '</details>';
+  }
+  function fasesH2(vis, AV) {
     var H = S.h2, E = EH2(), f = H.fase || 1, alTau = vis.filter(function (id) { return !posH2(id).rep; });
     var sensEsp = alTau.filter(function (id) { return !posH2(id).espai && infoH2(id).t !== 'bloc'; }).length;
     var sensBloc = alTau.filter(function (id) { var I = infoH2(id); if (I.t === 'bloc' || posH2(id).itin) return false; var x = I.xs[0], a = agrActG7(x);
@@ -7986,9 +8119,10 @@
     var nRel = (E.rel || []).length + (E.mdia || []).length, nIt = E.itin.length;
     var est = { 1: !sensEsp && alTau.length > 0, 2: !sensBloc && alTau.length > 0, 3: nRel > 0, 4: nIt > 0, 5: false };
     var det = { 1: sensEsp ? sensEsp + ' sense espai' : '', 2: sensBloc ? sensBloc + ' sense bloc' : '', 3: nRel ? nRel + ' relacions' : '', 4: nIt ? nIt + ' itineraris' : '', 5: '' };
-    var html = '<div class="gs-h2__fasesw"><ol class="gs-c2__fases">' + FASES_H2.map(function (p) { var cont = '<span class="gs-c2__fn">' + (est[p[0]] ? '✓' : p[0]) + '</span><span><b>' + p[1] + '</b><small>' + (det[p[0]] || p[2]) + '</small></span>';
+    AV = AV || []; var nAv = function (n) { return AV.filter(function (a) { return a.f === n; }).length; };
+    var html = '<div class="gs-h2__fasesw"><ol class="gs-c2__fases">' + FASES_H2.map(function (p) { var cont = '<span class="gs-c2__fn">' + (est[p[0]] ? '✓' : p[0]) + '</span><span><b>' + p[1] + (nAv(p[0]) ? ' <em class="gs-h2__fav" title="Avisos d’aquesta fase">' + nAv(p[0]) + '</em>' : '') + '</b><small>' + (det[p[0]] || p[2]) + '</small></span>';
       return '<li class="gs-c2__fase' + (p[0] === f ? ' is-actiu' : '') + (est[p[0]] ? ' is-tancada' : '') + '"><button type="button" class="gs-c2__fbtn" data-h2="fase" data-n="' + p[0] + '" aria-pressed="' + (p[0] === f) + '">' + cont + '</button></li>'; }).join('') + '</ol>' +
-      '<p class="gs-h2__fasep"><b>' + f + ' · ' + FASES_H2[f - 1][1] + '.</b> ' + FASES_H2[f - 1][3] + '</p></div>';
+      '<p class="gs-h2__fasep"><b>' + f + ' · ' + FASES_H2[f - 1][1] + '.</b> ' + FASES_H2[f - 1][3] + '</p>' + llistaAvH2(AV.filter(function (a) { return a.f === f; })) + '</div>';
     return { f: f, html: html };
   }
   // ---- arrossegar
@@ -8217,8 +8351,9 @@
   }
   // ---- PAS 159 · EXPORTA PER AL MOTOR: segons el filtre actiu (nivell i especialitat). Abans, comprova i avisa del que no és correcte.
   // PAS 160: no es pot canviar de secció (pestanya) ni de nivell amb canvis sense desar: Desa o Descarta (o continua editant)
-  function bloqSeccioH2(que) {
+  function bloqSeccioH2(que, refes) {
     var t = S.h2.tab, br = t === 'ses' ? brutH2() : t !== 'esq' && !!S.horBrut[t]; if (!br) return false;
+    if (t === 'ses' && autoH2() && refes) { desaTaulellH2(true).then(function () { if (!brutH2()) refes(); }); return true; }   // PAS 178: es desa sol i continua
     var nom = NOMS_TAB_H2[t] || t;
     pregunta('Hi ha canvis sense desar', '<p>A <b>' + esc(nom) + '</b> hi ha canvis sense desar. Abans de canviar ' + (que === 'nivell' ? 'de nivell' : 'de secció') + ', deseu-los o descarteu-los.</p>',
       [{ t: 'Continua editant', valor: 0, tipus: 'ghost' }, { t: 'Descarta els canvis', valor: 2, tipus: 'danger' }, { t: 'Desa', valor: 1 }]).then(function (v) {
@@ -8332,7 +8467,7 @@
       if (!actiu()) return; var b = e.target.closest('[data-h2]'); if (!b) return; var a = b.dataset.h2, id = b.dataset.id, E = EH2();
       if (a === 'repo') { S.h2.repo = !S.h2.repo; return pintaH2(); }
       if (a === 'fase') { S.h2.fase = Number(b.dataset.n) || 1; try { localStorage.setItem('gs_h2_fase', S.h2.fase); } catch (e) { /* res */ } return pintaH2(); }   // PAS 176
-      if (a === 'tab') { var nt = b.dataset.t; if (nt === S.h2.tab) return; if (bloqSeccioH2()) return;
+      if (a === 'tab') { var nt = b.dataset.t; if (nt === S.h2.tab) return; if (bloqSeccioH2('', function () { b.click(); })) return;
         if (nt === 'esq') { S.h2.tabAnt = S.h2.tab; S.h2.tab = 'esq'; return pintaH2(); }
         if (nt === 'ses') { S.h2.tab = 'ses'; return pintaH2(); } return obreHorH2(nt); }
       if (a === 'actualitza') { if (brutTotH2()) return toast('Primer deseu (o descarteu) els canvis', true); return carregaH2(true).then(function () { if (S.h2 && S.h2.tab !== 'ses' && S.h2.tab !== 'esq') obreHorH2(S.h2.tab); toast('Dades actualitzades'); }); }
@@ -8377,7 +8512,7 @@
         if (errB) return toast(errB, true); S.h2.sel = []; pintaH2(); return toast(b.dataset.t === 'codo' ? 'Codocència creada' : 'Bloc simultani creat'); }
       if (a === 'sel-espai') { if (!S.h2.sel.some(function (k) { return !posH2(k).rep; })) return toast('Seleccioneu targetes del Taulell', true); return horDadesH2(espaisSelH2); }
       // PAS 159: aquests controls del Taulell es van perdre per error al PAS 158 (canvi de nivell, Desfés/Refés, Descarta i Desa)
-      if (a === 'niv') { if (b.dataset.n === S.h2.niv) return; if (bloqSeccioH2('nivell')) return;
+      if (a === 'niv') { if (b.dataset.n === S.h2.niv) return; if (bloqSeccioH2('nivell', function () { b.click(); })) return;
         (S.h2.sel || []).forEach(function (k) { if (!S.h2.selX.some(function (z) { return z.niv === S.h2.niv && z.id === k; })) S.h2.selX.push({ niv: S.h2.niv, id: k }); }); S.h2.sel = [];   // la selecció passa als altres nivells
         S.h2.niv = b.dataset.n; try { localStorage.setItem('gs_h2_niv', S.h2.niv); } catch (e) { /* res */ } S.h2.sel = S.h2.selX.filter(function (z) { return z.niv === S.h2.niv; }).map(function (z) { return z.id; }); S.h2.selX = S.h2.selX.filter(function (z) { return z.niv !== S.h2.niv; });
         S.h2.undo = []; S.h2.redo = []; return pintaH2(); }
@@ -8386,10 +8521,13 @@
       if (a === 'descarta') { S.h2.E[S.h2.niv] = JSON.parse(S.h2.desat[S.h2.niv]); S.h2.inter = JSON.parse(S.h2.desatInter); S.h2.undo = []; S.h2.redo = []; S.brut = brutTotH2(); pintaH2(); return toast('Canvis descartats'); }
       if (a === 'desa' && !b.dataset.forca) { var incT = incoherenciesH2(S.h2.mat || {}, S.h2.dist || {}, profsGraellesH2(S.hprof || {}));
         if (incT.length) return pregunta('Dades incoherents', htmlIncoherH2(incT).replace('No es pot desar: hi', 'Amb aquest Taulell hi').replace('Corregiu-les (o canvieu el Taulell) i torneu a desar.', 'Es poden corregir a Distribució matèries (o canviant el Taulell).'), [{ t: 'Continua editant', valor: 0, tipus: 'ghost' }, { t: 'Desa igualment', valor: 1 }], false).then(function (v) { if (v) { b.dataset.forca = '1'; b.click(); delete b.dataset.forca; } }); }
-      if (a === 'desa') return api('h2_desa', { nivell: S.h2.niv, estat: EH2(), inter: S.h2.inter || [] }, 'Desant el Taulell…').then(function (r) { if (!r.ok) return errorsC2(r); S.h2.desat[S.h2.niv] = JSON.stringify(EH2()); S.h2.desatInter = JSON.stringify(S.h2.inter || []); S.brut = brutTotH2(); pintaH2(); toast('Taulell desat'); });
+      if (a === 'desa') return desaTaulellH2(false);
+      if (a === 'autodesa') { try { localStorage.setItem('gs_h2_autodesa', b.checked ? '1' : '0'); } catch (e2) { /* res */ } if (b.checked) programaDesaH2(); else clearTimeout(S.h2.tAuto); return toast(b.checked ? 'Es desarà sol uns segons després de cada canvi' : 'Desament automàtic desactivat: deseu amb «Desa»'); }
       if (a === 'inter') return veureInterH2(Number(b.dataset.i));
       if (a === 'sel-inter') return creaInterH2();
       if (a === 'exporta') return exportaMotorH2();
+      if (a === 'plantilla') return desaPlantillaH2();   // PAS 178
+      if (a === 'aplica-plantilla') return triaPlantillaH2();
       if (a === 'al-taulell') return canviH2(function () { posaTaulellH2(id); });
       if (a === 'buida') { var n = visiblesH2().filter(function (k) { return posH2(k).rep; }); if (!n.length) return toast('El repositori ja és buit'); canviH2(function () { n.forEach(function (k) { posaTaulellH2(k); }); }); return toast(n.length + ' targetes al Taulell'); }
       if (a === 'auto') { var R = null; canviH2(function () { R = autoBlocsH2(b.dataset.t); if (!R.n && !R.it) return false; });
@@ -8408,6 +8546,7 @@
         I.grups.slice(1).forEach(function (g, j) { var k = seqH2('i'); E.itin.push({ id: k, grups: [g], nom: I.nom + ' · ' + g }); var p = posWH2(k); p.rep = false; p.ordre = o + (j + 1) * 0.01; nous[g] = k; });
         Object.keys(E.pos).forEach(function (k) { if (E.pos[k].itin !== id) return; var g = (infoH2(k) || { grups: [] }).grups[0]; if (nous[g]) E.pos[k].itin = nous[g]; }); I.grups = I.grups.slice(0, 1); I.nom = I.nom + ' · ' + I.grups[0]; });
     });
+    $('gsModul').addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('gs-h2__avs2')) S.h2.avTancat = !e.target.open; }, true);   // PAS 178: recorda si la llista d'avisos és plegada
     // PAS 158 · PAS 172: selecció com a tot arreu: Ctrl+clic (Cmd+clic al Mac) afegeix o treu una targeta; Maj+clic selecciona
     // totes les targetes entre l'última clicada i aquesta (del mateix lloc: Taulell o repositori)
     $('gsModul').addEventListener('click', function (e) {
