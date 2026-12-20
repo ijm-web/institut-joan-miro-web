@@ -1754,3 +1754,11 @@ body.gs-max .gs-avflot{ top: 12px; }
 .gs-h2__expn { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .5rem 0 0 1.4rem; }
 /* PAS 175: codocència dins d'un bloc simultani */
 .gs-h2__xcodo { display: inline-block; font-size: .72em; padding: 0 .35rem; border-radius: 999px; background: #efe7fb; color: #5b2a9e; margin-left: .25rem; }
+/* PAS 176: les 5 fases de Sessions lectives (Planificador 2); les eines de la fase activa es ressalten a la barra */
+.gs-h2__fasesw{ margin: 8px 0 6px; }
+.gs-h2__fasesw .gs-c2__fbtn{ border: 0; background: none; padding: 0; font: inherit; color: inherit; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left; }
+.gs-h2__fasep{ margin: 6px 2px 0; font-size: 13px; color: #3C3489; }
+.gs-h2--f1 [data-h2="sel-espai"],
+.gs-h2--f2 [data-h2="auto"], .gs-h2--f2 [data-h2="sel-bloc"], .gs-h2--f2 [data-h2="sel-inter"],
+.gs-h2--f4 [data-h2="nou-itin"],
+.gs-h2--f5 [data-h2="exporta"]{ box-shadow: 0 0 0 2px #FFD23F; border-radius: 6px; }

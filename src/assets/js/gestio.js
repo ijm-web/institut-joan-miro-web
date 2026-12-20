@@ -5098,19 +5098,28 @@
       preparaHE(); pintaEditorHoraris(); toast('Horari desat.');
     });
   }
-  // Estadístiques d'un docent: ocupació, lectives (alumnat + reduccions), forats i permanència
-  // Forat = franja lectiva lliure entre dues ocupades del mateix dia; l'esbarjo lliure no compta; una franja lliure just
-  // abans o després d'una guàrdia de pati o de biblioteca compta com a mig forat. Permanència = ocupació + forats.
+  // Estadístiques d'un docent: ocupació, lectives (alumnat + reduccions), forats i permanència. Permanència = ocupació + forats.
+  // PAS 176 · Forats (el mateix comptatge que el motor i la comprovació del generador, horaris/forats.py): forat = franja lectiva
+  // lliure entre la primera i la darrera ocupació del dia (també la guàrdia de pati o de biblioteca); l'esbarjo lliure no compta.
+  // Mitja hora de descans: per cada guàrdia d'esbarjo amb OCUPACIÓ REAL (classe, reunió o guàrdia; no reducció) abans i després
+  // aquell dia, si alguna franja del costat de l'esbarjo és lliure, es resta mig forat (una sola vegada per guàrdia).
+  function foratsDiaHE(o, real, esb) {
+    var pri = o.indexOf(true), dar = o.lastIndexOf(true), f = 0, i;
+    if (pri < 0 || pri === dar) return 0;
+    for (i = pri + 1; i < dar; i++) if (!o[i] && !esb[i]) f++;
+    for (var e = 0; e < o.length; e++) {
+      if (!esb[e] || !o[e]) continue;
+      if (real.slice(0, e).indexOf(true) < 0 || real.slice(e + 1).indexOf(true) < 0) continue;
+      if ([e - 1, e + 1].some(function (k) { return k >= 0 && k < o.length && !esb[k] && !o[k]; })) f -= 0.5;
+    }
+    return f;
+  }
   function statsDocentHE(id) {
-    var M = S.he.r.marc_horari, ses = sessionsHE('docent', id), occ = {}, alu = {}, red = {};
-    ses.forEach(function (s) { var k = s.dia + '|' + s.franja; occ[k] = 1; if (s.tipus === 'classe') alu[k] = 1; if (s.tipus === 'reduccio_lectiva') red[k] = 1; });
-    var forats = 0;
+    var M = S.he.r.marc_horari, ses = sessionsHE('docent', id), occ = {}, alu = {}, red = {}, rea = {};
+    ses.forEach(function (s) { var k = s.dia + '|' + s.franja; occ[k] = 1; if (s.tipus === 'classe') alu[k] = 1; if (s.tipus === 'reduccio_lectiva') red[k] = 1; if (s.tipus !== 'reduccio_lectiva' && s.tipus !== 'reduccio_guardia') rea[k] = 1; });
+    var forats = 0, esb = M.franges.map(function (f) { return !!f.esbarjo; });
     M.dies.forEach(function (d) {
-      var o = M.franges.map(function (f) { return !!occ[d + '|' + f.id]; }), pri = o.indexOf(true), dar = o.lastIndexOf(true);
-      for (var i = pri + 1; i < dar; i++) { if (o[i] || M.franges[i].esbarjo) continue;
-        // PAS 71: el mig forat només si la guàrdia d'esbarjo del costat NO és extrema; si ho és, el forat compta sencer
-        var extrema = function (j) { return o.slice(0, j).indexOf(true) < 0 || o.slice(j + 1).indexOf(true) < 0; };
-        var vora = [i - 1, i + 1].some(function (j) { return M.franges[j] && M.franges[j].esbarjo && o[j] && !extrema(j); }); forats += vora ? 0.5 : 1; }
+      forats += foratsDiaHE(M.franges.map(function (f) { return !!occ[d + '|' + f.id]; }), M.franges.map(function (f) { return !!rea[d + '|' + f.id]; }), esb);
     });
     // PAS 75: cada franja ocupada compta 1, també una guàrdia de pati o de biblioteca (abans, si era «extrema», 0,5)
     var n = Object.keys(occ).length;
@@ -7548,7 +7557,7 @@
       S.c2 = construeixC2(r, {}); S.d = { files: [], camps: [], nivell: 'admin', obert: true };
       NIVS_H2 = (r.nivells || []).filter(function (n) { return n !== 'ESO-BAT'; }); if (!NIVS_H2.length) NIVS_H2 = ['1r ESO'];   // PAS 159: tots els nivells
       var vell = S.h2 || {}, nivDesat = (function () { try { return localStorage.getItem('gs_h2_niv') || ''; } catch (e) { return ''; } })();   // PAS 174: l'últim nivell (també en tornar a carregar la pàgina)
-      S.h2 = { niv: NIVS_H2.indexOf(vell.niv) >= 0 ? vell.niv : NIVS_H2.indexOf(nivDesat) >= 0 ? nivDesat : NIVS_H2[0], esp: vell.esp || '', repo: vell.repo !== false, tab: vell.tab || 'ses', E: {}, desat: {}, undo: [], redo: [], marc: r.h2_marc || null, aules: r.h2_aules || null, prof: r.h2_prof || null, guardies: r.h2_guardies || null, mat: r.h2_mat || null, dist: r.h2_dist || null, regles: r.h2_regles || null, reunions: r.h2_reunions || null, matNiv: vell.matNiv || '', sel: [], selX: [], inter: JSON.parse(JSON.stringify(((r.h2 || {})._inter) || [])) };
+      S.h2 = { fase: vell.fase || (function () { try { return Number(localStorage.getItem('gs_h2_fase')) || 1; } catch (e) { return 1; } })(), niv: NIVS_H2.indexOf(vell.niv) >= 0 ? vell.niv : NIVS_H2.indexOf(nivDesat) >= 0 ? nivDesat : NIVS_H2[0], esp: vell.esp || '', repo: vell.repo !== false, tab: vell.tab || 'ses', E: {}, desat: {}, undo: [], redo: [], marc: r.h2_marc || null, aules: r.h2_aules || null, prof: r.h2_prof || null, guardies: r.h2_guardies || null, mat: r.h2_mat || null, dist: r.h2_dist || null, regles: r.h2_regles || null, reunions: r.h2_reunions || null, matNiv: vell.matNiv || '', sel: [], selX: [], inter: JSON.parse(JSON.stringify(((r.h2 || {})._inter) || [])) };
       S.h2.desatInter = JSON.stringify(S.h2.inter);
       S.hor = null; S.horMode = 'h2'; S.horBrut = {};
       if (r.hor) posaHorH2(r.hor); else if (r.hor_error) toast('No s’han pogut llegir les dades del planificador: ' + text(r.hor_error), true);
@@ -7922,7 +7931,7 @@
       (brutH2() ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-h2="descarta">Descarta</button>' : '') + '<button type="button" class="prog-btn"' + (brutH2() ? '' : ' disabled') + ' data-h2="desa">Desa</button></div>';
     H.sel = (H.sel || []).filter(function (id) { return vis.indexOf(id) >= 0; });   // PAS 158 · PAS 172: Ctrl+clic (o Maj+clic, interval) selecciona targetes
     var nivsSel = H.selX.map(function (z) { return z.niv; }).filter(function (v, i, a) { return a.indexOf(v) === i; });   // PAS 159: la selecció d'altres nivells
-    if (H.sel.length || H.selX.length) barra += '<div class="gs-c2__barra gs-h2__selb"><b>' + H.sel.length + ' seleccionades</b>' + (H.selX.length ? ' <span>+ ' + H.selX.length + ' d’altres nivells (' + esc(nivsSel.join(', ')) + ')</span>' : '') + ' <span class="gs-gris">(Maj+clic per afegir-ne o treure’n; Esc la treu; es manté en canviar de nivell)</span><span class="gs-espai"></span>' +
+    if (H.sel.length || H.selX.length) barra += '<div class="gs-c2__barra gs-h2__selb"><b>' + H.sel.length + ' seleccionades</b>' + (H.selX.length ? ' <span>+ ' + H.selX.length + ' d’altres nivells (' + esc(nivsSel.join(', ')) + ')</span>' : '') + ' <span class="gs-gris">(Ctrl+clic per afegir-ne o treure’n; Maj+clic, l’interval; Esc la treu; es manté en canviar de nivell)</span><span class="gs-espai"></span>' +
       (H.selX.length && H.sel.length ? '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-inter" title="Bloc simultani amb targetes de diversos nivells (mateixes hores, docents i espais diferents)">⇆ Bloc entre nivells</button>' : '') +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-espai">Espais…</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="manual">Bloc simultani</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-bloc" data-t="codo">Codocència</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-repo">Al repositori</button><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="sel-cap">Treu la selecció</button></div>';
@@ -7932,8 +7941,31 @@
       : '<p class="prog-avis">Aquest nivell no té grups-classe (Currículum 2 › Agrupaments › ⚙ Configuració).</p>';
     var repo = '<aside class="gs-c2__repo gs-h2__repo' + (H.repo ? ' is-obert' : '') + '" id="gsC2Repo" aria-label="Repositori"><button type="button" class="gs-c2__repot" data-h2="repo" aria-expanded="' + !!H.repo + '">' + (H.repo ? '»' : '«') + '</button><div class="gs-c2__repoc" data-h2repo="1"><h4>Repositori</h4><p class="gs-ajuda">S0 sense espai. Arrossegueu-les al Taulell (o →). Una targeta arrossegada aquí torna al repositori. <b>' + nR + '</b></p>' +
       (aRepo.filter(passa).map(function (id) { return cartaH2(id, true); }).join('') || '<p class="gs-gris">Buit.</p>') + '</div></aside>';
-    $('gsTaula').className = 'gs-c2 gs-h2'; $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> Planificador 2 · S0 = EC4 + espais. ✥ arrossegar (la pantalla es desplaça sola a prop de les vores; la targeta queda on la deixeu) · doble clic: espai · una targeta sobre una altra: bloc simultani o dies diferents · ✂ tisores · ↶ desfés.</div>' + pestanyesH2() + barra + taulell + repo;
+    var fF = fasesH2(vis);   // PAS 176: les 5 fases del flux de treball (es pot anar a qualsevol)
+    $('gsTaula').className = 'gs-c2 gs-h2 gs-h2--f' + fF.f; $('gsTaula').innerHTML = '<div class="gs-dev__banda"><span class="gs-dev__xip">Ocult</span> Planificador 2 · S0 = EC4 + espais. ✥ arrossegar (la pantalla es desplaça sola a prop de les vores; la targeta queda on la deixeu) · doble clic: espai · una targeta sobre una altra: bloc simultani o dies diferents · ✂ tisores · ↶ desfés.</div>' + pestanyesH2() + fF.html + barra + taulell + repo;
     posaRepoC2(); lligaDragH2();
+  }
+  // PAS 176 · Les 5 fases de Sessions lectives (com Currículum 2, però es pot passar a qualsevol en qualsevol moment: és una
+  // manera de veure el flux de treball). Cada fase diu què cal fer, quines eines són les seves (es ressalten a la barra) i, si es
+  // pot saber, si està feta (✓).
+  var FASES_H2 = [
+    [1, 'Espais', 'aula de cada targeta', 'Doble clic a una targeta per posar-hi l’espai i els espais alternatius; o seleccioneu-ne unes quantes (Ctrl+clic, Maj+clic) i «Espais…».'],
+    [2, 'Blocs i codocències', 'el que va alhora', '«Blocs codocència», «Blocs hores B», «Bloc optatives», o seleccioneu targetes i «Bloc simultani» / «Codocència» (o arrossegueu una targeta sobre una altra). Els subgrups sense bloc ocupen el grup-classe sencer.'],
+    [3, 'Dies', 'dies diferents · mateix dia', 'Arrossegueu una targeta sobre una altra i trieu «En dies diferents» (≠) o «El mateix dia» (=). El repartiment en dies diferents de cada matèria ja el fa el generador.'],
+    [4, 'Itineraris', 'subgrups en paral·lel', '✂ a la capçalera d’un grup-classe crea un itinerari; arrossegueu-hi targetes i vinculeu itineraris (un sobre l’altre). «Blocs hores B» els crea sols amb 4 matèries o més.'],
+    [5, 'Exportació', 'per al motor', '«⇩ Exporta per al motor»: trieu els nivells (o tots) i reviseu els avisos (hores de cada grup-classe, targetes sense espai…).']];
+  function fasesH2(vis) {
+    var H = S.h2, E = EH2(), f = H.fase || 1, alTau = vis.filter(function (id) { return !posH2(id).rep; });
+    var sensEsp = alTau.filter(function (id) { return !posH2(id).espai && infoH2(id).t !== 'bloc'; }).length;
+    var sensBloc = alTau.filter(function (id) { var I = infoH2(id); if (I.t === 'bloc' || posH2(id).itin) return false; var x = I.xs[0], a = agrActG7(x);
+      return (x.e2 && x.e2.codo) || (a && ['hores_b', 'diversitat', 'optativa'].indexOf(a.tipus) >= 0); }).length;
+    var nRel = (E.rel || []).length + (E.mdia || []).length, nIt = E.itin.length;
+    var est = { 1: !sensEsp && alTau.length > 0, 2: !sensBloc && alTau.length > 0, 3: nRel > 0, 4: nIt > 0, 5: false };
+    var det = { 1: sensEsp ? sensEsp + ' sense espai' : '', 2: sensBloc ? sensBloc + ' sense bloc' : '', 3: nRel ? nRel + ' relacions' : '', 4: nIt ? nIt + ' itineraris' : '', 5: '' };
+    var html = '<div class="gs-h2__fasesw"><ol class="gs-c2__fases">' + FASES_H2.map(function (p) { var cont = '<span class="gs-c2__fn">' + (est[p[0]] ? '✓' : p[0]) + '</span><span><b>' + p[1] + '</b><small>' + (det[p[0]] || p[2]) + '</small></span>';
+      return '<li class="gs-c2__fase' + (p[0] === f ? ' is-actiu' : '') + (est[p[0]] ? ' is-tancada' : '') + '"><button type="button" class="gs-c2__fbtn" data-h2="fase" data-n="' + p[0] + '" aria-pressed="' + (p[0] === f) + '">' + cont + '</button></li>'; }).join('') + '</ol>' +
+      '<p class="gs-h2__fasep"><b>' + f + ' · ' + FASES_H2[f - 1][1] + '.</b> ' + FASES_H2[f - 1][3] + '</p></div>';
+    return { f: f, html: html };
   }
   // ---- arrossegar
   function lligaDragH2() {
@@ -8275,6 +8307,7 @@
     $('gsModul').addEventListener('click', function (e) {
       if (!actiu()) return; var b = e.target.closest('[data-h2]'); if (!b) return; var a = b.dataset.h2, id = b.dataset.id, E = EH2();
       if (a === 'repo') { S.h2.repo = !S.h2.repo; return pintaH2(); }
+      if (a === 'fase') { S.h2.fase = Number(b.dataset.n) || 1; try { localStorage.setItem('gs_h2_fase', S.h2.fase); } catch (e) { /* res */ } return pintaH2(); }   // PAS 176
       if (a === 'tab') { var nt = b.dataset.t; if (nt === S.h2.tab) return; if (bloqSeccioH2()) return;
         if (nt === 'esq') { S.h2.tabAnt = S.h2.tab; S.h2.tab = 'esq'; return pintaH2(); }
         if (nt === 'ses') { S.h2.tab = 'ses'; return pintaH2(); } return obreHorH2(nt); }
@@ -10149,9 +10182,11 @@
         // PAS 94: regla opcional de Matemàtiques i el pati (si està activa, és obligatòria) amb la subregla de les 13:45
         '<div class="gs-hor__opc"><label class="gs-check"><input type="checkbox" data-t="mates_pati"' + (T.mates_pati ? ' checked' : '') + dis + '> <strong>Matemàtiques i el pati</strong> (obligatòria si està activa): a les matèries de l’especialitat de Matemàtiques, excepte les optatives, com a molt la meitat de les hores per sota del pati (p. ex. 3 h → 2 per damunt + 1 per sota; 4 h → 2 + 2)</label>' +
         '<label class="gs-check gs-hor__sub"><input type="checkbox" data-t="mates_pati_ultima"' + (T.mates_pati && T.mates_pati_ultima ? ' checked' : '') + (ed && T.mates_pati ? '' : ' disabled') + '> Cap d’aquestes hores per sota del pati a les <strong>13:45</strong> (hora extrema)</label>' +
+        // PAS 176: mitja hora de descans (obligatòria si està activa)
+        '<div class="gs-hor__opc"><label class="gs-check"><input type="checkbox" data-t="mitja_hora_descans_actiu"' + (T.mitja_hora_descans_actiu ? ' checked' : '') + dis + '> <strong>Mitja hora de descans</strong> (obligatòria si està activa): qui fa una guàrdia de pati o de biblioteca no pot tenir <strong>ocupació real</strong> (classe, guàrdia o reunió; les reduccions no compten) a la franja just abans <strong>i</strong> a la just després de l’esbarjo.</label></div>' +
         // PAS 102: dues regles obligatòries opcionals amb valor (màxim de forats i màxim de permanència setmanal)
         '<div class="gs-hor__opc-num"><label class="gs-check"><input type="checkbox" data-t="max_forats_actiu"' + (T.max_forats_actiu ? ' checked' : '') + dis + '> <span><strong>Màxim de forats</strong> (obligatòria si està activa): cap docent pot tenir més forats a la setmana que</span></label> ' +
-          '<input type="number" data-t="max_forats" min="0" max="5" step="1" value="' + (T.max_forats == null ? 2 : T.max_forats) + '"' + (ed && T.max_forats_actiu ? '' : ' disabled') + ' style="width:56px" aria-label="Màxim de forats a la setmana (0–5)"> <span class="gs-gris">(0–5; forat = franja lectiva lliure entre dues ocupacions del mateix dia)</span></div>' +
+          '<input type="number" data-t="max_forats" min="0" max="5" step="1" value="' + (T.max_forats == null ? 2 : T.max_forats) + '"' + (ed && T.max_forats_actiu ? '' : ' disabled') + ' style="width:56px" aria-label="Màxim de forats a la setmana (0–5)"> <span class="gs-gris">(0–5; forat = franja lectiva lliure entre dues ocupacions del mateix dia, també les guàrdies de pati i de biblioteca; al costat d’una guàrdia d’esbarjo, la mitja hora de descans resta mig forat)</span></div>' +
         '<div class="gs-hor__opc-num"><label class="gs-check"><input type="checkbox" data-t="max_permanencia_actiu"' + (T.max_permanencia_actiu ? ' checked' : '') + dis + '> <span><strong>Màxim de permanència setmanal</strong> (obligatòria si està activa): cap docent pot tenir més hores de permanència a la setmana que</span></label> ' +
           '<input type="number" data-t="max_permanencia" min="21" max="27" step="1" value="' + (T.max_permanencia == null ? 25 : T.max_permanencia) + '"' + (ed && T.max_permanencia_actiu ? '' : ' disabled') + ' style="width:56px" aria-label="Màxim d’hores de permanència setmanal (21–27)"> <span class="gs-gris">(21–27 h; permanència = de la primera a la darrera ocupació de cada dia, amb els forats)</span></div></div>' +
         '<p class="gs-gris">Les regles d’aquesta taula són preferències: el motor intenta complir més les de pes alt. Les <strong>obligatòries</strong> (llista de sota) no es poden desactivar ni ponderar. Entre elles: la <strong>distribució</strong> mana («2 1» = dues hores seguides un dia i l’altra un altre dia; «1 1 1» = cada hora un dia diferent) i cada grup el fa el docent de Currículum › Assignacions (la <strong>desiderata</strong> aplicada).</p></section>' +

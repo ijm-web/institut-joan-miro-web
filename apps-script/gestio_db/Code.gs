@@ -1,4 +1,4 @@
-// PAS 170 · 19/12/2026 · versió del Code.gs (Desiderata 2 sense fases tancades; Butlletins: data de publicació)
+// PAS 176 · 20/12/2026 · versió del Code.gs (regla «mitja hora de descans»; forats amb la guàrdia d'esbarjo)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -6265,6 +6265,7 @@ const TIPUS_AULA = ['ordinaria', 'laboratori', 'informatica', 'idiomes', 'musica
 const REGLES_PER_DEFECTE = { blocs_parallels: [], toves: { max_hores_seguides_materia: 2, repartir_en_dies_diferents: true, minimitzar_forats_docents: true, respectar_desiderata: true,
   pati_lliure: true, max_ocupacio_diaria: 6, max_permanencia_setmanal: 30, mates_pati: false, mates_pati_ultima: false,   // PAS 94
   max_forats_actiu: false, max_forats: 2, max_permanencia_actiu: false, max_permanencia: 25,   // PAS 102: obligatòries opcionals
+  mitja_hora_descans_actiu: false,   // PAS 176: mitja hora de descans (obligatòria si està activa)
   evitar_no_preferents: true,   // PAS 104: caselles no preferents del professorat (regla tova)
   pesos: { forats: 3, seguides: 5, dies: 4, desiderata: 2, aula_alternativa: 2, aula_qualsevol: 4, pati: 3, max_diaria: 3, permanencia: 2, no_preferent: 3 } } };
 const baseMateria_ = (m) => String(m || '').replace(/^Optativa:\s*/, '').split(' (')[0].trim();
@@ -6795,6 +6796,7 @@ function horarisReglesDesa_(ctx, req) {
     respectar_desiderata: !!t.respectar_desiderata, pati_lliure: !!t.pati_lliure, max_ocupacio_diaria: n(t.max_ocupacio_diaria, 0, 12, 6), max_permanencia_setmanal: n(t.max_permanencia_setmanal, 0, 50, 30),
     mates_pati: !!t.mates_pati, mates_pati_ultima: !!t.mates_pati && !!t.mates_pati_ultima,   // PAS 94
     max_forats_actiu: !!t.max_forats_actiu, max_forats: n(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n(t.max_permanencia, 21, 27, 25),   // PAS 102
+    mitja_hora_descans_actiu: !!t.mitja_hora_descans_actiu,   // PAS 176
     evitar_no_preferents: t.evitar_no_preferents === undefined ? true : !!t.evitar_no_preferents, pesos: {} };   // PAS 104
   ['forats', 'seguides', 'dies', 'desiderata', 'aula_alternativa', 'aula_qualsevol', 'pati', 'max_diaria', 'permanencia', 'no_preferent'].forEach((k) => { toves.pesos[k] = n((t.pesos || {})[k], 1, 5, REGLES_PER_DEFECTE.toves.pesos[k]); });
   if (err.length) return { ok: false, error: 'regles_invalides', errors: err };
@@ -6905,7 +6907,8 @@ function reglesMotor_(cfg) {
   // PAS 94: regla opcional (casella a Regles); si està activa, és obligatòria
   if (T.mates_pati) ob.push(['mates_pati', 'Matemàtiques (no les optatives): com a molt la meitat de les hores (arrodonida a la baixa) per sota del pati (3 h → 1; 4 h → 2)' + (T.mates_pati_ultima ? ', i cap d\'aquestes hores a les 13:45.' : '.'), 'regles.toves.mates_pati' + (T.mates_pati_ultima ? ' · mates_pati_ultima' : '') + ' · assignacions[].especialitat_materia']);
   // PAS 102: màxim de forats i màxim de permanència setmanal (opcionals, amb valor; si estan actives, són obligatòries)
-  if (T.max_forats_actiu) ob.push(['max_forats', (Number(T.max_forats) === 0 ? 'Cap docent té cap forat' : Number(T.max_forats) === 1 ? 'Cap docent té més d\'1 forat' : 'Cap docent té més de ' + T.max_forats + ' forats') + ' a la setmana (franges lectives lliures entre la primera i la darrera ocupació del dia).', 'regles.toves.max_forats_actiu · max_forats']);
+  if (T.max_forats_actiu) ob.push(['max_forats', (Number(T.max_forats) === 0 ? 'Cap docent té cap forat' : Number(T.max_forats) === 1 ? 'Cap docent té més d\'1 forat' : 'Cap docent té més de ' + T.max_forats + ' forats') + ' a la setmana (franges lectives lliures entre la primera i la darrera ocupació del dia, també les guàrdies de pati i de biblioteca; al costat d\'una guàrdia d\'esbarjo, amb ocupació real abans i després, la mitja hora de descans resta mig forat).', 'regles.toves.max_forats_actiu · max_forats']);
+  if (T.mitja_hora_descans_actiu) ob.push(['mitja_hora_descans', 'Mitja hora de descans: qui fa una guàrdia de pati o de biblioteca no té ocupació real (classe, guàrdia o reunió; les reduccions no compten) a la franja just abans i a la just després de l\'esbarjo alhora.', 'regles.toves.mitja_hora_descans_actiu']);   // PAS 176
   if (T.max_permanencia_actiu) ob.push(['max_permanencia', 'Cap docent té més de ' + T.max_permanencia + ' h de permanència a la setmana (de la primera a la darrera franja lectiva ocupada de cada dia, més les guàrdies de pati i de biblioteca).', 'regles.toves.max_permanencia_actiu · max_permanencia']);
   const obl = ob.map((r) => ({ id: r[0], text: r[1], dades: r[2] }));
   const tv = [

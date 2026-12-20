@@ -1810,6 +1810,15 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - Correcció del PAS 175: la codocència tampoc es desfà quan el bloc simultani es fa **arrossegant** (una codocència sobre una targeta, una targeta sobre una codocència o una codocència sobre un bloc). Abans només funcionava amb la selecció i el botó «Bloc simultani».
 - Proves: `proves/e2e/blocsb.cjs` (55).
 
+## PAS 176 (20/12/2026)
+
+- **Forats** (editor d'horaris, `foratsDiaHE`; el mateix comptatge que el generador, `horaris/forats.py`): forat = franja lectiva lliure entre la primera i la darrera ocupació del dia, també les guàrdies de pati i de biblioteca; l'esbarjo lliure no compta. **Mitja hora de descans**: per cada guàrdia d'esbarjo amb **ocupació real** (classe, guàrdia o reunió; no reducció) abans i després aquell dia, si alguna franja del costat de l'esbarjo és lliure, es resta **mig forat una sola vegada** (abans, mig forat per cada costat: dues franges lliures al costat d'una guàrdia comptaven 1 en lloc d'1,5). Si abans o després no hi ha ocupació real, el forat compta sencer.
+- **Per què hi havia docents amb més forats que el màxim obligatori**: el generador només comptava les franges lectives (sense l'esbarjo): un docent amb guàrdia de pati i classe a 6a hora no tenia forats per al motor, però sí a l'editor. Ara el motor, la comprovació final i l'editor compten igual i el màxim es compleix amb aquest comptatge.
+- **Regles · Mitja hora de descans** (casella; obligatòria si està activa; `regles.toves.mitja_hora_descans_actiu`): amb guàrdia de pati o de biblioteca, no hi pot haver ocupació real just abans i just després de l'esbarjo alhora. Code.gs: `REGLES_PER_DEFECTE`, `horarisReglesDesa_`, `reglesMotor_`.
+- **Planificador 2 · Sessions lectives · 5 fases** (Espais · Blocs i codocències · Dies · Itineraris · Exportació): es pot anar a qualsevol; cada fase explica què cal fer, ressalta les seves eines i, si es pot saber, en diu l'estat (sense espai, sense bloc, relacions, itineraris). Recorda la fase (`localStorage gs_h2_fase`).
+- **Generador** (generador-horaris-pas176.patch): interfície nova (capçalera blava, pestanyes en píndola, botons com GESTIO), s'obre maximitzada; a l'informe final, les targetes més difícils de col·locar; forats i mitja hora de descans al motor i a la comprovació; el validador llista les obligatòries opcionals actives. Cal refer l'executable (`Crea l'executable.bat`).
+- Proves: `proves/e2e/blocsb.cjs` (66); al generador, `tests/test_forats_descans.py` (7). Comptatge JS = Python en 3.000 casos aleatoris.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

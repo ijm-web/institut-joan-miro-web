@@ -192,5 +192,31 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
       ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
     }
   });
+  await prova('12 · Sessions lectives (PAS 176): les 5 fases, es pot anar a qualsevol i es ressalten les eines', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    ok(await p.locator('[data-h2="fase"]').count() === 5, '5 fases');
+    const noms = await p.$$eval('[data-h2="fase"] b', (L) => L.map((b) => b.textContent));
+    ok(noms.join('|') === 'Espais|Blocs i codocències|Dies|Itineraris|Exportació', 'noms: ' + noms.join(' · '));
+    ok(/^1 · Espais/.test(await p.textContent('.gs-h2__fasep')), 'per defecte, la fase 1');
+    await p.click('[data-h2="fase"][data-n="4"]'); await p.waitForTimeout(100);
+    ok(await p.$eval('#gsTaula', (t) => t.classList.contains('gs-h2--f4')) && /^4 · Itineraris/.test(await p.textContent('.gs-h2__fasep')), 'directament a la fase 4 (sense passar per les altres)');
+    await p.click('[data-h2="fase"][data-n="2"]'); await p.waitForTimeout(100);
+    ok(await p.$eval('[data-h2="auto"][data-t="hb"]', (b) => getComputedStyle(b).boxShadow !== 'none'), 'a la fase 2 es ressalten les eines de blocs');
+    await totAlTaulell(p);
+    ok(/sense espai/.test(await p.textContent('[data-h2="fase"][data-n="1"]')) && /sense bloc/.test(await p.textContent('[data-h2="fase"][data-n="2"]')), 'estat: targetes sense espai i sense bloc');
+    await p.reload(); await p.waitForSelector('[data-h2="buida"]');
+    ok(/^2 · Blocs/.test(await p.textContent('.gs-h2__fasep')), 'recorda la fase en tornar a carregar');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
+
+  await prova('13 · Regles (PAS 176): «Mitja hora de descans»', async () => {
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    await p.click('[data-h2="tab"][data-t="regles"]'); await p.waitForSelector('input[data-t="mitja_hora_descans_actiu"]');
+    ok(!(await p.isChecked('input[data-t="mitja_hora_descans_actiu"]')), 'per defecte, desactivada');
+    await p.click('input[data-t="mitja_hora_descans_actiu"]'); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(250);
+    const d = x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.regles).pop();
+    ok(d && d.cos.regles.toves.mitja_hora_descans_actiu === true, 'es desa a regles.toves.mitja_hora_descans_actiu');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
   resum();
 })();
