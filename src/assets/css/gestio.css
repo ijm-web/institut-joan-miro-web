@@ -1762,3 +1762,16 @@ body.gs-max .gs-avflot{ top: 12px; }
 .gs-h2--f2 [data-h2="auto"], .gs-h2--f2 [data-h2="sel-bloc"], .gs-h2--f2 [data-h2="sel-inter"],
 .gs-h2--f4 [data-h2="nou-itin"],
 .gs-h2--f5 [data-h2="exporta"]{ box-shadow: 0 0 0 2px #FFD23F; border-radius: 6px; }
+/* PAS 177b · Regles: la taula de pesos, més ampla, i la mateixa lletra a tota la pestanya (taula, caselles i llista) */
+.gs-hor__pesos { width: 100%; max-width: 1100px; }
+.gs-hor__pesos th, .gs-hor__pesos td { padding: 8px 14px; vertical-align: middle; }
+.gs-hor__pesos td:first-child { white-space: normal; }
+.gs-hor__pesos td:last-child, .gs-hor__pesos th:last-child { width: 110px; white-space: nowrap; }
+.gs-hor__pesos td, .gs-hor__pesos td .gs-check, .gs-hor__opc, .gs-hor__opc .gs-check, .gs-hor__opc-num, .gs-hor__opc-num .gs-check, .gs-hor__regles,
+.gs-hor__sec > p, .gs-hor__sec .gs-gris { font-family: inherit; font-size: .9rem; line-height: 1.45; }
+.gs-hor__pesos .gs-gris, .gs-hor__opc .gs-gris, .gs-hor__opc-num .gs-gris { font-size: .82rem; }
+.gs-hor__opc, .gs-hor__opc-num { max-width: 1100px; box-sizing: border-box; }
+.gs-hor__opc .gs-hor__sub { margin: 6px 0 0 26px; }
+.gs-hor__opc-num { margin: 10px 0 6px; padding: 8px 10px; border: 1px solid var(--color-border, #E1E5EE); border-radius: 8px; border-top: 1px solid var(--color-border, #E1E5EE); }
+.gs-h2.gs-hor .gs-hor__opc-num > label.gs-check { display: block; }
+.gs-h2.gs-hor .gs-hor__opc-num > label.gs-check input { margin: 0 6px 0 0; vertical-align: -2px; }

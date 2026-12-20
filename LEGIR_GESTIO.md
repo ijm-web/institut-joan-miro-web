@@ -1827,6 +1827,11 @@ Només client (gestio.js, gestio.css, ajuda); Code.gs no canvia.
 - **Editor · assistent de moviments**: s'obre de seguida («Cercant solucions…») i la cerca es fa un sol cop (abans, a cada clic d'una solució o d'un pas); índexs per docent i per relació, ocupació incremental (només les franges de les unitats mogudes) i el «falta un dia» de partida en memòria; en una guàrdia que falta, primer les guàrdies que hi poden anar sense xocar; com a molt 5 s (abans 8). Amb un horari de 1.220 hores, les mateixes solucions entre 2 i 5 vegades més de pressa.
 - Proves: `proves/e2e/editor.cjs` (7, horari inventat `proves/e2e/horari-inventat.json`), `proves/e2e/blocsb.cjs` (73), `proves/forats.cjs` (10); al generador, `tests/test_classe_cada_dia.py`. L'entorn e2e serveix jsPDF i autoTable locals si hi són.
 
+## PAS 177b (20/12/2026)
+
+- **Regles**: la taula de pesos ocupa l'amplada (fins a 1.100 px; classe `gs-hor__pesos`) i tota la pestanya fa servir la mateixa lletra (.9rem; els aclariments en gris, .82rem). Cada regla opcional té la seva caixa (abans, les del PAS 176/177 quedaven dins la de Matemàtiques i el pati).
+- **Guàrdia de pati (tova) i Mitja hora de descans (obligatòria)** són compatibles: la tova penalitza cada costat de l'esbarjo ocupat (també amb una reducció); l'obligatòria només prohibeix ocupació real als dos costats alhora. El text de la tova ho explica.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
