@@ -20,13 +20,16 @@ function ambHoresB() {
   ['Anglès', 'Biologia', 'Projecte'].forEach((m, i) => afegeix('1r ESO', m, [['P01', 'P02'], ['P03', 'P04'], ['P05', 'P06']][i]));
   return srv;
 }
+// PAS 179: els blocs automàtics i les plantilles són en menús
+const menu = async (p, quin) => { await p.click('.gs-h2__menu > summary[title^="' + quin + '"]'); };
+const clicAuto = async (p, t) => { await menu(p, 'Blocs'); await p.click('[data-h2="auto"][data-t="' + t + '"]'); };
 const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.locator('[data-h2="al-taulell"]').first(); if (!(await b.count())) break; await b.click(); } };
 
 (async () => {
   await prova('1 · 2n ESO, 3 matèries amb les mateixes hores B: rotació sense deixar-ne cap', async () => {
     const x = await obre({ srv: ambHoresB() }); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
     await p.click('[data-h2="niv"][data-n="2n ESO"]'); await p.waitForTimeout(150); await totAlTaulell(p);
-    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(150);
+    await clicAuto(p, 'hb'); await p.waitForTimeout(150);
     const t = await p.textContent('#gsToast').catch(() => '');
     ok(/6 blocs creats/.test(t) && !/no s’hi han pogut posar/.test(t), 'toast: 6 blocs (3 per grup-classe A i B), cap fora (' + t + ')');
     const blocs = await p.$$eval('#gsH2Taulell article.gs-h2__bloc--hb', (L) => L.map((a) => a.textContent));
@@ -41,7 +44,7 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
   await prova('2 · 1r ESO, 4 matèries amb hores B: itineraris G1 i G2 vinculats', async () => {
     const x = await obre({ srv: ambHoresB() }); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
     await totAlTaulell(p);
-    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(150);
+    await clicAuto(p, 'hb'); await p.waitForTimeout(150);
     const t = await p.textContent('#gsToast').catch(() => '');
     ok(/8 itineraris vinculats/.test(t), 'toast: 8 itineraris (G1 i G2 dels 4 grups-classe) (' + t + ')');
     const its = await p.$$eval('#gsH2Taulell section[data-h2i] > header b', (L) => L.map((b) => b.textContent));
@@ -49,7 +52,7 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     const n = await p.$$eval('#gsH2Taulell section[data-h2i]', (L) => L.filter((s) => /1r ESO A · G1/.test(s.querySelector('header').textContent)).map((s) => s.querySelectorAll('article[data-h2t]').length));
     ok(n[0] === 4, 'l’itinerari G1 de 1r ESO A té les 4 targetes (' + n + ')');
     ok(await p.locator('#gsH2Taulell [data-h2="treu-vinc"]').count() >= 8, 'els itineraris de cada grup-classe estan vinculats');
-    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(150);
+    await clicAuto(p, 'hb'); await p.waitForTimeout(150);
     ok(/Cap bloc nou/.test(await p.textContent('#gsToast')), 'tornar-hi no en crea més');
     await p.click('[data-h2="desa"]'); await p.waitForTimeout(250);
     const E = x.srv.conf.h2;
@@ -284,14 +287,14 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     // codocència de la tutoria, blocs d'hores B, un itinerari i un espai
     const T = p.locator('#gsH2Taulell article.is-codo:not(.gs-h2__bloc)', { hasText: 'Tutoria' });
     await T.nth(0).click({ modifiers: ['Control'] }); await T.nth(1).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-bloc"][data-t="codo"]'); await p.waitForTimeout(100);
-    await p.click('[data-h2="auto"][data-t="hb"]'); await p.waitForTimeout(100);
+    await clicAuto(p, 'hb'); await p.waitForTimeout(100);
     await p.click('[data-h2="nou-itin"][data-g="B"]'); await p.waitForTimeout(100);
     const C = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)').first(); await C.click({ modifiers: ['Control'] });
     await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2EspS'); await p.selectOption('#h2EspS', 'A101'); await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(100);
     await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
     const abans = JSON.parse(JSON.stringify(x.srv.conf.h2['1r ESO']));
     const nb = (E) => Object.values(E.n).filter((z) => z.t === 'bloc').length;
-    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-h2="plantilla"]')]);
+    const [dl] = await Promise.all([p.waitForEvent('download'), menu(p, 'Plantilles').then(() => p.click('[data-h2="plantilla"]'))]);
     const fit = await dl.path(); const J = JSON.parse(require('fs').readFileSync(fit, 'utf8'));
     ok(J.format === 'planificador2-plantilla' && J.nivell === '1r ESO' && Object.keys(J.claus).length > 5 && !Object.values(J.claus).some((c) => /^b:/.test(c)), 'el fitxer identifica les S0 per matèria · agrupament · subgrup (' + Object.values(J.claus)[0] + ')');
     ok(/^plantilla-planificador2-1reso-/.test(dl.suggestedFilename()), 'nom del fitxer: ' + dl.suggestedFilename());
@@ -300,7 +303,7 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     C2n.ec1.forEach((e) => { e.id = nouId(e.id); }); C2n.codo = C2n.codo.map(nouId);
     C2n.ec3.forEach((y3) => { y3.ec2 = nouId(y3.ec2); }); C2n.ec4.forEach((z4) => { z4.ec3 = nouId(z4.ec3); });
     const y = await obre({ srv: s2 }); const q = y.page; await q.waitForSelector('[data-h2="buida"]');
-    const [fc] = await Promise.all([q.waitForEvent('filechooser'), q.click('[data-h2="aplica-plantilla"]')]); await fc.setFiles(fit);
+    const [fc] = await Promise.all([q.waitForEvent('filechooser'), menu(q, 'Plantilles').then(() => q.click('[data-h2="aplica-plantilla"]'))]); await fc.setFiles(fit);
     await q.waitForSelector('#gsModal:not([hidden])'); const txt = await q.textContent('#gsModalText');
     ok(/Substitueix el Taulell de 1r ESO/.test(txt) && /codocències/.test(txt), 'abans d’aplicar-la, resum i confirmació');
     await q.locator('#gsModalBtns button', { hasText: /^Aplica$/ }).click(); await q.waitForTimeout(200);
@@ -313,11 +316,23 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok(await q.locator('#gsH2Taulell .gs-h2__bloc--codo').count() === 1, 'al Taulell: la codocència de la tutoria');
     // a un altre nivell: avisa que és d'un nivell diferent i que les S0 no hi són
     await q.click('[data-h2="niv"][data-n="2n ESO"]'); await q.waitForTimeout(200);
-    const [fc2] = await Promise.all([q.waitForEvent('filechooser'), q.click('[data-h2="aplica-plantilla"]')]); await fc2.setFiles(fit);
+    const [fc2] = await Promise.all([q.waitForEvent('filechooser'), menu(q, 'Plantilles').then(() => q.click('[data-h2="aplica-plantilla"]'))]); await fc2.setFiles(fit);
     await q.waitForSelector('#gsModal:not([hidden])'); const t2 = await q.textContent('#gsModalText');
     ok(/nivell diferent/.test(t2) && /no hi són/.test(t2), 'en un altre nivell: «nivell diferent» i les S0 que no hi són');
     await q.locator('#gsModalBtns button', { hasText: 'Cancel·la' }).click();
     ok(!x.errors.length && !y.errors.length, 'sense errors de JavaScript ' + x.errors.concat(y.errors).join(' | ')); await y.tanca();
+  });
+  await prova('18 · Capçalera compacta (PAS 179)', async () => {
+    const x = await obre(); const p = x.page; await p.setViewportSize({ width: 1900, height: 1000 }); await p.waitForSelector('[data-h2="buida"]');
+    ok(await p.locator('.gs-h2__pest [data-h2="fase"]').count() === 5, 'les fases, a la fila de les seccions');
+    ok(await p.locator('.gs-h2__fila2 .gs-h2__fasep').count() === 1 && await p.locator('.gs-h2__fila2 .gs-c2__kpis').count() === 1, 'l’explicació de la fase i els comptadors, a la mateixa fila');
+    ok(await p.evaluate(() => { const b = document.querySelector('.gs-h2__barra'), n = b && b.querySelector('.gs-c2__nivs'), d = b && b.querySelector('[data-h2="buida"]'); return !!(n && d && (n.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'els nivells, a l’esquerra de «Buida repositori»');
+    ok(!(await p.isVisible('[data-h2="auto"][data-t="codo"]')), 'els blocs automàtics, plegats en un menú');
+    await menu(p, 'Blocs'); ok(await p.isVisible('[data-h2="auto"][data-t="codo"]'), 'el menú s’obre');
+    await p.click('.gs-h2__fasep'); ok(!(await p.isVisible('[data-h2="auto"][data-t="codo"]')), 'i es tanca en clicar a fora');
+    const top = await p.evaluate(() => document.getElementById('gsH2Taulell').getBoundingClientRect().top - document.querySelector('.gs-h2__pest').getBoundingClientRect().top);
+    ok(top < 190, 'el Taulell comença a menys de 190 px de les seccions (' + Math.round(top) + ' px)');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
   resum();
 })();

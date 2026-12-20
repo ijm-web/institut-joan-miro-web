@@ -1786,3 +1786,40 @@ body.gs-max .gs-avflot{ top: 12px; }
 .gs-h2__avok{ margin: 6px 2px 0; font-size: 13px; color: #1D7044; }
 .gs-h2__auto{ margin: 0 10px; font-size: 13px; white-space: nowrap; }
 .gs-h2__avs2[open]{ max-height: 230px; overflow: auto; border: 1px solid #F3D1CD; border-radius: 8px; padding: 4px 10px 8px; background: #FFFBFA; }
+/* PAS 179 · Planificador 2 · capçalera compacta: fases a la fila de les seccions, explicació + comptadors en una fila, nivells a
+   la barra d'eines; el Taulell guanya alçada */
+.gs-h2__pest .gs-h2__fases{ flex: 0 1 auto; flex-wrap: nowrap; gap: 4px; margin: 0 0 0 10px; }
+.gs-h2__fases .gs-c2__fase{ padding: 3px 10px 3px 3px; gap: 6px; }
+.gs-h2__fases .gs-c2__fase small{ display: none; }
+.gs-h2__fases .gs-c2__fase b{ font-size: 12.5px; white-space: nowrap; }
+.gs-h2__fases .gs-c2__fn{ width: 22px; height: 22px; font-size: 12px; }
+.gs-h2__fases .gs-c2__fbtn{ border: 0; background: none; padding: 0; font: inherit; color: inherit; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.gs-h2__fila2{ display: flex; align-items: center; gap: 6px 12px; margin: 2px 0 6px; flex-wrap: wrap; }
+.gs-h2__fila2 .gs-h2__fasep{ margin: 0; flex: 1 1 420px; font-size: 12.5px; line-height: 1.35; }
+.gs-h2__fila2 .gs-h2__avok{ margin: 0; font-size: 12.5px; white-space: nowrap; }
+.gs-h2__fila2 .gs-c2__kpis span{ padding: 3px 10px; font-size: 12px; }
+.gs-h2__barra .gs-c2__nivs{ margin: 0 6px 0 0; }
+.gs-h2 .gs-h2__avs2{ margin: 0 0 6px; }
+
+.gs-h2__pest .gs-h2__ic .gs-max__txt{ display: none; }
+.gs-h2__pest .gs-h2__ic{ min-width: 32px; justify-content: center; font-size: 15px; }
+.gs-h2__pest{ flex-wrap: nowrap; }
+.gs-h2__pest .gs-pestanyes button{ padding-left: 11px; padding-right: 11px; }
+.gs-h2__menu{ position: relative; display: inline-block; }
+.gs-h2__menu > summary{ list-style: none; cursor: pointer; }
+.gs-h2__menu > summary::-webkit-details-marker{ display: none; }
+.gs-h2__menuc{ position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #fff; border: 1px solid #DDE1EC; border-radius: 10px; box-shadow: 0 8px 24px rgba(20,20,60,.12); min-width: 190px; }
+.gs-h2__menuc .prog-btn{ justify-content: flex-start; width: 100%; }
+.gs-h2__barra{ flex-wrap: nowrap; }
+@media (max-width: 1500px){ .gs-h2__barra{ flex-wrap: wrap; } .gs-h2__pest{ flex-wrap: wrap; } }
+body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
+.gs-h2__barra{ gap: 6px; padding: 4px 0; }
+.gs-h2__barra .gs-c2__brut{ padding: 2px 8px; }
+/* PAS 179: la llista d'avisos, plegada a la fila de l'explicació; oberta, flota sobre el Taulell */
+.gs-h2__fila2 .gs-h2__avs2{ position: relative; margin: 0; white-space: nowrap; max-height: none; overflow: visible; border: 0; padding: 0; background: none; }
+.gs-h2__fila2 .gs-h2__avs2[open]{ max-height: none; overflow: visible; border: 0; padding: 0; background: none; }
+.gs-h2__fila2 .gs-h2__avc{ position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; width: min(1100px, 92vw); max-height: 55vh; overflow: auto; white-space: normal; background: #FFFBFA; border: 1px solid #F3D1CD; border-radius: 10px; padding: 6px 12px 10px; box-shadow: 0 10px 28px rgba(60,20,20,.14); }
+.gs-h2 .gs-c2__barra:has(.gs-h2__menu[open]){ z-index: 50; }
+.gs-h2__fila2{ position: relative; z-index: 4; }
+.gs-h2__fila2:has(.gs-h2__avs2[open]){ z-index: 60; }
+.gs-h2--f2 .gs-h2__menu > summary[title^="Blocs"]{ box-shadow: 0 0 0 2px #FFD23F; border-radius: 6px; }

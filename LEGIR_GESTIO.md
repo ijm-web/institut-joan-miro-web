@@ -1840,6 +1840,14 @@ Planificador 2 · Sessions lectives:
 - **Plantilles per nivell**: «⇩ Plantilla» desa en un fitxer el Taulell del nivell (blocs, codocències, parts, itineraris, vincles, relacions de dies i espais) amb cada S0 identificada per **matèria · agrupament · subgrup** (no pels identificadors del curs, que canvien cada any); «⇧ Aplica una plantilla…» la tradueix a les S0 d'aquest nivell, en mostra el resum (les S0 que no hi són, les noves) i, confirmada, substitueix el Taulell (es pot desfer). Els espais i conjunts que ja no existeixen es descarten.
 - Proves: `proves/e2e/blocsb.cjs` (100).
 
+## PAS 179 (20/12/2026)
+
+Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença ~100 px més amunt: 128 px des de les seccions, abans 229):
+- Fila 1: seccions + **fases** (compactes, sense subtítol; el detall en passar-hi per sobre) + Esquema, pantalla completa (⛶) i actualitza (⟳) com a icones.
+- Fila 2: explicació de la fase + avisos («⚠ n avisos en aquesta fase», plegats; oberts, la llista flota sobre el Taulell) + **comptadors**.
+- Fila 3: **nivells** + especialitat + Buida repositori + menús «Blocs automàtics ▾» (codocència, hores B, optatives) i «Plantilla ▾» (desa / aplica) + Exporta + ↶ ↷ + «Desa sol» + Desa.
+- Proves: `proves/e2e/blocsb.cjs` (108).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
