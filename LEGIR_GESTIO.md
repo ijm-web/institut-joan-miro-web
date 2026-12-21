@@ -1876,6 +1876,10 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - La revista es diu **Revista MésJoanmi** (menú de Projectes, títol i capçalera de la pàgina, GESTIO, ajuda i descripció del mòdul). L'adreça de la pàgina no canvia: `projectes-revista-joanmi.html`.
 - Code.gs (PAS 182b): la descripció del mòdul Revista; si ja s'havia executat «configura» amb el PAS 181, tornar-lo a executar posa la descripció nova.
 
+## PAS 182c (21/12/2026)
+
+- L'adreça de la pàgina de la revista és **`projectes-revista-mesjoanmi.html`** (també `es/` i `en/`; abans `projectes-revista-joanmi.html`): fitxers de pàgina, menú de Projectes (base.njk), botó «Veure al web» de GESTIO i proves. El Code.gs no canvia.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

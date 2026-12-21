@@ -9531,7 +9531,7 @@
   // ------------------------------------------------------------------ PAS 181 · REVISTA
   // Revista MésJoanmi: text de presentació i enllaços als números (PDF). Qui té «edició» (o més) en fa l'alta, la baixa i la
   // modificació i edita el text; tot es publica sol a la pàgina del web Projectes › Revista MésJoanmi.
-  var WEB_REV = '/projectes-revista-joanmi.html';
+  var WEB_REV = '/projectes-revista-mesjoanmi.html';
   // El mateix format que la pàgina pública: paràgrafs (línia en blanc), **negreta** i [text](https://…)
   function htmlTextRev(t) {
     var enLinia = function (x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
