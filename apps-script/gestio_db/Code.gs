@@ -1,4 +1,4 @@
-// PAS 177 · 20/12/2026 · versió del Code.gs (regles «classe cada dia»: jornada sencera i tot el professorat)
+// PAS 181 · 21/12/2026 · versió del Code.gs (mòdul REVISTA i pàgina pública Projectes › Revista Joanmi; Amonestacions: diversos alumnes)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -167,6 +167,8 @@ const MODULS_PER_DEFECTE = [
   // PAS 169: avisos interns (finestra flotant; només l'administració els gestiona) i butlletins del centre
   ['avisos', 'Avisos', 'Avisos interns de GESTIO (text breu amb enllaços) a la finestra flotant de dalt a la dreta, puntuals o periòdics, fins que cadascú marca «No tornis a mostrar l\'avís». Només els gestiona l\'administració.', 30, 'si', 'Administració'],
   ['butlletins', 'Butlletins', 'Butlletins del centre (document de Drive amb els esdeveniments de les properes setmanes) per curs escolar: el professorat veu els publicats; l\'administració els gestiona, els publica i n\'avisa.', 14, 'si', 'Comunicació'],
+  // PAS 181: Revista Joanmi (text de presentació i enllaços als números en PDF; es publica sola a Projectes › Revista Joanmi)
+  ['revista', 'Revista', 'Revista Joanmi: text de presentació i enllaços als números (PDF). Es publica automàticament al web (Projectes › Revista Joanmi). Edició: alta, baixa i modificació dels enllaços i el text.', 31, 'si', 'Comunicació'],
   ['sistema', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
 // Camps inicials (els admins del mòdul en poden afegir, canviar i arxivar des del web)
@@ -815,6 +817,8 @@ function doPost(e) {
       case 'avisos_vist': return json_(avisosVist_(ctx, req));                 // «No tornis a mostrar l'avís» (tothom)
       case 'butlletins_dades': return json_(butllDades_(ctx, req));          // PAS 169: BUTLLETINS
       case 'butlletins_desa': case 'butlletins_publica': case 'butlletins_esborra': case 'butlletins_avis': return json_(butllAccio_(ctx, req));
+      case 'revista_dades': return json_(revistaDades_(ctx));                 // PAS 181: REVISTA
+      case 'revista_text_desa': case 'revista_desa': case 'revista_esborra': return json_(revistaAccio_(ctx, req));
       default:             return json_({ ok: false, error: 'accio_desconeguda' });
     }
   } catch (err) {
@@ -2374,11 +2378,17 @@ function netejaFets_(t) {
   if (!/[A-Za-zÀ-ÿ]{3,}/.test(x)) return { error: 'fets_invalids' };
   return { valor: x };
 }
+// PAS 181: diversos alumnes a la vegada (id_alumnes): una amonestació lleu a cadascun, amb el mateix contingut (data, fets i
+// professor/a), cadascuna amb el seu codi i el seu PDF. Amb un sol alumne (id_alumne), com sempre.
+const MAX_AMON_ALUMNES_ = 30;
 function amonestacioNova_(ctx, req) {
   if (!potRedactar_(ctx)) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };
-  const a = alumnesTots_().filter((x) => x.id === String(req.id_alumne || ''))[0];
-  if (!a) return { ok: false, error: 'alumne_invalid' };
+  const multi = Array.isArray(req.id_alumnes);
+  const idsAlu = (multi ? req.id_alumnes : [req.id_alumne]).map((x) => String(x == null ? '' : x)).filter((x, i, a) => x && a.indexOf(x) === i);
+  if (idsAlu.length > MAX_AMON_ALUMNES_) return { ok: false, error: 'massa_alumnes' };
+  const T = alumnesTots_(), als = idsAlu.map((id) => T.filter((x) => x.id === id)[0]);
+  if (!als.length || als.some((a) => !a)) return { ok: false, error: 'alumne_invalid' };
   // Qualsevol docent pot amonestar qualsevol alumne (també fora dels grups que veu a la graella)
   const triar = pot_(ctx, 'amonestacions', 'admin');
   const idProf = triar ? String(req.id_professor || '') : (ctx.persona ? String(ctx.persona.id) : '');
@@ -2392,29 +2402,40 @@ function amonestacioNova_(ctx, req) {
   if (f.error) return { ok: false, error: f.error };
   const M = MODULS.amonestacions, lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  let o;
+  const fets = [];   // { o, repetida }
   try {
     const sh = fullModul_(M, campsDe_('amonestacions', true));
     const cap = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(norm_);
     const ids = sh.getLastRow() > 1 ? sh.getRange(2, cap.indexOf(M.id) + 1, sh.getLastRow() - 1, 1).getDisplayValues().map((r) => Number(String(r[0]).replace(/\D/g, '')) || 0) : [];
+    let seg = 1 + ids.reduce((m, n) => Math.max(m, n), 0);
     const ara = ara_();
     // Doble clic: la mateixa amonestació (alumne, professor, data i fets) en els darrers 2 minuts no es duplica
     const files = llegeixFull_(sh);
-    const previ = files.filter((r) => r.id_alumne === a.id && r.id_professor === p.id_professor && r.data_fets === data && r.fets === f.valor && String(r.redactat_el) >= ara.slice(0, 14))[0];
-    if (previ) return { ok: true, repetida: true, fila: Object.assign({ id: previ[M.id] }, previ) };
-    o = { data_fets: data, alumne: a.nom, nivell: a.nivell, grup: a.grup, professor: [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom, fets: f.valor,
-      pdf: '', curs: ctx.cfg.curs || cursDeData_(data), redactat_el: ara, id_alumne: a.id, id_professor: p.id_professor, desat_per: ctx.email };
-    o[M.id] = codi_(M, 1 + ids.reduce((m, n) => Math.max(m, n), 0));
-    sh.appendRow(cap.map((k) => (o[k] !== undefined ? o[k] : '')));
-    historial_(ctx.email, 'amonestacio', M.full, o[M.id], a.id + ' · ' + data);
-    marcaVersio_('amonestacions', ctx.email);
+    als.forEach((a) => {
+      const previ = files.filter((r) => r.id_alumne === a.id && r.id_professor === p.id_professor && r.data_fets === data && r.fets === f.valor && String(r.redactat_el) >= ara.slice(0, 14))[0];
+      if (previ) { fets.push({ o: Object.assign({}, previ), repetida: true }); return; }
+      const o = { data_fets: data, alumne: a.nom, nivell: a.nivell, grup: a.grup, professor: [p.cognom1, p.cognom2].filter(Boolean).join(' ') + ', ' + p.nom, fets: f.valor,
+        pdf: '', curs: ctx.cfg.curs || cursDeData_(data), redactat_el: ara, id_alumne: a.id, id_professor: p.id_professor, desat_per: ctx.email };
+      o[M.id] = codi_(M, seg++);
+      sh.appendRow(cap.map((k) => (o[k] !== undefined ? o[k] : '')));
+      historial_(ctx.email, 'amonestacio', M.full, o[M.id], a.id + ' · ' + data + (als.length > 1 ? ' · múltiple (' + als.length + ')' : ''));
+      fets.push({ o: o, repetida: false });
+    });
+    if (fets.some((x) => !x.repetida)) marcaVersio_('amonestacions', ctx.email);
   } finally { lock.releaseLock(); }
+  const fila = (x) => Object.assign({ id: x.o[M.id] }, x.o, x.repetida ? { repetida: true } : {});
   // PAS 36: el web demana el PDF a part (pdf_despres), en segon pla, perquè desar sigui immediat
-  if (req.pdf_despres) return { ok: true, fila: Object.assign({ id: o[M.id] }, o), pdf_pendent: true };
+  if (req.pdf_despres) {
+    if (multi) return { ok: true, files: fets.map(fila), repetides: fets.filter((x) => x.repetida).length, pdf_pendent: true };
+    return fets[0].repetida ? { ok: true, repetida: true, fila: fila(fets[0]) } : { ok: true, fila: fila(fets[0]), pdf_pendent: true };
+  }
   // El PDF es fa després de desar: si no es pot fer (carpeta sense accés…), l'amonestació queda desada igualment
   let errPdf = '';
-  try { o.pdf = creaPdfAmonestacio_(o, ctx.cfg); posaCampAmon_(o[M.id], 'pdf', o.pdf); } catch (e) { errPdf = String(e && e.message || e); Logger.log('PDF amonestació ' + o[M.id] + ': ' + errPdf); }
-  return { ok: true, fila: Object.assign({ id: o[M.id] }, o), error_pdf: errPdf || undefined };
+  fets.filter((x) => !x.repetida).forEach((x) => {
+    try { x.o.pdf = creaPdfAmonestacio_(x.o, ctx.cfg); posaCampAmon_(x.o[M.id], 'pdf', x.o.pdf); } catch (e) { errPdf = String(e && e.message || e); Logger.log('PDF amonestació ' + x.o[M.id] + ': ' + errPdf); }
+  });
+  if (multi) return { ok: true, files: fets.map(fila), repetides: fets.filter((x) => x.repetida).length, error_pdf: errPdf || undefined };
+  return fets[0].repetida ? { ok: true, repetida: true, fila: fila(fets[0]) } : { ok: true, fila: fila(fets[0]), error_pdf: errPdf || undefined };
 }
 function posaCampAmon_(id, clau, valor) {
   const M = MODULS.amonestacions, sh = fullModul_(M, campsDe_('amonestacions', true));
@@ -7493,6 +7514,7 @@ function publics_(quin) {
   }
   if (quin === 'departaments') return depwPublics_();   // PAS 75
   if (quin === 'llibres') return llibresPublics_();       // PAS 88
+  if (quin === 'revista') return revistaPublics_();       // PAS 181
   if (quin === 'organigrama') { let o = null; try { o = JSON.parse(llegeixConfig_().organigrama_publicat || 'null'); } catch (e) { o = null; } return o ? Object.assign({ ok: true }, o) : { ok: false, error: 'no_publicat' }; }   // PAS 128
   return { ok: false, error: 'peticio_invalida' };
 }
@@ -9163,4 +9185,81 @@ function vinculaLlibres() {
   for (let i = 1; i < v.length; i++) { if (!String(v[i][iN]).trim() || String(v[i][iE] || '').trim()) continue; const e = prop({ nivell: String(v[i][iN]).trim(), materia: String(v[i][iM]).trim() }); if (e) { v[i][iE] = e; n++; } else sense++; }
   if (n) sh.getRange(2, iE + 1, v.length - 1, 1).setValues(v.slice(1).map((r) => [r[iE]]));   // PAS 88c: només la columna especialitat
   Logger.log('Llibres: ' + n + ' matèries amb l\'especialitat posada a partir del Currículum; ' + sense + ' sense trobar (assigneu-les a Llibres de text › Administració › Especialitats).');
+}
+
+// ------------------------------------------------------------------ PAS 181 · REVISTA
+// Revista Joanmi: un text de presentació i una llista d'enllaços als números (documents PDF, p. ex. a Google Drive). Qui té el
+// nivell «edició» (o més) del mòdul en fa l'alta, la baixa, la modificació i edita el text; «consulta», només ho veu. Tot el
+// que es desa es publica sol a la pàgina pública Projectes › Revista Joanmi (/api/gestio-publics?quin=revista, PAS 181).
+// Fulls (nucli): revista (enllaços) i revista_text (el text de presentació, clau «presentacio»).
+const FULL_REV_ = 'revista';
+const CAP_REV_ = ['id_enllac', 'titol', 'data_publicacio', 'url', 'descripcio', 'creat', 'creat_per', 'data', 'desat_per'];
+const FULL_REV_TEXT_ = 'revista_text';
+const CAP_REV_TEXT_ = ['clau', 'valor', 'data', 'desat_per'];
+const MAX_REV_TEXT_ = 5000;
+const CAU_REV_ = 'gestio_revista_pub';
+const vistaRev_ = (x) => ({ id: x.id_enllac, titol: x.titol, data_publicacio: ISO_.test(x.data_publicacio || '') ? x.data_publicacio : '', url: x.url, descripcio: x.descripcio });
+// Els més nous primer (per la data del número; els que no en tenen, al final, pel codi més nou)
+const ordreRev_ = (a, b) => (a.data_publicacio !== b.data_publicacio ? (b.data_publicacio > a.data_publicacio ? 1 : -1) : (b.id > a.id ? 1 : -1));
+function revistaContingut_() {
+  const T = filesText_(FULL_REV_TEXT_, CAP_REV_TEXT_).files.filter((x) => x.clau === 'presentacio')[0] || {};
+  const ll = filesText_(FULL_REV_, CAP_REV_).files.filter((x) => x.id_enllac).map(vistaRev_).sort(ordreRev_);
+  return { text: T.valor || '', text_data: T.data || '', enllacos: ll };
+}
+function revistaDades_(ctx) {
+  if (!pot_(ctx, 'revista', 'consulta')) return { ok: false, error: 'sense_permis' };
+  return Object.assign({ ok: true, nivell: ctx.nivell('revista'), obert: obert_(ctx), pot_editar: pot_(ctx, 'revista', 'edicio') && obert_(ctx) }, revistaContingut_());
+}
+function validaRev_(req) {
+  const err = [], o = { titol: String(req.titol || '').replace(/\s+/g, ' ').trim(), data_publicacio: String(req.data_publicacio || '').trim(), url: String(req.url || '').trim(),
+    descripcio: String(req.descripcio || '').replace(/\s+/g, ' ').trim() };
+  if (!o.titol || o.titol.length > 150) err.push('El títol ha de tenir entre 1 i 150 caràcters.');
+  if (o.data_publicacio && !ISO_.test(o.data_publicacio)) err.push('La data no és vàlida.');
+  if (!/^https:\/\/[^\s<>"]+$/.test(o.url) || o.url.length > 500) err.push('Cal l\'enllaç al document (https://…, p. ex. el de Google Drive).');
+  if (o.descripcio.length > 300) err.push('La descripció pot tenir com a molt 300 caràcters.');
+  return [err, o];
+}
+function revistaAccio_(ctx, req) {
+  if (!pot_(ctx, 'revista', 'edicio')) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (req.action === 'revista_text_desa') {
+      const t = String(req.text == null ? '' : req.text).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (t.length > MAX_REV_TEXT_) return { ok: false, error: 'dades_invalides', errors: ['El text pot tenir com a molt ' + MAX_REV_TEXT_ + ' caràcters.'] };
+      const F = filesText_(FULL_REV_TEXT_, CAP_REV_TEXT_), x = F.files.filter((r) => r.clau === 'presentacio')[0], o = { clau: 'presentacio', valor: t, data: ara_(), desat_per: ctx.email };
+      if (x) F.sh.getRange(x._fila, 1, 1, F.cap.length).setValues([filaText_(F, o)]); else F.sh.appendRow(filaText_(F, o));
+      historial_(ctx.email, 'revista_text', FULL_REV_TEXT_, 'presentacio', t.length + ' caràcters');
+    } else {
+      const F = filesText_(FULL_REV_, CAP_REV_), id = String(req.id || ''), x = id ? F.files.filter((r) => r.id_enllac === id)[0] : null;
+      if (id && !x) return { ok: false, error: 'no_trobat' };
+      if (req.action === 'revista_desa') {
+        const [err, o] = validaRev_(req);
+        if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
+        if (x) F.sh.getRange(x._fila, 1, 1, F.cap.length).setValues([filaText_(F, Object.assign({}, x, o, { data: ara_(), desat_per: ctx.email }))]);
+        else {
+          const nid = 'REV-' + String(F.files.reduce((m, r) => Math.max(m, Number(String(r.id_enllac || '').replace(/^REV-/, '')) || 0), 0) + 1).padStart(4, '0');
+          F.sh.appendRow(filaText_(F, Object.assign({ id_enllac: nid, creat: ara_(), creat_per: ctx.email, data: ara_(), desat_per: ctx.email }, o)));
+          req.id = nid;
+        }
+        historial_(ctx.email, id ? 'revista_edita' : 'revista_nou', FULL_REV_, req.id, o.titol);
+      } else if (req.action === 'revista_esborra') {
+        if (!x) return { ok: false, error: 'no_trobat' };
+        F.sh.deleteRow(x._fila);
+        historial_(ctx.email, 'revista_esborra', FULL_REV_, x.id_enllac, x.titol + ' · ' + x.url);
+      } else return { ok: false, error: 'accio_desconeguda' };
+    }
+    marcaVersio_('revista', ctx.email);
+  } finally { lock.releaseLock(); }
+  try { CacheService.getScriptCache().remove(CAU_REV_); } catch (e) { /* res */ }
+  return Object.assign(revistaDades_(ctx), { id: req.id || '' });
+}
+// Per al web (sense sessió): el text i els enllaços, a la memòria cau de l'script fins que es desa res (màxim 6 h)
+function revistaPublics_() {
+  let cache = null;
+  try { cache = CacheService.getScriptCache(); const t = cache.get(CAU_REV_); if (t) return JSON.parse(t); } catch (e) { /* sense memòria cau */ }
+  const C = revistaContingut_();
+  const r = { ok: true, text: C.text, enllacos: C.enllacos.map((e) => ({ titol: e.titol, data_publicacio: e.data_publicacio, url: e.url, descripcio: e.descripcio })), actualitzat: ara_() };
+  try { const t = JSON.stringify(r); if (cache && t.length < 95000) cache.put(CAU_REV_, t, 21600); } catch (e) { /* res */ }
+  return r;
 }

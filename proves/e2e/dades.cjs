@@ -67,6 +67,8 @@ const INICI = { ok: true, email: 'prova@exemple.cat', nom: 'Usuari Prova', id_pe
     // PAS 169 (el nivell real el posa el simulador segons srv.usuari)
     { id: 'avisos', nom: 'Avisos', descripcio: '', ordre: 30, nivell: 'admin', grup: 'Administració' }, { id: 'butlletins', nom: 'Butlletins', descripcio: '', ordre: 14, nivell: 'admin', grup: 'Comunicació' },
     { id: 'horaris_editor', nom: 'Horaris · editor', descripcio: '', ordre: 13, nivell: 'admin', grup: 'Horaris' },
+    // PAS 181: Amonestacions i Revista
+    { id: 'amonestacions', nom: 'Amonestacions', descripcio: '', ordre: 7, nivell: 'admin', grup: 'Alumnat' }, { id: 'revista', nom: 'Revista', descripcio: '', ordre: 31, nivell: 'admin', grup: 'Comunicació' },
     // PAS 170: Currículum 2 i Desiderata 2
     { id: 'curriculum2', nom: 'Currículum 2', descripcio: '', ordre: 901, nivell: 'admin', grup: 'Ocult', ocult: true }, { id: 'desiderata2', nom: 'Desiderata 2', descripcio: '', ordre: 902, nivell: 'admin', grup: 'Ocult', ocult: true }] };
 // PAS 164: un mòdul de graella genèric (Tabulator amb els filtres de capçalera) amb un desplegable llarg (40 valors)

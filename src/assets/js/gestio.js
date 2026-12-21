@@ -61,6 +61,7 @@
     carrec_a_carrecs: 'El càrrec es posa a Càrrecs i Ocupació › Càrrecs.', organigrama_buit: 'No hi ha cap càrrec amb docent per publicar.', lectives_a_curriculum: 'Les hores lectives amb alumnat surten del Currículum 2: no es canvien aquí.', carrec_desconegut: 'Hi ha un càrrec que no és a la llista.', professor_desconegut: 'Hi ha un docent que no és al professorat actiu.', massa_carrecs: 'Massa càrrecs a la llista (màxim 200).',
     llibres_sense_escriptura: 'GESTIO no pot escriure al full joanmiro_db. Compartiu-lo amb permís d’edició amb el compte que executa l’Apps Script de GESTIO i, si la pestanya «materies» o «llibres» està protegida, afegiu-hi aquest compte com a editor.',
     llibres_no_configurat: 'Els llibres encara no estan connectats: cal posar l’adreça del full joanmiro_db a config › db_llibres i executar configura.', llibres_tancat: 'El període per indicar llibres està tancat.', curs_nomes_lectura: 'Aquest curs és només de consulta.', departament_sense_materies: 'Aquest departament/àmbit no té matèries en aquest curs.',
+    massa_alumnes: 'Com a molt 30 alumnes a la vegada.',   // PAS 181
     butlleti_no_publicat: 'Primer cal publicar el butlletí: el professorat no veu els esborranys.', avis_abans_publicacio: 'L’avís no pot sortir abans que es publiqui el butlletí.', dades_invalides: 'Hi ha dades que no són vàlides.', no_trobat: 'No s’ha trobat (potser algú l’ha esborrat). Actualitzeu.', ocupat: 'El servidor està ocupat. Torneu-ho a provar.',   // PAS 169
     notificacions_no_configurat: 'Les notificacions encara no estan configurades: cal posar l’adreça del full notificacions_db a config › db_notificacions i executar configura.', vapid_no_configurat: 'Falten les claus de les notificacions (VAPID_PUBLIC i VAPID_PRIVATE) a les variables d’entorn de Netlify.', vapid_no_coincideixen: 'Les claus VAPID_PUBLIC i VAPID_PRIVATE de Netlify no fan parella (són de dues generacions diferents o una està mal copiada). Genereu-ne un parell nou, poseu-les totes dues, torneu a publicar i torneu a activar els avisos als dispositius.', vapid_invalid: 'Una de les claus VAPID de Netlify no és vàlida (mal copiada?). Genereu-ne un parell nou amb «npx web-push generate-vapid-keys».', cap_destinatari: 'Cap dispositiu subscrit no rebria aquest avís (ningú no ha triat aquests cursos).', avis_invalid: 'Reviseu l’avís.', massa_subscripcions: 'S’ha arribat al màxim de subscripcions.', avis_en_curs: 'Hi ha un avís que no s’ha acabat d’enviar: continueu-lo o atureu-lo abans d’enviar-ne un altre.', no_en_curs: 'Aquest avís ja no s’està enviant.',
     conflicte_versio: 'Algú altre ha desat o importat l’horari mentre l’editàveu. Torneu-lo a carregar (els vostres canvis sense desar es perdran).',
@@ -254,7 +255,7 @@
   }
   // PAS 72 · Frescor de les dades: quan es llegeixen les dades d'un mòdul i quan un mòdul desa. Les dades d'un mòdul són
   // fresques si cap ALTRE mòdul ha desat res després de llegir-les (els canvis propis ja s'apliquen a la memòria local).
-  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
+  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
   var NOMES_LECTURA = /(^destacats_desa$|^avisos_vist$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
   function fresc(m) { return S.llegit[m] && S.llegit[m].t >= S.escrit; }
   // PAS 106 · «Entra com a»: el docent triat (per pestanya: sessionStorage) viatja amb cada crida; el servidor comprova
@@ -423,6 +424,7 @@
     llibres: ic('<path d="M8 8h13a3 3 0 0 1 3 3v29a3 3 0 0 0-3-3H8z"/><path d="M40 8H27a3 3 0 0 0-3 3v29a3 3 0 0 1 3-3h13z"/>' + A_('M13 16h6M13 22h6M29 16h6M29 22h6')),   // PAS 88: llibre obert
     avisos: ic('<path d="M8 20v8l22 9V11L8 20z"/><path d="M8 20H5v8h3"/>' + A_('M14 30l3 9h5l-2-7M36 17a7 7 0 0 1 0 14')),   // PAS 169: megàfon
     butlletins: ic('<path d="M8 9h26v30a3 3 0 0 0 3 3H11a3 3 0 0 1-3-3z"/><path d="M34 17h6v22a3 3 0 0 1-6 0"/>' + A_('M14 16h14M14 22h14M14 28h9M14 34h9')),   // PAS 169: diari
+    revista: ic('<path d="M10 7h22l6 6v28H10z"/><path d="M32 7v6h6"/>' + A_('M15 16h10M15 22h18M15 28h18M15 34h12')),   // PAS 181: revista (full amb text)
     notificacions: ic('<path d="M14 20a10 10 0 0 1 20 0c0 11 5 14 5 14H9s5-3 5-14"/><path d="M21 39a3.4 3.4 0 0 0 6 0"/>' + A_('M38 8a12 12 0 0 1 4 9M10 8a12 12 0 0 0-4 9')),   // PAS 81: campana
     sancions: ic('<path d="M8 42h24M12 38h16"/><path d="M17 33 30 20M27 12l9 9-6 6-9-9z"/>' + A_('M34 10l4-4M40 16l4-4')),   // PAS 76: mall del jutge
     consell_orientador: ic('<circle cx="24" cy="24" r="17"/>' + A_('M31 17l-4 10-10 4 4-10z') + '<path d="M24 5v4M24 39v4M5 24h4M39 24h4"/>'),
@@ -634,6 +636,7 @@
     if (m.id === 'notificacions') return carregaNotificacions();   // PAS 81
     if (m.id === 'avisos') return carregaAvisosGs();   // PAS 169
     if (m.id === 'butlletins') return carregaButll();   // PAS 169
+    if (m.id === 'revista') return carregaRevista();   // PAS 181
     if (m.ocult) return carregaDev(m);   // PAS 119: mòduls en desenvolupament (categoria «Ocult»)
     if (m.id === 'llibres') return carregaLlibres();   // PAS 88
     if (m.id === 'treball_recerca') return carregaTr();   // PAS 95
@@ -1015,7 +1018,8 @@
         formatter: function (cell) { var u = cell.getValue(); return u ? '<a class="gs-ico-btn" href="' + esc(u) + '" target="_blank" rel="noopener" title="Obre el PDF del grup (pestanya nova)" aria-label="Obre el PDF">' + ICONA_PDF + '</a>' : '<span class="gs-gris">—</span>'; } });
       if (esAmon()) {
         if (c.clau === 'id_professor') return;
-        if (c.clau === 'alumne') col.formatter = function (cell) { return esc(cell.getValue()) + etiquetaAmon(cell.getRow().getData()); };
+        if (c.clau === 'alumne') col.formatter = function (cell) { var d = cell.getRow().getData(), n = S.amonComp && S.amonComp.n[d.id];   // PAS 181: comptador amb «Compactar alumnat»
+          return esc(cell.getValue()) + (n ? '<span class="gs-amon-n" title="' + n + (n === 1 ? ' amonestació' : ' amonestacions') + ' d’aquest alumne/a (període: ' + esc(periodeAmonText()) + '). La fila mostra les dades de la darrera; doble clic per veure-les totes.">' + n + '</span>' : '') + etiquetaAmon(d); };
         // Els fets no es veuen a la graella: la icona els mostra (a l'Excel sí que hi surten)
         if (c.clau === 'redactat_el') col.formatter = function (cell) { var v = String(cell.getValue() || ''); return esc(dataVista(v.slice(0, 10)) + ' ' + v.slice(11, 16)); };
         if (c.clau === 'fets') Object.assign(col, { title: 'Fets', width: 64, minWidth: 56, hozAlign: 'center', headerSort: false, headerFilter: false, pdfExclou: true,
@@ -1133,10 +1137,12 @@
   var delNivell = function (d) { var sel = nivellTriat(); return !sel || nivellDeGrup(d.nivell || d.grup_actual) === sel || !!S.canvis[d.id] || String(d.id).indexOf('nou-') === 0; };
   function aplicaFiltre() {
     if (!S.taula) return;
-    S.taula.setFilter(function (d) {
-      // Les baixes s'amaguen si no es marca «Mostra també les baixes»… excepte si es filtra per la columna Estat
-      return (S.baixes || !deBaixa(d) || !!S.canvis[d.id] || filtreEstat()) && delNivell(d) && (!S.nomesIncompletes || incompleta(d) || !!S.canvis[d.id]) && delPeriodeAmon(d) && delCursConsell(d) && nivellCurr(d);
-    });
+    // Les baixes s'amaguen si no es marca «Mostra també les baixes»… excepte si es filtra per la columna Estat
+    var base = function (d) { return (S.baixes || !deBaixa(d) || !!S.canvis[d.id] || filtreEstat()) && delNivell(d) && (!S.nomesIncompletes || incompleta(d) || !!S.canvis[d.id]) && delPeriodeAmon(d) && delCursConsell(d) && nivellCurr(d); };
+    // PAS 181 · Amonestacions › «Compactar alumnat»: només la darrera amonestació de cada alumne/a (de les del període) i el comptador
+    var abans = !!S.amonComp; S.amonComp = esAmon() && compacteAmon() ? compactaAmon(base) : null;
+    S.taula.setFilter(function (d) { return base(d) && (!S.amonComp || !!S.amonComp.ultim[d.id]); });
+    if (S.amonComp || abans) S.taula.redraw(true);   // el comptador del nom (formatter de la columna Alumne/a)
     columnesNivell();
     if (window.matchMedia('(max-width: 760px)').matches) pintaMobil();
   }
@@ -2782,6 +2788,14 @@
     var P = periodeDe();
     return P.tipus === 'tots' ? 'tots els cursos' : P.tipus === 'curs' ? 'curs ' + cursActualReg() : 'del ' + dataVista(P.des || '…') + ' al ' + dataVista(P.fins || '…');
   }
+  // PAS 181 · «Compactar alumnat» (es recorda en aquest navegador)
+  function compacteAmon() { return !!guarda.llegeix('amon_compacte'); }
+  function compactaAmon(base) {
+    var per = {}, ultim = {}, n = {}, k, tard = function (a, b) { return String(a.data_fets) !== String(b.data_fets) ? String(a.data_fets) > String(b.data_fets) : String(a.redactat_el || '') !== String(b.redactat_el || '') ? String(a.redactat_el || '') > String(b.redactat_el || '') : String(a.id) > String(b.id); };
+    S.taula.getData().forEach(function (d) { if (!base(d)) return; k = d.id_alumne || plega(d.alumne); var x = per[k] = per[k] || { n: 0, d: null }; x.n++; if (!x.d || tard(d, x.d)) x.d = d; });
+    Object.keys(per).forEach(function (q) { ultim[per[q].d.id] = true; n[per[q].d.id] = per[q].n; });
+    return { ultim: ultim, n: n, alumnes: Object.keys(per).length };
+  }
   function htmlPeriode() {
     var P = periodeDe();
     return '<span class="gs-periode"><label>Període <select id="gsAmPer"><option value="curs">Curs actual</option><option value="tots">Tots</option><option value="dates">Data a data</option></select></label>' +
@@ -2808,12 +2822,14 @@
       (S.d.pot_crear ? '<button type="button" class="prog-btn" data-accio="amon-nova">+ Nova amonestació</button>' : '') +
       '<button type="button" class="prog-btn prog-btn--ghost" data-accio="amon-analisi" title="Nombre d’amonestacions per alumne, nivell, grup o professor (de les files que es veuen)">Anàlisi</button>' +
       (esAdmin() ? '<button type="button" class="prog-btn prog-btn--ghost" data-accio="amon-config" title="Carpeta dels PDF i criteri de l’avís">Configuració</button>' +
-        '<button type="button" class="prog-btn prog-btn--ghost" data-accio="amon-informes" title="Informes setmanals per correu: a qui s’envien i quan">Informes setmanals</button>' + BOTO_ACTUALITZA : '') +
+        '<button type="button" class="prog-btn prog-btn--ghost" data-accio="amon-informes" title="Informes setmanals per correu: a qui s’envien i quan">Informes setmanals</button>' + checkCompAmon() + BOTO_ACTUALITZA : checkCompAmon()) +
       '<span class="gs-exporta"><button type="button" class="prog-btn prog-btn--ghost" data-accio="xlsx" title="Les files que es veuen, amb els fets">Excel</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost" data-accio="pdf" title="Les files que es veuen">PDF</button></span>';
     lligaPeriode();
+    $('gsAmComp').addEventListener('change', function () { guarda.desa('amon_compacte', this.checked); aplicaFiltre(); });   // PAS 181
     pintaAvisAmon();
   }
+  function checkCompAmon() { return '<label class="gs-check gs-amon-comp" title="Una fila per alumne/a amb les dades de la seva darrera amonestació i un comptador amb el nombre d’amonestacions del període"><input type="checkbox" id="gsAmComp"' + (compacteAmon() ? ' checked' : '') + '> Compactar alumnat</label>'; }
   // Avís: alumnes amb N amonestacions o més en el període (ESO i batxillerat tenen el seu nombre, NOFC 5.3.2)
   function alumnesAmbAmon() {
     var A = S.d.avis_amon; if (!A) return [];
@@ -3042,7 +3058,7 @@
   }
   // Nova amonestació: formulari (alumne i professor de llista, data amb calendari, fets lliures) → desa i fa el PDF
   var INFO_AMON = {
-    alumne: 'Alumne/a que ha comès els fets. Escriviu un cognom (o el grup) per trobar-lo a la llista.',
+    alumne: 'Alumne/a que ha comès els fets. Escriviu un cognom (o el grup) per trobar-lo a la llista. Podeu afegir-ne diversos, un darrere l’altre: es fa una amonestació lleu a cadascun, amb el mateix contingut.',
     grup: 'Es posa sol: el grup-classe actual de l’alumne/a.',
     data: 'Dia que van passar els fets (no pot ser posterior a avui ni d’un altre curs).',
     professor: 'Docent que redacta l’amonestació (qui imparteix classe a l’alumne/a o ha estat testimoni dels fets, NOFC 5.3.3). Es posa sol: és qui ha entrat a GESTIO. Només l’administració del mòdul pot triar un altre docent.',
@@ -3054,15 +3070,17 @@
     var obre = function (F) {
       previ = previ || {};
       var lab = function (id, t, k, oblig) { return '<label for="' + id + '">' + t + (oblig ? ' <span class="gs-oblig">*</span>' : '') + ' <span class="gs-info" aria-hidden="true" data-info="' + esc(INFO_AMON[k]) + '">i</span></label>'; };
-      var triat = F.alumnes.filter(function (a) { return a.id === previ.id_alumne; })[0] || null;
+      // PAS 181: diversos alumnes (xips); cadascun tindrà la seva amonestació amb el mateix contingut
+      var triats = (previ.id_alumnes || (previ.id_alumne ? [previ.id_alumne] : [])).map(function (id) { return F.alumnes.filter(function (a) { return a.id === id; })[0]; }).filter(Boolean);
+      var grupsTriats = function () { return triats.map(function (a) { return a.grup || a.nivell || ''; }).filter(function (g, i, x) { return g && x.indexOf(g) === i; }).join(', '); };
       var jo = F.professorat.filter(function (p) { return p.id === F.jo; })[0] || null;
-      var etiqueta = function (a) { return a.nom + ' — ' + (a.grup || a.nivell || ''); };
       var html = '<div class="gs-amon__form">' +
-        '<div class="gs-amon__camp gs-amon__camp--ample gs-combo">' + lab('gsAmCerca', 'Alumne/a', 'alumne', true) +
-          '<input type="search" id="gsAmCerca" class="gs-cerca" placeholder="Escriviu un cognom, el nom o el grup…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gsAmLlista" aria-autocomplete="list" aria-describedby="gsAmInfoAlu" value="' + esc(triat ? etiqueta(triat) : '') + '">' +
+        '<div class="gs-amon__camp gs-amon__camp--ample gs-combo">' + lab('gsAmCerca', 'Alumne/a (un o diversos)', 'alumne', true) +
+          '<div class="gs-amon__xips" id="gsAmXips" aria-live="polite"></div>' +
+          '<input type="search" id="gsAmCerca" class="gs-cerca" placeholder="Escriviu un cognom, el nom o el grup… (podeu afegir-ne diversos)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gsAmLlista" aria-autocomplete="list" aria-describedby="gsAmInfoAlu" value="">' +
           '<span class="gs-sr" id="gsAmInfoAlu">' + esc(INFO_AMON.alumne) + '</span>' +
           '<ul id="gsAmLlista" class="gs-combo__llista" role="listbox" hidden></ul></div>' +
-        '<div class="gs-amon__camp">' + lab('gsAmGrup', 'Grup-classe', 'grup') + '<input id="gsAmGrup" readonly tabindex="-1" placeholder="(es posa sol)" value="' + esc(triat ? triat.grup || triat.nivell || '' : '') + '"></div>' +
+        '<div class="gs-amon__camp">' + lab('gsAmGrup', 'Grup-classe', 'grup') + '<input id="gsAmGrup" readonly tabindex="-1" placeholder="(es posa sol)" value="' + esc(grupsTriats()) + '"></div>' +
         '<div class="gs-amon__camp">' + lab('gsAmData', 'Data dels fets', 'data', true) + '<input type="date" id="gsAmData" max="' + esc(F.avui) + '" min="' + esc(String(F.curs).slice(0, 4) + '-09-01') + '" value="' + esc(previ.data_fets || F.avui) + '"></div>' +
         '<div class="gs-amon__camp gs-amon__camp--ample">' + lab('gsAmFets', 'Fets i circumstàncies', 'fets', true) + '<textarea id="gsAmFets" rows="7" maxlength="3000" placeholder="Descriviu els fets de manera objectiva…">' + esc(previ.fets || '') + '</textarea><small class="gs-gris" id="gsAmCompte"></small></div>' +
         // PAS 37: el professor/a es posa sol (qui ha entrat a GESTIO); només l'administració del mòdul pot triar-ne un altre
@@ -3076,9 +3094,11 @@
         '<p class="gs-ajuda gs-amon__camp--ample">La data i l’hora de redacció i el curs escolar es posen sols. En desar, el PDF per a la família (amb el logo del centre i la referència a les NOFC) es fa en segon pla i es desa a la carpeta de Drive de les amonestacions.</p>' +
         '<p class="prog-avis gs-amon__camp--ample" id="gsAmErr"' + (previ.error ? '' : ' hidden') + '>' + esc(previ.error || '') + '</p></div>';
       var err = function (t, el) { $('gsAmErr').textContent = t; $('gsAmErr').hidden = false; if (el) el.focus(); return false; };
-      pregunta('Nova amonestació', html, [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Desa', valor: 1, abans: function () {
-        var v = { id_alumne: triat ? triat.id : '', id_professor: $('gsAmProf').value, data_fets: $('gsAmData').value, fets: $('gsAmFets').value.trim(), pdf_despres: true };
+      pregunta(triats.length > 1 ? 'Nova amonestació (' + triats.length + ' alumnes)' : 'Nova amonestació', html, [{ t: 'Cancel·la', valor: 0, tipus: 'ghost' }, { t: 'Desa', valor: 1, abans: function () {
+        var ids = triats.map(function (a) { return a.id; });
+        var v = { id_alumne: ids[0] || '', id_alumnes: ids, id_professor: $('gsAmProf').value, data_fets: $('gsAmData').value, fets: $('gsAmFets').value.trim(), pdf_despres: true };
         if (!v.id_alumne) return err(text('alumne_invalid'), $('gsAmCerca'));
+        if (ids.length > 30) return err(text('massa_alumnes'), $('gsAmCerca'));
         if (!v.data_fets || !/^\d{4}-\d{2}-\d{2}$/.test(v.data_fets)) return err('Trieu la data dels fets.', $('gsAmData'));
         if (v.data_fets > F.avui) return err(text('data_futura'), $('gsAmData'));
         if (v.fets.length < 20) return err(text('fets_curts'), $('gsAmFets'));
@@ -3088,45 +3108,56 @@
       } }], false).then(function (ok) {
         if (!ok) return;
         var v = novaAmon.v;
-        api('amonestacio_nova', v, 'Desant l’amonestació…').then(function (r) {
+        api('amonestacio_nova', v, v.id_alumnes.length > 1 ? 'Desant les ' + v.id_alumnes.length + ' amonestacions…' : 'Desant l’amonestació…').then(function (r) {
           if (!r.ok) { v.error = text(r.error); return novaAmon(v); }
-          var f = r.fila;
-          if (!f.pdf && !r.repetida) f._pdf = 'fent';
-          S.d.files.push(copia(f)); S.taula.addRow(copia(f), true).then(aplicaFiltre); pintaAvisAmon();
-          if (S.d.versio) S.d.versio = { data: f.redactat_el, per: S.sessio.email };
-          var av = (S.avisAmon || {})[f.id_alumne || plega(f.alumne)];
-          toast(r.repetida ? 'Aquesta amonestació ja s’havia desat fa un moment: no s’ha duplicat.' : 'Amonestació ' + f.id + ' desada (' + f.alumne + '). El PDF es fa en segon pla.');
-          if (av) pregunta('Avís d’amonestacions', '<p class="prog-avis">' + esc(f.alumne) + ' ja té ' + av + ' amonestacions ' + esc(textPeriodeAmon()) + '.</p>', [{ t: 'Entesos', valor: 1 }]);
-          if (f._pdf === 'fent') pdfEnSegonPla(f);
+          // PAS 181: amb diversos alumnes arriben totes les files (r.files); amb un de sol (o un Code.gs anterior), r.fila
+          var fs_ = r.files || [Object.assign({}, r.fila, r.repetida ? { repetida: true } : {})], noves = fs_.filter(function (f) { return !f.repetida; });
+          noves.forEach(function (f) { if (!f.pdf) f._pdf = 'fent'; S.d.files.push(copia(f)); });
+          if (noves.length) S.taula.addData(noves.map(copia), true).then(aplicaFiltre);
+          pintaAvisAmon();
+          if (S.d.versio && noves.length) S.d.versio = { data: noves[0].redactat_el, per: S.sessio.email };
+          if (fs_.length === 1) toast(fs_[0].repetida ? 'Aquesta amonestació ja s’havia desat fa un moment: no s’ha duplicat.' : 'Amonestació ' + fs_[0].id + ' desada (' + fs_[0].alumne + '). El PDF es fa en segon pla.');
+          else toast(noves.length + ' amonestacions desades (' + noves.map(function (f) { return f.alumne; }).join('; ') + ')' + (fs_.length > noves.length ? '; ' + (fs_.length - noves.length) + ' ja s’havien desat fa un moment' : '') + '. Els PDF es fan en segon pla.');
+          var avs = noves.map(function (f) { var av = (S.avisAmon || {})[f.id_alumne || plega(f.alumne)]; return av ? '<li>' + esc(f.alumne) + ' ja té ' + av + ' amonestacions</li>' : ''; }).filter(Boolean);
+          if (avs.length) pregunta('Avís d’amonestacions', '<p class="prog-avis">' + (avs.length === 1 ? avs[0].replace(/<\/?li>/g, '') + ' ' + esc(textPeriodeAmon()) + '.' : 'Alumnes amb moltes amonestacions ' + esc(textPeriodeAmon()) + ':</p><ul>' + avs.join('') + '</ul><p>') + '</p>', [{ t: 'Entesos', valor: 1 }]);
+          // els PDF, un darrere l'altre (no tots alhora)
+          noves.filter(function (f) { return f._pdf === 'fent'; }).reduce(function (pr, f) { return pr.then(function () { return pdfEnSegonPla(f); }); }, Promise.resolve());
         });
       });
       // Cercador amb desplegable: com a màxim 50 resultats, fletxes per moure's, Enter o clic per triar
       var c = $('gsAmCerca'), ll = $('gsAmLlista'), res = [], act = -1;
       var tanca = function () { ll.hidden = true; c.setAttribute('aria-expanded', 'false'); };
       var marca = function (i) { act = i; [].forEach.call(ll.children, function (li, j) { li.classList.toggle('is-actiu', j === i); li.setAttribute('aria-selected', j === i ? 'true' : 'false'); if (j === i) li.scrollIntoView({ block: 'nearest' }); }); };
-      var tria = function (a) { triat = a; c.value = a ? etiqueta(a) : ''; $('gsAmGrup').value = a ? a.grup || a.nivell || '' : ''; tanca(); $('gsAmErr').hidden = true; };
+      var pintaXips = function () {
+        $('gsAmXips').innerHTML = triats.map(function (a, i) { return '<span class="gs-amon__xip">' + esc(a.nom) + ' <small>' + esc(a.grup || a.nivell || '') + '</small><button type="button" data-treu="' + i + '" title="Treu ' + esc(a.nom) + '" aria-label="Treu ' + esc(a.nom) + '">×</button></span>'; }).join('');
+        $('gsAmGrup').value = grupsTriats();
+        if ($('gsModalTitol')) $('gsModalTitol').textContent = triats.length > 1 ? 'Nova amonestació (' + triats.length + ' alumnes)' : 'Nova amonestació';
+      };
+      var tria = function (a) { if (a && triats.indexOf(a) < 0) triats.push(a); c.value = ''; pintaXips(); tanca(); $('gsAmErr').hidden = true; };
+      $('gsAmXips').addEventListener('click', function (e) { var b = e.target.closest('[data-treu]'); if (!b) return; triats.splice(Number(b.dataset.treu), 1); pintaXips(); c.focus(); });
+      pintaXips();
       var cerca = function () {
-        var q = plega(c.value.trim()); triat = null; $('gsAmGrup').value = '';
+        var q = plega(c.value.trim());
         if (!q) { tanca(); return; }
         var mots = q.split(/\s+/);
-        res = F.alumnes.filter(function (a) { var t = plega(a.nom + ' ' + (a.grup || '')); return mots.every(function (m) { return t.indexOf(m) >= 0; }); }).slice(0, 50);
+        res = F.alumnes.filter(function (a) { var t = plega(a.nom + ' ' + (a.grup || '')); return triats.indexOf(a) < 0 && mots.every(function (m) { return t.indexOf(m) >= 0; }); }).slice(0, 50);
         ll.innerHTML = res.length ? res.map(function (a, i) { return '<li role="option" id="gsAmOp' + i + '" data-i="' + i + '">' + esc(a.nom) + ' <small>' + esc(a.grup || a.nivell || '') + '</small></li>'; }).join('') : '<li class="gs-combo__cap">Cap alumne amb aquest text</li>';
         ll.hidden = false; c.setAttribute('aria-expanded', 'true'); marca(res.length ? 0 : -1);
       };
       c.addEventListener('input', cerca);
       c.addEventListener('keydown', function (e) {
-        if (ll.hidden) { if (e.key === 'ArrowDown' && c.value) { e.preventDefault(); cerca(); } return; }
+        if (ll.hidden) { if (e.key === 'ArrowDown' && c.value) { e.preventDefault(); cerca(); } else if (e.key === 'Backspace' && !c.value && triats.length) { triats.pop(); pintaXips(); } return; }
         if (e.key === 'ArrowDown') { e.preventDefault(); marca(Math.min(act + 1, res.length - 1)); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); marca(Math.max(act - 1, 0)); }
-        else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (res[act]) { tria(res[act]); $('gsAmData').focus(); } }
+        else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (res[act]) tria(res[act]); }   // PAS 181: es queda al cercador per afegir-ne un altre
         else if (e.key === 'Escape') { e.stopPropagation(); tanca(); }
       });
-      ll.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (!li) return; e.preventDefault(); tria(res[Number(li.dataset.i)]); $('gsAmData').focus(); });
+      ll.addEventListener('mousedown', function (e) { var li = e.target.closest('li[data-i]'); if (!li) return; e.preventDefault(); tria(res[Number(li.dataset.i)]); c.focus(); });
       c.addEventListener('blur', function () { setTimeout(tanca, 120); });
       ['gsAmData', 'gsAmProf', 'gsAmFets'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', function () { $('gsAmErr').hidden = true; }); });
       var compta = function () { var n = $('gsAmFets').value.trim().length; $('gsAmCompte').textContent = n + ' / 3.000 caràcters' + (n && n < 20 ? ' (mínim 20)' : ''); };
       $('gsAmFets').addEventListener('input', compta); compta();
-      setTimeout(function () { (previ.id_alumne ? $('gsAmFets') : c).focus(); }, 0);
+      setTimeout(function () { (triats.length ? $('gsAmFets') : c).focus(); }, 0);
     };
     var F = S.formAmon || (S.d && S.d.form);
     if (F) { S.formAmon = F; return obre(F); }
@@ -3136,7 +3167,7 @@
   // Si falla (o es tanca la pàgina abans), la fila queda sense PDF i es pot fer des del visor; fesPdfsPendents també els fa.
   function pdfEnSegonPla(f, intent) {
     intent = intent || 1;
-    api('amonestacio_pdf', { id: f.id }).then(function (r) {
+    return api('amonestacio_pdf', { id: f.id }).then(function (r) {
       var posa = function (canvis) {
         var row = S.taula && esAmon() ? S.taula.getRow(f.id) : null; if (row) row.update(canvis);
         var x = S.d && S.d.files ? S.d.files.filter(function (y) { return y.id === f.id; })[0] : null; if (x) Object.assign(x, canvis);
@@ -9495,6 +9526,97 @@
     });
   }
 
+  // ------------------------------------------------------------------ PAS 181 · REVISTA
+  // Revista Joanmi: text de presentació i enllaços als números (PDF). Qui té «edició» (o més) en fa l'alta, la baixa i la
+  // modificació i edita el text; tot es publica sol a la pàgina del web Projectes › Revista Joanmi.
+  var WEB_REV = '/projectes-revista-joanmi.html';
+  // El mateix format que la pàgina pública: paràgrafs (línia en blanc), **negreta** i [text](https://…)
+  function htmlTextRev(t) {
+    var enLinia = function (x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, function (m, a, u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + a + '</a>'; }); };
+    return String(t || '').split(/\n\s*\n/).map(function (q) { return q.trim(); }).filter(Boolean).map(function (q) { return '<p>' + enLinia(q).replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function carregaRevista(forca) {
+    return (!forca && S.rev && fresc('revista') ? Promise.resolve(S.rev) : api('revista_dades', {}, 'Carregant la revista…')).then(function (r) {
+      if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      if (!S.modul || S.modul.id !== 'revista') return;
+      S.rev = r; S.llegit.revista = { t: Date.now() }; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert }; S.brut = false;
+      lligaRevista(); pintaRevista();
+    });
+  }
+  function pintaRevista() {
+    var R = S.rev, ed = !!R.pot_editar, L = R.enllacos || [];
+    $('gsEines').innerHTML = (ed ? '<button type="button" class="prog-btn" data-rev="nou">+ Nou enllaç</button>' : '') + '<span class="gs-espai"></span>' +
+      '<a class="prog-btn prog-btn--ghost" href="' + WEB_REV + '" target="_blank" rel="noopener" title="La pàgina pública Projectes › Revista Joanmi (pestanya nova)">Veure al web ↗</a>' +
+      '<button type="button" class="prog-btn prog-btn--ghost gs-ic" data-accio="mod-actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les">⟳</button>';
+    var t = $('gsTaula'); t.className = 'gs-ocu gs-rev';
+    var files = L.map(function (e) {
+      return '<tr data-id="' + esc(e.id) + '"><td class="gs-rev__data">' + (e.data_publicacio ? esc(dataVista(e.data_publicacio)) : '<span class="gs-gris">—</span>') + '</td>' +
+        '<td><b>' + esc(e.titol) + '</b>' + (e.descripcio ? '<small class="gs-rev__desc">' + esc(e.descripcio) + '</small>' : '') + '</td>' +
+        '<td class="gs-rev__pdf"><a class="gs-ico-btn" href="' + esc(e.url) + '" target="_blank" rel="noopener" title="Obre el document (pestanya nova)" aria-label="Obre el document">' + ICONA_PDF + '</a></td>' +
+        (ed ? '<td class="gs-rev__acc"><button type="button" class="gs-enllac" data-rev="edita" data-id="' + esc(e.id) + '">Edita</button> · <button type="button" class="gs-enllac gs-perill" data-rev="esborra" data-id="' + esc(e.id) + '">Esborra</button></td>' : '') + '</tr>';
+    }).join('');
+    t.innerHTML = '<div class="gs-rev__cols">' +
+      '<section class="gs-rev__sec"><h3 class="gs-rev__t">Text de presentació</h3>' +
+      (ed ? '<textarea id="gsRevText" class="gs-rev__text" rows="9" maxlength="5000" placeholder="Unes línies per presentar la revista…">' + esc(R.text) + '</textarea>' +
+          '<div class="gs-rev__peu"><small class="gs-gris" id="gsRevCompte"></small><span class="gs-espai"></span><button type="button" class="prog-btn prog-btn--sm" data-rev="desa-text" disabled>Desa el text</button></div>' +
+          '<p class="gs-ajuda">Paràgrafs: deixeu una línia en blanc. <code>**negreta**</code> · <code>[text](https://…)</code> per a un enllaç.' + (R.text_data ? ' Desat el ' + esc(dataVista(R.text_data.slice(0, 10)) + ' a les ' + R.text_data.slice(11, 16)) + '.' : '') + '</p>' +
+          '<h4 class="gs-rev__t2">Previsualització</h4>' : '') +
+        '<div class="gs-rev__previ" id="gsRevPrevi">' + (htmlTextRev(R.text) || '<p class="gs-gris">(sense text)</p>') + '</div></section>' +
+      '<section class="gs-rev__sec"><h3 class="gs-rev__t">Enllaços als números <span class="gs-gris">(' + L.length + ')</span></h3>' +
+        (L.length ? '<table class="gs-rev__taula"><thead><tr><th>Data</th><th>Títol</th><th>PDF</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>' + files + '</tbody></table>' :
+          '<div class="gs-but__buit"><span aria-hidden="true">📄</span><p>Encara no hi ha cap enllaç.' + (ed ? ' Afegiu-ne un amb <b>+ Nou enllaç</b>.' : '') + '</p></div>') +
+        '<p class="gs-ajuda">A la pàgina del web surten els més nous primer (per la data del número); el primer, destacat. Els canvis s’hi veuen en uns minuts.</p></section></div>';
+    compteRev();
+    ajustaAlcada();
+  }
+  function compteRev() {
+    var ta = $('gsRevText'); if (!ta) return;
+    var n = ta.value.length, canviat = ta.value.trim() !== String(S.rev.text || '').trim();
+    $('gsRevCompte').textContent = n + ' / 5.000 caràcters' + (canviat ? ' · canvis sense desar' : '');
+    var b = document.querySelector('[data-rev="desa-text"]'); if (b) b.disabled = !canviat;
+    S.brut = canviat;
+  }
+  function formRev(e) {
+    var nou = !e; e = e || { titol: '', data_publicacio: '', url: '', descripcio: '' };
+    var html = '<div class="gs-not__form">' +
+      '<label class="gs-not__camp">Títol <input type="text" id="gsRevFTit" maxlength="150" value="' + esc(e.titol) + '" placeholder="P. ex. Revista Joanmi núm. 12 · Primavera 2027"></label>' +
+      '<label class="gs-not__camp">Data del número <input type="date" id="gsRevFData" value="' + esc(e.data_publicacio) + '"> <small class="gs-gris">(opcional; ordena la llista: els més nous primer)</small></label>' +
+      '<label class="gs-not__camp">Enllaç al PDF <input type="url" id="gsRevFUrl" maxlength="500" value="' + esc(e.url) + '" placeholder="https://drive.google.com/…"> <small class="gs-gris">Si és a Drive, compartiu-lo amb «Qualsevol persona amb l’enllaç».</small></label>' +
+      '<label class="gs-not__camp">Descripció <textarea id="gsRevFDesc" rows="3" maxlength="300" placeholder="Opcional: una frase sobre el contingut">' + esc(e.descripcio) + '</textarea></label>' +
+      '<p class="prog-avis" id="gsRevFErr" hidden></p></div>';
+    var llegeix = function () { return { id: e.id || '', titol: $('gsRevFTit').value.trim(), data_publicacio: $('gsRevFData').value, url: $('gsRevFUrl').value.trim(), descripcio: $('gsRevFDesc').value.trim() }; };
+    var valida = function () { var v = llegeix(), err = !v.titol ? 'Cal el títol.' : !/^https:\/\/\S+$/.test(v.url) ? 'Cal l’enllaç al document (https://…).' : '';
+      if (err) { $('gsRevFErr').textContent = err; $('gsRevFErr').hidden = false; return false; } };
+    pregunta(nou ? 'Nou enllaç' : 'Edita l’enllaç', html, [{ t: nou ? 'Afegeix' : 'Desa', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
+      if (v === 1) accioRev('revista_desa', llegeix(), 'Desant l’enllaç…');
+    });
+    setTimeout(function () { if ($('gsRevFTit')) $('gsRevFTit').focus(); }, 0);
+  }
+  function accioRev(accio, cos, msg) {
+    return api(accio, cos, msg).then(function (r) {
+      if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+      var textPendent = accio !== 'revista_text_desa' && $('gsRevText') ? $('gsRevText').value : null;
+      S.rev = r; S.llegit.revista = { t: Date.now() }; pintaRevista();
+      if (textPendent !== null && $('gsRevText') && textPendent !== $('gsRevText').value) { $('gsRevText').value = textPendent; $('gsRevPrevi').innerHTML = htmlTextRev(textPendent); compteRev(); }   // el text sense desar no es perd
+      toast({ revista_desa: cos.id ? 'Enllaç desat.' : 'Enllaç afegit.', revista_esborra: 'Enllaç esborrat.', revista_text_desa: 'Text desat.' }[accio] + ' Es publica al web en uns minuts.');
+    });
+  }
+  function lligaRevista() {
+    if (lligaRevista.fet) return; lligaRevista.fet = true;
+    $('gsModul').addEventListener('input', function (e) { if (e.target.id !== 'gsRevText' || !S.modul || S.modul.id !== 'revista') return; $('gsRevPrevi').innerHTML = htmlTextRev(e.target.value) || '<p class="gs-gris">(sense text)</p>'; compteRev(); });
+    $('gsModul').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-rev]'); if (!el || !S.modul || S.modul.id !== 'revista' || !S.rev) return;
+      var x = (S.rev.enllacos || []).filter(function (y) { return y.id === el.dataset.id; })[0];
+      if (el.dataset.rev === 'nou') return formRev(null);
+      if (el.dataset.rev === 'desa-text') return accioRev('revista_text_desa', { text: $('gsRevText').value }, 'Desant el text…');
+      if (!x) return;
+      if (el.dataset.rev === 'edita') return formRev(x);
+      if (el.dataset.rev === 'esborra') pregunta('Esborra l’enllaç', '<p>S’esborrarà «' + esc(x.titol) + '» de la llista (i de la pàgina del web). El document no es toca. No es pot desfer.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+        .then(function (v) { if (v === 1) accioRev('revista_esborra', { id: x.id }, 'Esborrant…'); });
+    });
+  }
+
   function carregaNotificacions(forca) {
     if (forca) S.notVapid = null;
     return (!forca && S.not && fresc('notificacions') ? Promise.resolve(S.not) : api('notificacions_dades', {}, 'Carregant les notificacions…')).then(function (r) {
@@ -12100,7 +12222,7 @@
       case 'mod-actualitza':   // PAS 72: ocupació i editor
         (S.brut ? pregunta('Actualitza', '<p>Hi ha canvis sense desar. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {
           if (v !== 1) return; S.brut = false; if (S.modul.id === 'ocupacio') carregaOcupacio(); else if (S.modul.id === 'horaris_editor' || S.modul.id === 'horaris_consulta') carregaEditorHoraris(S.modul.id);
-          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
+          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'revista') carregaRevista(true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
         break;
       case 'hor-actualitza':   // PAS 68
         if (Object.keys(S.horBrut || {}).some(function (k) { return S.horBrut[k]; })) { pregunta('Actualitza', '<p>Hi ha canvis sense desar al planificador. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) { S.horBrut = {}; S.brut = false; carregaHoraris(); } }); }

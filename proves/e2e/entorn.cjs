@@ -29,8 +29,9 @@ function servidor() {
   // PAS 169: Avisos i Butlletins els respon el Code.gs real (simulador gas.cjs); srv.usuari = qui ha entrat (correu i nivells)
   const G = carregaGas({ ara: '2026-12-21 09:00:00' });
   { const sm = G.f.fullText_('moduls', G.f.CAP.moduls); G.f.MODULS_PER_DEFECTE.forEach((r) => sm.appendRow(r)); }   // PAS 169d: Mòduls ocults
-  const usuari = { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin', horaris_editor: 'admin' }, comA: null };
+  const usuari = { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin', horaris_editor: 'admin', amonestacions: 'admin', revista: 'admin' }, comA: null };
   const ctxGas = () => G.ctx(usuari.email, usuari.nivells, { comA: usuari.comA, cfg: { curs: srv.actual, estat: 'obert' } });
+  const ctxAmon = () => G.ctx(usuari.email, usuari.nivells, { comA: null, persona: { id: 'PRO-0001' }, cfg: { curs: srv.actual, estat: 'obert' } });
   const srv = { G, usuari, H, crides, actual: '2026-2027', cursos: { '2026-2027': { C2: D.c2(), conf: { h2: {} }, heretada: true, origen: '', creat: '' } } };
   const seg = (c) => (Number(c.slice(0, 4)) + 1) + '-' + (Number(c.slice(5)) + 1);
   const estat = (c) => (c === srv.actual ? 'actual' : c > srv.actual ? 'preparacio' : 'arxivat');
@@ -49,6 +50,13 @@ function servidor() {
     if (a === 'butlletins_dades') return G.f.butllDades_(ctxGas(), req);
     if (a === 'moduls_ocults') return G.f.modulsOcults_(Object.assign(ctxGas(), { dev: true }), req);
     if (/^butlletins_(desa|publica|esborra|avis)$/.test(a)) return G.f.butllAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    // PAS 181: Revista i Amonestacions, amb el Code.gs real (dades inventades: srv.amonestacions())
+    if (a === 'revista_dades') return G.f.revistaDades_(ctxGas());
+    if (/^revista_(text_desa|desa|esborra)$/.test(a)) return G.f.revistaAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    if (a === 'dades' && req.modul === 'amonestacions') { srv.amonestacions(); return G.f.dades_(ctxAmon(), 'amonestacions'); }
+    if (a === 'amonestacio_form') { srv.amonestacions(); return G.f.amonestacioForm_(ctxAmon()); }
+    if (a === 'amonestacio_nova') { srv.amonestacions(); return G.f.amonestacioNova_(ctxAmon(), req); }
+    if (a === 'amonestacio_pdf') return { ok: true, pdf: 'https://exemple.cat/amonestacio-' + req.id + '.pdf' };
     if (a === 'horari_editor_desa') { srv.desatsHE = (srv.desatsHE || 0) + 1; return { ok: true, lleuger: true, meta: Object.assign({}, (srv.horariEditor || {}).meta || {}, { editat: new Date().toISOString() }) }; }   // PAS 180
     if (a === 'horari_editor_dades') return srv.horariEditor ? cp(srv.horariEditor) : { ok: true, esquema: 80, nivell: 'admin', obert: true, meta: null, docents: [], sessions: [], aules: [], marc_horari: cp(D.MARC) };
     if (a === 'equips') return { ok: true, equips: [], moduls: D.INICI.moduls.map((m) => ({ id: m.id, nom: m.nom })), grups: [] };
@@ -86,6 +94,23 @@ function servidor() {
   // tancament de curs de l'ESO: el curs actual avança (i, si no s'havia preparat, es fa el traspàs)
   srv.tancaCurs = () => { const n = seg(srv.actual); if (!srv.cursos[n]) resposta({ accio: 'cursos_prepara', curs: n }); srv.actual = n; };
   srv.resposta = resposta;
+  // PAS 181 · Amonestacions (inventades): 4 alumnes, 1 docent i 6 amonestacions (Anna 3, Biel 1, Carla 2, una d'elles del curs passat)
+  srv.amonestacions = () => {
+    if (srv.amonFet) return; srv.amonFet = true; const F = G.f;
+    F.fullText_('historial', ['data', 'usuari', 'accio', 'taula', 'id', 'detall']);
+    F.fullText_('config', ['clau', 'valor', 'descripcio']).appendRow(['db_alumnat', 'alumnat-prova-0123456789abcdefghij', '']);
+    const camps = F.fullText_('camps', F.CAP.camps);
+    F.CAMPS_AMONESTACIONS.forEach((c, i) => camps.appendRow(['amonestacions', c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], i + 1, 'si']));
+    const alu = F.fullText_('alumnes', ['id_alumne', 'nom', 'cognom1', 'cognom2', 'nivell', 'grup_actual', 'estat']);
+    [['ALU-00001', 'Anna', 'Inventada', '', '2n ESO', '2n ESO A', ''], ['ALU-00002', 'Biel', 'Suposat', '', '2n ESO', '2n ESO B', ''], ['ALU-00003', 'Carla', 'Fictícia', '', '3r ESO', '3r ESO A', ''],
+      ['ALU-00004', 'Dídac', 'Imaginari', '', '3r ESO', '3r ESO B', '']].forEach((x) => alu.appendRow(x));
+    F.fullText_('professorat', ['id_professor', 'nom', 'cognom1', 'cognom2', 'estat']).appendRow(['PRO-0001', 'Pere', 'Docent', 'Exemple', 'actiu']);
+    const ctx = ctxAmon(), fets = (n) => 'Fets inventats de la prova número ' + n + ' durant la classe.';
+    [['ALU-00001', '2026-10-05'], ['ALU-00001', '2026-11-12'], ['ALU-00001', '2026-12-01'], ['ALU-00002', '2026-11-20'], ['ALU-00003', '2026-12-10']]
+      .forEach((x, i) => { const r = F.amonestacioNova_(ctx, { id_alumne: x[0], id_professor: 'PRO-0001', data_fets: x[1], fets: fets(i), pdf_despres: true }); if (!r.ok) throw new Error('amonestació de prova: ' + r.error); });
+    const sh = G.fulls.amonestacions, cap = sh.v[0].map(String);   // una del curs passat (no compta amb el període «Curs actual»)
+    sh.appendRow(cap.map((k) => ({ id_amonestacio: 'AMO-00006', data_fets: '2026-05-04', alumne: 'Fictícia, Carla', nivell: '2n ESO', grup: '2n ESO A', professor: 'Docent Exemple, Pere', fets: fets(6), curs: '2025-2026', redactat_el: '2026-05-04 10:00:00', id_alumne: 'ALU-00003', id_professor: 'PRO-0001' })[k] || ''));
+  };
   Object.defineProperty(srv, 'conf', { get: () => srv.cursos[srv.actual].conf }); Object.defineProperty(srv, 'C2', { get: () => srv.cursos[srv.actual].C2 });
   return srv;
 }

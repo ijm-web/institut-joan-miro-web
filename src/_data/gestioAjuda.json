@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "21 de desembre de 2026 (PAS 180)",
+  "versio": "21 de desembre de 2026 (PAS 181)",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -899,6 +899,17 @@
           ]
         },
         {
+          "id": "am-compacta",
+          "titol": "Compactar alumnat",
+          "claus": "compactar alumnat una fila per alumne comptador darrera resum",
+          "text": [
+            "La casella **Compactar alumnat** (a dalt, al costat d'**Actualitza**) deixa **una fila per alumne/a**: la de la seva **darrera amonestació** (data, grup, professor/a, PDF…).",
+            "Al costat del nom surt un **comptador** blau amb el nombre d'amonestacions de l'alumne/a dins del **Període** triat (Curs actual, Tots o Data a data). En passar-hi el ratolí, s'explica.",
+            "**Doble clic** a la fila obre la finestra de l'alumne/a amb totes les seves amonestacions. L'Excel i el PDF exporten les files que es veuen (compactades).",
+            "La tria es recorda en aquest navegador. Desmarqueu-la per tornar a veure totes les amonestacions."
+          ]
+        },
+        {
           "id": "am-visor",
           "titol": "Finestra de l’alumne/a (doble clic)",
           "claus": "visor fets doble clic alumne sanció esquerra dreta",
@@ -924,6 +935,16 @@
             "Si el PDF no es pot fer (o tanqueu la pàgina abans que acabi), l'amonestació queda desada sense PDF: es fa des del visor (doble clic a la fila) o automàticament amb **fesPdfsPendents**.",
             "Si es prem Desa dues vegades seguides, no es duplica.",
             "**Càrregues**: el formulari arriba amb les dades del mòdul; només es torna a demanar si s'ha canviat l'alumnat (alta o canvis a Alumnat ESO/Batxillerat)."
+          ]
+        },
+        {
+          "id": "am-multiple",
+          "titol": "Amonestació múltiple (diversos alumnes)",
+          "claus": "multiple diversos alumnes varis grup mateix contingut",
+          "text": [
+            "A **Nova amonestació** es poden posar **diversos alumnes**: escriviu un cognom, trieu-lo a la llista (Enter o clic) i escriviu el següent. Cada alumne/a queda com una etiqueta; la **×** el treu (o la tecla de retrocés amb el cercador buit).",
+            "En desar es fa **una amonestació lleu a cadascun**, amb el mateix contingut (data, fets i professor/a), cadascuna amb el seu codi i el seu PDF per a la família (els PDF es fan en segon pla, un darrere l'altre).",
+            "Com a molt, 30 alumnes a la vegada. Si algun alumne no és vàlid (p. ex. de baixa), no es desa cap amonestació i surt l'error."
           ]
         },
         {
@@ -2416,6 +2437,42 @@
             "**Avisa…** (només en els publicats o programats) crea un avís al mòdul **Avisos**: surt a tothom des del dia triat (per defecte, el **dia de publicació** si és programat o, si no, el **dilluns vinent**) fins que el marquen o fins al final del període del butlletí, amb l'enllaç al document. No pot sortir abans que es publiqui el butlletí.",
             "Si el butlletí ja en té, **Avís…** el torna a activar i el canvia (no se'n fa cap altre). El text de l'avís es pot editar.",
             "A cada butlletí es veu l'estat del seu avís (actiu, programat o desactivat)."
+          ]
+        }
+      ]
+    },
+    "revista": {
+      "titol": "Revista",
+      "graella": false,
+      "intro": "Revista Joanmi: el text de presentació i els enllaços als números (PDF). Tot el que es desa es publica sol a la pàgina del web Projectes › Revista Joanmi.",
+      "temes": [
+        {
+          "id": "rv-enllacos",
+          "titol": "Enllaços als números",
+          "claus": "enllaç pdf número alta baixa modificació edita esborra drive",
+          "text": [
+            "**+ Nou enllaç** (nivell Edició o Administració): **títol**, **data del número** (opcional; ordena la llista: els més nous primer), **enllaç al PDF** (https://…) i una **descripció** opcional.",
+            "Si el PDF és a Google Drive, compartiu-lo amb «Qualsevol persona amb l'enllaç» perquè el pugui obrir tothom.",
+            "A la llista, **Edita** el modifica i **Esborra** el treu (el document no es toca). La icona del PDF l'obre en una pestanya nova."
+          ]
+        },
+        {
+          "id": "rv-text",
+          "titol": "Text de presentació",
+          "claus": "text presentació negreta enllaç paràgraf previsualització desa",
+          "text": [
+            "El text que surt a dalt de la pàgina del web. **Paràgrafs**: deixeu una línia en blanc. `**negreta**` i `[text](https://…)` per a un enllaç. Com a molt 5.000 caràcters.",
+            "A sota, la **previsualització** (com quedarà al web). **Desa el text** s'activa quan hi ha canvis; si sortiu sense desar, GESTIO ho avisa."
+          ]
+        },
+        {
+          "id": "rv-web",
+          "titol": "La pàgina del web",
+          "claus": "web pàgina pública projectes revista joanmi publica automàtic minuts",
+          "text": [
+            "**Veure al web ↗** obre la pàgina **Projectes › Revista Joanmi** (també en castellà i anglès; els continguts, en català).",
+            "Es publica **sola**: els canvis s'hi veuen en uns minuts (el web guarda la resposta 5 minuts). El número més nou surt destacat.",
+            "Amb el nivell **Consulta** es veu el text i la llista, però no es pot canviar res."
           ]
         }
       ]

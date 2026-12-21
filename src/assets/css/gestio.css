@@ -1827,3 +1827,33 @@ body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
 .gs-ic .gs-max__txt{ display: none; }
 .gs-ic{ min-width: 32px; justify-content: center; font-size: 15px; }
 .gs-auto{ margin: 0 8px; font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+
+/* PAS 181 · Revista (text de presentació i enllaços als números) */
+.gs-rev{ padding: 4px 2px 18px; }
+.gs-rev__cols{ display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+@media (max-width: 1000px){ .gs-rev__cols{ grid-template-columns: 1fr; } }
+.gs-rev__sec{ background: #fff; border: 1px solid #E6EBF2; border-radius: 12px; padding: 14px 16px; }
+.gs-rev__t{ margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--color-blue, #1C0CBC); }
+.gs-rev__t2{ margin: 14px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6B7090; }
+.gs-rev__text{ width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.5; padding: 8px 10px; border: 1px solid #D5DAE5; border-radius: 8px; resize: vertical; }
+.gs-rev__peu{ display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.gs-rev__previ{ font-size: 14.5px; line-height: 1.6; padding: 10px 12px; background: #F7F8FC; border-radius: 8px; }
+.gs-rev__previ p{ margin: 0 0 .7em; } .gs-rev__previ p:last-child{ margin-bottom: 0; }
+.gs-rev__previ a{ color: var(--color-blue, #1C0CBC); }
+.gs-rev__taula{ width: 100%; border-collapse: collapse; font-size: 14px; }
+.gs-rev__taula th{ text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #6B7090; border-bottom: 1px solid #E6EBF2; padding: 6px 8px; }
+.gs-rev__taula td{ border-bottom: 1px solid #F0F1F5; padding: 8px; vertical-align: top; }
+.gs-rev__data{ white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gs-rev__desc{ display: block; color: #6B7090; margin-top: 2px; }
+.gs-rev__pdf{ text-align: center; width: 48px; }
+.gs-rev__acc{ white-space: nowrap; text-align: right; }
+
+/* PAS 181 · Amonestacions: «Compactar alumnat» (una fila per alumne/a, la darrera, amb el comptador) i diversos alumnes a «Nova amonestació» */
+.gs-amon-comp{ margin: 0 6px; }
+.gs-amon-n{ display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--color-blue, #1C0CBC); color: #fff; font-size: 11.5px; font-weight: 700; cursor: help; vertical-align: 1px; }
+.gs-amon__xips{ display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.gs-amon__xips:empty{ display: none; }
+.gs-amon__xip{ display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border-radius: 999px; background: #ECF0FF; border: 1px solid rgba(28, 12, 188, .25); font-size: 13px; color: var(--color-blue, #1C0CBC); }
+.gs-amon__xip small{ color: #6B7090; }
+.gs-amon__xip button{ border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: #6B7090; padding: 0 4px; border-radius: 50%; }
+.gs-amon__xip button:hover{ color: #B42318; background: #fff; }

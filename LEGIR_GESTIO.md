@@ -1856,6 +1856,15 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - L'editor no té «Refés» (només desfà); el Planificador 2 manté el seu «Desa sol» (PAS 178).
 - Proves: `proves/e2e/capcaleres.cjs` (18).
 
+## PAS 181 (21/12/2026)
+
+- **Amonestacions › Compactar alumnat** (casella entre «Informes setmanals» i «Actualitza»; per a qui no administra, al mateix lloc de la barra): una fila per alumne/a, la de la darrera amonestació del **Període**, amb un comptador (nombre d'amonestacions del període; s'explica en passar-hi el ratolí). És un filtre de la graella (`compactaAmon`, `S.amonComp`); es recorda al navegador (`gestio|amon_compacte`).
+- **Amonestació múltiple**: a «Nova amonestació» s'hi poden posar diversos alumnes (xips, un darrere l'altre). Una sola crida `amonestacio_nova` amb `id_alumnes` (màx. 30): el Code.gs fa una amonestació lleu a cadascun amb el mateix contingut, cadascuna amb el seu codi; els PDF es fan en segon pla un darrere l'altre. Amb un sol alumne, com sempre.
+- **Mòdul REVISTA** (grup Comunicació): text de presentació i enllaços als números en PDF (alta, baixa, consulta i modificació; edició a partir del nivell «edició»). Fulls nous al nucli: `revista` i `revista_text` (es creen sols). Accions `revista_dades`, `revista_desa`, `revista_esborra`, `revista_text_desa` (gestio-api.mjs i Code.gs).
+- **Web · Projectes › Revista Joanmi** (`projectes-revista-joanmi.html`, també `es/` i `en/`; menú de Projectes): text i enllaços publicats automàticament des de GESTIO (`/api/gestio-publics?quin=revista`, 5 minuts de memòria cau). Plantilla `_includes/revista.njk`, `assets/js/revista.js`, `assets/css/revista.css`.
+- **Cal**: publicar el Code.gs (PAS 181) i executar **configura** una vegada (afegeix el mòdul Revista a la pestanya `moduls`); després, donar el permís d'edició del mòdul a l'equip que fa la revista (Administració del sistema).
+- Proves: `proves/gas/revista-amonestacions.cjs` (28) i `proves/e2e/revista.cjs` (42; la pàgina pública necessita `nunjucks`).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

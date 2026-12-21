@@ -1,0 +1,31 @@
+{#- PAS 181 · Projectes › Revista Joanmi. El text de presentació i els enllaços als números (PDF) es gestionen a GESTIO ›
+    Revista i es publiquen sols: /api/gestio-publics?quin=revista (lògica: assets/js/revista.js). Format de les pàgines de
+    projecte (projecte.css) + revista.css. Els continguts són en català (com a GESTIO); els rètols, en l'idioma de la pàgina. -#}
+{%- set T = {
+  ca: { kicker: "Revista de l’institut", carregant: "Carregant la revista…", numeros: "Números publicats", obre: "Obre el PDF", buit: "Encara no hi ha cap número publicat.", error: "Ara mateix no es pot mostrar la revista. Torneu-ho a provar d’aquí a una estona.", nova: "Pestanya nova" },
+  es: { kicker: "Revista del instituto", carregant: "Cargando la revista…", numeros: "Números publicados", obre: "Abrir el PDF", buit: "Todavía no hay ningún número publicado.", error: "Ahora mismo no se puede mostrar la revista. Vuelve a probarlo dentro de un rato.", nova: "Pestaña nueva" },
+  en: { kicker: "The school magazine", carregant: "Loading the magazine…", numeros: "Published issues", obre: "Open the PDF", buit: "No issues have been published yet.", error: "The magazine can’t be shown right now. Please try again later.", nova: "New tab" }
+} -%}
+{%- set L = lang | default('ca') -%}
+{%- set t = T[L] or T.ca -%}
+<div class="qs-hero" id="qsHero">
+  <img src="/assets/img/inici/inici-1-facana-2400.jpg" srcset="/assets/img/inici/inici-1-facana-1600.jpg 1600w, /assets/img/inici/inici-1-facana-2400.jpg 2400w" sizes="100vw" width="2400" height="900" fetchpriority="high" alt="" role="presentation">
+  <div class="qs-hero__box">
+    <h1><span class="qs-hero__title">{{ heroTitle }}</span><span class="qs-hero__subtitle">{{ heroSubtitle }}</span></h1>
+  </div>
+</div>
+<script type="application/json" id="rvText">{{ t | dump | safe }}</script>
+<div class="le-wrap rv-wrap" id="revista" data-lang="{{ L }}">
+  <div class="le-intro rv-intro">
+    <div>
+      <h2 class="le-kicker">{{ t.kicker }}</h2>
+      <div class="le-lead rv-text" id="rvPresentacio"></div>
+    </div>
+  </div>
+  <p class="rv-msg" id="rvEstat" role="status" aria-live="polite">{{ t.carregant }}</p>
+  <section class="rv-numeros" id="rvNumeros" aria-labelledby="rvNumTitol" hidden>
+    <h2 class="rv-numeros__t" id="rvNumTitol">{{ t.numeros }}</h2>
+    <ul class="rv-llista" id="rvLlista"></ul>
+  </section>
+</div>
+<script src="/assets/js/revista.js" defer></script>
