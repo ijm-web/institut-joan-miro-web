@@ -1140,6 +1140,7 @@
     // Les baixes s'amaguen si no es marca «Mostra també les baixes»… excepte si es filtra per la columna Estat
     var base = function (d) { return (S.baixes || !deBaixa(d) || !!S.canvis[d.id] || filtreEstat()) && delNivell(d) && (!S.nomesIncompletes || incompleta(d) || !!S.canvis[d.id]) && delPeriodeAmon(d) && delCursConsell(d) && nivellCurr(d); };
     // PAS 181 · Amonestacions › «Compactar alumnat»: només la darrera amonestació de cada alumne/a (de les del període) i el comptador
+    S.amonBase = base;   // PAS 182: la finestra de l'alumne/a (doble clic) fa servir aquest filtre, sense el compactat
     var abans = !!S.amonComp; S.amonComp = esAmon() && compacteAmon() ? compactaAmon(base) : null;
     S.taula.setFilter(function (d) { return base(d) && (!S.amonComp || !!S.amonComp.ultim[d.id]); });
     if (S.amonComp || abans) S.taula.redraw(true);   // el comptador del nom (formatter de la columna Alumne/a)
@@ -2914,7 +2915,8 @@
   function dialegAlumneAmon(fila, sid) {
     var k = fila.id_alumne || plega(fila.alumne), pot = false;   // PAS 116: les sancions es creen i es gestionen al mòdul Sancions
     // PAS 157: les amonestacions de la dreta són les que es veuen a la pantalla principal (amb el mateix període, filtres i cerca)
-    var visibles = null; try { visibles = S.taula ? S.taula.getData('active') : null; } catch (e) { visibles = null; }
+    // PAS 182: amb «Compactar alumnat» només es veu una fila per alumne/a; la finestra les mostra totes les del període i el nivell
+    var visibles = null; try { visibles = !S.taula ? null : S.amonComp && S.amonBase ? S.taula.getData().filter(S.amonBase) : S.taula.getData('active'); } catch (e) { visibles = null; }
     var ams = (visibles || S.d.files).filter(function (f) { return (f.id_alumne || plega(f.alumne)) === k; }).sort(function (a, b) { return String(b.data_fets).localeCompare(String(a.data_fets)); });
     var sancs = (S.d.sancions || []).filter(function (x) { return (x.id_alumne || plega(x.alumne)) === k; }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
     var ed = sid ? sancs.filter(function (x) { return x.id_sancio === sid; })[0] : null, cur = Math.max(0, ams.map(function (f) { return f.id; }).indexOf(fila.id));

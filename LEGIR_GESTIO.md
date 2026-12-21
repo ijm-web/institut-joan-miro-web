@@ -1865,6 +1865,12 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Cal**: publicar el Code.gs (PAS 181) i executar **configura** una vegada (afegeix el mòdul Revista a la pestanya `moduls`); després, donar el permís d'edició del mòdul a l'equip que fa la revista (Administració del sistema).
 - Proves: `proves/gas/revista-amonestacions.cjs` (28) i `proves/e2e/revista.cjs` (42; la pàgina pública necessita `nunjucks`).
 
+## PAS 182 (21/12/2026)
+
+- **Amonestacions › Compactar alumnat**: el doble clic obre la finestra de l'alumne/a amb **totes** les seves amonestacions del període (i nivell), no només la de la fila compactada (`S.amonBase`).
+- **Revista**: text de presentació proposat (per enganxar a GESTIO › Revista › Text de presentació) a `claude/canvis-2026-12-21-pas-182.md` del projecte.
+- Proves: `proves/e2e/revista.cjs` (43).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -100,6 +100,10 @@ const ARREL = path.resolve(__dirname, '..', '..');
     ok(n === 'Fictícia:1 Inventada:3 Suposat:1', 'comptadors: ' + n);
     ok(/01\/12\/2026/.test(await p.locator('.tabulator-row', { hasText: 'Inventada' }).textContent()), 'la fila d’Anna és la darrera (01/12/2026)');
     ok(/3 amonestacions .*període: curs 2026-2027/.test(await p.getAttribute('.tabulator-row:has-text("Inventada") .gs-amon-n', 'title')), 'hover: explica el comptador (segons el període)');
+    // PAS 182: el doble clic obre la finestra amb TOTES les amonestacions de l'alumne/a (del període), no només la de la fila
+    await p.locator('.tabulator-row', { hasText: 'Inventada' }).locator('.tabulator-cell[tabulator-field="alumne"]').dblclick(); await p.waitForSelector('.gs-amsan__llista');
+    ok(await p.locator('.gs-amsan__llista > li').count() === 3 && /Amonestacions \(3\)/.test(await p.textContent('.gs-amsan__dre h4')), 'compactat: el doble clic mostra les 3 d’Anna (' + (await p.textContent('.gs-amsan__dre h4')).trim() + ')');
+    await p.locator('#gsModalBtns button', { hasText: 'Tanca' }).click(); await p.waitForTimeout(150);
     await p.selectOption('#gsAmPer', 'tots'); await p.waitForTimeout(200);
     ok(await p.locator('.tabulator-row:has-text("Fictícia") .gs-amon-n').textContent() === '2', 'període «Tots»: Carla en té 2');
     await p.selectOption('#gsAmPer', 'curs'); await p.waitForTimeout(150);
