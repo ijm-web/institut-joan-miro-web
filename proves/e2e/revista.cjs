@@ -1,4 +1,4 @@
-// PAS 181 · Mòdul REVISTA (GESTIO i pàgina pública Projectes › Revista Joanmi) i AMONESTACIONS («Compactar alumnat» i
+// PAS 181 · Mòdul REVISTA (GESTIO i pàgina pública Projectes › Revista MésJoanmi) i AMONESTACIONS («Compactar alumnat» i
 // diversos alumnes a «Nova amonestació»). Code.gs real (simulador gas.cjs) i dades INVENTADES.
 // Ús: /home/claude/pw.sh proves/e2e/revista.cjs  (la pàgina pública necessita nunjucks: npm i nunjucks; si no hi és, se salta)
 'use strict';
@@ -50,15 +50,15 @@ const ARREL = path.resolve(__dirname, '..', '..');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
 
-  await prova('2 · Pàgina pública Projectes › Revista Joanmi', async () => {
+  await prova('2 · Pàgina pública Projectes › Revista MésJoanmi', async () => {
     let nunjucks; try { nunjucks = require('nunjucks'); } catch (e) { console.log('  (sense nunjucks: se salta)'); return; }
     const srv = servidor(), G = srv.G, ctx = G.ctx('e@exemple.cat', { revista: 'edicio' });
-    G.f.revistaAccio_(ctx, { action: 'revista_text_desa', text: 'Benvinguts a la **Revista Joanmi**.\n\nLa fa l’alumnat. <script>alert(1)</script>' });
+    G.f.revistaAccio_(ctx, { action: 'revista_text_desa', text: 'Benvinguts a la **Revista MésJoanmi**.\n\nLa fa l’alumnat. <script>alert(1)</script>' });
     G.f.revistaAccio_(ctx, { action: 'revista_desa', titol: 'Número 1', data_publicacio: '2026-06-15', url: 'https://exemple.cat/n1.pdf', descripcio: 'Final de curs' });
     G.f.revistaAccio_(ctx, { action: 'revista_desa', titol: 'Número 2 <b>nou</b>', data_publicacio: '2026-12-18', url: 'https://exemple.cat/n2.pdf' });
     G.f.revistaAccio_(ctx, { action: 'revista_desa', titol: 'Especial', url: 'https://exemple.cat/esp.pdf' });
     const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(ARREL, 'src', '_includes')));
-    const cos = env.render('revista.njk', { lang: 'ca', heroTitle: 'Projectes', heroSubtitle: 'Revista Joanmi' });
+    const cos = env.render('revista.njk', { lang: 'ca', heroTitle: 'Projectes', heroSubtitle: 'Revista MésJoanmi' });
     const css = ['projecte.css', 'revista.css'].map((f) => fs.readFileSync(path.join(ARREL, 'src', 'assets', 'css', f), 'utf8')).join('\n');
     const html = '<!doctype html><html lang="ca"><head><meta charset="utf-8"><style>:root{--color-blue:#1C0CBC;--color-orange:#E8600C;--color-border:#E9EAEE;--color-text-muted:#6b7280;--color-text:#1E1E2A}' +
       'body{margin:0;font-family:system-ui,sans-serif}.qs-hero{position:relative;height:220px;background:#1C0CBC;color:#fff}.qs-hero img{display:none}.qs-hero__box{padding:60px 48px}.qs-hero__title,.qs-hero__subtitle{display:block}' + css + '</style></head><body>' + cos + '</body></html>';

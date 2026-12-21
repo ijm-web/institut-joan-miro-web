@@ -1,4 +1,4 @@
-// PAS 181 · 21/12/2026 · versió del Code.gs (mòdul REVISTA i pàgina pública Projectes › Revista Joanmi; Amonestacions: diversos alumnes)
+// PAS 182b · 21/12/2026 · versió del Code.gs (Revista MésJoanmi: nom nou de la revista; PAS 181: mòdul REVISTA i Amonestacions amb diversos alumnes)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -167,8 +167,8 @@ const MODULS_PER_DEFECTE = [
   // PAS 169: avisos interns (finestra flotant; només l'administració els gestiona) i butlletins del centre
   ['avisos', 'Avisos', 'Avisos interns de GESTIO (text breu amb enllaços) a la finestra flotant de dalt a la dreta, puntuals o periòdics, fins que cadascú marca «No tornis a mostrar l\'avís». Només els gestiona l\'administració.', 30, 'si', 'Administració'],
   ['butlletins', 'Butlletins', 'Butlletins del centre (document de Drive amb els esdeveniments de les properes setmanes) per curs escolar: el professorat veu els publicats; l\'administració els gestiona, els publica i n\'avisa.', 14, 'si', 'Comunicació'],
-  // PAS 181: Revista Joanmi (text de presentació i enllaços als números en PDF; es publica sola a Projectes › Revista Joanmi)
-  ['revista', 'Revista', 'Revista Joanmi: text de presentació i enllaços als números (PDF). Es publica automàticament al web (Projectes › Revista Joanmi). Edició: alta, baixa i modificació dels enllaços i el text.', 31, 'si', 'Comunicació'],
+  // PAS 181: Revista MésJoanmi (text de presentació i enllaços als números en PDF; es publica sola a Projectes › Revista MésJoanmi)
+  ['revista', 'Revista', 'Revista MésJoanmi: text de presentació i enllaços als números (PDF). Es publica automàticament al web (Projectes › Revista MésJoanmi). Edició: alta, baixa i modificació dels enllaços i el text.', 31, 'si', 'Comunicació'],
   ['sistema', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
 // Camps inicials (els admins del mòdul en poden afegir, canviar i arxivar des del web)
@@ -3846,6 +3846,8 @@ function configura() {
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'departaments' && String(vmod[i][1]) === 'Departaments/àmbits') shMod.getRange(i + 1, 2).setValues([['Edició pàgina web departaments/àmbits']]);
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && /Desiderata › Departaments/.test(String(veq[i][3] || ''))) shEq.getRange(i + 1, 4).setValues([['Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'desiderata' || vmod[i][0] === 'horaris') shMod.getRange(i + 1, 3).setValues([[MODULS_PER_DEFECTE.filter((m) => m[0] === vmod[i][0])[0][2]]]);
+  // PAS 182b: la revista es diu «MésJoanmi» (si la descripció encara és la del PAS 181, es posa la nova)
+  for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'revista' && /Revista Joanmi/.test(String(vmod[i][2]))) shMod.getRange(i + 1, 3).setValues([[MODULS_PER_DEFECTE.filter((m) => m[0] === 'revista')[0][2]]]);
   if (!llegeix_(FULL.eq).some((q) => q.id_equip === 'EQ-CAPS')) SpreadsheetApp.getActive().getSheetByName(FULL.eq).appendRow(['EQ-CAPS', 'Caps de departament/àmbit', 'gestio', 'Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)', 'si', '']);
   if (!llegeix_(FULL.perm).some((x) => x.id_equip === 'EQ-CAPS' && x.id_modul === 'desiderata')) SpreadsheetApp.getActive().getSheetByName(FULL.perm).appendRow(['EQ-CAPS', 'desiderata', 'edicio']);
   // PAS 75: els caps de departament/àmbit editen la pàgina web del seu departament (mòdul Departaments/àmbits)
@@ -9188,9 +9190,9 @@ function vinculaLlibres() {
 }
 
 // ------------------------------------------------------------------ PAS 181 · REVISTA
-// Revista Joanmi: un text de presentació i una llista d'enllaços als números (documents PDF, p. ex. a Google Drive). Qui té el
+// Revista MésJoanmi: un text de presentació i una llista d'enllaços als números (documents PDF, p. ex. a Google Drive). Qui té el
 // nivell «edició» (o més) del mòdul en fa l'alta, la baixa, la modificació i edita el text; «consulta», només ho veu. Tot el
-// que es desa es publica sol a la pàgina pública Projectes › Revista Joanmi (/api/gestio-publics?quin=revista, PAS 181).
+// que es desa es publica sol a la pàgina pública Projectes › Revista MésJoanmi (/api/gestio-publics?quin=revista, PAS 181).
 // Fulls (nucli): revista (enllaços) i revista_text (el text de presentació, clau «presentacio»).
 const FULL_REV_ = 'revista';
 const CAP_REV_ = ['id_enllac', 'titol', 'data_publicacio', 'url', 'descripcio', 'creat', 'creat_per', 'data', 'desat_per'];

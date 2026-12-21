@@ -2444,7 +2444,7 @@
     "revista": {
       "titol": "Revista",
       "graella": false,
-      "intro": "Revista Joanmi: el text de presentació i els enllaços als números (PDF). Tot el que es desa es publica sol a la pàgina del web Projectes › Revista Joanmi.",
+      "intro": "Revista MésJoanmi: el text de presentació i els enllaços als números (PDF). Tot el que es desa es publica sol a la pàgina del web Projectes › Revista MésJoanmi.",
       "temes": [
         {
           "id": "rv-enllacos",
@@ -2470,7 +2470,7 @@
           "titol": "La pàgina del web",
           "claus": "web pàgina pública projectes revista joanmi publica automàtic minuts",
           "text": [
-            "**Veure al web ↗** obre la pàgina **Projectes › Revista Joanmi** (també en castellà i anglès; els continguts, en català).",
+            "**Veure al web ↗** obre la pàgina **Projectes › Revista MésJoanmi** (també en castellà i anglès; els continguts, en català).",
             "Es publica **sola**: els canvis s'hi veuen en uns minuts (el web guarda la resposta 5 minuts). El número més nou surt destacat.",
             "Amb el nivell **Consulta** es veu el text i la llista, però no es pot canviar res."
           ]

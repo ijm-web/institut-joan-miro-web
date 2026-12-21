@@ -1,4 +1,4 @@
-/* PAS 181 · Pàgina pública Projectes › Revista Joanmi. Dades: GESTIO › Revista (text de presentació i enllaços als números en
+/* PAS 181 · Pàgina pública Projectes › Revista MésJoanmi. Dades: GESTIO › Revista (text de presentació i enllaços als números en
    PDF), per /api/gestio-publics?quin=revista. El text admet paràgrafs (línia en blanc), **negreta** i [enllaços](https://…). */
 (function () {
   'use strict';

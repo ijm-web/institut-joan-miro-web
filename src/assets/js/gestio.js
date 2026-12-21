@@ -9529,8 +9529,8 @@
   }
 
   // ------------------------------------------------------------------ PAS 181 · REVISTA
-  // Revista Joanmi: text de presentació i enllaços als números (PDF). Qui té «edició» (o més) en fa l'alta, la baixa i la
-  // modificació i edita el text; tot es publica sol a la pàgina del web Projectes › Revista Joanmi.
+  // Revista MésJoanmi: text de presentació i enllaços als números (PDF). Qui té «edició» (o més) en fa l'alta, la baixa i la
+  // modificació i edita el text; tot es publica sol a la pàgina del web Projectes › Revista MésJoanmi.
   var WEB_REV = '/projectes-revista-joanmi.html';
   // El mateix format que la pàgina pública: paràgrafs (línia en blanc), **negreta** i [text](https://…)
   function htmlTextRev(t) {
@@ -9549,7 +9549,7 @@
   function pintaRevista() {
     var R = S.rev, ed = !!R.pot_editar, L = R.enllacos || [];
     $('gsEines').innerHTML = (ed ? '<button type="button" class="prog-btn" data-rev="nou">+ Nou enllaç</button>' : '') + '<span class="gs-espai"></span>' +
-      '<a class="prog-btn prog-btn--ghost" href="' + WEB_REV + '" target="_blank" rel="noopener" title="La pàgina pública Projectes › Revista Joanmi (pestanya nova)">Veure al web ↗</a>' +
+      '<a class="prog-btn prog-btn--ghost" href="' + WEB_REV + '" target="_blank" rel="noopener" title="La pàgina pública Projectes › Revista MésJoanmi (pestanya nova)">Veure al web ↗</a>' +
       '<button type="button" class="prog-btn prog-btn--ghost gs-ic" data-accio="mod-actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les">⟳</button>';
     var t = $('gsTaula'); t.className = 'gs-ocu gs-rev';
     var files = L.map(function (e) {
@@ -9582,7 +9582,7 @@
   function formRev(e) {
     var nou = !e; e = e || { titol: '', data_publicacio: '', url: '', descripcio: '' };
     var html = '<div class="gs-not__form">' +
-      '<label class="gs-not__camp">Títol <input type="text" id="gsRevFTit" maxlength="150" value="' + esc(e.titol) + '" placeholder="P. ex. Revista Joanmi núm. 12 · Primavera 2027"></label>' +
+      '<label class="gs-not__camp">Títol <input type="text" id="gsRevFTit" maxlength="150" value="' + esc(e.titol) + '" placeholder="P. ex. Revista MésJoanmi núm. 12 · Primavera 2027"></label>' +
       '<label class="gs-not__camp">Data del número <input type="date" id="gsRevFData" value="' + esc(e.data_publicacio) + '"> <small class="gs-gris">(opcional; ordena la llista: els més nous primer)</small></label>' +
       '<label class="gs-not__camp">Enllaç al PDF <input type="url" id="gsRevFUrl" maxlength="500" value="' + esc(e.url) + '" placeholder="https://drive.google.com/…"> <small class="gs-gris">Si és a Drive, compartiu-lo amb «Qualsevol persona amb l’enllaç».</small></label>' +
       '<label class="gs-not__camp">Descripció <textarea id="gsRevFDesc" rows="3" maxlength="300" placeholder="Opcional: una frase sobre el contingut">' + esc(e.descripcio) + '</textarea></label>' +

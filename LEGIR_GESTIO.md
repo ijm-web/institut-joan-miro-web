@@ -1871,6 +1871,11 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Revista**: text de presentació proposat (per enganxar a GESTIO › Revista › Text de presentació) a `claude/canvis-2026-12-21-pas-182.md` del projecte.
 - Proves: `proves/e2e/revista.cjs` (43).
 
+## PAS 182b (21/12/2026)
+
+- La revista es diu **Revista MésJoanmi** (menú de Projectes, títol i capçalera de la pàgina, GESTIO, ajuda i descripció del mòdul). L'adreça de la pàgina no canvia: `projectes-revista-joanmi.html`.
+- Code.gs (PAS 182b): la descripció del mòdul Revista; si ja s'havia executat «configura» amb el PAS 181, tornar-lo a executar posa la descripció nova.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
