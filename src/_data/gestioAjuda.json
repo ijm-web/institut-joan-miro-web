@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "20 de desembre de 2026 (PAS 177)",
+  "versio": "21 de desembre de 2026 (PAS 180)",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -1411,6 +1411,16 @@
           "text": [
             "Al costat del vostre nivell hi ha el selector **Curs**: les dades d'aquest mòdul són les del curs triat (cada curs té les seves). Per defecte, el curs en preparació o, si no n'hi ha, l'actual. Els cursos **arxivats** (anteriors a l'actual) només es poden consultar. Els cursos es gestionen a Administració del sistema › Cursos."
           ]
+        },
+        {
+          "id": "d2-barra",
+          "titol": "Icones, «Descarta» i «Desa sol»",
+          "claus": "pantalla completa actualitza icones desa sol automàtic descarta desfés",
+          "text": [
+            "A dalt a la dreta, dues icones (en passar-hi el ratolí en surt el nom): **⛶** pantalla completa (Esc en surt) i **⟳** actualitza les dades (torna a llegir-les; p. ex. els repartiments d'altres especialitats).",
+            "**Desa sol** (activat per defecte; es recorda): uns segons després de cada canvi es desa sol, com si premeu **Desa**. Mentre escriviu en un camp (p. ex. les observacions) no es desa: es fa quan en sortiu i passen uns segons.",
+            "**Descarta** (abans «Desfés») llença els canvis que encara no s'han desat."
+          ]
         }
       ]
     },
@@ -1796,7 +1806,8 @@
             "La finestra té dues parts: a l'esquerra, els conflictes i les **solucions** (cada pas és un botó); a la dreta, una **graella** d'un grup-classe o d'un docent (desplegables a dalt) amb la solució aplicada. Un clic a un pas el mostra: la sessió surt amb vora verda on **arriba** i ratllada en vermell d'on **surt**; les altres sessions mogudes de la solució, amb vora discontínua. Si el grup-classe o el docent que es veu no hi surt, la graella canvia sola al del pas.",
             "**Aplica la solució** fa tots els moviments; **Mou igualment** el fa amb conflictes (per resoldre'ls a mà); **Cancel·la** no fa res.",
             "Les guàrdies de pati i de biblioteca només poden anar a l'esbarjo; les altres sessions, a franges lectives. Una sessió de 2 h necessita dues franges seguides sense esbarjo.",
-            "**↶ Desfés** desfà l'últim canvi. Els canvis no es guarden fins que premeu **Desa els canvis (N)**. Si algú altre ha desat o importat l'horari mentre l'editàveu, cal tornar-lo a carregar.",
+            "**↶** (Desfés, també **Ctrl+Z**) desfà l'últim canvi. Els canvis no es guarden fins que premeu **Desa els canvis (N)**, o sols si activeu **Desa sol** (al costat; per defecte, desactivat: es desa uns segons després de cada canvi). Si algú altre ha desat o importat l'horari mentre l'editàveu, cal tornar-lo a carregar.",
+            "A dalt a la dreta, com al planificador, dues icones: **⛶** (pantalla completa; Esc en surt) i **⟳** (actualitza les dades). En passar-hi el ratolí en surt el nom.",
             "A dalt diu quan s'ha editat a mà i quants canvis s'hi han fet des de la importació. En importar un horari nou, es perden.",
             "Un **bloc** (sessions que es fan alhora i comparteixen grup-classe: optatives, desdoblaments, hores B) es mou sempre **sencer**.",
             "L'assistent busca solucions amb moviments **derivats de qualsevol grup-classe o docent** (no només del grup de la primera sessió): primer prova les posicions que obliguen a moure menys sessions i descarta les impossibles.",

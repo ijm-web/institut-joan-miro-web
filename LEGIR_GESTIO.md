@@ -1848,6 +1848,14 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Fila 3: **nivells** + especialitat + Buida repositori + menús «Blocs automàtics ▾» (codocència, hores B, optatives) i «Plantilla ▾» (desa / aplica) + Exporta + ↶ ↷ + «Desa sol» + Desa.
 - Proves: `proves/e2e/blocsb.cjs` (108).
 
+## PAS 180 (21/12/2026)
+
+- **Adreça del Planificador 2**: `gestio/#planificador2` (el mòdul continua sent `horaris2` per dins: permisos, dades i Code.gs no canvien). L'adreça antiga `#horaris2` encara funciona i passa sola a `#planificador2`; la rajola de la portada ja hi enllaça (`HASH_MODUL` / `hashModul` a `gestio.js`).
+- **Currículum 2, Desiderata 2 i Horaris · editor amb els criteris del Planificador 2**: pantalla completa **⛶** i actualitza **⟳** com a icones (el nom en passar-hi el ratolí); a l'editor, **↶** (Desfés) també com a icona i amb **Ctrl+Z**; «Desfés» de Currículum 2 i Desiderata 2 (que llença tots els canvis sense desar) ara es diu **Descarta**.
+- **Desa sol** comú (`AUTO_GS`, `botoAutoGs`, `lligaAutoGs`): si hi ha canvis sense desar i fa 2,5 s que no es toca el mòdul, es prem el botó «Desa» de la pantalla (amb les mateixes comprovacions); un intent per tanda de canvis; mai amb un diàleg obert o escrivint en un camp. Es recorda per mòdul (`localStorage gs_autodesa_<mòdul>`): activat per defecte a Currículum 2 i Desiderata 2, desactivat a l'editor d'horaris (l'horari el veu tothom).
+- L'editor no té «Refés» (només desfà); el Planificador 2 manté el seu «Desa sol» (PAS 178).
+- Proves: `proves/e2e/capcaleres.cjs` (18).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

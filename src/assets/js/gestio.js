@@ -465,7 +465,7 @@
       // PAS 84 · Targeta petita: icona i nivell a la dreta, el nom a sota; la descripció surt en passar-hi el ratolí
       // PAS 85 · Estrella: afegeix o treu el mòdul dels Destacats (fora de l'enllaç: un botó no pot anar dins d'un <a>)
       var on = dest.indexOf(m.id) >= 0;
-      return '<div class="gs-mod-w"><a class="prog-apartat gs-mod" href="#' + esc(m.id) + '"><span class="gs-mod__cap">' + (ICONES[m.id] || ICONES.generic) +
+      return '<div class="gs-mod-w"><a class="prog-apartat gs-mod" href="#' + esc(hashModul(m.id)) + '"><span class="gs-mod__cap">' + (ICONES[m.id] || ICONES.generic) +
         '<span class="gs-tag gs-tag--' + esc(m.nivell) + '">' + esc(NOM_NIVELL[m.nivell] || m.nivell) + '</span></span>' +
         '<span class="prog-apartat__nom">' + esc(m.nom) + '</span>' +
         (m.id === 'amonestacions' && S.sessio.avisos && S.sessio.avisos.amonestacions > 0 ? '<span class="gs-mod__avis" title="' + S.sessio.avisos.amonestacions + ' amonestacions noves del vostre grup-classe des de la darrera vegada que vau obrir el mòdul">' + S.sessio.avisos.amonestacions + '</span>' : '') +   // PAS 126c
@@ -495,6 +495,11 @@
       S.sessio.destacats = r.destacats;
     });
   }
+  // PAS 180 · Adreces amb nom propi (el mòdul es continua dient igual a la base de dades i als permisos): l'adreça antiga
+  // també funciona i es canvia per la nova
+  var HASH_MODUL = { horaris2: 'planificador2' }, MODUL_HASH = {};
+  Object.keys(HASH_MODUL).forEach(function (k) { MODUL_HASH[HASH_MODUL[k]] = k; });
+  function hashModul(id) { return HASH_MODUL[id] || id; }
   var hashAnterior = location.hash;
   window.addEventListener('hashchange', function () {
     if (!S.sessio) return;
@@ -509,6 +514,8 @@
   function encamina() {
     var h = location.hash.replace(/^#/, '');
     if (h === 'equips') { h = 'sistema'; history.replaceState(null, '', '#sistema'); }   // PAS 152: l'enllaç antic
+    if (HASH_MODUL[h]) history.replaceState(null, '', '#' + HASH_MODUL[h]);   // PAS 180: #horaris2 → #planificador2
+    if (MODUL_HASH[h]) h = MODUL_HASH[h];
     hashAnterior = location.hash;
     $('gsInici').hidden = true; $('gsModul').hidden = true; $('gsCrumbModul').hidden = true;
     var m = S.sessio.moduls.filter(function (x) { return x.id === h; })[0];
@@ -568,15 +575,47 @@
     if (S.modul && (S.modul.id === 'curriculum2' || S.modul.id === 'desiderata2') && S.c2 && typeof ajustaAlcadaC2 === 'function') ajustaAlcadaC2();
     else setTimeout(ajustaAlcada, 0);   // PAS 160: el Planificador 2 (i la resta) recalcula l'alçada; abans quedava la de sense pantalla completa i la part de sota no es veia
   }
+  // PAS 180 · «Desa sol» comú (Currículum 2, Desiderata 2 i Horaris · editor; el Planificador 2 té el seu, PAS 178): si hi ha
+  // canvis sense desar i fa 2,5 s que no es toca res del mòdul, es prem el botó «Desa» de la pantalla (amb les mateixes
+  // comprovacions que a mà). Un sol intent per tanda de canvis (si no es pot desar, no es repeteix fins al canvi següent); mai
+  // amb un diàleg obert o escrivint en un camp. Es recorda per mòdul (per defecte, activat; a l'editor d'horaris, no).
+  var AUTO_GS = { curriculum2: { sel: 'button[data-c2^="desa"]', def: true }, desiderata2: { sel: 'button[data-d2="desa"]', def: true }, horaris_editor: { sel: 'button[data-he="desa"]', def: false } };
+  function autoOnGs(id) { var c = AUTO_GS[id]; if (!c) return false; try { var v = localStorage.getItem('gs_autodesa_' + id); return v == null ? c.def : v === '1'; } catch (e) { return c.def; } }
+  function botoAutoGs() {
+    var id = S.modul && S.modul.id; if (!AUTO_GS[id]) return '';
+    return '<label class="gs-check gs-auto" title="Uns segons després de cada canvi, es desa sol (com si premeu «Desa»)"><input type="checkbox" data-gsauto="' + esc(id) + '"' + (autoOnGs(id) ? ' checked' : '') + '> Desa sol <small class="gs-gris gs-auto__h">' + (AUTO_GS.hora && AUTO_GS.hora[id] ? 'Desat sol a les ' + AUTO_GS.hora[id] : '') + '</small></label>';
+  }
+  function lligaAutoGs() {
+    if (lligaAutoGs.fet) return; lligaAutoGs.fet = true; AUTO_GS.hora = {};
+    var toc = 0, intent = 0, marca = function () { toc = Date.now(); };
+    ['click', 'keyup', 'drop', 'change', 'input'].forEach(function (ev) { document.addEventListener(ev, function (e) { if ($('gsModul') && $('gsModul').contains(e.target) && !(e.target.closest && e.target.closest('.gs-auto'))) marca(); }, true); });
+    document.addEventListener('change', function (e) { var c = e.target.closest && e.target.closest('[data-gsauto]'); if (!c) return;
+      try { localStorage.setItem('gs_autodesa_' + c.dataset.gsauto, c.checked ? '1' : '0'); } catch (e2) { /* res */ }
+      toast(c.checked ? 'Es desarà sol uns segons després de cada canvi' : 'Desament automàtic desactivat: deseu amb «Desa»'); });
+    setInterval(function () {
+      var id = S.modul && S.modul.id, c = AUTO_GS[id]; if (!c || !autoOnGs(id) || !S.brut || $('gsModul').hidden) return;
+      if (!toc || toc <= intent || Date.now() - toc < 2500 || !$('gsModal').hidden) return;
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio' && $('gsModul').contains(a)) return;
+      var b = [].filter.call(document.querySelectorAll('#gsModul ' + c.sel), function (x) { return !x.disabled && x.offsetParent !== null; })[0]; if (!b) return;
+      intent = Date.now(); b.click();
+      var vigila = setInterval(function () { if (S.brut && Date.now() - intent < 15000) return; clearInterval(vigila);
+        if (!S.brut) { AUTO_GS.hora[id] = new Date().toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); [].forEach.call(document.querySelectorAll('.gs-auto__h'), function (h) { h.textContent = 'Desat sol a les ' + AUTO_GS.hora[id]; }); } }, 300);
+    }, 700);
+  }
   function lligaMaxGs() {
     if (lligaMaxGs.fet) return; lligaMaxGs.fet = true;
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gsmax]'); if (b) { e.preventDefault(); posaMaxGs(!maxGs()); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && maxGs() && $('gsModal').hidden) posaMaxGs(false); });
+    document.addEventListener('keydown', function (e) {   // PAS 180: Ctrl+Z (Cmd+Z) també a l'editor d'horaris, com al Planificador 2
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || e.shiftKey || !S.modul || S.modul.id !== 'horaris_editor' || !$('gsModal').hidden) return;
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      if (S.he && S.he.desfer && S.he.desfer.length && typeof edHE === 'function' && edHE()) { e.preventDefault(); desfesHE(); }
+    });
   }
   function obreModul(m) {
     tancaPopovers();
     S.modul = m; S.canvis = {}; S.altes = {}; S.brut = false; S.horMode = '';   // PAS 113
-    document.body.classList.toggle('gs-max', MAX_GS.indexOf(m.id) >= 0 && lsMaxGs(m.id)); lligaMaxGs();   // PAS 157: pantalla completa (Currículum 2, Desiderata 2 i Planificador 2), recordada per mòdul
+    document.body.classList.toggle('gs-max', MAX_GS.indexOf(m.id) >= 0 && lsMaxGs(m.id)); lligaMaxGs(); lligaAutoGs();   // PAS 157: pantalla completa (Currículum 2, Desiderata 2 i Planificador 2), recordada per mòdul
     $('gsModul').hidden = false; $('gsCrumbModul').hidden = false; $('gsCrumbModulNom').textContent = m.nom;
     $('gsModulKicker').textContent = 'Mòdul'; $('gsModulTitol').textContent = m.nom.toUpperCase();
     $('gsNivell').innerHTML = 'El vostre nivell: <span class="gs-tag gs-tag--' + esc(m.nivell) + '">' + esc(NOM_NIVELL[m.nivell]) + '</span>' + (MODULS_PLA.indexOf(m.id) >= 0 ? htmlCursPla() : '');   // PAS 165
@@ -4218,11 +4257,11 @@
   function pintaEditorHoraris() {
     var R = S.he.r, ed = nivellIdx(R.nivell) >= 1 && R.obert, meta = R.meta, P = S.he.panells;
     $('gsEines').innerHTML = (R.meta ? (P.length < 3 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="afegeix" title="Fins a tres graelles alhora, de tipus diferents (docent, grup-classe, espai, guàrdies)">+ Graella</button>' : '') +
-        (edHE() ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="desfes"' + (S.he.desfer.length ? ' title="Desfés: ' + esc(S.he.desfer[S.he.desfer.length - 1].t) + '"' : ' disabled') + '>↶ Desfés</button>' +
+        (edHE() ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="desfes"' + (S.he.desfer.length ? ' title="Desfés (Ctrl+Z): ' + esc(S.he.desfer[S.he.desfer.length - 1].t) + '"' : ' title="Desfés" disabled') + ' aria-label="Desfés">↶</button>' + botoAutoGs() +
           '<button type="button" class="prog-btn' + (S.he.canvis ? '' : ' prog-btn--ghost') + '" data-he="desa"' + (S.he.canvis ? '' : ' disabled') + '>Desa els canvis' + (S.he.canvis ? ' (' + S.he.canvis + ')' : '') + '</button>' : '') +
-        '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost') + '<button type="button" class="prog-btn prog-btn--ghost" data-accio="mod-actualitza" title="Torna a llegir les dades (p. ex. si algú altre les ha canviat)">Actualitza</button>' + '<button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tots" title="Un full per a cada element del tipus de la primera graella">PDF de tots</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tutories" title="Mapa de tutories (grup-classe i tutor/a) i reunions de nivell, per dies i franges">Tutories i reunions (PDF)</button>' +
+        '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost gs-ic') + '<button type="button" class="prog-btn prog-btn--ghost gs-ic" data-accio="mod-actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les (p. ex. si algú altre les ha canviat)">⟳</button>' + '<button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tots" title="Un full per a cada element del tipus de la primera graella">PDF de tots</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-he="pdf-tutories" title="Mapa de tutories (grup-classe i tutor/a) i reunions de nivell, per dies i franges">Tutories i reunions (PDF)</button>' +
         (S.he.mod === 'horaris_consulta' ? (R.jo && itemsHE('docent').length ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="xls-meu" title="El vostre horari en un full de càlcul (Excel)">El meu horari (XLS)</button>' : '') : '<button type="button" class="prog-btn prog-btn--ghost" data-he="fulls-guardia" title="Un full per dia: què fa cada docent a cada franja i la taula de les absències">Fulls de guàrdia (PDF)</button><button type="button" class="prog-btn prog-btn--ghost" data-he="informe" title="Tots els comptatges per docent (ocupació, lectives, guàrdies, forats i permanència) amb estadístiques; s’exporta a XLS i PDF">Informe</button>') +
-        (nivellIdx(R.nivell) >= 2 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="declaracio" title="Declaració horària de cada docent per a l’administració (dades, horari i quadre resum)">Declaració horària (PDF)</button>' : '') : '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost')) +
+        (nivellIdx(R.nivell) >= 2 ? '<button type="button" class="prog-btn prog-btn--ghost" data-he="declaracio" title="Declaració horària de cada docent per a l’administració (dades, horari i quadre resum)">Declaració horària (PDF)</button>' : '') : '<span class="gs-espai"></span>' + botoMaxGs('prog-btn prog-btn--ghost gs-ic')) +
       (ed ? '<button type="button" class="prog-btn" data-he="importa">Importa horari</button><input type="file" id="gsHeFitxer" accept=".json,application/json" hidden>' : '') +
       '<p class="gs-ajuda gs-cal__ajuda">' + (meta && S.he.mod === 'horaris_consulta' ? 'Horari del curs <b>' + esc(meta.curs || '') + '</b>' + (meta.editat ? ', actualitzat el ' + esc(dataHoraHE(meta.editat)) : '') + '. Trieu el tipus de graella (el vostre horari o el de qualsevol docent, grup-classe, espai, guàrdies, reunions o espais lliures) i l’element; <b>+ Graella</b> en posa fins a tres alhora. Un clic a una sessió ressalta totes les hores de la matèria.' :
         !meta && S.he.mod === 'horaris_consulta' ? 'Encara no hi ha cap horari publicat.' : meta ? 'Horari calculat el <b>' + esc(dataHoraHE(meta.generat)) + '</b> (curs ' + esc(meta.curs || '?') + ') · mode: nivells <b>' + esc(Array.isArray(meta.mode.nivells) ? meta.mode.nivells.join(', ') : meta.mode.nivells || 'tots') + '</b>, lectives <b>' + esc((meta.mode.lectives || []).join(' + ') || 'cap') + '</b>, guàrdies <b>' + esc((meta.mode.guardies || []).join(' + ') || 'cap') + '</b> · ' + meta.sessions + ' hores · importat el ' + esc(dataHoraHE(meta.importat)) +
@@ -6402,10 +6441,10 @@
     // PAS 122: «Esquema» a la dreta, sota «Tanca la fase 1» (verd); Matèries/Agrupaments a la fila dels nivells
     $('gsEines').innerHTML = '<div class="gs-c2__cap">' + fases + '<div class="gs-c2__accions"><div class="gs-c2__acc1">' +
         '<span class="gs-dev__origen gs-dev__origen--' + R.origen + '">' + (R.origen === 'real' ? 'Base REAL' : 'Còpia') + '</span>' +
-        '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="actualitza" title="Torna a llegir les dades (p. ex. els canvis de les desiderates o d’una altra persona)">Actualitza les dades</button>' +   // PAS 171
+        '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm gs-ic" data-c2="actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les (p. ex. els canvis de les desiderates o d’una altra persona)">⟳</button>' +   // PAS 171 · PAS 180: icona
         (espera ? (function () { var obertes = FETES_C2.filter(function (k) { return k <= nf && R.fases[k] !== 'tancada'; });   // PAS 156: tancar una fase tanca també les anteriors obertes
           return '<button type="button" class="prog-btn prog-btn--ghost" data-c2="tanca" title="Comprova i tanca, en ordre, les fases ' + obertes.join(', ') + (obertes.indexOf(6) >= 0 && nf !== 6 ? ' (la 6 s’ha de tancar abans amb «Valida i tanca»)' : '') + '">Tanca les fases ' + obertes[0] + '–' + nf + '</button>'; })() : R.fases[nf] === 'tancada' ? '<button type="button" class="prog-btn prog-btn--ghost" data-c2="obre">Reobre la fase ' + nf + '</button>' : '<button type="button" class="prog-btn prog-btn--ghost" data-c2="tanca" title="Comprova-ho tot i bloqueja la fase">Tanca la fase ' + nf + '</button>' + (nf === 6 ? '<button type="button" class="prog-btn prog-btn--ghost gs-c2__prov" data-c2="tanca-prov" title="Provisional (per provar la fase 7): tanca sense validar; el repartiment actual de les desiderates passa a les EC4. No toca Càrrecs i Ocupació.">Tancament provisional</button>' : '')) + '</div>' +
-      '<div class="gs-c2__acc2">' + botoMaxGs('gs-c2__esq gs-c2__max') + '<button type="button" class="gs-c2__esq' + (C.vista === 'esquema' ? ' is-on' : '') + '" data-c2="vista" data-v="' + (C.vista === 'esquema' ? (C.vistaAnt || 'materies') : 'esquema') + '" aria-pressed="' + (C.vista === 'esquema') + '">' + (C.vista === 'esquema' ? '← Torna' : '◈ Esquema') + '</button></div></div></div>';   /* PAS 158: pantalla completa a l'esquerra d'«Esquema» */
+      '<div class="gs-c2__acc2">' + botoMaxGs('gs-c2__esq gs-c2__max gs-ic') + '<button type="button" class="gs-c2__esq' + (C.vista === 'esquema' ? ' is-on' : '') + '" data-c2="vista" data-v="' + (C.vista === 'esquema' ? (C.vistaAnt || 'materies') : 'esquema') + '" aria-pressed="' + (C.vista === 'esquema') + '">' + (C.vista === 'esquema' ? '← Torna' : '◈ Esquema') + '</button></div></div></div>';   /* PAS 158: pantalla completa a l'esquerra d'«Esquema» */
     if (R.importable) {
       $('gsTaula').innerHTML = '<div class="gs-c2__buit"><h3>Comencem</h3><p>La base dels mòduls 2 encara no té entitats. Importeu les matèries i els agrupaments del Currículum actual (de la ' + (R.origen === 'real' ? 'base real' : 'còpia') + '): cada matèria serà una EC0 amb tipus «Comuna» (reviseu-lo), i la clau de Clickedu es pot afegir després.</p>' +
         '<button type="button" class="prog-btn" data-c2="importa">Importa del Currículum actual</button></div>';
@@ -6439,7 +6478,7 @@
         '<label class="gs-c2__nv gs-c2__nv--ordre' + (S.c2.f.ordre ? ' is-on' : '') + '" title="Ordena les matèries de cada nivell per nom (si no, l’ordre de la base)"><input type="checkbox" data-c2f="ordre"' + (S.c2.f.ordre ? ' checked' : '') + '> A→Z per nom</label>' +
         '' : '') +   // PAS 136: PCC ESO, PCC Batxillerat i Franges 4t, a la caixa d'eines
 
-      '<span class="gs-espai"></span>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
+      '<span class="gs-espai"></span>' + botoAutoGs() + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="desfes" title="Descarta els canvis sense desar">Descarta</button>' : '') +
       (c2Tancada() ? '<span class="gs-gris">Fase tancada: només consulta</span>' : '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-c2="desa-' + quin + '">Desa</button>') + '</div>';
   }
   // PAS 132 · PCC (Projecte Curricular de Centre): distribució curricular de l'etapa en PDF. PAS 133: una columna per NIVELL
@@ -6611,7 +6650,7 @@
   }
   var fh = function (h) { return String(Math.round(Number(h || 0) * 10) / 10).replace('.', ','); };
   function htmlPapereraC2(que) { return '<div class="gs-c2__paperera" id="gsC2Paperera" aria-label="Paperera: deixeu-hi ' + que + ' per esborrar-la" title="Deixeu-hi ' + que + ' per esborrar-la (es pot desfer fins que deseu)"><span aria-hidden="true">🗑</span><small>Arrossegueu aquí per esborrar</small></div>'; }
-  // PAS 121–123 · Arrossegar a la paperera = esborrar (matèries, agrupaments i càrrecs). «Desfés» ho recupera fins que es desa.
+  // PAS 121–123 · Arrossegar a la paperera = esborrar (matèries, agrupaments i càrrecs). «Descarta» (abans «Desfés») ho recupera fins que es desa.
   function lligaDragC2() {
     var pap = $('gsC2Paperera'); if (!pap || c2Tancada()) return;
     document.body.classList.remove('gs-c2-arrossega');
@@ -6625,11 +6664,11 @@
     pap.addEventListener('drop', function (e) { e.preventDefault(); pap.classList.remove('is-sobre'); document.body.classList.remove('gs-c2-arrossega');
       var v = e.dataTransfer.getData('text/plain'), tip = v.slice(0, 1), id = v.slice(2);
       if (tip === 'm') { var x = S.c2.mat.filter(function (y) { return y.id === id; })[0]; if (!x) return; S.c2.mat = S.c2.mat.filter(function (y) { return y !== x; });
-        S.c2.brutM = true; S.brut = true; pintaMatC2(); return toast('Esborrada: ' + x.materia + ' · ' + x.nivell + ' · «Desfés» per recuperar-la'); }
+        S.c2.brutM = true; S.brut = true; pintaMatC2(); return toast('Esborrada: ' + x.materia + ' · ' + x.nivell + ' · «Descarta» per recuperar-la'); }
       if (tip === 'a') { var a = S.c2.agr.filter(function (y) { return y.id === id; })[0]; if (!a) return; esborraAgrC2(a);
-        S.c2.brutA = true; S.brut = true; pintaAgrC2(); return toast('Esborrat: ' + (a.tipus === 'grup_classe' ? a.nivell + ' ' + a.nom : a.nom) + ' · «Desfés» per recuperar-lo'); }
+        S.c2.brutA = true; S.brut = true; pintaAgrC2(); return toast('Esborrat: ' + (a.tipus === 'grup_classe' ? a.nivell + ' ' + a.nom : a.nom) + ' · «Descarta» per recuperar-lo'); }
       if (tip === 'c') { var c = S.c2.car.filter(function (y) { return y.id === id; })[0]; if (!c) return; S.c2.car = S.c2.car.filter(function (y) { return y !== c; });
-        S.c2.brutC = true; S.brut = true; pintaCarC2(); return toast('Esborrat: ' + c.nom + ' · «Desfés» per recuperar-lo'); }
+        S.c2.brutC = true; S.brut = true; pintaCarC2(); return toast('Esborrat: ' + c.nom + ' · «Descarta» per recuperar-lo'); }
     });
   }
   function esborraAgrC2(x) {
@@ -6779,7 +6818,7 @@
   }
   function dretaBarraC2(brut, accio, espera) {
     var tanc = c2Tancada();
-    return '<span class="gs-espai"></span>' + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-c2="desfes">Desfés</button>' : '') +
+    return '<span class="gs-espai"></span>' + botoAutoGs() + (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-c2="desfes" title="Descarta els canvis sense desar">Descarta</button>' : '') +
       (tanc ? '<span class="gs-gris">' + (espera ? 'Espera la fase ' + espera : 'Fase tancada: només consulta') + '</span>' : '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-c2="' + accio + '">Desa</button>');
   }
   function avisEsperaC2(n, que) {
@@ -8748,8 +8787,8 @@
     var fases = '<ol class="gs-c2__fases">' + F.map(function (p) { var cont = '<span class="gs-c2__fn">' + (p[3] ? '✓' : p[0]) + '</span><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>';
       return '<li class="gs-c2__fase' + (p[0] === f ? ' is-actiu' : '') + (p[3] ? ' is-tancada' : '') + (p[4] ? '' : ' is-futur') + '">' + (p[4] ? '<button type="button" class="gs-c2__fbtn" data-d2="fase" data-n="' + p[0] + '">' + cont + '</button>' : cont) + '</li>'; }).join('') + '</ol>';
     var xip = function (on, si, no, cls) { return '<span class="gs-d2__xip gs-d2__xip--' + cls + (on ? ' is-on' : '') + '">' + (on ? si : no) + '</span>'; };
-    $('gsEines').innerHTML = '<div class="gs-c2__cap">' + fases + '<div class="gs-c2__accions"><div class="gs-c2__acc1">' + (esps.length > 1 ? '<select data-d2f="esp" aria-label="Especialitat">' + esps.map(function (e) { return '<option' + (e === esp ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' : '') + '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-d2="actualitza" title="Torna a llegir les dades (p. ex. els repartiments d’altres especialitats)">Actualitza dades</button></div>' +
-      '<div class="gs-d2__xips">' + botoMaxGs('gs-d2__max') + xip(E.visible, '👁 Visible', 'Amagada als caps', 'vis') + xip(E.obert, 'Edició oberta', 'Edició tancada', 'obe') + (E.bloquejat ? xip(true, '🔒 Bloquejada', '', 'blo') : '') + '</div></div></div>';
+    $('gsEines').innerHTML = '<div class="gs-c2__cap">' + fases + '<div class="gs-c2__accions"><div class="gs-c2__acc1">' + (esps.length > 1 ? '<select data-d2f="esp" aria-label="Especialitat">' + esps.map(function (e) { return '<option' + (e === esp ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>' : '') + '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm gs-ic" data-d2="actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les (p. ex. els repartiments d’altres especialitats)">⟳</button></div>' +
+      '<div class="gs-d2__xips">' + botoMaxGs('gs-d2__max gs-ic') + xip(E.visible, '👁 Visible', 'Amagada als caps', 'vis') + xip(E.obert, 'Edició oberta', 'Edició tancada', 'obe') + (E.bloquejat ? xip(true, '🔒 Bloquejada', '', 'blo') : '') + '</div></div></div>';
     var L0 = ec3sProfC2(), L = L0.filter(function (x) { return x.esp === esp; }), nA = L.filter(function (x) { return x.prof; }).length, hT = L.reduce(function (t, x) { return t + x.y.hores; }, 0), hA = L.filter(function (x) { return x.prof; }).reduce(function (t, x) { return t + x.y.hores; }, 0), pc = hT ? Math.round(100 * hA / hT) : 0;
     var hero = '<div class="gs-d2__hero"><div class="gs-d2__herot"><span class="gs-d2__kicker">Desiderata 2' + (dep ? ' · ' + esc(dep.nom) : '') + '</span><h2>' + esc(esp) + '</h2><p>' + (dep && dep.cap ? 'Cap de departament/àmbit: <b>' + esc(dep.cap) + '</b>' : 'Assigneu professorat a les matèries de l’especialitat, sense grup concret.') + '</p></div>' +
       '<div class="gs-d2__anell" style="--pc:' + pc + '"><span><b>' + pc + '%</b><small>hores assignades</small></span></div>' +
@@ -8785,8 +8824,8 @@
     var brut = brutD2();
     return barraD2('<span class="gs-c2__titv"><b>Fase 2 · Repartiment</b></span><span class="gs-c2__kpis"><span title="Matèries × agrupaments a repartir"><b>' + L.length + '</b> per repartir</span><span class="is-ok"><b>' + L.filter(function (x) { return x.prof; }).length + '</b> amb docent</span><span' + (lliures.length ? ' class="is-av"' : '') + '><b>' + L.filter(function (x) { return !x.prof; }).length + '</b> sense docent</span>' + (conf.length ? '<span class="is-av"><b>' + conf.length + '</b> codocències amb el mateix docent</span>' : '') + (function () { var dv = diversitatsD2(esp, L); return dv.length ? '<span class="is-av" title="' + esc(dv.map(function (x) { return x.nivell + ' · ' + x.agrupaments.join(', ') + ': ' + x.repetits.join('; '); }).join('\n')) + '"><b>' + dv.length + '</b> ' + (dv.length === 1 ? 'diversitat' : 'diversitats') + (solucionaDivC2(esp, L).ok ? ' per comprovar (té solució)' : ' sense solució') + '</span>' : ''; })() + '</span>',
         (teDivC2(L) && ed && !E.tancada3 ? '<button type="button" class="prog-btn prog-btn--ghost' + (S.c2.divOk === esp ? ' is-fet' : '') + '" data-d2="comprova-div" title="Comprova la regla de les diversitats i, si cal, permuta els grups i desa">' + (S.c2.divOk === esp ? '✓ Diversitats comprovades' : 'Comprova diversitats') + '</button>' : '') +   // PAS 152
-        '<button type="button" class="prog-btn prog-btn--ghost" data-d2="pdf-rep" title="PDF del repartiment">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-d2="xls-rep" title="El repartiment en un full de càlcul">XLS</button>' +   /* PAS 153: les eines del Repartiment són les mateixes que les de la fase 6 del Currículum 2 */ (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost" data-d2="desfes">Desfés</button>' : '') +
-        (ed && !E.tancada3 ? '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-d2="desa">Desa</button>' : '')) +   // PAS 170: sense «Tanca el repartiment»
+        '<button type="button" class="prog-btn prog-btn--ghost" data-d2="pdf-rep" title="PDF del repartiment">PDF</button><button type="button" class="prog-btn prog-btn--ghost" data-d2="xls-rep" title="El repartiment en un full de càlcul">XLS</button>' +   /* PAS 153: les eines del Repartiment són les mateixes que les de la fase 6 del Currículum 2 */ (brut ? '<span class="gs-c2__brut">Canvis sense desar</span><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-d2="desfes" title="Descarta els canvis sense desar">Descarta</button>' : '') +
+        (ed && !E.tancada3 ? botoAutoGs() + '<button type="button" class="prog-btn"' + (brut ? '' : ' disabled') + ' data-d2="desa">Desa</button>' : '')) +   // PAS 170: sense «Tanca el repartiment»
       '<div class="gs-c2__tauler gs-c2__tauler--esp gs-c2__tauler--prof">' + cols + '</div>' +
       '<aside class="gs-c2__repo gs-c2__repo--prof' + (C.repo ? ' is-obert' : '') + '" id="gsC2Repo" aria-label="Repositori"><button type="button" class="gs-c2__repot" data-d2="repo" aria-expanded="' + !!C.repo + '" title="' + (C.repo ? 'Amaga' : 'Mostra') + ' el repositori">' + (C.repo ? '»' : '«') + '</button>' +
         '<div class="gs-c2__repoc"><h4>Repositori · ' + esc(esp) + '</h4>' + repo + '</div></aside>';

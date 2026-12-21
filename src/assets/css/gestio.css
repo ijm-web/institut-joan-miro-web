@@ -1823,3 +1823,7 @@ body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
 .gs-h2__fila2{ position: relative; z-index: 4; }
 .gs-h2__fila2:has(.gs-h2__avs2[open]){ z-index: 60; }
 .gs-h2--f2 .gs-h2__menu > summary[title^="Blocs"]{ box-shadow: 0 0 0 2px #FFD23F; border-radius: 6px; }
+/* PAS 180 · Les mateixes icones que el Planificador 2 (pantalla completa ⛶, actualitza ⟳, desfés ↶, refés ↷) i «Desa sol» */
+.gs-ic .gs-max__txt{ display: none; }
+.gs-ic{ min-width: 32px; justify-content: center; font-size: 15px; }
+.gs-auto{ margin: 0 8px; font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }

@@ -49,6 +49,7 @@ function servidor() {
     if (a === 'butlletins_dades') return G.f.butllDades_(ctxGas(), req);
     if (a === 'moduls_ocults') return G.f.modulsOcults_(Object.assign(ctxGas(), { dev: true }), req);
     if (/^butlletins_(desa|publica|esborra|avis)$/.test(a)) return G.f.butllAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    if (a === 'horari_editor_desa') { srv.desatsHE = (srv.desatsHE || 0) + 1; return { ok: true, lleuger: true, meta: Object.assign({}, (srv.horariEditor || {}).meta || {}, { editat: new Date().toISOString() }) }; }   // PAS 180
     if (a === 'horari_editor_dades') return srv.horariEditor ? cp(srv.horariEditor) : { ok: true, esquema: 80, nivell: 'admin', obert: true, meta: null, docents: [], sessions: [], aules: [], marc_horari: cp(D.MARC) };
     if (a === 'equips') return { ok: true, equips: [], moduls: D.INICI.moduls.map((m) => ({ id: m.id, nom: m.nom })), grups: [] };
     if (a === 'cursos_dades') { const L = Object.keys(srv.cursos).sort(); return { ok: true, cursos: llista(), actual: srv.actual, seguent: seg(L[L.length - 1]), mode_base: 'copia' }; }
