@@ -1857,3 +1857,17 @@ body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
 .gs-amon__xip small{ color: #6B7090; }
 .gs-amon__xip button{ border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: #6B7090; padding: 0 4px; border-radius: 50%; }
 .gs-amon__xip button:hover{ color: #B42318; background: #fff; }
+
+/* PAS 183 · Planificador 2 › Assistent de parelles d'hores B */
+.gs-h2__pb{ max-height: 66vh; overflow: auto; padding-right: 4px; }
+.gs-h2__pbtots{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; font-size: 13px; }
+.gs-h2__pbg{ border: 1px solid #E6EBF2; border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; }
+.gs-h2__pbg h4{ margin: 2px 0 6px; font-size: 14px; color: var(--color-blue, #1C0CBC); }
+.gs-h2__pbt{ width: 100%; border-collapse: collapse; font-size: 13px; }
+.gs-h2__pbt th{ text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: #6B7090; border-bottom: 1px solid #E6EBF2; padding: 4px 6px; }
+.gs-h2__pbt td{ padding: 5px 6px; border-bottom: 1px solid #F0F1F5; vertical-align: top; }
+.gs-h2__pbt tr.is-rec{ background: #F1F8F3; }
+.gs-h2__pbt tr.is-imp{ color: #8A8FA6; }
+.gs-h2__pbd{ white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gs-h2__pbp{ display: inline-block; padding: 1px 8px; margin: 1px 4px 1px 0; border-radius: 999px; background: #ECF0FF; color: var(--color-blue, #1C0CBC); white-space: nowrap; }
+.gs-h2__pbrec{ display: inline-block; padding: 1px 7px; border-radius: 6px; background: #1E8E4A; color: #fff; font-size: 11px; font-weight: 700; }

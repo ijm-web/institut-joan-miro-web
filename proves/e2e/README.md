@@ -18,6 +18,7 @@ Proves automàtiques al navegador de la pàgina `/gestio/` amb el servidor (`/ap
 | `blocsb.cjs` | PAS 171: «Blocs hores B» del Planificador 2 (3 matèries → rotació; 4 → itineraris G1/G2 vinculats) i «Actualitza les dades» del Currículum 2; PAS 172: selecció Ctrl/Maj+clic i «Espais…» de la selecció; PAS 173: hover de l'espai i hores per grup-classe a «Exporta per al motor»; PAS 174: tria de nivells de l'exportació i últim nivell; PAS 175: codocència dins d'un bloc simultani; PAS 176: les 5 fases de Sessions lectives i la regla «Mitja hora de descans»; PAS 177: classe cada dia i PDF de les regles; PAS 178: avisos dins la pantalla, desament automàtic i plantilles per nivell. |
 | `capcaleres.cjs` | PAS 180: adreça `#planificador2` (i `#horaris2` → `#planificador2`), icones ⛶ ⟳ ↶ a Currículum 2, Desiderata 2 i Horaris · editor, Ctrl+Z i «Desa sol» de l'editor (horari inventat). |
 | `revista.cjs` | PAS 181: mòdul Revista (GESTIO: enllaços i text; pàgina pública Projectes › Revista MésJoanmi, amb nunjucks) i Amonestacions («Compactar alumnat» i diversos alumnes a «Nova amonestació»), amb el Code.gs real i dades inventades. |
+| `parellesb.cjs` | PAS 183: Planificador 2 › «Parelles d'hores B…» (opcions, impossibles, dies possibles, recomanada, «la mateixa a tots», munta blocs + «el mateix dia», desfà els itineraris automàtics). |
 | `desiderata2.cjs` | PAS 170: Desiderata 2 sense fases tancades; Currículum 2: fase 4 a tota la pantalla i fase 7 de 2n d'ESO. |
 | `accions.cjs` | PAS 169: cada acció que crida `gestio.js` és a la funció de Netlify `gestio-api.mjs` i al `Code.gs` (sense navegador). |
 | `../gas/` | PAS 169: simulador de l'Apps Script (fulls en memòria, Utilities, LockService, CacheService) per provar funcions reals del `Code.gs` a Node: `node proves/gas/avisos-butlletins.cjs`. |
@@ -44,6 +45,7 @@ node proves/e2e/desiderata2.cjs
 node proves/e2e/blocsb.cjs
 node proves/e2e/capcaleres.cjs
 node proves/e2e/revista.cjs
+node proves/e2e/parellesb.cjs
 node proves/e2e/accions.cjs
 node proves/gas/avisos-butlletins.cjs
 node proves/gas/revista-amonestacions.cjs

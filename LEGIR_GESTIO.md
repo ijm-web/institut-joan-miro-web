@@ -1880,6 +1880,16 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 
 - L'adreça de la pàgina de la revista és **`projectes-revista-mesjoanmi.html`** (també `es/` i `en/`; abans `projectes-revista-joanmi.html`): fitxers de pàgina, menú de Projectes (base.njk), botó «Veure al web» de GESTIO i proves. El Code.gs no canvia.
 
+## PAS 183 (22/12/2026)
+
+- **Planificador 2 › Blocs automàtics ▾ › Parelles d'hores B…** (assistent): per a cada grup-classe del nivell amb un nombre parell de matèries d'hores B (un G1 i un G2 de cada una, les mateixes hores), totes les maneres d'aparellar-les (amb 4 matèries, 3), amb:
+  - **impossibles** (✗): el mateix docent a les dues meitats d'un bloc, la mateixa aula alhora, cap dia possible, o més hores A de les que caben fora del dia de la parella;
+  - **dies possibles** de cada parella segons les franges prohibides dels docents (avís si en queden 1 o 2) i hores A justes (avís);
+  - la **recomanada** (més dies possibles, menys avisos; desempat: menys franges no preferents), triada per defecte; «La mateixa a tots els grups» (si tenen les mateixes matèries) i «No canviïs res d'aquest grup».
+- **Munta les parelles**: per a cada parella X + Y, dos blocs «Hores B» (X G1 + Y G2 i Y G1 + X G2) amb la relació «el mateix dia». Desfà abans els blocs «Hores B» i els itineraris automàtics G1/G2 (PAS 171) d'aquelles S0; les que són en blocs fets a mà, en altres itineraris o al repositori no es toquen (s'hi diu). Un sol ↶ ho desfà tot.
+- Funcions: `grupsHoresBH2`, `avaluaParellesH2`, `aparellamentsH2`, `assistentParellesBH2`, `muntaParellesH2`. Sense ajuda (mòdul de desenvolupament amagat).
+- Proves: `proves/e2e/parellesb.cjs` (24).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

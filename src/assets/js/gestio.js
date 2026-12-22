@@ -7816,6 +7816,131 @@
       if (sel.length >= 2) { var r2 = blocH2(sel, tipus); if (!r2.err) n++; } });
     return { n: n, salt: salt, it: nIt };
   }
+  // PAS 183 · Assistent de PARELLES D'HORES B (opció A del PAS 182): per a cada grup-classe del nivell amb un nombre parell de
+  // matèries d'hores B (un G1 i un G2 de cada una, les mateixes hores), calcula totes les maneres d'aparellar-les (amb 4
+  // matèries, 3), les puntua i en recomana una. En muntar-la, cada parella X+Y fa dos blocs simultanis (X G1 + Y G2 i Y G1 + X G2)
+  // amb la relació «el mateix dia» (els dos subgrups fan el mateix aquell dia). Criteris, per ordre:
+  //  1) docents diferents a cada bloc (obligatori) i aules diferents si totes dues en tenen (mateixa aula alhora: impossible);
+  //  2) dies possibles: dies en què els docents de cada bloc tenen almenys una franja lectiva no prohibida (i diferent per a
+  //     cada bloc de la parella); menys dies = més difícil per al generador;
+  //  3) hores A (grup sencer) de les matèries de la parella: no poden anar el dia de la parella (el generador ja ho fa); si en
+  //     queden més que dies lliures, és impossible, i si són justes, s'avisa;
+  //  4) franges «no preferents» dels docents, com a desempat.
+  // Fa servir les S0 d'hores B del Taulell soltes, dins de blocs «Hores B» o dins dels itineraris automàtics del grup (PAS 171):
+  // aquests blocs i itineraris es desfan i es tornen a muntar. Les que són en blocs fets a mà no es toquen.
+  function aparellamentsH2(L) {   // totes les maneres d'aparellar una llista (de mida parella)
+    if (!L.length) return [[]]; var o = [], a = L[0];
+    for (var i = 1; i < L.length; i++) { var resta = L.slice(1, i).concat(L.slice(i + 1)); aparellamentsH2(resta).forEach(function (q) { o.push([[a, L[i]]].concat(q)); }); }
+    return o;
+  }
+  function grupsHoresBH2() {
+    var E = EH2(), N = E.n, grups = {}, fora = {};
+    var autoItin = function (it, g) { return it && it.nom && it.nom.indexOf(S.h2.niv + ' ' + g + ' · G') === 0; };
+    Object.keys(S.h2.B).concat(Object.keys(N)).forEach(function (id) {
+      var I = infoH2(id); if (!I || I.t === 'bloc' || dividitH2(id)) return;
+      var x = I.xs[0], a = agrActG7(x); if (!a || a.tipus !== 'hores_b') return;
+      var g = grupsAgrG7(a)[0] || ''; if (!g) return;
+      var pb = pareBlocH2(id), p = posH2(pb || id), it = p.itin ? E.itin.filter(function (q) { return q.id === p.itin; })[0] : null;
+      if (pb && (N[pb].cls !== 'hb' || pareBlocH2(pb))) { (fora[g] = fora[g] || []).push(etiqH2(id) + ': és en un bloc fet a mà'); return; }
+      if (p.rep) { (fora[g] = fora[g] || []).push(etiqH2(id) + ': és al repositori'); return; }
+      if (it && !autoItin(it, g)) { (fora[g] = fora[g] || []).push(etiqH2(id) + ': és a l’itinerari «' + it.nom + '»'); return; }
+      var nm = nomAgrC2(a), sb = /(?:^|[^A-Za-z0-9])G\s*(\d+)(?![0-9])/i.exec(' ' + nm);
+      (grups[g] = grups[g] || []).push({ id: id, h: I.h, m: x.m.id, mat: x.m.materia, sub: sb ? Number(sb[1]) : 0, profs: I.profs, espai: posH2(id).espai || '', bloc: pb, itin: it ? it.id : '' });
+    });
+    return { grups: grups, fora: fora };
+  }
+  function avaluaParellesH2(g, L, PR) {
+    var mats = L.map(function (u) { return u.m; }).filter(function (m, i, a) { return a.indexOf(m) === i; });
+    var de = function (m, sb) { return L.filter(function (u) { return u.m === m && u.sub === sb; }); };
+    var nomM = function (m) { return L.filter(function (u) { return u.m === m; })[0].mat; };
+    var R = { g: g, mats: mats.map(nomM), opcions: [], motiu: '' };
+    if (mats.length < 2 || mats.length % 2) { R.motiu = mats.length + (mats.length === 1 ? ' matèria' : ' matèries') + ' amb hores B: cal un nombre parell (2, 4, 6…) per fer parelles'; return R; }
+    if (mats.length > 8) { R.motiu = 'massa matèries (' + mats.length + ')'; return R; }
+    if (!L.every(function (u) { return u.sub === 1 || u.sub === 2; }) || !mats.every(function (m) { return de(m, 1).length === 1 && de(m, 2).length === 1; })) { R.motiu = 'cada matèria ha de tenir un G1 i un G2 (i només un de cada)'; return R; }
+    if (!L.every(function (u) { return u.h === L[0].h; })) { R.motiu = 'les hores B no són iguals a totes les matèries (' + L.map(function (u) { return u.mat + ' ' + fh(u.h) + ' h'; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ') + ')'; return R; }
+    var dies = S.marc.dies || [], frs = (S.marc.franges || []).filter(function (f) { return !f.esbarjo; });
+    var pr = function (p) { return PR[p] || { prohibides: [], no_preferents: [] }; };
+    var franges = function (profs, d) { return frs.filter(function (f) { var k = d + ' ' + f.id; return profs.every(function (p) { return (pr(p).prohibides || []).indexOf(k) < 0; }); }).map(function (f) { return f.id; }); };
+    var noPref = function (profs) { var n = 0; profs.forEach(function (p) { n += (pr(p).no_preferents || []).length; }); return n; };
+    // hores A (grup sencer) de cada matèria del grup-classe
+    var hA = {}; Object.keys(S.h2.B).concat(Object.keys(EH2().n)).forEach(function (id) { var I = infoH2(id); if (!I || I.t === 'bloc' || dividitH2(id)) return; var x = I.xs[0], a = agrActG7(x);
+      if (!a || a.tipus === 'hores_b' || I.grups.indexOf(g) < 0 || mats.indexOf(x.m.id) < 0) return; hA[x.m.id] = (hA[x.m.id] || 0) + I.h; });
+    aparellamentsH2(mats).forEach(function (P) {
+      var o = { parelles: P.map(function (q) { return q.map(nomM); }), ids: P, err: [], av: [], dies: [], punts: 0 };
+      P.forEach(function (q) {
+        var X = q[0], Y = q[1], b1 = [de(X, 1)[0], de(Y, 2)[0]], b2 = [de(Y, 1)[0], de(X, 2)[0]], nomP = nomM(X) + ' + ' + nomM(Y);
+        [b1, b2].forEach(function (b) {
+          var rep = b[0].profs.filter(function (p) { return b[1].profs.indexOf(p) >= 0; });
+          if (rep.length) o.err.push(nomP + ': ' + rep.map(function (p) { return profDeC2(p).nom; }).join(', ') + ' faria ' + b[0].mat + ' i ' + b[1].mat + ' alhora');
+          if (b[0].espai && b[0].espai === b[1].espai) o.err.push(nomP + ': ' + b[0].mat + ' G' + b[0].sub + ' i ' + b[1].mat + ' G' + b[1].sub + ' tenen la mateixa aula alhora');
+        });
+        var p1 = b1[0].profs.concat(b1[1].profs), p2 = b2[0].profs.concat(b2[1].profs);
+        var ok = dies.filter(function (d) { var f1 = franges(p1, d), f2 = franges(p2, d); return f1.length && f2.length && (f1.length > 1 || f2.length > 1 || f1[0] !== f2[0]); });
+        o.dies.push(ok.length);
+        if (!ok.length) o.err.push(nomP + ': cap dia en què els docents dels dos blocs puguin fer-los (franges prohibides)');
+        else if (ok.length <= 2) o.av.push(nomP + ': només ' + ok.length + (ok.length === 1 ? ' dia possible (' : ' dies possibles (') + ok.join(', ') + ')');
+        [X, Y].forEach(function (m) { var a = hA[m] || 0, lliures = dies.length - 1;   // el dia de la parella no hi pot anar cap hora A d'aquestes matèries
+          if (a > lliures) o.err.push(nomM(m) + ': ' + fh(a) + ' h A i només ' + lliures + ' dies sense la parella');
+          else if (a === lliures && a) o.av.push(nomM(m) + ': ' + fh(a) + ' h A, justes als ' + lliures + ' dies que queden'); });
+        o.noPref = (o.noPref || 0) + noPref(p1) + noPref(p2);
+      });
+      o.minDies = Math.min.apply(null, o.dies);
+      o.punts = o.err.length ? -1 : o.minDies * 100 + o.dies.reduce(function (a, b) { return a + b; }, 0) * 10 - o.av.length * 15 - o.noPref;
+      R.opcions.push(o);
+    });
+    var millor = R.opcions.filter(function (o) { return !o.err.length; }).sort(function (a, b) { return b.punts - a.punts; })[0];
+    if (millor) millor.recomanada = true;
+    return R;
+  }
+  function assistentParellesBH2() {
+    var GB = grupsHoresBH2(), PR = profsH2(), gs = Object.keys(GB.grups).sort();
+    if (!gs.length) return toast('No hi ha hores B al Taulell d’aquest nivell (les del repositori no es tenen en compte)', true);
+    var AV = gs.map(function (g) { return avaluaParellesH2(g, GB.grups[g], PR); });
+    var txtPar = function (o) { return o.parelles.map(function (q) { return q.join(' + '); }).join(' · '); };
+    // «La mateixa a tots els grups»: si tots els grups tenen les mateixes matèries
+    var clauMats = function (R) { return R.mats.slice().sort().join('|'); }, aptes = AV.filter(function (R) { return R.opcions.length; });
+    var comuna = aptes.length > 1 && aptes.every(function (R) { return clauMats(R) === clauMats(aptes[0]); });
+    var html = '<div class="gs-h2__pb">' +
+      '<p class="gs-ajuda">Per a cada grup-classe, les maneres d’aparellar les matèries d’hores B. Cada parella X + Y es munta com dos blocs simultanis (X G1 + Y G2 i Y G1 + X G2) que van <b>el mateix dia</b>. Es recomana la que deixa més dies possibles al generador sense cap impediment. <b>Dies</b>: els dies possibles per a cada parella segons les franges prohibides dels docents.</p>' +
+      (comuna ? '<p class="gs-h2__pbtots">La mateixa a tots els grups: ' + aptes[0].opcions.map(function (o, i) { return '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-pbtots="' + i + '">' + esc(txtPar(o)) + '</button>'; }).join(' ') + '</p>' : '') +
+      AV.map(function (R, gi) {
+        var fo = (GB.fora[R.g] || []);
+        return '<section class="gs-h2__pbg"><h4>' + esc(S.h2.niv + ' ' + R.g) + ' <small class="gs-gris">' + esc(R.mats.join(', ')) + '</small></h4>' +
+          (R.motiu ? '<p class="prog-avis">No s’hi poden fer parelles: ' + esc(R.motiu) + '.</p>' :
+          '<table class="gs-h2__pbt"><thead><tr><th></th><th>Parelles</th><th>Dies</th><th>Observacions</th></tr></thead><tbody>' + R.opcions.map(function (o, i) {
+            return '<tr class="' + (o.err.length ? 'is-imp' : o.recomanada ? 'is-rec' : '') + '"><td><input type="radio" name="pb' + gi + '" value="' + i + '"' + (o.err.length ? ' disabled' : o.recomanada ? ' checked' : '') + ' aria-label="' + esc(txtPar(o)) + '"></td>' +
+              '<td>' + o.parelles.map(function (q) { return '<span class="gs-h2__pbp">' + esc(q.join(' + ')) + '</span>'; }).join(' ') + (o.recomanada ? ' <span class="gs-h2__pbrec">Recomanada</span>' : '') + '</td>' +
+              '<td class="gs-h2__pbd">' + (o.err.length ? '—' : o.dies.join(' · ')) + '</td>' +
+              '<td>' + (o.err.length ? '<span class="gs-c2__falta">✗ ' + o.err.map(esc).join('<br>✗ ') + '</span>' : o.av.length ? '⚠ ' + o.av.map(esc).join('<br>⚠ ') : '<span class="gs-gris">✓ Cap problema</span>') + '</td></tr>';
+          }).join('') + '<tr><td><input type="radio" name="pb' + gi + '" value="-1"' + (R.opcions.some(function (o) { return o.recomanada; }) ? '' : ' checked') + '></td><td colspan="3" class="gs-gris">No canviïs res d’aquest grup</td></tr></tbody></table>') +
+          (fo.length ? '<p class="gs-ajuda">No es tenen en compte: ' + fo.map(esc).join(' · ') + '</p>' : '') + '</section>';
+      }).join('') + '</div>';
+    pregunta('Parelles d’hores B · ' + S.h2.niv, html, [{ t: 'Munta les parelles', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
+      if (v !== 1) return;
+      var tria = AV.map(function (R, gi) { var r = document.querySelector('input[name="pb' + gi + '"]:checked'); var i = r ? Number(r.value) : -1; return i >= 0 && R.opcions[i] && !R.opcions[i].err.length ? R.opcions[i] : null; });
+      var nB = 0, nG = 0;
+      canviH2(function () { tria.forEach(function (o, gi) { if (!o) return; var r = muntaParellesH2(GB.grups[AV[gi].g], o.ids); nB += r; if (r) nG++; }); if (!nB) return false; });
+      toast(nB ? nG + (nG === 1 ? ' grup-classe' : ' grups-classe') + ': ' + nB + ' blocs d’hores B per parelles, «el mateix dia» cada parella' : 'No s’ha canviat res', !nB);
+    });
+    setTimeout(function () { [].forEach.call(document.querySelectorAll('[data-pbtots]'), function (b) { b.addEventListener('click', function () {
+      var t = txtPar(aptes[0].opcions[Number(b.dataset.pbtots)]).split(' · ').map(function (q) { return q.split(' + ').sort().join('+'); }).sort().join('|'), no = [];
+      AV.forEach(function (R, gi) { if (!R.opcions.length) return; var i = R.opcions.map(function (o) { return txtPar(o).split(' · ').map(function (q) { return q.split(' + ').sort().join('+'); }).sort().join('|'); }).indexOf(t);
+        var r = i >= 0 ? document.querySelector('input[name="pb' + gi + '"][value="' + i + '"]') : null; if (r && !r.disabled) r.checked = true; else no.push(R.g); });
+      if (no.length) toast('No es pot fer a ' + no.join(', ') + ' (vegeu les observacions)', true);
+    }); }); }, 0);
+  }
+  function muntaParellesH2(L, P) {   // dins de canviH2: desfà els blocs «Hores B» i els itineraris automàtics d'aquestes S0 i munta les parelles
+    var E = EH2(), ids = L.map(function (u) { return u.id; }), de = function (m, sb) { return L.filter(function (u) { return u.m === m && u.sub === sb; })[0]; };
+    L.forEach(function (u) { if (u.bloc && E.n[u.bloc]) desfaBlocH2(u.bloc); });
+    var its = L.map(function (u) { return u.itin; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    its.forEach(function (it) { var p = posH2(it); Object.keys(E.pos).forEach(function (k) { if (E.pos[k].itin === it) { E.pos[k].itin = ''; if (ids.indexOf(k) < 0) { E.pos[k].rep = p.rep; } } }); });
+    E.itin = E.itin.filter(function (it) { return its.indexOf(it.id) < 0; }); E.vinc = E.vinc.filter(function (v) { return its.indexOf(v[0]) < 0 && its.indexOf(v[1]) < 0; });
+    ids.forEach(function (k) { var q = posWH2(k); q.rep = false; q.itin = ''; });
+    E.mdia = E.mdia || []; var n = 0;
+    P.forEach(function (q) { var X = q[0], Y = q[1], r1 = blocH2([de(X, 1).id, de(Y, 2).id], 'hb'), r2 = blocH2([de(Y, 1).id, de(X, 2).id], 'hb');
+      if (r1.id) n++; if (r2.id) n++; if (r1.id && r2.id) E.mdia.push([r1.id, r2.id]); });
+    return n;
+  }
   // ---- pintar
   var CLS_H2 = { codo: 'Codocència', hb: 'Hores B', opt: 'Optatives', manual: 'Bloc simultani' };   // PAS 157: la codocència té un sol espai (el del bloc)
   function profsTxtH2(I) { return I.profs.length ? I.profs.map(function (p) { return nomCurt(profDeC2(p).nom); }).join(' · ') : '<span class="gs-c2__falta">' + SENSE_PROF_C2.toLowerCase() + '</span>'; }
@@ -8049,7 +8174,8 @@
       '<details class="gs-h2__menu"><summary class="prog-btn prog-btn--ghost prog-btn--sm" title="Blocs automàtics de les targetes del Taulell">Blocs automàtics ▾</summary><div class="gs-h2__menuc">' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="codo" title="Bloc simultani per a cada codocència (① + ②) del Taulell">Blocs codocència</button>' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="hb" title="Hores B de cada grup-classe del Taulell: 1–3 matèries amb les mateixes hores, blocs per parelles (el G1 d’una matèria amb el G2 d’una altra); 4 o més, o hores diferents, un itinerari per subgrup (G1, G2), vinculats">Blocs hores B</button>' +
-      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="opt" title="Bloc simultani amb les optatives del Taulell que tenen les mateixes hores">Bloc optatives</button></div></details>' +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="auto" data-t="opt" title="Bloc simultani amb les optatives del Taulell que tenen les mateixes hores">Bloc optatives</button>' +
+      '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="parellesb" title="Assistent: per a cada grup-classe, les millors parelles de matèries d’hores B (X G1 + Y G2 i Y G1 + X G2, el mateix dia)">Parelles d’hores B…</button></div></details>' +   // PAS 183
       '<details class="gs-h2__menu"><summary class="prog-btn prog-btn--ghost prog-btn--sm" title="Plantilles per nivell: el Taulell en un fitxer, per al curs vinent">Plantilla ▾</summary><div class="gs-h2__menuc">' +
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="plantilla" title="Desa en un fitxer els blocs, les codocències, els itineraris, les relacions i els espais d’aquest nivell (per al curs vinent)">⇩ Plantilla</button>' +   // PAS 178
       '<button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-h2="aplica-plantilla" title="Aplica a aquest nivell una plantilla desada (p. ex. la del curs passat)">⇧ Aplica una plantilla…</button></div></details>' +
@@ -8603,6 +8729,7 @@
       if (a === 'inter') return veureInterH2(Number(b.dataset.i));
       if (a === 'sel-inter') return creaInterH2();
       if (a === 'exporta') return exportaMotorH2();
+      if (a === 'parellesb') { [].forEach.call(document.querySelectorAll('.gs-h2__menu[open]'), function (d) { d.open = false; }); return horDadesH2(assistentParellesBH2); }   // PAS 183
       if (a === 'plantilla') return desaPlantillaH2();   // PAS 178
       if (a === 'aplica-plantilla') return triaPlantillaH2();
       if (a === 'al-taulell') return canviH2(function () { posaTaulellH2(id); });
