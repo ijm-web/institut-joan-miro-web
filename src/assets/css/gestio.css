@@ -1871,3 +1871,8 @@ body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
 .gs-h2__pbd{ white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gs-h2__pbp{ display: inline-block; padding: 1px 8px; margin: 1px 4px 1px 0; border-radius: 999px; background: #ECF0FF; color: var(--color-blue, #1C0CBC); white-space: nowrap; }
 .gs-h2__pbrec{ display: inline-block; padding: 1px 7px; border-radius: 6px; background: #1E8E4A; color: #fff; font-size: 11px; font-weight: 700; }
+
+/* PAS 185 · Planificador 2 › «Espais…»: aules soltes com a espais alternatius */
+.gs-h2__altau{ margin-top: 6px; }
+.gs-h2__altau summary{ cursor: pointer; font-size: 13px; color: var(--color-blue, #1C0CBC); }
+.gs-h2__altau > div{ display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 10px; max-height: 180px; overflow: auto; padding: 4px 0; }

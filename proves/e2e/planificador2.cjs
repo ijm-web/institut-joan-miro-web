@@ -80,12 +80,13 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await card(p, 'Castellà', '1r ESO A').dblclick(); await p.waitForSelector('#h2Fitxa');
     const t = await p.textContent('#gsModalTitol'); ok(/Carla Gamma Prova/.test(t), 'el títol porta el docent (' + t + ')');
     ok(await p.locator('.gs-h2__falts li').count() === 0 && /Cap espai alternatiu/.test(await p.textContent('#h2FEsp')), 'sense alternatius: no surt la llista d’espais');
-    await p.selectOption('#h2Esp', 'A101'); const opts = await p.locator('#h2EspAlt option').allTextContents();
-    ok(opts.slice(1).join('|') === 'Desdoblaments (2 aules)|Tallers (2 aules)|Aules ordinàries (4 aules)', 'els espais alternatius són els conjunts de la pestanya Aules (' + opts.slice(1).join('|') + ')');
+    await p.selectOption('#h2Esp', 'A101'); const opts = await p.locator('#h2EspAlt optgroup[label^="Conjunts"] option').allTextContents();
+    ok(opts.join('|') === 'Desdoblaments (2 aules)|Tallers (2 aules)|Aules ordinàries (4 aules)', 'els espais alternatius són els conjunts de la pestanya Aules (' + opts.join('|') + ')');
+    ok(await p.locator('#h2EspAlt optgroup[label="Una aula"] option').count() === 10, 'PAS 185: i també una aula sola (les 10)');
     await p.selectOption('#h2EspAlt', 'C1'); await p.selectOption('#h2EspAlt', 'C3');
     const li = await p.locator('.gs-h2__falts li').allTextContents();
     ok(li.length === 2 && /^Desdoblaments/.test(li[0].trim()) && /Desdoblament 1, Desdoblament 2/.test(li[0]) && /^Aules ordinàries/.test(li[1].trim()), 'conjunts triats per ordre, amb les seves aules');
-    ok((await p.locator('#h2EspAlt option').count()) === 2, 'al desplegable només queda el conjunt no triat');
+    ok((await p.locator('#h2EspAlt optgroup[label^="Conjunts"] option').count()) === 1, 'al desplegable només queda el conjunt no triat');
     const w = await p.evaluate(() => document.getElementById('h2Esp').getBoundingClientRect().width); ok(w <= 330, 'el selector d’espai no és tan ample (' + Math.round(w) + ' px)');
     await p.click('[data-falt="amunt"][data-i="1"]');
     await p.click('[data-fp-tab="doc"]'); await p.click('#h2FdG td[data-pos="dilluns F1"]'); await p.click('#h2FdG td[data-pos="dilluns F1"]');   // prohibida

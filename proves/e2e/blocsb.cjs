@@ -86,7 +86,7 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     const C = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)'), ids = [await C.nth(0).getAttribute('data-h2t'), await C.nth(1).getAttribute('data-h2t')];
     await C.nth(0).click({ modifiers: ['Control'] }); await C.nth(1).click({ modifiers: ['Control'] });
     await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2AltM');
-    ok(await p.locator('[data-h2alt]').count() === 3, 'surten els 3 conjunts d’aules alternatives');
+    ok(await p.locator('[data-h2alt]:not([data-h2alt^="a:"])').count() === 3 && await p.locator('[data-h2alt^="a:"]').count() > 0, 'surten els 3 conjunts d’aules alternatives (i, plegades, les aules soltes: PAS 185)');
     await p.selectOption('#h2EspS', 'A101'); await p.selectOption('#h2AltM', 'posa'); await p.check('[data-h2alt="C1"]'); await p.check('[data-h2alt="C3"]');
     await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(150);
     await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
@@ -112,6 +112,30 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
 
+  await prova('6b · Una aula sola com a espai alternatiu (PAS 185): «Espais…», fitxa, hover i exportació', async () => {
+    const fs = require('fs');
+    const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p);
+    const C = p.locator('#gsH2Taulell article[data-h2t]:not(.gs-h2__bloc)'), id = await C.nth(0).getAttribute('data-h2t');
+    await C.nth(0).click({ modifiers: ['Control'] }); await p.click('[data-h2="sel-espai"]'); await p.waitForSelector('#h2AltM');
+    await p.click('.gs-h2__altau summary');
+    const aula = (await p.getAttribute('[data-h2alt^="a:"]:not([data-h2alt="a:A101"]) >> nth=0', 'data-h2alt')).slice(2);
+    await p.selectOption('#h2EspS', 'A101'); await p.selectOption('#h2AltM', 'posa'); await p.check('[data-h2alt="C1"]'); await p.check('[data-h2alt="a:' + aula + '"]');
+    await p.locator('#gsModalBtns button', { hasText: 'D’acord' }).click(); await p.waitForTimeout(150);
+    await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
+    ok(JSON.stringify(x.srv.conf.h2['1r ESO'].pos[id].alt) === JSON.stringify(['C1', 'a:' + aula]), 'alternatius: el conjunt C1 i l’aula ' + aula);
+    const t = await C.nth(0).locator('.gs-h2__esp').getAttribute('title');
+    ok(/1\. Desdoblaments/.test(t) && /2\. aula /.test(t), 'hover: «2. aula …» (' + t.replace(/\n/g, ' | ') + ')');
+    // fitxa (doble clic): la llista i el desplegable amb «Una aula»
+    await C.nth(0).dblclick(); await p.waitForSelector('#h2Fitxa');
+    ok(await p.locator('#h2Fitxa .gs-h2__falts li').count() === 2 && /una sola aula/.test(await p.textContent('#h2Fitxa .gs-h2__falts')), 'fitxa: els 2 alternatius (un és «una sola aula»)');
+    ok(await p.locator('#h2EspAlt optgroup[label="Una aula"] option').count() > 0 && !(await p.locator('#h2EspAlt option[value="a:' + aula + '"]').count()), 'fitxa: es poden afegir aules soltes (sense la ja triada)');
+    await p.locator('#gsModalBtns button', { hasText: 'Cancel·la' }).click(); await p.waitForTimeout(150);
+    // exportació: les aules del conjunt i, després, l'aula sola
+    const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(150); if (await p.isVisible('[data-h2exp]')) { await p.locator('#gsModalBtns button', { hasText: /^Exporta$/ }).click(); await p.waitForTimeout(200); } if (await p.isVisible('#gsModal')) await p.locator('#gsModalBtns button', { hasText: 'Exporta igualment' }).click(); })()]);
+    const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')), s0 = J.s0.filter((q) => q.id === '1r ESO|' + id)[0], al = s0 ? s0.alternatius_aules : [];
+    ok(al.length >= 2 && al[al.length - 1] === aula, 'exportació: alternatius_aules acaba amb l’aula ' + aula + ' (' + al.join(', ') + ')');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
+  });
   await prova('7 · Exporta per al motor (PAS 173): hores per grup-classe sense comptar dues vegades la codocència, i amb el detall', async () => {
     const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]'); await totAlTaulell(p); await p.click('[data-h2="desa"]'); await p.waitForTimeout(200);
     await p.click('[data-h2="exporta"]'); await p.waitForSelector('[data-h2exp]'); await p.locator('#gsModalBtns button', { hasText: /^Exporta$/ }).click(); await p.waitForSelector('.gs-h2__avs');

@@ -1896,6 +1896,14 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Generador (patch a part, `generador-horaris-pas184.patch`)**: a la validació, si les aules d'un tipus (p. ex. desdoblament) no hi caben, ara és un **avís** quan el que sobra cap a les aules ordinàries lliures («calen 73 h i n'hi ha 60; 13 h aniran a les alternatives o a una aula ordinària lliure»), perquè el motor reparteix les aules al final i fa servir una ordinària lliure. Error només si no hi caben ni així (aules ordinàries: franges − les seves hores − les sessions sense aula preferent).
 - Proves: `blocsb.cjs` (110) i `planificador2.cjs` (84) adaptades; generador: `test_aules_de_tipus_que_sobren_a_les_ordinaries` (100 proves).
 
+## PAS 185 (23/12/2026)
+
+- **Planificador 2 › espais alternatius**: a més dels conjunts d'aules alternatives, ara es pot posar **una aula sola** (p. ex. l'aula del grup, A31, per a les hores B). A `pos.alt`, una aula sola és `a:<id de l'aula>` (`altsH2`, `altInfoH2`, `opcionsAltH2`).
+  - Fitxa (doble clic › Espais): el desplegable té dos grups, «Conjunts d'aules alternatives» i «Una aula»; a la llista, l'aula surt com a «una sola aula».
+  - «Espais…» (selecció): sota els conjunts, «Aules soltes» (plegat) amb una casella per aula.
+  - Hover de l'espai, exportació (`alternatius_aules`, per ordre, sense repetir l'espai) i plantilles (PAS 178) també les tenen en compte. El generador no canvia.
+- Proves: `blocsb.cjs` (116, prova 6b nova) i `planificador2.cjs` (85).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
