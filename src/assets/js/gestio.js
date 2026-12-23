@@ -255,7 +255,7 @@
   }
   // PAS 72 · Frescor de les dades: quan es llegeixen les dades d'un mòdul i quan un mòdul desa. Les dades d'un mòdul són
   // fresques si cap ALTRE mòdul ha desat res després de llegir-les (els canvis propis ja s'apliquen a la memòria local).
-  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', destacats_dades: 'destacats', noticies_dades: 'noticies', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
+  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', destacatsweb_dades: 'destacats', noticiesweb_dades: 'noticies', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
   var NOMES_LECTURA = /(^destacats_desa$|^avisos_vist$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
   function fresc(m) { return S.llegit[m] && S.llegit[m].t >= S.escrit; }
   // PAS 106 · «Entra com a»: el docent triat (per pestanya: sessionStorage) viatja amb cada crida; el servidor comprova
@@ -9785,7 +9785,7 @@
   }
   function estatWeb(x, avui) { return x.data > avui ? ['prog', 'Programat'] : x.fins_a && x.fins_a < avui ? ['cad', 'Retirat'] : ['pub', 'Publicat']; }
   function carregaWeb(q, forca) {
-    return (!forca && S.web && S.web.q === q && fresc(q) ? Promise.resolve(S.web) : api(q + '_dades', {}, 'Carregant…')).then(function (r) {
+    return (!forca && S.web && S.web.q === q && fresc(q) ? Promise.resolve(S.web) : api(q + 'web_dades', {}, 'Carregant…')).then(function (r) {
       if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
       if (!S.modul || S.modul.id !== q) return;
       S.web = Object.assign(r, { q: q }); S.llegit[q] = { t: Date.now() }; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert }; S.brut = false;
@@ -9823,7 +9823,7 @@
       '<p class="gs-ajuda">Paràgrafs: una línia en blanc. Llista: línies que comencen per «- ». <code>**negreta**</code> · <code>[text](https://…)</code>.</p>' +
       (C.idiomes ? '<details class="gs-web__trad"' + (ti('es') || ti('en') ? ' open' : '') + '><summary>Traduccions (opcional; si no n’hi ha, es mostra el català)</summary>' + camps('es', ' (castellà)') + camps('en', ' (anglès)') + '</details>' :
         '<label class="gs-not__camp">Imatge <input type="url" id="gsWebI" maxlength="500" value="' + esc(x.imatge || '') + '" placeholder="https://… (opcional)"> <small class="gs-gris">l’adreça d’una imatge pública</small></label>') +
-      '<h4 class="gs-rev__t2">Previsualització</h4><div class="gs-rev__previ" id="gsWebP">' + htmlTextWeb(tx('ca')) + '</div>' +
+      '<h4 class="gs-rev__t2">Previsualització <small class="gs-gris" id="gsWebPl">' + (C.idiomes ? '(català)' : '') + '</small></h4><div class="gs-rev__previ" id="gsWebP">' + previWeb(ti('ca'), tx('ca')) + '</div>' +
       '<p class="prog-avis" id="gsWebErr" hidden></p></div>';
     var llegeix = function () { var o = { id: x.id || '', data: $('gsWebD').value };
       if (C.idiomes) { o.fins_a = $('gsWebF').value; ['ca', 'es', 'en'].forEach(function (l) { o['titol_' + l] = $('gsWebT' + l).value.trim(); o['text_' + l] = $('gsWebX' + l).value.trim(); }); }
@@ -9832,14 +9832,21 @@
     var valida = function () { var v = llegeix(), err = !v.data ? 'Cal la data.' : !(v.titol_ca || v.titol) ? 'Cal el títol.' : !(v.text_ca || v.text) ? 'Cal el text.' : v.fins_a && v.fins_a < v.data ? '«Fins a» ha de ser posterior a la data.' : '';
       if (err) { $('gsWebErr').textContent = err; $('gsWebErr').hidden = false; return false; } };
     pregunta(q === 'destacats' ? (nou ? 'Nou destacat' : 'Edita el destacat') : (nou ? 'Nova notícia' : 'Edita la notícia'), html, [{ t: nou ? 'Afegeix' : 'Desa', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
-      if (v === 1) accioWeb(q + '_desa', llegeix(), 'Desant…');
+      if (v === 1) accioWeb(q + 'web_desa', llegeix(), 'Desant…');
     });
-    setTimeout(function () { if ($('gsWebXca')) $('gsWebXca').addEventListener('input', function () { $('gsWebP').innerHTML = htmlTextWeb(this.value); }); if ($('gsWebTca')) $('gsWebTca').focus(); }, 0);
+    setTimeout(function () { if ($('gsWebTca')) $('gsWebTca').focus(); }, 0);
   }
+  // PAS 186b · La previsualització: el títol i el text del camp que s'edita (català, castellà o anglès), com es veuran al web
+  function previWeb(t, x) { return (t ? '<p class="gs-web__pt"><b>' + esc(t) + '</b></p>' : '') + (htmlTextWeb(x) || '<p class="gs-gris">(sense text)</p>'); }
+  document.addEventListener('input', function (e) {
+    var m = /^gsWeb([TX])(ca|es|en)$/.exec(e.target && e.target.id || ''); if (!m || !$('gsWebP')) return;
+    $('gsWebP').innerHTML = previWeb(($('gsWebT' + m[2]) || {}).value || '', ($('gsWebX' + m[2]) || {}).value || '');
+    if ($('gsWebPl') && S.web && WEB_Q[S.web.q] && WEB_Q[S.web.q].idiomes) $('gsWebPl').textContent = '(' + { ca: 'català', es: 'castellà', en: 'anglès' }[m[2]] + ')';
+  });
   function accioWeb(accio, cos, msg) {
     return api(accio, cos, msg).then(function (r) {
       if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
-      var q = accio.split('_')[0]; S.web = Object.assign(r, { q: q }); S.llegit[q] = { t: Date.now() }; pintaWeb();
+      var q = accio.split('_')[0].replace(/web$/, ''); S.web = Object.assign(r, { q: q }); S.llegit[q] = { t: Date.now() }; pintaWeb();
       toast((/_esborra$/.test(accio) ? 'Esborrat.' : cos.id ? 'Desat.' : 'Afegit.') + ' Es veurà al web en uns minuts.');
     });
   }
@@ -9851,7 +9858,7 @@
       var x = (S.web.files || []).filter(function (y) { return y.id === el.dataset.id; })[0]; if (!x) return;
       if (el.dataset.web === 'edita') return formWeb(x);
       if (el.dataset.web === 'esborra') pregunta('Esborra', '<p>S’esborrarà «' + esc(titolWeb(x)) + '» (i deixarà de sortir al web). No es pot desfer.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
-        .then(function (v) { if (v === 1) accioWeb(S.web.q + '_esborra', { id: x.id }, 'Esborrant…'); });
+        .then(function (v) { if (v === 1) accioWeb(S.web.q + 'web_esborra', { id: x.id }, 'Esborrant…'); });
     });
   }
 

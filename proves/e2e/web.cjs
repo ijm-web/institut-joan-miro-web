@@ -28,8 +28,14 @@ function pagines() {
     await p.fill('#gsWebD', '2027-01-10'); await p.fill('#gsWebTca', 'Jornada de portes obertes');
     await p.fill('#gsWebXca', 'Us hi esperem:\n\n- **Dissabte** al matí\n- [Inscripció](https://exemple.cat)');
     ok(await p.locator('#gsWebP ul li').count() === 2 && await p.locator('#gsWebP strong').count() === 1, 'previsualització: llista i negreta');
+    ok(/Jornada de portes obertes/.test(await p.textContent('#gsWebP')), 'previsualització: també el títol');
+    await p.click('.gs-web__trad summary'); await p.fill('#gsWebTes', 'Jornada de puertas abiertas'); await p.fill('#gsWebXes', 'Os esperamos.');
+    ok(/puertas abiertas/.test(await p.textContent('#gsWebP')) && /castellà/.test(await p.textContent('#gsWebPl')), 'previsualització de la traducció que s’edita (castellà)');
+    await p.fill('#gsWebXca', 'Us hi esperem:\n\n- **Dissabte** al matí\n- [Inscripció](https://exemple.cat)');
+    ok(/català/.test(await p.textContent('#gsWebPl')), 'i torna al català en editar-lo');
     await BTN(p, 'Afegeix').click(); await p.waitForFunction(() => document.querySelectorAll('.gs-web__taula tbody tr').length === 3);
     ok(/Programat/.test(await p.textContent('.gs-web__taula tbody tr:first-child')), 'amb data futura: «Programat» (i el primer de la llista)');
+    ok(srv.crides.some((c) => c.accio === 'destacatsweb_desa') && !srv.crides.some((c) => c.accio === 'destacats_desa'), 'PAS 186b: desa amb «destacatsweb_desa» (no amb «destacats_desa», que és l’estrella de la portada de GESTIO)');
     ok(!srv.G.f.webPublics_('destacats').files.some((d) => /portes obertes/.test(d.titol.ca)), 'el web encara no el veu');
     await p.locator('.gs-web__taula tbody tr', { hasText: 'portes obertes' }).locator('[data-web="edita"]').click(); await p.waitForSelector('#gsWebTca');
     await p.fill('#gsWebD', srv.G.f.avuiWeb_()); await BTN(p, 'Desa').click(); await p.waitForTimeout(250);
@@ -52,8 +58,8 @@ function pagines() {
     const srv = servidor(), G = srv.G, F = G.f; F.webInicial_();
     const ED = G.ctx('e@exemple.cat', { destacats: 'edicio', noticies: 'edicio' });
     const AV = F.avuiWeb_(), ahir = new Date(new Date(AV + 'T12:00:00').getTime() - 864e5).toISOString().slice(0, 10);
-    F.webAccio_(ED, { action: 'destacats_desa', data: ahir, titol_ca: 'Un de més antic', text_ca: 'No ha de sortir a la portada (només 2).' });
-    F.webAccio_(ED, { action: 'noticies_desa', data: ahir, titol: 'Notícia <b>amb</b> HTML', text: 'Primer.\n\n<script>alert(1)</script>', imatge: 'https://exemple.cat/foto.jpg' });
+    F.webAccio_(ED, { action: 'destacatsweb_desa', data: ahir, titol_ca: 'Un de més antic', text_ca: 'No ha de sortir a la portada (només 2).' });
+    F.webAccio_(ED, { action: 'noticiesweb_desa', data: ahir, titol: 'Notícia <b>amb</b> HTML', text: 'Primer.\n\n<script>alert(1)</script>', imatge: 'https://exemple.cat/foto.jpg' });
     const P = pagines(); let falla = false;
     const b = await chromium.launch(); const errs = [];
     for (const f of ['index.html', 'es/index.html', 'en/index.html', 'noticies.html', 'es/noticies.html', 'en/noticies.html']) {

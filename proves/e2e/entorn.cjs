@@ -51,8 +51,8 @@ function servidor() {
     if (a === 'moduls_ocults') return G.f.modulsOcults_(Object.assign(ctxGas(), { dev: true }), req);
     if (/^butlletins_(desa|publica|esborra|avis)$/.test(a)) return G.f.butllAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     // PAS 181: Revista i Amonestacions, amb el Code.gs real (dades inventades: srv.amonestacions())
-    if (a === 'destacats_dades' || a === 'noticies_dades') return G.f.webDades_(ctxGas(), a.split('_')[0]);   // PAS 186
-    if (/^(destacats|noticies)_(desa|esborra)$/.test(a)) return G.f.webAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    if (a === 'destacatsweb_dades' || a === 'noticiesweb_dades') return G.f.webDades_(ctxGas(), G.f.webQ_(a));   // PAS 186 · 186b
+    if (/^(destacats|noticies)web_(desa|esborra)$/.test(a)) return G.f.webAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     if (a === 'revista_dades') return G.f.revistaDades_(ctxGas());
     if (/^revista_(text_desa|desa|esborra)$/.test(a)) return G.f.revistaAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     if (a === 'dades' && req.modul === 'amonestacions') { srv.amonestacions(); return G.f.dades_(ctxAmon(), 'amonestacions'); }

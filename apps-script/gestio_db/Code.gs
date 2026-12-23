@@ -1,4 +1,4 @@
-// PAS 186 · 23/12/2026 · versió del Code.gs (mòduls DESTACATS i NOTÍCIES: la portada i la pàgina de notícies del web es publiquen des de GESTIO)
+// PAS 186b · 23/12/2026 · versió del Code.gs (Destacats i Notícies del web: accions «destacatsweb_*» i «noticiesweb_*»; PAS 186: mòduls DESTACATS i NOTÍCIES)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -820,8 +820,9 @@ function doPost(e) {
       case 'avisos_vist': return json_(avisosVist_(ctx, req));                 // «No tornis a mostrar l'avís» (tothom)
       case 'butlletins_dades': return json_(butllDades_(ctx, req));          // PAS 169: BUTLLETINS
       case 'butlletins_desa': case 'butlletins_publica': case 'butlletins_esborra': case 'butlletins_avis': return json_(butllAccio_(ctx, req));
-      case 'destacats_dades': case 'noticies_dades': return json_(webDades_(ctx, req.action.split('_')[0]));   // PAS 186
-      case 'destacats_desa': case 'destacats_esborra': case 'noticies_desa': case 'noticies_esborra': return json_(webAccio_(ctx, req));
+      // PAS 186 · PAS 186b: «destacatsweb_*» (no «destacats_*»: «destacats_desa» és l'estrella de la portada de GESTIO, PAS 85)
+      case 'destacatsweb_dades': case 'noticiesweb_dades': return json_(webDades_(ctx, webQ_(req.action)));
+      case 'destacatsweb_desa': case 'destacatsweb_esborra': case 'noticiesweb_desa': case 'noticiesweb_esborra': return json_(webAccio_(ctx, req));
       case 'revista_dades': return json_(revistaDades_(ctx));                 // PAS 181: REVISTA
       case 'revista_text_desa': case 'revista_desa': case 'revista_esborra': return json_(revistaAccio_(ctx, req));
       default:             return json_({ ok: false, error: 'accio_desconeguda' });
@@ -9319,8 +9320,9 @@ function validaWeb_(q, req) {
   }
   return [err, o];
 }
+const webQ_ = (a) => String(a || '').split('_')[0].replace(/web$/, '');   // «destacatsweb_desa» → «destacats»
 function webAccio_(ctx, req) {
-  const [q, acc] = String(req.action || '').split('_'), W = WEB_[q];
+  const q = webQ_(req.action), acc = String(req.action || '').split('_')[1], W = WEB_[q];
   if (!W) return { ok: false, error: 'accio_desconeguda' };
   if (!pot_(ctx, q, 'edicio')) return { ok: false, error: 'sense_permis' };
   if (!obert_(ctx)) return { ok: false, error: 'tancat' };

@@ -1915,6 +1915,12 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Cal, en aquest ordre**: publicar el Code.gs (PAS 186), executar **configura** (crea els mòduls, els fulls i el contingut inicial) i, després, `git am` + push del web (si es fa al revés, la portada diu «No s'han pogut carregar…» fins que el Code.gs estigui publicat).
 - Proves: `proves/gas/destacats-noticies.cjs` (19) i `proves/e2e/web.cjs` (32: GESTIO i les 6 pàgines del web amb el seu pageScript).
 
+## PAS 186b (23/12/2026)
+
+- **Error del PAS 186**: l'acció `destacats_desa` ja existia (PAS 85: l'estrella ★ de la portada de GESTIO, els mòduls destacats de cada persona). En desar un destacat del web, el Code.gs feia aquella acció: el destacat no es desava, la pantalla quedava buida i **la llista de mòduls destacats (★) de qui desava quedava buida**. Ara les accions dels mòduls del web són `destacatsweb_dades|desa|esborra` i `noticiesweb_dades|desa|esborra` (`webQ_`).
+- **Previsualització** (Destacats i Notícies): el títol i el text del camp que s'edita, també de les traduccions (castellà i anglès), amb un sol escoltador (`previWeb`).
+- Proves: `web.cjs` (36) i `destacats-noticies.cjs` (19).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
