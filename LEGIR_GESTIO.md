@@ -1904,6 +1904,17 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - Hover de l'espai, exportació (`alternatius_aules`, per ordre, sense repetir l'espai) i plantilles (PAS 178) també les tenen en compte. El generador no canvia.
 - Proves: `blocsb.cjs` (116, prova 6b nova) i `planificador2.cjs` (85).
 
+## PAS 186 (23/12/2026)
+
+- **Mòduls nous DESTACATS i NOTÍCIES** (grup Comunicació): alta, baixa, consulta i modificació (edició a partir del nivell «edició»). Fulls nous al nucli: `destacats` i `noticies` (es creen sols). Accions `destacats_dades|desa|esborra` i `noticies_dades|desa|esborra` (Code.gs: `webDades_`, `webAccio_`, `webPublics_`, `WEB_`).
+  - Destacats: data, «fins a» (opcional), títol i text en català i, opcionalment, castellà i anglès (si no n'hi ha, es mostra el català).
+  - Notícies: data, títol, text (en català) i imatge (https, opcional).
+  - Data futura = programat (es publica aquell dia); «fins a» passat = retirat. El text: paràgrafs, línies «- » (llista), **negreta** i [text](https://…); al web s'escapa tot (cap HTML de GESTIO).
+- **Web**: la portada (`index.html`, `es/`, `en/`) i la pàgina Notícies (`noticies.html`, `es/`, `en/`) llegeixen `/api/gestio-publics?quin=destacats|noticies` (memòria cau: 5 min a Netlify, 1 h com a molt a l'Apps Script, i es buida en desar). Portada: 2 destacats i 4 notícies. Fora: `destacats-data.njk`, `_data/destacats.json`, `noticies-data.njk` i `_data/noticies.js` (Sanity ja no es fa servir; les dependències de Sanity del package.json es poden treure més endavant).
+- **Contingut inicial** (`webInicial_`, des de `configura`, una sola vegada): destacats «Benvinguts i benvingudes al nou web» i «Reunió de famílies» (fins al 20/1/2027), en ca/es/en, i la notícia «Inici de classes (després de Nadal)». Les notícies de Sanity ja no surten.
+- **Cal, en aquest ordre**: publicar el Code.gs (PAS 186), executar **configura** (crea els mòduls, els fulls i el contingut inicial) i, després, `git am` + push del web (si es fa al revés, la portada diu «No s'han pogut carregar…» fins que el Code.gs estigui publicat).
+- Proves: `proves/gas/destacats-noticies.cjs` (19) i `proves/e2e/web.cjs` (32: GESTIO i les 6 pàgines del web amb el seu pageScript).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

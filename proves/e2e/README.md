@@ -19,6 +19,7 @@ Proves automàtiques al navegador de la pàgina `/gestio/` amb el servidor (`/ap
 | `capcaleres.cjs` | PAS 180: adreça `#planificador2` (i `#horaris2` → `#planificador2`), icones ⛶ ⟳ ↶ a Currículum 2, Desiderata 2 i Horaris · editor, Ctrl+Z i «Desa sol» de l'editor (horari inventat). |
 | `revista.cjs` | PAS 181: mòdul Revista (GESTIO: enllaços i text; pàgina pública Projectes › Revista MésJoanmi, amb nunjucks) i Amonestacions («Compactar alumnat» i diversos alumnes a «Nova amonestació»), amb el Code.gs real i dades inventades. |
 | `parellesb.cjs` | PAS 183: Planificador 2 › «Parelles d'hores B…» (opcions, impossibles, dies possibles, recomanada, «la mateixa a tots», munta blocs + «el mateix dia», desfà els itineraris automàtics). |
+| `web.cjs` | PAS 186: mòduls Destacats i Notícies (GESTIO) i la portada i la pàgina Notícies del web (ca, es, en) amb el seu pageScript, amb el Code.gs real i dades inventades. |
 | `desiderata2.cjs` | PAS 170: Desiderata 2 sense fases tancades; Currículum 2: fase 4 a tota la pantalla i fase 7 de 2n d'ESO. |
 | `accions.cjs` | PAS 169: cada acció que crida `gestio.js` és a la funció de Netlify `gestio-api.mjs` i al `Code.gs` (sense navegador). |
 | `../gas/` | PAS 169: simulador de l'Apps Script (fulls en memòria, Utilities, LockService, CacheService) per provar funcions reals del `Code.gs` a Node: `node proves/gas/avisos-butlletins.cjs`. |
@@ -46,9 +47,11 @@ node proves/e2e/blocsb.cjs
 node proves/e2e/capcaleres.cjs
 node proves/e2e/revista.cjs
 node proves/e2e/parellesb.cjs
+node proves/e2e/web.cjs
 node proves/e2e/accions.cjs
 node proves/gas/avisos-butlletins.cjs
 node proves/gas/revista-amonestacions.cjs
+node proves/gas/destacats-noticies.cjs
 ```
 
 Només algunes proves: `PROVES_NOMES=6,7 node proves/e2e/planificador2.cjs` (a PowerShell: `$env:PROVES_NOMES="6,7"; node proves/e2e/planificador2.cjs`).

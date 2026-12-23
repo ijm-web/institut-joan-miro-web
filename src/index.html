@@ -528,15 +528,40 @@ pageScript: |
       startAutoplay();
     })();
 
-    // ============ DESTACATS (secció 2) — fitxer local, sense imatge ============
+    // ============ PAS 186: contingut des de GESTIO (Destacats i Notícies) ============
+    // /api/gestio-publics?quin=destacats|noticies. El text de GESTIO és text pla amb un format senzill (paràgrafs, línies
+    // «- », **negreta** i [text](https://…)): s'escapa tot i només es converteix això (cap HTML de GESTIO arriba a la pàgina).
+    function escGestio(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function textGestio(t){
+      var enLinia = function(x){ return escGestio(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, function(m, a, u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + a + '</a>'; }); };
+      return String(t || '').split(/\n\s*\n/).map(function(q){ return q.trim(); }).filter(Boolean).map(function(q){
+        var ll = q.split('\n');
+        if (ll.every(function(l){ return /^\s*[-•]\s+/.test(l); })) return '<ul>' + ll.map(function(l){ return '<li>' + enLinia(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+        return '<p>' + enLinia(q).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
+    }
+    function dataGestio(iso, lang){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+      try { return new Date(iso + 'T12:00:00').toLocaleDateString({ ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[lang] || 'ca-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch(e){ return iso; }
+    }
+    function slugGestio(n){ return 'noticia-' + n.data + '-' + String(n.titol || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
+    function noticiesGestio(d){
+      if (!d || !d.ok) throw new Error((d && d.error) || 'error');
+      return (d.files || []).map(function(n){ return { title: escGestio(n.titol), bodyHtml: textGestio(n.text), imageUrl: n.imatge ? escGestio(n.imatge) : null, publishedAt: n.data ? n.data + 'T12:00:00' : null, slug: slugGestio(n) }; });
+    }
+
+    // ============ DESTACATS (secció 2) — PAS 186: des de GESTIO › Destacats (abans, un fitxer del codi) ============
     (function(){
       var grid = document.getElementById('homeDestacatsGrid');
       if (!grid) return;
       var currentLang = document.documentElement.lang || 'ca';
 
-      fetch('/destacats-data.json')
+      fetch('/api/gestio-publics?quin=destacats')
         .then(function(r){ return r.json(); })
-        .then(function(destacats){
+        .then(function(d){
+          if (!d || !d.ok) throw new Error((d && d.error) || 'error');
+          var destacats = d.files || [];
           grid.innerHTML = '';
           if (!destacats || destacats.length === 0){
             grid.innerHTML = '<p class="destacats-empty">Ara mateix no hi ha cap destacat.</p>';
@@ -545,8 +570,9 @@ pageScript: |
           destacats.slice(0, 2).forEach(function(entry){
             // Cada destacat porta els tres idiomes a dins; agafem el de la
             // pàgina actual, i si falta la traducció, el català com a reserva.
-            var item = entry[currentLang] || entry.ca;
-            if (!item) return;
+            var l = entry.titol && entry.titol[currentLang] ? currentLang : 'ca';
+            if (!entry.titol || !entry.titol[l]) return;
+            var item = { date: escGestio(dataGestio(entry.data, currentLang)), title: escGestio(entry.titol[l]), text: textGestio(entry.text[l]) };
             var article = document.createElement('article');
             article.className = 'destacat-card';
             article.innerHTML =
@@ -564,7 +590,7 @@ pageScript: |
         });
     })();
 
-    // ============ NOTÍCIES (secció 4) — es carreguen des de Sanity ============
+    // ============ NOTÍCIES (secció 4) — PAS 186: des de GESTIO › Notícies (abans, Sanity) ============
     (function(){
       var grid = document.getElementById('homeNoticiesGrid');
       if (!grid) return;
@@ -583,9 +609,10 @@ pageScript: |
         } catch(e){ return ''; }
       }
 
-      fetch('/noticies-data.json')
+      fetch('/api/gestio-publics?quin=noticies')
         .then(function(r){ return r.json(); })
-        .then(function(noticies){
+        .then(function(d){
+          var noticies = noticiesGestio(d);
           grid.innerHTML = '';
           if (!noticies || noticies.length === 0){
             grid.innerHTML = '<p class="noticies-loading-home">Encara no hi ha cap notícia publicada.</p>';

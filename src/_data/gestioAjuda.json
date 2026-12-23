@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "21 de desembre de 2026 (PAS 181)",
+  "versio": "23 de desembre de 2026 (PAS 186)",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -2473,6 +2473,59 @@
             "**Veure al web ↗** obre la pàgina **Projectes › Revista MésJoanmi** (també en castellà i anglès; els continguts, en català).",
             "Es publica **sola**: els canvis s'hi veuen en uns minuts (el web guarda la resposta 5 minuts). El número més nou surt destacat.",
             "Amb el nivell **Consulta** es veu el text i la llista, però no es pot canviar res."
+          ]
+        }
+      ]
+    },
+    "destacats": {
+      "titol": "Destacats",
+      "graella": false,
+      "intro": "Els destacats de la portada del web. Es publiquen sols: a la portada surten els dos més nous dels publicats.",
+      "temes": [
+        {
+          "id": "de-alta",
+          "titol": "Afegir, editar i esborrar",
+          "claus": "nou destacat edita esborra data fins a títol text",
+          "text": [
+            "**+ Nou destacat** (nivell Edició o Administració): **data** (la que es veu; amb una data futura, es publica aquell dia), **fins a** (opcional: l'últim dia que surt) i el **títol** i el **text** en català.",
+            "El text: **paràgrafs** separats per una línia en blanc; una **llista** amb línies que comencen per «- »; `**negreta**` i `[text](https://…)` per a un enllaç. A sota, la previsualització.",
+            "**Traduccions** (opcional): títol i text en castellà i en anglès. Si no n'hi ha, les pàgines en castellà i en anglès mostren el català. Cal el títol i el text, o cap dels dos.",
+            "A la llista, **Edita** i **Esborra**. L'**estat**: Publicat, Programat (data futura) o Retirat (ja ha passat el «fins a»). Les etiquetes CA · ES · EN diuen quines versions té."
+          ]
+        },
+        {
+          "id": "de-web",
+          "titol": "Al web",
+          "claus": "portada web publica minuts dos",
+          "text": [
+            "**Veure la portada ↗** obre el web. Els canvis s'hi veuen en uns minuts.",
+            "A la portada surten els **dos** destacats publicats més nous (per la data). Amb el nivell **Consulta** es veu la llista però no es pot canviar res."
+          ]
+        }
+      ]
+    },
+    "noticies": {
+      "titol": "Notícies",
+      "graella": false,
+      "intro": "Les notícies del web. Es publiquen soles a la portada (les quatre més noves) i a la pàgina Notícies (totes).",
+      "temes": [
+        {
+          "id": "no-alta",
+          "titol": "Afegir, editar i esborrar",
+          "claus": "nova notícia edita esborra data títol text imatge",
+          "text": [
+            "**+ Nova notícia** (nivell Edició o Administració): **data** (la que es veu; amb una data futura, es publica aquell dia), **títol**, **text** i, opcionalment, una **imatge** (l'adreça https:// d'una imatge pública).",
+            "El text: **paràgrafs** separats per una línia en blanc; una **llista** amb línies que comencen per «- »; `**negreta**` i `[text](https://…)` per a un enllaç. A sota, la previsualització.",
+            "A la llista, **Edita** i **Esborra**; l'**estat** diu si està publicada o programada."
+          ]
+        },
+        {
+          "id": "no-web",
+          "titol": "Al web",
+          "claus": "portada pàgina notícies web publica minuts",
+          "text": [
+            "**Veure les notícies ↗** obre la pàgina Notícies del web. Els canvis s'hi veuen en uns minuts.",
+            "A la portada surten les **quatre** més noves, amb «+INFO» que porta a la notícia sencera. Les notícies són en català (també a les pàgines en castellà i anglès)."
           ]
         }
       ]

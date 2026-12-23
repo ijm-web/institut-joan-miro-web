@@ -1,4 +1,4 @@
-// PAS 182b · 21/12/2026 · versió del Code.gs (Revista MésJoanmi: nom nou de la revista; PAS 181: mòdul REVISTA i Amonestacions amb diversos alumnes)
+// PAS 186 · 23/12/2026 · versió del Code.gs (mòduls DESTACATS i NOTÍCIES: la portada i la pàgina de notícies del web es publiquen des de GESTIO)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -168,6 +168,9 @@ const MODULS_PER_DEFECTE = [
   ['avisos', 'Avisos', 'Avisos interns de GESTIO (text breu amb enllaços) a la finestra flotant de dalt a la dreta, puntuals o periòdics, fins que cadascú marca «No tornis a mostrar l\'avís». Només els gestiona l\'administració.', 30, 'si', 'Administració'],
   ['butlletins', 'Butlletins', 'Butlletins del centre (document de Drive amb els esdeveniments de les properes setmanes) per curs escolar: el professorat veu els publicats; l\'administració els gestiona, els publica i n\'avisa.', 14, 'si', 'Comunicació'],
   // PAS 181: Revista MésJoanmi (text de presentació i enllaços als números en PDF; es publica sola a Projectes › Revista MésJoanmi)
+  // PAS 186: Destacats (portada) i Notícies del web, publicats automàticament (abans: un fitxer del codi i Sanity)
+  ['destacats', 'Destacats', 'Destacats de la portada del web (data, títol i text, en català i, si voleu, en castellà i anglès). Es publiquen sols; a la portada surten els dos més nous.', 29, 'si', 'Comunicació'],
+  ['noticies', 'Notícies', 'Notícies del web (data, títol, text i imatge opcional). Es publiquen soles a la portada i a la pàgina Notícies.', 30, 'si', 'Comunicació'],
   ['revista', 'Revista', 'Revista MésJoanmi: text de presentació i enllaços als números (PDF). Es publica automàticament al web (Projectes › Revista MésJoanmi). Edició: alta, baixa i modificació dels enllaços i el text.', 31, 'si', 'Comunicació'],
   ['sistema', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
@@ -817,6 +820,8 @@ function doPost(e) {
       case 'avisos_vist': return json_(avisosVist_(ctx, req));                 // «No tornis a mostrar l'avís» (tothom)
       case 'butlletins_dades': return json_(butllDades_(ctx, req));          // PAS 169: BUTLLETINS
       case 'butlletins_desa': case 'butlletins_publica': case 'butlletins_esborra': case 'butlletins_avis': return json_(butllAccio_(ctx, req));
+      case 'destacats_dades': case 'noticies_dades': return json_(webDades_(ctx, req.action.split('_')[0]));   // PAS 186
+      case 'destacats_desa': case 'destacats_esborra': case 'noticies_desa': case 'noticies_esborra': return json_(webAccio_(ctx, req));
       case 'revista_dades': return json_(revistaDades_(ctx));                 // PAS 181: REVISTA
       case 'revista_text_desa': case 'revista_desa': case 'revista_esborra': return json_(revistaAccio_(ctx, req));
       default:             return json_({ ok: false, error: 'accio_desconeguda' });
@@ -3846,6 +3851,7 @@ function configura() {
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'departaments' && String(vmod[i][1]) === 'Departaments/àmbits') shMod.getRange(i + 1, 2).setValues([['Edició pàgina web departaments/àmbits']]);
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && /Desiderata › Departaments/.test(String(veq[i][3] || ''))) shEq.getRange(i + 1, 4).setValues([['Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'desiderata' || vmod[i][0] === 'horaris') shMod.getRange(i + 1, 3).setValues([[MODULS_PER_DEFECTE.filter((m) => m[0] === vmod[i][0])[0][2]]]);
+  webInicial_();   // PAS 186: els primers destacats i la primera notícia (només la primera vegada)
   // PAS 182b: la revista es diu «MésJoanmi» (si la descripció encara és la del PAS 181, es posa la nova)
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'revista' && /Revista Joanmi/.test(String(vmod[i][2]))) shMod.getRange(i + 1, 3).setValues([[MODULS_PER_DEFECTE.filter((m) => m[0] === 'revista')[0][2]]]);
   if (!llegeix_(FULL.eq).some((q) => q.id_equip === 'EQ-CAPS')) SpreadsheetApp.getActive().getSheetByName(FULL.eq).appendRow(['EQ-CAPS', 'Caps de departament/àmbit', 'gestio', 'Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)', 'si', '']);
@@ -7517,6 +7523,7 @@ function publics_(quin) {
   if (quin === 'departaments') return depwPublics_();   // PAS 75
   if (quin === 'llibres') return llibresPublics_();       // PAS 88
   if (quin === 'revista') return revistaPublics_();       // PAS 181
+  if (quin === 'destacats' || quin === 'noticies') return webPublics_(quin);   // PAS 186
   if (quin === 'organigrama') { let o = null; try { o = JSON.parse(llegeixConfig_().organigrama_publicat || 'null'); } catch (e) { o = null; } return o ? Object.assign({ ok: true }, o) : { ok: false, error: 'no_publicat' }; }   // PAS 128
   return { ok: false, error: 'peticio_invalida' };
 }
@@ -9264,4 +9271,109 @@ function revistaPublics_() {
   const r = { ok: true, text: C.text, enllacos: C.enllacos.map((e) => ({ titol: e.titol, data_publicacio: e.data_publicacio, url: e.url, descripcio: e.descripcio })), actualitzat: ara_() };
   try { const t = JSON.stringify(r); if (cache && t.length < 95000) cache.put(CAU_REV_, t, 21600); } catch (e) { /* res */ }
   return r;
+}
+
+// ------------------------------------------------------------------ PAS 186 · DESTACATS i NOTÍCIES del web
+// Dos mòduls germans: «destacats» (la portada; en català i, opcionalment, en castellà i anglès) i «noticies» (en català, amb
+// imatge opcional). Qui té «edició» (o més) en fa l'alta, la baixa i la modificació; «consulta», només ho veu. Es publiquen
+// sols (/api/gestio-publics?quin=destacats|noticies): només els que tenen la data d'avui o anterior (es poden programar) i,
+// els destacats, fins a la data «fins a» (si n'hi ha). El text admet paràgrafs (línia en blanc), línies «- » (llista),
+// **negreta** i [text](https://…). Fulls (nucli): destacats i noticies.
+const WEB_ = {
+  destacats: { full: 'destacats', pre: 'DES-', cap: ['id', 'data', 'fins_a', 'titol_ca', 'text_ca', 'titol_es', 'text_es', 'titol_en', 'text_en', 'creat', 'creat_per', 'desat', 'desat_per'] },
+  noticies: { full: 'noticies', pre: 'NOT-', cap: ['id', 'data', 'titol', 'text', 'imatge', 'creat', 'creat_per', 'desat', 'desat_per'] },
+};
+const MAX_WEB_TEXT_ = 4000;
+const cauWeb_ = (q) => 'gestio_web_pub_' + q;
+const avuiWeb_ = () => ara_().slice(0, 10);
+const netTextWeb_ = (t) => String(t == null ? '' : t).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+function vistaWeb_(q, x) {
+  const o = { id: x.id, data: ISO_.test(x.data || '') ? x.data : '' };
+  if (q === 'destacats') return Object.assign(o, { fins_a: ISO_.test(x.fins_a || '') ? x.fins_a : '', titol: { ca: x.titol_ca, es: x.titol_es, en: x.titol_en }, text: { ca: x.text_ca, es: x.text_es, en: x.text_en } });
+  return Object.assign(o, { titol: x.titol, text: x.text, imatge: x.imatge });
+}
+// Els més nous primer (per la data); amb la mateixa data, el darrer creat
+const ordreWeb_ = (a, b) => (a.data !== b.data ? (b.data > a.data ? 1 : -1) : (b.id > a.id ? 1 : -1));
+function webLlista_(q) { return filesText_(WEB_[q].full, WEB_[q].cap).files.filter((x) => x.id).map((x) => vistaWeb_(q, x)).sort(ordreWeb_); }
+function webDades_(ctx, q) {
+  if (!WEB_[q]) return { ok: false, error: 'accio_desconeguda' };
+  if (!pot_(ctx, q, 'consulta')) return { ok: false, error: 'sense_permis' };
+  return { ok: true, nivell: ctx.nivell(q), obert: obert_(ctx), pot_editar: pot_(ctx, q, 'edicio') && obert_(ctx), avui: avuiWeb_(), files: webLlista_(q) };
+}
+function validaWeb_(q, req) {
+  const err = [], net = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+  const o = { data: String(req.data || '').trim() };
+  if (!ISO_.test(o.data)) err.push('Cal la data (AAAA-MM-DD).');
+  const titol = (k, obl, nom) => { const t = net(req[k]); if ((obl && !t) || t.length > 150) err.push(nom + ': el títol ha de tenir ' + (obl ? 'entre 1 i ' : 'com a molt ') + '150 caràcters.'); o[k] = t; };
+  const text = (k, obl, nom) => { const t = netTextWeb_(req[k]); if ((obl && !t) || t.length > MAX_WEB_TEXT_) err.push(nom + ': el text ' + (obl ? 'és obligatori i ' : '') + 'pot tenir com a molt ' + MAX_WEB_TEXT_ + ' caràcters.'); o[k] = t; };
+  if (q === 'destacats') {
+    o.fins_a = String(req.fins_a || '').trim();
+    if (o.fins_a && (!ISO_.test(o.fins_a) || o.fins_a < o.data)) err.push('La data «fins a» ha de ser posterior a la data del destacat.');
+    titol('titol_ca', true, 'Català'); text('text_ca', true, 'Català');
+    ['es', 'en'].forEach((l) => { const nom = l === 'es' ? 'Castellà' : 'Anglès'; titol('titol_' + l, false, nom); text('text_' + l, false, nom);
+      if (!!o['titol_' + l] !== !!o['text_' + l]) err.push(nom + ': cal el títol i el text (o cap dels dos).'); });
+  } else {
+    titol('titol', true, 'Notícia'); text('text', true, 'Notícia');
+    o.imatge = String(req.imatge || '').trim();
+    if (o.imatge && (!/^https:\/\/[^\s<>"]+$/.test(o.imatge) || o.imatge.length > 500)) err.push('L’enllaç de la imatge ha de començar per https://.');
+  }
+  return [err, o];
+}
+function webAccio_(ctx, req) {
+  const [q, acc] = String(req.action || '').split('_'), W = WEB_[q];
+  if (!W) return { ok: false, error: 'accio_desconeguda' };
+  if (!pot_(ctx, q, 'edicio')) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const F = filesText_(W.full, W.cap), id = String(req.id || ''), x = id ? F.files.filter((r) => r.id === id)[0] : null;
+    if (id && !x) return { ok: false, error: 'no_trobat' };
+    if (acc === 'desa') {
+      const [err, o] = validaWeb_(q, req);
+      if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
+      if (x) F.sh.getRange(x._fila, 1, 1, F.cap.length).setValues([filaText_(F, Object.assign({}, x, o, { desat: ara_(), desat_per: ctx.email }))]);
+      else {
+        // el número no es reaprofita encara que s'esborri el darrer (comptador a les propietats de l'script)
+        const PS = PropertiesService.getScriptProperties(), k = 'seq_web_' + q, nn = Math.max(Number(PS.getProperty(k)) || 0, F.files.reduce((m, r) => Math.max(m, Number(String(r.id || '').slice(W.pre.length)) || 0), 0)) + 1;
+        PS.setProperty(k, String(nn)); req.id = W.pre + String(nn).padStart(4, '0');
+        F.sh.appendRow(filaText_(F, Object.assign({ id: req.id, creat: ara_(), creat_per: ctx.email, desat: ara_(), desat_per: ctx.email }, o)));
+      }
+      historial_(ctx.email, q + (x ? '_edita' : '_nou'), W.full, req.id, o.titol_ca || o.titol);
+    } else if (acc === 'esborra') {
+      if (!x) return { ok: false, error: 'no_trobat' };
+      F.sh.deleteRow(x._fila);
+      historial_(ctx.email, q + '_esborra', W.full, x.id, x.titol_ca || x.titol);
+    } else return { ok: false, error: 'accio_desconeguda' };
+    marcaVersio_(q, ctx.email);
+  } finally { lock.releaseLock(); }
+  try { CacheService.getScriptCache().remove(cauWeb_(q)); } catch (e) { /* res */ }
+  return Object.assign(webDades_(ctx, q), { id: req.id || '' });
+}
+// Per al web (sense sessió): els publicats avui (data ≤ avui i, els destacats, «fins a» ≥ avui). Memòria cau d'1 hora com a molt
+// (i es buida en desar), perquè els programats surtin el seu dia
+function webPublics_(q) {
+  let cache = null;
+  try { cache = CacheService.getScriptCache(); const t = cache.get(cauWeb_(q)); if (t) { const r = JSON.parse(t); if (r.avui === avuiWeb_()) return r; } } catch (e) { /* sense memòria cau */ }
+  const avui = avuiWeb_(), L = webLlista_(q).filter((x) => x.data && x.data <= avui && (!x.fins_a || x.fins_a >= avui)).map((x) => { const o = Object.assign({}, x); delete o.id; delete o.fins_a; return o; });
+  const r = { ok: true, avui: avui, files: L };
+  try { const t = JSON.stringify(r); if (cache && t.length < 95000) cache.put(cauWeb_(q), t, 3600); } catch (e) { /* res */ }
+  return r;
+}
+// La primera vegada (configura, PAS 186): els dos destacats i la notícia del PAS 186. Una sola vegada (propietat de l'script):
+// si després s'esborren, no tornen.
+function webInicial_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('web_inicial_186')) return;
+  const avui = avuiWeb_(), ara = ara_(), qui = 'configura (PAS 186)';
+  const D = filesText_(WEB_.destacats.full, WEB_.destacats.cap), N = filesText_(WEB_.noticies.full, WEB_.noticies.cap);
+  if (!D.files.length) [
+    { id: 'DES-0001', data: avui, titol_ca: 'Benvinguts i benvingudes al nou web', text_ca: 'Estrenem el nou web de l’Institut Joan Miró! Hi trobareu les notícies del centre, el calendari escolar, els tràmits de secretaria, els projectes i tota la informació de les nostres etapes educatives.\n\nEsperem que us sigui útil. Si hi trobeu cap error o teniu cap suggeriment, feu-nos-ho saber.',
+      titol_es: 'Bienvenidos y bienvenidas a la nueva web', text_es: '¡Estrenamos la nueva web del Instituto Joan Miró! Encontraréis las noticias del centro, el calendario escolar, los trámites de secretaría, los proyectos y toda la información de nuestras etapas educativas.\n\nEsperamos que os sea útil. Si encontráis algún error o tenéis alguna sugerencia, hacédnoslo saber.',
+      titol_en: 'Welcome to our new website', text_en: 'Institut Joan Miró has a brand-new website! Here you will find school news, the school calendar, administrative procedures, our projects and all the information about our educational stages.\n\nWe hope you find it useful. If you spot any error or have any suggestion, please let us know.' },
+    { id: 'DES-0002', data: avui, fins_a: '2027-01-20', titol_ca: 'Reunió de famílies', text_ca: 'Dimecres 20 de gener, a les 17h, tindrà lloc la reunió de famílies de 2n batxillerat.',
+      titol_es: 'Reunión de familias', text_es: 'El miércoles 20 de enero, a las 17h, tendrá lugar la reunión de familias de 2.º de bachillerato.',
+      titol_en: 'Families meeting', text_en: 'On Wednesday, January 20, at 5 pm, the families’ meeting for 2nd year of Batxillerat will take place.' },
+  ].forEach((o) => D.sh.appendRow(filaText_(D, Object.assign({ creat: ara, creat_per: qui, desat: ara, desat_per: qui }, o))));
+  if (!N.files.length) N.sh.appendRow(filaText_(N, { id: 'NOT-0001', data: avui, titol: 'Inici de classes (després de Nadal)', text: 'Les classes després de Nadal comencen el divendres 8 de gener.', creat: ara, creat_per: qui, desat: ara, desat_per: qui }));
+  P.setProperty('web_inicial_186', ara); P.setProperty('seq_web_destacats', '2'); P.setProperty('seq_web_noticies', '1');
+  ['destacats', 'noticies'].forEach((q) => { try { CacheService.getScriptCache().remove(cauWeb_(q)); } catch (e) { /* res */ } });
 }

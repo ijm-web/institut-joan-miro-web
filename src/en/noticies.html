@@ -73,6 +73,29 @@ pageStyles: |
   }
 pageScript: |
 
+    // ============ PAS 186: contingut des de GESTIO (Destacats i Notícies) ============
+    // /api/gestio-publics?quin=destacats|noticies. El text de GESTIO és text pla amb un format senzill (paràgrafs, línies
+    // «- », **negreta** i [text](https://…)): s'escapa tot i només es converteix això (cap HTML de GESTIO arriba a la pàgina).
+    function escGestio(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function textGestio(t){
+      var enLinia = function(x){ return escGestio(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, function(m, a, u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + a + '</a>'; }); };
+      return String(t || '').split(/\n\s*\n/).map(function(q){ return q.trim(); }).filter(Boolean).map(function(q){
+        var ll = q.split('\n');
+        if (ll.every(function(l){ return /^\s*[-•]\s+/.test(l); })) return '<ul>' + ll.map(function(l){ return '<li>' + enLinia(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+        return '<p>' + enLinia(q).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
+    }
+    function dataGestio(iso, lang){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+      try { return new Date(iso + 'T12:00:00').toLocaleDateString({ ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[lang] || 'ca-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch(e){ return iso; }
+    }
+    function slugGestio(n){ return 'noticia-' + n.data + '-' + String(n.titol || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
+    function noticiesGestio(d){
+      if (!d || !d.ok) throw new Error((d && d.error) || 'error');
+      return (d.files || []).map(function(n){ return { title: escGestio(n.titol), bodyHtml: textGestio(n.text), imageUrl: n.imatge ? escGestio(n.imatge) : null, publishedAt: n.data ? n.data + 'T12:00:00' : null, slug: slugGestio(n) }; });
+    }
+
     (function(){
       var container = document.getElementById('noticiesFullList');
       if (!container) return;
@@ -85,9 +108,10 @@ pageScript: |
         } catch(e){ return ''; }
       }
 
-      fetch('/noticies-data.json')
+      fetch('/api/gestio-publics?quin=noticies')   // PAS 186: des de GESTIO › Notícies (abans, Sanity)
         .then(function(r){ return r.json(); })
-        .then(function(noticies){
+        .then(function(d){
+          var noticies = noticiesGestio(d);
           container.innerHTML = '';
           if (!noticies || noticies.length === 0){
             container.innerHTML = '<p class="noticies-empty">No notices have been published yet.</p>';

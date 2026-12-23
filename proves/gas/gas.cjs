@@ -42,7 +42,7 @@ function carrega(op) {
     Utilities: { formatDate: (d, tz, f) => (f === 'yyyy-MM-dd HH:mm:ss' ? rellotge.ara : f === 'yyyy-MM-dd' ? rellotge.ara.slice(0, 10) : rellotge.ara), getUuid: () => 'uuid-' + Math.random().toString(16).slice(2) },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, tryLock: () => true, releaseLock: () => {} }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] ?? null, put: (k, x) => { cache[k] = x; }, remove: (k) => { delete cache[k]; }, removeAll: (ks) => ks.forEach((k) => delete cache[k]) }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] ?? null, setProperty: (k, v) => { props[k] = String(v); } }) },
     ContentService: { createTextOutput: (t) => ({ setMimeType: () => t }), MimeType: { JSON: 'json' } },
   };
   vm.createContext(ctxVm);

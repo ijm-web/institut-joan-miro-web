@@ -255,7 +255,7 @@
   }
   // PAS 72 · Frescor de les dades: quan es llegeixen les dades d'un mòdul i quan un mòdul desa. Les dades d'un mòdul són
   // fresques si cap ALTRE mòdul ha desat res després de llegir-les (els canvis propis ja s'apliquen a la memòria local).
-  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
+  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', destacats_dades: 'destacats', noticies_dades: 'noticies', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
   var NOMES_LECTURA = /(^destacats_desa$|^avisos_vist$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
   function fresc(m) { return S.llegit[m] && S.llegit[m].t >= S.escrit; }
   // PAS 106 · «Entra com a»: el docent triat (per pestanya: sessionStorage) viatja amb cada crida; el servidor comprova
@@ -424,6 +424,8 @@
     llibres: ic('<path d="M8 8h13a3 3 0 0 1 3 3v29a3 3 0 0 0-3-3H8z"/><path d="M40 8H27a3 3 0 0 0-3 3v29a3 3 0 0 1 3-3h13z"/>' + A_('M13 16h6M13 22h6M29 16h6M29 22h6')),   // PAS 88: llibre obert
     avisos: ic('<path d="M8 20v8l22 9V11L8 20z"/><path d="M8 20H5v8h3"/>' + A_('M14 30l3 9h5l-2-7M36 17a7 7 0 0 1 0 14')),   // PAS 169: megàfon
     butlletins: ic('<path d="M8 9h26v30a3 3 0 0 0 3 3H11a3 3 0 0 1-3-3z"/><path d="M34 17h6v22a3 3 0 0 1-6 0"/>' + A_('M14 16h14M14 22h14M14 28h9M14 34h9')),   // PAS 169: diari
+    destacats: ic('<path d="M24 7l5.2 10.6 11.6 1.7-8.4 8.2 2 11.6L24 33.6 13.6 39.1l2-11.6-8.4-8.2 11.6-1.7z"/>'),   // PAS 186
+    noticies: ic('<path d="M8 11h26v27H12a4 4 0 0 1-4-4z"/><path d="M34 17h6v17a4 4 0 0 1-4 4h-2"/>' + A_('M13 18h16M13 24h16M13 30h10')),   // PAS 186
     revista: ic('<path d="M10 7h22l6 6v28H10z"/><path d="M32 7v6h6"/>' + A_('M15 16h10M15 22h18M15 28h18M15 34h12')),   // PAS 181: revista (full amb text)
     notificacions: ic('<path d="M14 20a10 10 0 0 1 20 0c0 11 5 14 5 14H9s5-3 5-14"/><path d="M21 39a3.4 3.4 0 0 0 6 0"/>' + A_('M38 8a12 12 0 0 1 4 9M10 8a12 12 0 0 0-4 9')),   // PAS 81: campana
     sancions: ic('<path d="M8 42h24M12 38h16"/><path d="M17 33 30 20M27 12l9 9-6 6-9-9z"/>' + A_('M34 10l4-4M40 16l4-4')),   // PAS 76: mall del jutge
@@ -637,6 +639,7 @@
     if (m.id === 'avisos') return carregaAvisosGs();   // PAS 169
     if (m.id === 'butlletins') return carregaButll();   // PAS 169
     if (m.id === 'revista') return carregaRevista();   // PAS 181
+    if (m.id === 'destacats' || m.id === 'noticies') return carregaWeb(m.id);   // PAS 186
     if (m.ocult) return carregaDev(m);   // PAS 119: mòduls en desenvolupament (categoria «Ocult»)
     if (m.id === 'llibres') return carregaLlibres();   // PAS 88
     if (m.id === 'treball_recerca') return carregaTr();   // PAS 95
@@ -9766,6 +9769,92 @@
     });
   }
 
+  // ------------------------------------------------------------------ PAS 186 · DESTACATS i NOTÍCIES del web
+  // Dos mòduls germans amb la mateixa pantalla: una llista (data, títol, estat) i un formulari. Es publiquen sols al web (portada
+  // i pàgina Notícies). El text: paràgrafs (línia en blanc), línies «- » (llista), **negreta** i [text](https://…).
+  var WEB_Q = {
+    destacats: { nom: 'destacat', nou: '+ Nou destacat', web: '/', webTxt: 'Veure la portada ↗', idiomes: true, peu: 'A la portada del web surten els <b>dos</b> més nous dels publicats. «Fins a»: l’últim dia que es mostra (opcional).' },
+    noticies: { nom: 'notícia', nou: '+ Nova notícia', web: '/noticies.html', webTxt: 'Veure les notícies ↗', idiomes: false, peu: 'A la portada surten les <b>quatre</b> més noves; a la pàgina Notícies, totes. Amb una data futura, es publica aquell dia.' }
+  };
+  function htmlTextWeb(t) {   // el mateix format que al web (assets: index i noticies)
+    var enLinia = function (x) { return esc(x).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, function (m, a, u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + a + '</a>'; }); };
+    return String(t || '').split(/\n\s*\n/).map(function (q) { return q.trim(); }).filter(Boolean).map(function (q) {
+      var ll = q.split('\n'); if (ll.every(function (l) { return /^\s*[-•]\s+/.test(l); })) return '<ul>' + ll.map(function (l) { return '<li>' + enLinia(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+      return '<p>' + enLinia(q).replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function estatWeb(x, avui) { return x.data > avui ? ['prog', 'Programat'] : x.fins_a && x.fins_a < avui ? ['cad', 'Retirat'] : ['pub', 'Publicat']; }
+  function carregaWeb(q, forca) {
+    return (!forca && S.web && S.web.q === q && fresc(q) ? Promise.resolve(S.web) : api(q + '_dades', {}, 'Carregant…')).then(function (r) {
+      if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      if (!S.modul || S.modul.id !== q) return;
+      S.web = Object.assign(r, { q: q }); S.llegit[q] = { t: Date.now() }; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert }; S.brut = false;
+      lligaWeb(); pintaWeb();
+    });
+  }
+  function titolWeb(x) { return typeof x.titol === 'object' ? x.titol.ca : x.titol; }
+  function pintaWeb() {
+    var R = S.web, q = R.q, C = WEB_Q[q], ed = !!R.pot_editar, L = R.files || [];
+    $('gsEines').innerHTML = (ed ? '<button type="button" class="prog-btn" data-web="nou">' + C.nou + '</button>' : '') + '<span class="gs-espai"></span>' +
+      '<a class="prog-btn prog-btn--ghost" href="' + C.web + '" target="_blank" rel="noopener" title="El web públic (pestanya nova)">' + C.webTxt + '</a>' +
+      '<button type="button" class="prog-btn prog-btn--ghost gs-ic" data-accio="mod-actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les">⟳</button>';
+    var t = $('gsTaula'); t.className = 'gs-ocu gs-web';
+    var files = L.map(function (x) { var e = estatWeb(x, R.avui);
+      return '<tr data-id="' + esc(x.id) + '" class="is-' + e[0] + '"><td class="gs-web__data">' + esc(dataVista(x.data)) + (x.fins_a ? '<small>fins al ' + esc(dataVista(x.fins_a)) + '</small>' : '') + '</td>' +
+        '<td><b>' + esc(titolWeb(x)) + '</b><small class="gs-web__resum">' + esc(String((typeof x.text === 'object' ? x.text.ca : x.text) || '').replace(/\s+/g, ' ').slice(0, 140)) + '</small></td>' +
+        (C.idiomes ? '<td class="gs-web__idi">' + ['ca', 'es', 'en'].map(function (l) { return '<span class="gs-web__l' + (x.titol[l] ? ' is-on' : '') + '" title="' + (x.titol[l] ? 'Amb' : 'Sense') + ' versió ' + { ca: 'catalana', es: 'castellana', en: 'anglesa' }[l] + (x.titol[l] || l === 'ca' ? '' : ' (es mostra la catalana)') + '">' + l.toUpperCase() + '</span>'; }).join('') + '</td>' : '<td class="gs-web__idi">' + (x.imatge ? '🖼' : '') + '</td>') +
+        '<td><span class="gs-web__est gs-web__est--' + e[0] + '">' + e[1] + '</span></td>' +
+        (ed ? '<td class="gs-web__acc"><button type="button" class="gs-enllac" data-web="edita" data-id="' + esc(x.id) + '">Edita</button> · <button type="button" class="gs-enllac gs-perill" data-web="esborra" data-id="' + esc(x.id) + '">Esborra</button></td>' : '') + '</tr>'; }).join('');
+    t.innerHTML = '<section class="gs-rev__sec">' + (L.length ? '<table class="gs-rev__taula gs-web__taula"><thead><tr><th>Data</th><th>Títol</th><th>' + (C.idiomes ? 'Idiomes' : 'Imatge') + '</th><th>Estat</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>' + files + '</tbody></table>' :
+      '<div class="gs-but__buit"><span aria-hidden="true">' + (q === 'destacats' ? '⭐' : '📰') + '</span><p>Encara no hi ha cap ' + C.nom + '.' + (ed ? ' Afegiu-ne un amb <b>' + C.nou + '</b>.' : '') + '</p></div>') +
+      '<p class="gs-ajuda">' + C.peu + ' Els canvis es veuen al web en uns minuts.</p></section>';
+    ajustaAlcada();
+  }
+  function formWeb(x) {
+    var q = S.web.q, C = WEB_Q[q], nou = !x, avui = S.web.avui;
+    x = x || (q === 'destacats' ? { data: avui, fins_a: '', titol: { ca: '', es: '', en: '' }, text: { ca: '', es: '', en: '' } } : { data: avui, titol: '', text: '', imatge: '' });
+    var tx = function (l) { return C.idiomes ? x.text[l] || '' : x.text || ''; }, ti = function (l) { return C.idiomes ? x.titol[l] || '' : x.titol || ''; };
+    var camps = function (l, nomL) { return '<label class="gs-not__camp">Títol' + nomL + ' <input type="text" id="gsWebT' + l + '" maxlength="150" value="' + esc(ti(l)) + '"></label>' +
+      '<label class="gs-not__camp">Text' + nomL + ' <textarea id="gsWebX' + l + '" rows="' + (l === 'ca' ? 6 : 4) + '" maxlength="4000">' + esc(tx(l)) + '</textarea></label>'; };
+    var html = '<div class="gs-not__form gs-web__form">' +
+      '<div class="gs-web__dates"><label class="gs-not__camp">Data <input type="date" id="gsWebD" value="' + esc(x.data) + '"> <small class="gs-gris">la que es veu; amb una data futura, es publica aquell dia</small></label>' +
+      (C.idiomes ? '<label class="gs-not__camp">Fins a <input type="date" id="gsWebF" value="' + esc(x.fins_a || '') + '"> <small class="gs-gris">opcional: l’últim dia que surt</small></label>' : '') + '</div>' +
+      camps('ca', C.idiomes ? ' (català)' : '') +
+      '<p class="gs-ajuda">Paràgrafs: una línia en blanc. Llista: línies que comencen per «- ». <code>**negreta**</code> · <code>[text](https://…)</code>.</p>' +
+      (C.idiomes ? '<details class="gs-web__trad"' + (ti('es') || ti('en') ? ' open' : '') + '><summary>Traduccions (opcional; si no n’hi ha, es mostra el català)</summary>' + camps('es', ' (castellà)') + camps('en', ' (anglès)') + '</details>' :
+        '<label class="gs-not__camp">Imatge <input type="url" id="gsWebI" maxlength="500" value="' + esc(x.imatge || '') + '" placeholder="https://… (opcional)"> <small class="gs-gris">l’adreça d’una imatge pública</small></label>') +
+      '<h4 class="gs-rev__t2">Previsualització</h4><div class="gs-rev__previ" id="gsWebP">' + htmlTextWeb(tx('ca')) + '</div>' +
+      '<p class="prog-avis" id="gsWebErr" hidden></p></div>';
+    var llegeix = function () { var o = { id: x.id || '', data: $('gsWebD').value };
+      if (C.idiomes) { o.fins_a = $('gsWebF').value; ['ca', 'es', 'en'].forEach(function (l) { o['titol_' + l] = $('gsWebT' + l).value.trim(); o['text_' + l] = $('gsWebX' + l).value.trim(); }); }
+      else { o.titol = $('gsWebTca').value.trim(); o.text = $('gsWebXca').value.trim(); o.imatge = $('gsWebI').value.trim(); }
+      return o; };
+    var valida = function () { var v = llegeix(), err = !v.data ? 'Cal la data.' : !(v.titol_ca || v.titol) ? 'Cal el títol.' : !(v.text_ca || v.text) ? 'Cal el text.' : v.fins_a && v.fins_a < v.data ? '«Fins a» ha de ser posterior a la data.' : '';
+      if (err) { $('gsWebErr').textContent = err; $('gsWebErr').hidden = false; return false; } };
+    pregunta(q === 'destacats' ? (nou ? 'Nou destacat' : 'Edita el destacat') : (nou ? 'Nova notícia' : 'Edita la notícia'), html, [{ t: nou ? 'Afegeix' : 'Desa', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false).then(function (v) {
+      if (v === 1) accioWeb(q + '_desa', llegeix(), 'Desant…');
+    });
+    setTimeout(function () { if ($('gsWebXca')) $('gsWebXca').addEventListener('input', function () { $('gsWebP').innerHTML = htmlTextWeb(this.value); }); if ($('gsWebTca')) $('gsWebTca').focus(); }, 0);
+  }
+  function accioWeb(accio, cos, msg) {
+    return api(accio, cos, msg).then(function (r) {
+      if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+      var q = accio.split('_')[0]; S.web = Object.assign(r, { q: q }); S.llegit[q] = { t: Date.now() }; pintaWeb();
+      toast((/_esborra$/.test(accio) ? 'Esborrat.' : cos.id ? 'Desat.' : 'Afegit.') + ' Es veurà al web en uns minuts.');
+    });
+  }
+  function lligaWeb() {
+    if (lligaWeb.fet) return; lligaWeb.fet = true;
+    $('gsModul').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-web]'); if (!el || !S.modul || !WEB_Q[S.modul.id] || !S.web) return;
+      if (el.dataset.web === 'nou') return formWeb(null);
+      var x = (S.web.files || []).filter(function (y) { return y.id === el.dataset.id; })[0]; if (!x) return;
+      if (el.dataset.web === 'edita') return formWeb(x);
+      if (el.dataset.web === 'esborra') pregunta('Esborra', '<p>S’esborrarà «' + esc(titolWeb(x)) + '» (i deixarà de sortir al web). No es pot desfer.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+        .then(function (v) { if (v === 1) accioWeb(S.web.q + '_esborra', { id: x.id }, 'Esborrant…'); });
+    });
+  }
+
   function carregaNotificacions(forca) {
     if (forca) S.notVapid = null;
     return (!forca && S.not && fresc('notificacions') ? Promise.resolve(S.not) : api('notificacions_dades', {}, 'Carregant les notificacions…')).then(function (r) {
@@ -12371,7 +12460,7 @@
       case 'mod-actualitza':   // PAS 72: ocupació i editor
         (S.brut ? pregunta('Actualitza', '<p>Hi ha canvis sense desar. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {
           if (v !== 1) return; S.brut = false; if (S.modul.id === 'ocupacio') carregaOcupacio(); else if (S.modul.id === 'horaris_editor' || S.modul.id === 'horaris_consulta') carregaEditorHoraris(S.modul.id);
-          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'revista') carregaRevista(true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
+          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'revista') carregaRevista(true); else if (S.modul.id === 'destacats' || S.modul.id === 'noticies') carregaWeb(S.modul.id, true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
         break;
       case 'hor-actualitza':   // PAS 68
         if (Object.keys(S.horBrut || {}).some(function (k) { return S.horBrut[k]; })) { pregunta('Actualitza', '<p>Hi ha canvis sense desar al planificador. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) { S.horBrut = {}; S.brut = false; carregaHoraris(); } }); }

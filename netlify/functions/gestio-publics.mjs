@@ -4,7 +4,7 @@
 // (memòria de la funció i CDN de Netlify).
 import { cridaGestio, json } from '../lib/gestio.mjs';
 
-const QUINS = ['professorat', 'calendari', 'llibres', 'revista'];   // PAS 88: llibres de text (pàgina /llibres.html) · PAS 181: Revista MésJoanmi (/projectes-revista-mesjoanmi.html)
+const QUINS = ['professorat', 'calendari', 'llibres', 'revista', 'destacats', 'noticies'];   // PAS 88: llibres de text (pàgina /llibres.html) · PAS 181: Revista MésJoanmi (/projectes-revista-mesjoanmi.html)  · PAS 186: destacats i notícies del web
 const DURADA = 5 * 60 * 1000;
 const cau = new Map();
 
