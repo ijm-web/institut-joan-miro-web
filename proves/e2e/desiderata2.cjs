@@ -28,23 +28,42 @@ const BTN = (p, t) => p.locator('#gsModalBtns button', { hasText: t });
     await p.screenshot({ path: path.join(SORTIDA, 'desiderata2-fases.png') });
     ok(!y.errors.length, 'sense errors de JavaScript ' + y.errors.join(' | ')); await y.tanca();
   });
-  await prova('2 · Currículum 2: fase 4 a tota la pantalla i fase 7 per a 2n d’ESO', async () => {
+  await prova('2 · Currículum 2: fase 5 a tota la pantalla i fase 8 per a 2n d’ESO', async () => {
     for (const [w, h] of [[1366, 768], [2560, 1440]]) {
       const x = await obre({ modul: 'curriculum2', amplada: w, alcada: h }); const p = x.page;
-      await p.waitForSelector('[data-c2="fase"][data-n="4"]'); await p.click('[data-c2="fase"][data-n="4"]'); await p.waitForSelector('.gs-c2__tauler--esp .gs-c2__col');
+      await p.waitForSelector('[data-c2="fase"][data-n="5"]'); await p.click('[data-c2="fase"][data-n="5"]'); await p.waitForSelector('.gs-c2__tauler--esp .gs-c2__col');
       const r = await p.evaluate(() => { const T = document.querySelector('.gs-c2__tauler--esp:not(.gs-c2__tauler--prof)'), c = T.querySelectorAll('.gs-c2__col'), u = c[c.length - 1].getBoundingClientRect();
         return { baix: u.bottom, dreta: T.getBoundingClientRect().right, ample: document.documentElement.clientWidth, alt: window.innerHeight }; });
       ok(r.alt - r.baix < 40 && r.alt - r.baix > -2 && r.ample - r.dreta < 60, w + '×' + h + ': les columnes arriben a baix (' + Math.round(r.alt - r.baix) + ' px) i a la dreta (' + Math.round(r.ample - r.dreta) + ' px)');
       if (w === 2560) {
-        await p.click('[data-c2="fase"][data-n="7"]'); await p.waitForSelector('[data-c2="g7-niv"]');
+        await p.click('[data-c2="fase"][data-n="8"]'); await p.waitForSelector('[data-c2="g7-niv"]');
         const b = p.locator('[data-c2="g7-niv"][data-n="2n ESO"]');
-        ok(!(await b.isDisabled()), 'fase 7: el botó de 2n d’ESO ja no és desactivat');
+        ok(!(await b.isDisabled()), 'fase 8: el botó de 2n d’ESO ja no és desactivat');
         await b.click(); await p.waitForTimeout(200);
-        ok(await p.locator('.gs-c7__g', { hasText: '2n ESO' }).count() > 0 && await p.locator('.gs-c7__fila').count() > 0, 'fase 7: es veuen els grups-classe i les targetes de 2n d’ESO');
-        await p.screenshot({ path: path.join(SORTIDA, 'c2-fase7-2n.png') });
+        ok(await p.locator('.gs-c7__g', { hasText: '2n ESO' }).count() > 0 && await p.locator('.gs-c7__fila').count() > 0, 'fase 8: es veuen els grups-classe i les targetes de 2n d’ESO');
+        await p.screenshot({ path: path.join(SORTIDA, 'c2-fase8-2n.png') });
       }
       ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
     }
+  });
+  // PAS 188 · La fase 2 es parteix en 2 Agrupaments (abans ⚙ Configuració) i 3 Matèria-Agrupament (EC1): 8 fases
+  await prova('3 · Currículum 2: 8 fases (2 Agrupaments, 3 Matèria-Agrupament) i Esquema', async () => {
+    const x = await obre({ modul: 'curriculum2', amplada: 1600, alcada: 900 }); const p = x.page;
+    await p.waitForSelector('[data-c2="fase"][data-n="8"]');
+    ok(await p.locator('.gs-c2__fases > li').count() === 8, '8 fases a la capçalera');
+    const noms = await p.$$eval('.gs-c2__fases b', (b) => b.map((e) => e.textContent));
+    ok(noms[1] === 'Agrupaments' && noms[2] === 'Matèria-Agrupament' && noms[3] === 'Codocències' && noms[7] === 'Grups concrets', 'noms: ' + noms.join(' · '));
+    await p.click('[data-c2="fase"][data-n="2"]'); await p.waitForSelector('.gs-c2__carril');
+    ok(/Agrupaments · grups-classe i subgrups/.test(await p.textContent('#gsTaula')) && await p.locator('[data-c2="v2"]').count() === 0, 'fase 2: la configuració dels agrupaments (sense botó de tornada)');
+    await p.click('[data-c2="fase"][data-n="3"]'); await p.waitForTimeout(150);
+    ok(await p.locator('.gs-c2__carril').count() === 0 && /EC1/.test(await p.textContent('#gsTaula')) && await p.locator('[data-v="config"]').count() === 0, 'fase 3: les associacions matèria-agrupament (sense ⚙ Configuració)');
+    await p.click('[data-c2="fase"][data-n="4"]'); await p.waitForTimeout(150);
+    ok(/codocència/i.test(await p.textContent('#gsTaula')), 'fase 4: codocències');
+    await p.click('[data-c2="vista"]'); await p.waitForSelector('.gs-esq');
+    ok(await p.locator('.gs-esq .gs-esq__fase').count() === 9 && await p.locator('.gs-dev__fase').count() === 9, 'Esquema: 8 fases del Currículum 2 + el Taulell');
+    await p.locator('.gs-esq').screenshot({ path: path.join(SORTIDA, 'c2-esquema-8fases.png') });
+    const t = await p.textContent('.gs-esq'); ok(/Matèria-Agrup/.test(t) && /Fase 8/.test(t), 'Esquema: Fase 3 Matèria-Agrupament … Fase 8');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   resum();
 })();

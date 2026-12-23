@@ -37,7 +37,7 @@ function c2() {
     });
     posa(E(rob, oR, 2), 'Tecnologia'); posa(E(mus, oM, 2), 'Música');
   });
-  const fases = {}; [1, 2, 3, 4, 5, 6, 7].forEach((n) => { fases[n] = 'tancada'; });
+  const fases = {}; [1, 2, 3, 4, 5, 6, 7, 8].forEach((n) => { fases[n] = 'tancada'; });
   return { ok: true, fases, materies: mat, agrupaments: agr,
     carrecs: [{ id: 'CAR1', tipus: 'tutoria', nom: 'Tutors/es de 1r ESO', ambit: '1r ESO', profs: ['P01', 'P03'] }, { id: 'CAR2', tipus: 'coord_nivell', nom: 'Coordinació de 1r ESO', ambit: '1r ESO', profs: ['P09'] }],
     tutors_grup: [{ id: 'P05', nivell: '1r ESO', grup: 'C' }, { id: 'P02', nivell: '2n ESO', grup: 'A' }], ec1, codo, ec2: [], ec3, ec4, grups7: [], oferides: [], pcc4: {}, balanc_posicions: {},

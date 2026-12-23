@@ -1935,6 +1935,16 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - `Rebuts.gs` (la resposta «traslladat» apunta a institutjoanmiro.cat/gestio/) i un comentari de `procesa-contacte.js`.
 - El sitemap i el robots.txt ja feien servir https://institutjoanmiro.cat. A Google Cloud (client OAuth de GESTIO) ja hi ha els orígens https://institutjoanmiro.cat i https://www.institutjoanmiro.cat.
 
+## PAS 188 (23/12/2026)
+- **Currículum 2: 8 fases.** La fase 2 (Agrupaments) es parteix en dues:
+  - **Fase 2 · Agrupaments**: l'antiga «⚙ Configuració» (grups-classe, subgrups, Buit i ESO-BAT de cada nivell; `pintaAgrC2`). Es tanca amb `c2ValidaAgr_`.
+  - **Fase 3 · Matèria-Agrupament**: les antigues associacions EC1 (`pintaEc1C2`, «Genera agrupaments», repositori). Es tanca amb `c2ValidaEc1_`.
+  - Les altres es desplacen: 4 Codocències, 5 Especialitats, 6 Hores lectives i càrrecs, 7 Tauler de repartiment («Valida i tanca», tancament provisional), 8 Grups concrets.
+- Code.gs: `C2_FASES_` = 1…8 i `C2_F_` (número de cada fase per nom: mat, agr, ec1, codo, esp, ofe, rep, g7), que fan servir `c2_fase`, les accions de desar (`c2_agrupaments_desa` → 2, `c2_ec1_desa` → 3…), `c2Tanca6_` i la Desiderata 2 (cal la 6 tancada i la 7 oberta).
+- Migració de l'estat (`c2Fases_`, v 142 → 188): la 2 i la 3 noves prenen l'estat de l'antiga 2; les antigues 3…7 passen a 4…8. Code.gs línia 1 PAS 188.
+- gestio.js: `NOM_FASES_C2`, `FETES_C2`, sense el botó «⚙ Configuració» ni la vista `v2`; avisos d'espera, textos i Desiderata 2 renumerats; **Esquema** (fases, SVG amb la fase 2 nova i el Taulell del Planificador 2 a part, entitats enniuades i decisions) actualitzat.
+- Proves: `proves/e2e/desiderata2.cjs` (+ prova 3: 8 fases i Esquema; captura `c2-esquema-8fases.png`), `proves/gas/c2-fases.cjs` (migració).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
