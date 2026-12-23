@@ -1945,6 +1945,20 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - gestio.js: `NOM_FASES_C2`, `FETES_C2`, sense el botó «⚙ Configuració» ni la vista `v2`; avisos d'espera, textos i Desiderata 2 renumerats; **Esquema** (fases, SVG amb la fase 2 nova i el Taulell del Planificador 2 a part, entitats enniuades i decisions) actualitzat.
 - Proves: `proves/e2e/desiderata2.cjs` (+ prova 3: 8 fases i Esquema; captura `c2-esquema-8fases.png`), `proves/gas/c2-fases.cjs` (migració).
 
+## PAS 190 (23/12/2026)
+- **Grup mixt entre nivells**: alumnat de grups-classe de nivells diferents (p. ex. part de 1r ESO A i part de 2n ESO C) que fa unes matèries **pròpies** junt, amb un docent per matèria. Guies: «Currículum 2 · Grup mixt entre nivells.docx» i «Planificador 2 · Grup mixt entre nivells.docx».
+- **Currículum 2**:
+  - fase 1: les matèries del grup mixt, al nivell ESO-BAT (una per matèria; un docent i les hores una vegada);
+  - fase 2: un subgrup ESO-BAT pot dir de quins grups-classe surt l'alumnat, de **qualsevol nivell** («1r ESO A», «2n ESO C»). Code.gs: `c2PartGcMixt_`, `c2GcMixt_` (normalitza «nivell + lletra»), `c2ValidaAgr_` (el grup-classe ha d'existir) i `c2_agrupaments_desa` (no passa a majúscules els de l'ESO-BAT). Client: la finestra del subgrup ofereix els grups-classe de tots els nivells; reanomenar o esborrar un grup-classe també els canvia als grups mixtos. Helpers `gcMixtC2`, `esMixtC2`, `nivsMixtC2`, `lletresMixtC2`;
+  - fase 3: les EC1 de les matèries del grup mixt, al subgrup (ja funcionava).
+- **Planificador 2**:
+  - `itemsMixtH2`: les EC3 del grup mixt surten a tots els nivells dels seus grups-classe (`x.mixt`: agr, niv, de, propi, nivs). Al primer nivell s'editen i s'exporten; als altres són **còpia** (`mirallH2`: sense eines, no s'arrosseguen ni se seleccionen, doble clic avisa; l'espai és el del primer nivell).
+  - `netejaH2`: un **itinerari automàtic** `mx-<subgrup>` per nivell (lletres d'aquell nivell) amb les targetes del grup mixt; no s'elimina, ni s'ajunta, ni es vincula; no s'hi poden posar altres targetes ni treure'n les seves.
+  - Avisos (fase Itineraris): cal un itinerari amb la resta de cada grup-classe, i amb les mateixes hores que el del grup mixt. Blocs automàtics: el grup mixt només entra a «Blocs codocència».
+  - Exportació: cada S0 del grup mixt una sola vegada, amb `mixt: {nom, grups_classe, itineraris}`; els itineraris porten `mixt`. Avís si no s'exporten tots els nivells del grup.
+- **Generador** (`generador-horaris-pas190.patch`): `planificador2.py` converteix el grup mixt en una assignació amb els grups-classe dels dos nivells i un subgrup «Grup mixt · …» que només ocupa l'itinerari del grup mixt de cada grup-classe (com un subgrup amb `itineraris` del PAS 76); `_sg_itin` (un subgrup per itinerari i grup-classe). Prova `tests/test_grup_mixt.py` (4).
+- Proves: `proves/e2e/grupmixt.cjs` (14), `proves/gas/grup-mixt.cjs` (5). Esquema del Currículum 2: decisió «Grup mixt entre nivells».
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -1581,6 +1581,12 @@ body.gs-h2-arr .gs-h2__colfons { border-color: #c9c6ef; }
 .gs-h2__tros { border: 1px dashed #b8bed0; border-radius: 10px; padding: .45rem .6rem; color: #5b6275; font-size: .85rem; background: #fff; }
 .gs-h2__itin { position: relative; z-index: 1; border: 2px dashed #7a70d6; border-radius: 12px; background: #f7f6ff; padding: .35rem .45rem .5rem; min-width: 0; }
 .gs-h2__itin > header { position: relative; cursor: grab; padding: .1rem 4.8rem .35rem .1rem; color: #3c3489; }
+/* PAS 190 · grup mixt entre nivells: itinerari automàtic i targetes (les còpies, només consulta) */
+.gs-h2__itin--mixt { border-color: #0f7a6e; background: #effaf8; }
+.gs-h2__itin--mixt > header { cursor: default; color: #0b5c53; padding-right: 3.4rem; }
+.gs-h2__mx { display: inline-block; margin-left: .3rem; padding: 0 .35rem; border-radius: 999px; background: #d7f2ee; color: #0b5c53; font-size: .72rem; font-weight: 700; }
+.gs-h2__card.is-mixt { cursor: default; }
+.gs-h2__card.is-mirall { opacity: .72; border-style: dashed; }
 .gs-h2__itin.is-tros { border-style: dotted; }
 .gs-h2__itinc { min-height: 40px; }
 .gs-h2__camp { display: flex; flex-direction: column; gap: .2rem; font-weight: 600; }

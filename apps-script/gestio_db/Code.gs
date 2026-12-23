@@ -1,4 +1,4 @@
-// PAS 188 · 23/12/2026 · versió del Code.gs (Currículum 2: 8 fases; la fase 2 es parteix en 2 Agrupaments (configuració) i 3 Matèria-Agrupament)
+// PAS 190 · 23/12/2026 · versió del Code.gs (grup mixt entre nivells: subgrups ESO-BAT amb grups-classe de diversos nivells)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1323,6 +1323,11 @@ function c2ValidaEc1_(ec1, D, err, complet) {
   if (complet) D.materies.forEach((m) => { if (!n[m.id]) err.push(m.materia + ' · ' + m.nivell + ': sense cap agrupament (EC1).'); });
   return err;
 }
+// PAS 190 · Grups-classe d'un subgrup ESO-BAT (grup mixt entre nivells): «1r ESO A» (nivell + lletra)
+function c2PartGcMixt_(g) { const t = String(g || '').trim().replace(/\s+/g, ' '), tl = t.toLowerCase();
+  const n = NIVELLS_ESO.concat(NIVELLS_BAT).slice().sort((a, b) => b.length - a.length).filter((v) => tl.indexOf(v.toLowerCase() + ' ') === 0)[0];
+  if (!n) return null; const ll = t.slice(n.length).trim().toUpperCase(); return /^[A-Z0-9]{1,4}$/.test(ll) ? { niv: n, ll: ll } : null; }
+function c2GcMixt_(g) { const q = c2PartGcMixt_(g); return q ? q.niv + ' ' + q.ll : String(g || '').trim().slice(0, 20); }
 const c2NomAgr_ = (a) => a.tipus === 'grup_classe' ? a.nivell + ' ' + a.nom : a.nom;
 // PAS 127b · Comprovació de la fase 3 (Especialitats): cada EC2 amb especialitat; en tancar, una especialitat real (també les
 // tutories, que no en tenen de pròpia però sí qui la fa) i les parts d'una EC1 sumen les seves hores
@@ -1565,7 +1570,9 @@ function c2ValidaAgr_(agr, err) {
     if (x.tipus !== 'grup_classe') {
       if (!x.nom) err.push('Un subgrup de ' + x.nivell + ' no té nom.');
       const L = gc[x.nivell] || []; if (!x.grups.length && !multi) err.push(nom + ': cal almenys un grup-classe.');   // PAS 132: ESO-BAT, sense grups-classe
-      x.grups.forEach((g) => { if (L.indexOf(g) < 0) err.push(nom + ': el grup-classe ' + g + ' no és de ' + x.nivell + '.'); });
+      // PAS 190 · GRUP MIXT: un subgrup ESO-BAT pot dir de quins grups-classe (de qualsevol nivell) surt l'alumnat: «1r ESO A», «2n ESO C»
+      if (multi) x.grups.forEach((g) => { const q = c2PartGcMixt_(g); if (!q || (gc[q.niv] || []).indexOf(q.ll) < 0) err.push(nom + ': el grup-classe ' + g + ' no existeix.'); });
+      else x.grups.forEach((g) => { if (L.indexOf(g) < 0) err.push(nom + ': el grup-classe ' + g + ' no és de ' + x.nivell + '.'); });
       if (x.tipus === 'itinerari' && x.grups.length !== 1) err.push(nom + ': un itinerari és d\'un sol grup-classe.');
       x.itineraris.forEach((i) => { if (!itin[i] || itin[i].nivell !== x.nivell) err.push(nom + ': itinerari desconegut (' + i + ').'); }); }
     const kn = x.nivell + '|' + normSg_(x.tipus === 'grup_classe' ? 'GC ' + x.nom : x.nom); if (noms[kn]) err.push(nom + ': repetit.'); noms[kn] = 1;
@@ -1716,7 +1723,7 @@ function c2_(ctx, req) {
       const nouG = codiSeg_((req.agrupaments || []).filter((x) => x.tipus === 'grup_classe'), 'G'), nouS = codiSeg_((req.agrupaments || []).filter((x) => x.tipus !== 'grup_classe'), 'S'), mapa = {};
       const ll = (req.agrupaments || []).slice(0, 1000).map((x) => { const gc = x.tipus === 'grup_classe', id = gc ? nouG(x) : nouS(x); mapa[String(x.id || '')] = id;
         return { id: id, nivell: String(x.nivell || ''), tipus: String(x.tipus || ''), nom: gc ? String(x.nom || '').trim().toUpperCase().slice(0, 4) : x.tipus === C2_BUIT_ ? 'Buit' : String(x.nom || '').trim().slice(0, 40), clau: x.tipus === C2_BUIT_ ? '' : String(x.clau || '').trim().slice(0, 20),
-          grups: gc ? [] : (Array.isArray(x.grups) ? x.grups : []).map((g) => String(g).toUpperCase()).filter((g, i, a) => a.indexOf(g) === i), itineraris: gc ? [] : (Array.isArray(x.itineraris) ? x.itineraris : []).map(String) }; });
+          grups: gc ? [] : (Array.isArray(x.grups) ? x.grups : []).map((g) => String(x.nivell) === NIVELL_MULTI ? c2GcMixt_(g) : String(g).toUpperCase()).filter((g, i, a) => g && a.indexOf(g) === i), /* PAS 190: ESO-BAT, «1r ESO A» */ itineraris: gc ? [] : (Array.isArray(x.itineraris) ? x.itineraris : []).map(String) }; });
       ll.forEach((x) => { x.itineraris = x.itineraris.map((i) => mapa[i] || i); });
       const err = c2ValidaAgr_(ll, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
       c2Escriu_(ss, C2_AGR_, CAP_C2_AGR_, ll.map((x) => ({ id: x.id, nivell: x.nivell, tipus: x.tipus, nom: x.nom, clau_clickedu: x.clau, grups_classe: x.grups.join('|'), itineraris: x.itineraris.join('|') })), email);
