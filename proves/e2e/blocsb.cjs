@@ -197,18 +197,23 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
   });
   await prova('12 · Sessions lectives (PAS 176): les 5 fases, es pot anar a qualsevol i es ressalten les eines', async () => {
     const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
-    ok(await p.locator('[data-h2="fase"]').count() === 5, '5 fases');
+    ok(await p.locator('[data-h2="fase"]').count() === 6, '6 fases (PAS 184: la 1, Distribució matèries)');
     const noms = await p.$$eval('[data-h2="fase"] b', (L) => L.map((b) => b.firstChild.textContent.trim()));
-    ok(noms.join('|') === 'Espais|Blocs i codocències|Dies|Itineraris|Exportació', 'noms: ' + noms.join(' · '));
-    ok(/^1 · Espais/.test(await p.textContent('.gs-h2__fasep')), 'per defecte, la fase 1');
+    ok(noms.join('|') === 'Distribució matèries|Espais|Blocs i codocències|Dies|Itineraris|Exportació', 'noms: ' + noms.join(' · '));
+    ok(/^2 · Espais/.test(await p.textContent('.gs-h2__fasep')), 'per defecte, la fase 2 (Espais)');
     await p.click('[data-h2="fase"][data-n="4"]'); await p.waitForTimeout(100);
-    ok(await p.$eval('#gsTaula', (t) => t.classList.contains('gs-h2--f4')) && /^4 · Itineraris/.test(await p.textContent('.gs-h2__fasep')), 'directament a la fase 4 (sense passar per les altres)');
+    ok(await p.$eval('#gsTaula', (t) => t.classList.contains('gs-h2--f4')) && /^5 · Itineraris/.test(await p.textContent('.gs-h2__fasep')), 'directament a la fase 5 · Itineraris (sense passar per les altres)');
     await p.click('[data-h2="fase"][data-n="2"]'); await p.waitForTimeout(100);
     ok(await p.$eval('[data-h2="auto"][data-t="hb"]', (b) => getComputedStyle(b).boxShadow !== 'none'), 'a la fase 2 es ressalten les eines de blocs');
     await totAlTaulell(p);
     ok(/sense espai/.test(await p.textContent('[data-h2="fase"][data-n="1"]')) && /sense bloc/.test(await p.textContent('[data-h2="fase"][data-n="2"]')), 'estat: targetes sense espai i sense bloc');
+    // PAS 184: la fase 1 és Distribució matèries (la pestanya «Sessions lectives» continua marcada)
+    await p.click('[data-h2="fase"][data-n="0"]'); await p.waitForSelector('[data-h2="ec4-dist"]');
+    ok(await p.getAttribute('[data-h2="tab"][data-t="ses"]', 'aria-selected') === 'true' && await p.getAttribute('[data-h2="fase"][data-n="0"]', 'aria-pressed') === 'true' && !(await p.locator('[data-h2="tab"][data-t="materies"]').count()), 'fase 1 · Distribució matèries, dins de Sessions lectives');
+    await p.click('[data-h2="fase"][data-n="1"]'); await p.waitForSelector('[data-h2="buida"]');
+    ok(/^2 · Espais/.test(await p.textContent('.gs-h2__fasep')), 'i d’allà, al Taulell (fase 2)');
     await p.reload(); await p.waitForSelector('[data-h2="buida"]');
-    ok(/^2 · Blocs/.test(await p.textContent('.gs-h2__fasep')), 'recorda la fase en tornar a carregar');
+    ok(/^2 · Espais/.test(await p.textContent('.gs-h2__fasep')), 'recorda la fase en tornar a carregar');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
 
@@ -324,7 +329,7 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
   });
   await prova('18 · Capçalera compacta (PAS 179)', async () => {
     const x = await obre(); const p = x.page; await p.setViewportSize({ width: 1900, height: 1000 }); await p.waitForSelector('[data-h2="buida"]');
-    ok(await p.locator('.gs-h2__pest [data-h2="fase"]').count() === 5, 'les fases, a la fila de les seccions');
+    ok(await p.locator('.gs-h2__pest [data-h2="fase"]').count() === 6, 'les fases, a la fila de les seccions');
     ok(await p.locator('.gs-h2__fila2 .gs-h2__fasep').count() === 1 && await p.locator('.gs-h2__fila2 .gs-c2__kpis').count() === 1, 'l’explicació de la fase i els comptadors, a la mateixa fila');
     ok(await p.evaluate(() => { const b = document.querySelector('.gs-h2__barra'), n = b && b.querySelector('.gs-c2__nivs'), d = b && b.querySelector('[data-h2="buida"]'); return !!(n && d && (n.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'els nivells, a l’esquerra de «Buida repositori»');
     ok(!(await p.isVisible('[data-h2="auto"][data-t="codo"]')), 'els blocs automàtics, plegats en un menú');

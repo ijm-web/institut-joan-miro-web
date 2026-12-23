@@ -7,7 +7,9 @@ const NOMES = (process.env.PROVES_NOMES || '').split(',').filter(Boolean);   // 
 const prova = (nom, fn) => (!NOMES.length || NOMES.indexOf(nom.split(' ')[0]) >= 0 ? prova0(nom, fn) : Promise.resolve());
 const BTN = (p, t) => p.locator('#gsModalBtns button', { hasText: t });
 const taula = (p) => p.waitForSelector('[data-h2="buida"]');
-const tab = async (p, t) => { await p.click('[data-h2="tab"][data-t="' + t + '"]'); await p.waitForTimeout(150); };
+// PAS 184: «Distribució matèries» és la fase 1 de Sessions lectives (data-h2="fase" data-n="0")
+const tab = async (p, t) => { if (t === 'materies' && !(await p.locator('[data-h2="fase"][data-n="0"]').count())) { await p.click('[data-h2="tab"][data-t="ses"]'); await p.waitForTimeout(150); }
+  await p.click(t === 'materies' ? '[data-h2="fase"][data-n="0"]' : '[data-h2="tab"][data-t="' + t + '"]'); await p.waitForTimeout(150); };
 const desats = (x, k) => x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos[k] !== undefined);
 const card = (p, materia, grup) => p.locator('#gsH2Taulell article[data-h2t]', { hasText: materia }).filter({ hasText: grup }).first();
 const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.screenshot({ path: path.join(SORTIDA, nom + '.png') }); };
@@ -212,7 +214,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
   await prova('12 · Reunions i Regles (PAS 166)', async () => {
     const x = await obre({ amplada: 1600, alcada: 900 }); const p = x.page; await taula(p);
     const noms = await p.locator('.gs-h2__pest [role="tab"]').allTextContents();
-    ok(noms.join('|') === 'Marc horari|Aules|Professorat|Guàrdies|Reunions|Regles|Distribució matèries|Sessions lectives', 'pestanyes: ' + noms.join(' · '));
+    ok(noms.join('|') === 'Marc horari|Aules|Professorat|Guàrdies|Reunions|Regles|Sessions lectives', 'pestanyes: ' + noms.join(' · '));
     await tab(p, 'reunions');
     ok(/Còpia|Encara no s’ha desat/.test(await p.textContent('.gs-c2__barra')) && await p.locator('tr[data-re]').count() === 1, 'Reunions: les del Planificador mentre no se’n desen de pròpies (1)');
     await p.click('[data-a="proposa-reunions"]'); await p.waitForTimeout(150);

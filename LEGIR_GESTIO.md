@@ -1890,6 +1890,12 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Funcions: `grupsHoresBH2`, `avaluaParellesH2`, `aparellamentsH2`, `assistentParellesBH2`, `muntaParellesH2`. Sense ajuda (mòdul de desenvolupament amagat).
 - Proves: `proves/e2e/parellesb.cjs` (24).
 
+## PAS 184 (23/12/2026)
+
+- **Planificador 2**: «Distribució matèries» ja no és una pestanya: és la **fase 1 de Sessions lectives** (és la distribució horària de les sessions lectives). Les fases del Taulell passen a ser 2 Espais · 3 Blocs i codocències · 4 Dies · 5 Itineraris · 6 Exportació (per dins, `S.h2.fase` continua sent 1–5; la fase 1 és `data-n="0"`, que obre `S.h2.tab = 'materies'` amb la pestanya «Sessions lectives» marcada). La fase recordada (`gs_h2_fase`) és sempre una del Taulell.
+- **Generador (patch a part, `generador-horaris-pas184.patch`)**: a la validació, si les aules d'un tipus (p. ex. desdoblament) no hi caben, ara és un **avís** quan el que sobra cap a les aules ordinàries lliures («calen 73 h i n'hi ha 60; 13 h aniran a les alternatives o a una aula ordinària lliure»), perquè el motor reparteix les aules al final i fa servir una ordinària lliure. Error només si no hi caben ni així (aules ordinàries: franges − les seves hores − les sessions sense aula preferent).
+- Proves: `blocsb.cjs` (110) i `planificador2.cjs` (84) adaptades; generador: `test_aules_de_tipus_que_sobren_a_les_ordinaries` (100 proves).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
