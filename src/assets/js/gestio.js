@@ -9811,20 +9811,22 @@
     ajustaAlcada();
   }
   function formWeb(x) {
-    var q = S.web.q, C = WEB_Q[q], nou = !x, avui = S.web.avui;
+    var q = S.web.q, C = WEB_Q[q], nou = !x, avui = S.web.avui; llWeb = 'ca';
     x = x || (q === 'destacats' ? { data: avui, fins_a: '', titol: { ca: '', es: '', en: '' }, text: { ca: '', es: '', en: '' } } : { data: avui, titol: '', text: '', imatge: '' });
     var tx = function (l) { return C.idiomes ? x.text[l] || '' : x.text || ''; }, ti = function (l) { return C.idiomes ? x.titol[l] || '' : x.titol || ''; };
-    var camps = function (l, nomL) { return '<label class="gs-not__camp">Títol' + nomL + ' <input type="text" id="gsWebT' + l + '" maxlength="150" value="' + esc(ti(l)) + '"></label>' +
-      '<label class="gs-not__camp">Text' + nomL + ' <textarea id="gsWebX' + l + '" rows="' + (l === 'ca' ? 6 : 4) + '" maxlength="4000">' + esc(tx(l)) + '</textarea></label>'; };
-    var html = '<div class="gs-not__form gs-web__form">' +
-      '<div class="gs-web__dates"><label class="gs-not__camp">Data <input type="date" id="gsWebD" value="' + esc(x.data) + '"> <small class="gs-gris">la que es veu; amb una data futura, es publica aquell dia</small></label>' +
-      (C.idiomes ? '<label class="gs-not__camp">Fins a <input type="date" id="gsWebF" value="' + esc(x.fins_a || '') + '"> <small class="gs-gris">opcional: l’últim dia que surt</small></label>' : '') + '</div>' +
+    var camps = function (l, nomL) { return '<label class="gs-web__camp">Títol' + nomL + ' <input type="text" id="gsWebT' + l + '" maxlength="150" value="' + esc(ti(l)) + '"></label>' +
+      '<label class="gs-web__camp">Text' + nomL + ' <textarea id="gsWebX' + l + '" rows="' + (l === 'ca' ? 6 : 4) + '" maxlength="4000">' + esc(tx(l)) + '</textarea></label>'; };
+    // PAS 186c: dues columnes: els camps i, a la dreta, la previsualització com una targeta del web (sempre a la vista)
+    var html = '<div class="gs-web__form"><div class="gs-web__camps">' +
+      '<div class="gs-web__dates"><label class="gs-web__camp">Data <input type="date" id="gsWebD" value="' + esc(x.data) + '"><small>la que es veu; amb una data futura, es publica aquell dia</small></label>' +
+      (C.idiomes ? '<label class="gs-web__camp">Fins a <input type="date" id="gsWebF" value="' + esc(x.fins_a || '') + '"><small>opcional: l’últim dia que surt</small></label>' : '') + '</div>' +
       camps('ca', C.idiomes ? ' (català)' : '') +
       '<p class="gs-ajuda">Paràgrafs: una línia en blanc. Llista: línies que comencen per «- ». <code>**negreta**</code> · <code>[text](https://…)</code>.</p>' +
       (C.idiomes ? '<details class="gs-web__trad"' + (ti('es') || ti('en') ? ' open' : '') + '><summary>Traduccions (opcional; si no n’hi ha, es mostra el català)</summary>' + camps('es', ' (castellà)') + camps('en', ' (anglès)') + '</details>' :
-        '<label class="gs-not__camp">Imatge <input type="url" id="gsWebI" maxlength="500" value="' + esc(x.imatge || '') + '" placeholder="https://… (opcional)"> <small class="gs-gris">l’adreça d’una imatge pública</small></label>') +
-      '<h4 class="gs-rev__t2">Previsualització <small class="gs-gris" id="gsWebPl">' + (C.idiomes ? '(català)' : '') + '</small></h4><div class="gs-rev__previ" id="gsWebP">' + previWeb(ti('ca'), tx('ca')) + '</div>' +
-      '<p class="prog-avis" id="gsWebErr" hidden></p></div>';
+        '<label class="gs-web__camp">Imatge <input type="url" id="gsWebI" maxlength="500" value="' + esc(x.imatge || '') + '" placeholder="https://… (opcional)"><small>l’adreça d’una imatge pública</small></label>') +
+      '<p class="prog-avis" id="gsWebErr" hidden></p></div>' +
+      '<aside class="gs-web__prev"><h4 class="gs-rev__t2">Previsualització <small class="gs-gris" id="gsWebPl">' + (C.idiomes ? '(català)' : '') + '</small></h4>' +
+      '<div class="gs-web__card" id="gsWebP">' + previWeb(ti('ca'), tx('ca'), x.data, 'ca', x.imatge) + '</div><p class="gs-ajuda">Així es veurà ' + (C.idiomes ? 'a la portada' : 'a la pàgina Notícies') + ' (la lletra pot ser una mica diferent).</p></aside></div>';
     var llegeix = function () { var o = { id: x.id || '', data: $('gsWebD').value };
       if (C.idiomes) { o.fins_a = $('gsWebF').value; ['ca', 'es', 'en'].forEach(function (l) { o['titol_' + l] = $('gsWebT' + l).value.trim(); o['text_' + l] = $('gsWebX' + l).value.trim(); }); }
       else { o.titol = $('gsWebTca').value.trim(); o.text = $('gsWebXca').value.trim(); o.imatge = $('gsWebI').value.trim(); }
@@ -9837,12 +9839,21 @@
     setTimeout(function () { if ($('gsWebTca')) $('gsWebTca').focus(); }, 0);
   }
   // PAS 186b · La previsualització: el títol i el text del camp que s'edita (català, castellà o anglès), com es veuran al web
-  function previWeb(t, x) { return (t ? '<p class="gs-web__pt"><b>' + esc(t) + '</b></p>' : '') + (htmlTextWeb(x) || '<p class="gs-gris">(sense text)</p>'); }
-  document.addEventListener('input', function (e) {
-    var m = /^gsWeb([TX])(ca|es|en)$/.exec(e.target && e.target.id || ''); if (!m || !$('gsWebP')) return;
-    $('gsWebP').innerHTML = previWeb(($('gsWebT' + m[2]) || {}).value || '', ($('gsWebX' + m[2]) || {}).value || '');
-    if ($('gsWebPl') && S.web && WEB_Q[S.web.q] && WEB_Q[S.web.q].idiomes) $('gsWebPl').textContent = '(' + { ca: 'català', es: 'castellà', en: 'anglès' }[m[2]] + ')';
-  });
+  function previWeb(t, x, data, l, img) {
+    var d = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(data || '')) { try { d = new Date(data + 'T12:00:00').toLocaleDateString({ ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[l] || 'ca-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (er) { d = data; } }
+    return (img && /^https:\/\//.test(img) ? '<img class="gs-web__img" src="' + esc(img) + '" alt="">' : '') + (d ? '<p class="gs-web__pd">' + esc(d) + '</p>' : '') +
+      '<p class="gs-web__pt">' + (t ? esc(t) : '<span class="gs-gris">(sense títol)</span>') + '</p>' + (htmlTextWeb(x) || '<p class="gs-gris">(sense text)</p>');
+  }
+  var llWeb = 'ca';   // l'idioma que es previsualitza (el del darrer camp editat)
+  function refrescaPreviWeb(l) {
+    if (!$('gsWebP')) return; llWeb = l || llWeb; if (!$('gsWebT' + llWeb)) llWeb = 'ca';
+    $('gsWebP').innerHTML = previWeb(($('gsWebT' + llWeb) || {}).value || '', ($('gsWebX' + llWeb) || {}).value || '', ($('gsWebD') || {}).value || '', llWeb, ($('gsWebI') || {}).value || '');
+    if ($('gsWebPl') && S.web && WEB_Q[S.web.q] && WEB_Q[S.web.q].idiomes) $('gsWebPl').textContent = '(' + { ca: 'català', es: 'castellà', en: 'anglès' }[llWeb] + ')';
+  }
+  ['input', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) {
+    var id = e.target && e.target.id || '', m = /^gsWeb[TX](ca|es|en)$/.exec(id);
+    if (m) refrescaPreviWeb(m[1]); else if (/^gsWeb[DI]$/.test(id)) refrescaPreviWeb();
+  }); });
   function accioWeb(accio, cos, msg) {
     return api(accio, cos, msg).then(function (r) {
       if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);

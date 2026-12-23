@@ -1895,3 +1895,19 @@ body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
 .gs-web__trad{ margin: 6px 0 10px; border: 1px solid #E6EBF2; border-radius: 8px; padding: 6px 10px; }
 .gs-web__trad summary{ cursor: pointer; font-size: 13px; color: var(--color-blue, #1C0CBC); }
 .gs-web__form textarea{ width: 100%; box-sizing: border-box; }
+
+/* PAS 186c · Formulari de Destacats i Notícies: camps a l'esquerra i previsualització (targeta del web) a la dreta */
+.gs-web__form{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px; align-items: start; }
+@media (max-width: 900px){ .gs-web__form{ grid-template-columns: minmax(0, 1fr); } }
+.gs-web__camp{ display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+.gs-web__camp input, .gs-web__camp textarea{ font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; resize: vertical; width: 100%; box-sizing: border-box; }
+.gs-web__camp small{ font-weight: 400; font-size: 12px; color: #6B7090; }
+.gs-web__dates .gs-web__camp{ flex: 1 1 200px; }
+.gs-web__prev{ position: sticky; top: 0; }
+.gs-web__card{ background: #fff; border: 1px solid #E6EBF2; border-radius: 14px; padding: 18px 20px; box-shadow: 0 8px 24px rgba(20, 10, 90, .08); font-size: 14px; line-height: 1.6; color: #1E1E2A; overflow-wrap: anywhere; }
+.gs-web__card p{ margin: 0 0 .6em; }
+.gs-web__card ul{ margin: 0 0 .6em; padding-left: 1.2em; }
+.gs-web__card a{ color: var(--color-blue, #1C0CBC); }
+.gs-web__pd{ font-size: 11px !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7090; margin-bottom: 4px !important; }
+.gs-web__pt{ font-size: 16px; font-weight: 700; color: var(--color-blue, #1C0CBC); line-height: 1.35; }
+.gs-web__img{ display: block; width: calc(100% + 40px); margin: -18px -20px 12px; max-height: 180px; object-fit: cover; border-radius: 14px 14px 0 0; background: #F0F1F5; }

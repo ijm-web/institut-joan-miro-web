@@ -1921,6 +1921,11 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Previsualització** (Destacats i Notícies): el títol i el text del camp que s'edita, també de les traduccions (castellà i anglès), amb un sol escoltador (`previWeb`).
 - Proves: `web.cjs` (36) i `destacats-noticies.cjs` (19).
 
+## PAS 186c (23/12/2026)
+
+- **Formulari de Destacats i Notícies**: dues columnes. A l'esquerra, els camps; a la dreta, sempre a la vista, la **previsualització** com una targeta del web (data en l'idioma, títol, text i, a les notícies, la imatge). Es refresca en escriure al títol o al text (també les traduccions: mostra l'idioma del darrer camp editat), en canviar la data o la imatge (`previWeb`, `refrescaPreviWeb`). Abans, la previsualització quedava sota les traduccions, separada del seu títol.
+- Les ajudes dels camps (data, «fins a», imatge) ja no es munten sobre els camps (classe pròpia `gs-web__camp`).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
