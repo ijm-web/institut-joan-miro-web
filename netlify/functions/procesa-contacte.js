@@ -30,7 +30,7 @@
 //                               va directament a l'HTML del formulari)
 //
 // 4) Un cop desplegat, la funció queda disponible automàticament a:
-//        https://institutjoanmiro.netlify.app/.netlify/functions/procesa-contacte
+//        https://institutjoanmiro.cat/.netlify/functions/procesa-contacte  (PAS 187; abans institutjoanmiro.netlify.app)
 //    (aquesta és l'adreça real del site a Netlify). L'HTML de
 //    contacte.html fa servir una ruta relativa (/.netlify/functions/...),
 //    així que ja funciona correctament amb aquest domini sense

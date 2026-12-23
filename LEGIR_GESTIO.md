@@ -1926,6 +1926,15 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Formulari de Destacats i Notícies**: dues columnes. A l'esquerra, els camps; a la dreta, sempre a la vista, la **previsualització** com una targeta del web (data en l'idioma, títol, text i, a les notícies, la imatge). Es refresca en escriure al títol o al text (també les traduccions: mostra l'idioma del darrer camp editat), en canviar la data o la imatge (`previWeb`, `refrescaPreviWeb`). Abans, la previsualització quedava sota les traduccions, separada del seu títol.
 - Les ajudes dels camps (data, «fins a», imatge) ja no es munten sobre els camps (classe pròpia `gs-web__camp`).
 
+## PAS 187 (23/12/2026)
+
+- **Domini propi**: el web és a **institutjoanmiro.cat** (l'adreça antiga, institutjoanmiro.netlify.app, hi redirigeix). Canvien les adreces que encara deien netlify.app:
+  - ajuda de GESTIO (`gestioAjuda.json`: «Obriu institutjoanmiro.cat/gestio…»);
+  - guia de criteris de PROGRAMACIONS (`lib/guies/guia_criteris.py`, cal regenerar el PDF) i `LEGIR_PROGRAMACIONS.md`;
+  - Code.gs: el logo dels PDF (`logo_pdf`; «configura» canvia també el valor del full config si encara era l'antic) — Code.gs línia 1 PAS 187;
+  - `Rebuts.gs` (la resposta «traslladat» apunta a institutjoanmiro.cat/gestio/) i un comentari de `procesa-contacte.js`.
+- El sitemap i el robots.txt ja feien servir https://institutjoanmiro.cat. A Google Cloud (client OAuth de GESTIO) ja hi ha els orígens https://institutjoanmiro.cat i https://www.institutjoanmiro.cat.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

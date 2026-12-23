@@ -1,4 +1,4 @@
-// PAS 186b · 23/12/2026 · versió del Code.gs (Destacats i Notícies del web: accions «destacatsweb_*» i «noticiesweb_*»; PAS 186: mòduls DESTACATS i NOTÍCIES)
+// PAS 187 · 23/12/2026 · versió del Code.gs (domini propi: institutjoanmiro.cat; logo dels PDF)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -105,7 +105,8 @@ const CONFIG_PER_DEFECTE = [
   ['amonestacions_avis_eso', '5', 'Amonestacions: nombre d\'amonestacions (ESO) que activa l\'avís (NOFC 5.3.2: cinc a l\'ESO).'],
   ['amonestacions_avis_bat', '2', 'Amonestacions: nombre d\'amonestacions (batxillerat) que activa l\'avís (NOFC 5.3.2: dues al batxillerat).'],
   ['amonestacions_periode', 'tot el curs', 'Amonestacions: període de l\'avís (1 setmana, 2 setmanes, 3 setmanes, 1 mes, 2 mesos, 3 mesos o tot el curs).'],
-  ['logo_pdf', 'https://institutjoanmiro.netlify.app/assets/programacions/logo-ijm.png', 'Logo que surt als PDF que fa l\'Apps Script (amonestacions).'],
+  ['logo_pdf', 'https://institutjoanmiro.cat/assets/programacions/logo-ijm.png',   // PAS 187: domini propi
+   'Logo que surt als PDF que fa l\'Apps Script (amonestacions).'],
   ['calendari_dates', '', 'Calendari › Dates clau (JSON: curs, inici i final de classes, trimestres, festius, lliure disposició, festes locals i vacances). Es canvia des del web; en blanc = les del curs 2026-2027.'],
   ['calendari_publicat', '', 'Calendari › darrera publicació (JSON amb les dates clau i els esdeveniments «General»). La posa el botó «Publica» del web: no la canvieu a mà.'],
   ['organigrama_publicat', '', 'PAS 128 · Organigrama del web › darrera publicació (JSON). La posa «Publica l\'organigrama» de Càrrecs i Ocupació: no la canvieu a mà.'],
@@ -3853,6 +3854,9 @@ function configura() {
   for (let i = 1; i < veq.length; i++) if (veq[i][0] === 'EQ-CAPS' && /Desiderata › Departaments/.test(String(veq[i][3] || ''))) shEq.getRange(i + 1, 4).setValues([['Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)']]);
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'desiderata' || vmod[i][0] === 'horaris') shMod.getRange(i + 1, 3).setValues([[MODULS_PER_DEFECTE.filter((m) => m[0] === vmod[i][0])[0][2]]]);
   webInicial_();   // PAS 186: els primers destacats i la primera notícia (només la primera vegada)
+  // PAS 187: el web és a institutjoanmiro.cat: el logo dels PDF, si encara era el de l'adreça antiga
+  { const sc = SpreadsheetApp.getActive().getSheetByName(FULL.conf); if (sc && sc.getLastRow() > 1) { const vc = sc.getDataRange().getValues();
+    for (let i = 1; i < vc.length; i++) if (vc[i][0] === 'logo_pdf' && /institutjoanmiro\.netlify\.app/.test(String(vc[i][1]))) sc.getRange(i + 1, 2).setValue(String(vc[i][1]).replace('institutjoanmiro.netlify.app', 'institutjoanmiro.cat')); } }
   // PAS 182b: la revista es diu «MésJoanmi» (si la descripció encara és la del PAS 181, es posa la nova)
   for (let i = 1; i < vmod.length; i++) if (vmod[i][0] === 'revista' && /Revista Joanmi/.test(String(vmod[i][2]))) shMod.getRange(i + 1, 3).setValues([[MODULS_PER_DEFECTE.filter((m) => m[0] === 'revista')[0][2]]]);
   if (!llegeix_(FULL.eq).some((q) => q.id_equip === 'EQ-CAPS')) SpreadsheetApp.getActive().getSheetByName(FULL.eq).appendRow(['EQ-CAPS', 'Caps de departament/àmbit', 'gestio', 'Caps de departament/àmbit: Desiderata, Edició pàgina web departaments/àmbits i Llibres de text (els membres es posen sols des de Currículum › Assignacions › Càrrecs)', 'si', '']);

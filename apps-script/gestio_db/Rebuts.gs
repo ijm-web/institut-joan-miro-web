@@ -204,7 +204,7 @@ function doPost(e) {
   // Versió 9 · fase 4: l'aplicació queda desactivada (tot torna «traslladat», també l'entrada i la consulta). Es reactiva
   // tornant GESTIO a la fase 3 o menys (config › rebuts_fase a ijm_nucli_db) i obrint-hi el mòdul Rebuts.
   const fase = req.action === 'ping' ? 0 : Number(llegeixConfig_().gestio_fase) || 0;
-  if (fase >= 4) return json_({ ok: false, error: 'traslladat', on: 'https://institutjoanmiro.netlify.app/gestio/' });
+  if (fase >= 4) return json_({ ok: false, error: 'traslladat', on: 'https://institutjoanmiro.cat/gestio/' });   // PAS 187: domini propi
   if (BLOQ_GESTIO_[req.action] && fase >= BLOQ_GESTIO_[req.action]) {
     registra_(req.usuari || '', 'bloquejat: es fa a GESTIO', req.action);
     return json_({ ok: false, error: 'fet_a_gestio' });

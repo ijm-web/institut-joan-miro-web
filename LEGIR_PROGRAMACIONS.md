@@ -1,6 +1,6 @@
 # Programacions (àrea privada) · com funciona i com activar-la
 
-Adreça: **https://institutjoanmiro.netlify.app/programacions**
+Adreça: **https://institutjoanmiro.cat/programacions** (PAS 187; abans institutjoanmiro.netlify.app, que hi redirigeix)
 
 ## Què hi ha
 

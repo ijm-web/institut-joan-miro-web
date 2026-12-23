@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "23 de desembre de 2026 (PAS 186)",
+  "versio": "23 de desembre de 2026 (PAS 187)",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -21,7 +21,7 @@
         "titol": "Entrar i sortir",
         "claus": "accés google compte sessió sortir permisos nivell",
         "text": [
-          "S'entra a **institutjoanmiro.netlify.app/gestio** amb el compte de Google **@institutjoanmiro.cat**. Cada persona veu només els mòduls que té assignats algun dels seus equips.",
+          "S'entra a **institutjoanmiro.cat/gestio** amb el compte de Google **@institutjoanmiro.cat**. Cada persona veu només els mòduls que té assignats algun dels seus equips.",
           "El nivell es veu a dalt a la dreta de cada mòdul:",
           "- **Consulta**: veure, filtrar i exportar.",
           "- **Edició**: a més, alta, baixa i modificació de files.",
@@ -2540,7 +2540,7 @@
         {
           "titol": "Entrar a la Desiderata",
           "text": [
-            "Obriu **institutjoanmiro.netlify.app/gestio** i entreu amb el vostre compte **@institutjoanmiro.cat**.",
+            "Obriu **institutjoanmiro.cat/gestio** i entreu amb el vostre compte **@institutjoanmiro.cat**.",
             "A la pàgina d'inici, obriu el mòdul **Desiderata**. Si no el veieu, la direcció encara no us ha posat com a cap del vostre departament/àmbit."
           ]
         },
@@ -2617,7 +2617,7 @@
         {
           "titol": "Entrar",
           "text": [
-            "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Llibres de text** (grup Organització del curs).",
+            "Obriu **institutjoanmiro.cat/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Llibres de text** (grup Organització del curs).",
             "Només hi editeu si sou **cap** del departament/àmbit a **Currículum › Assignacions**. Els responsables d'especialitat que no són caps no editen."
           ]
         },
@@ -2648,7 +2648,7 @@
         {
           "titol": "Entrar",
           "text": [
-            "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
+            "Obriu **institutjoanmiro.cat/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
             "Cal tenir **edició** o **administració** a Sancions, o ser **administrador** de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
           ]
         },
@@ -2695,7 +2695,7 @@
         {
           "titol": "Entrar",
           "text": [
-            "Obriu **institutjoanmiro.netlify.app/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
+            "Obriu **institutjoanmiro.cat/gestio**, entreu amb el compte **@institutjoanmiro.cat** i obriu el mòdul **Sancions** (grup Alumnat).",
             "Cal tenir **edició** o **administració** a Sancions, o ser **administrador** de Control d'entrada o d'Amonestacions (i tenir accés al mòdul Sancions)."
           ]
         },
@@ -2744,7 +2744,7 @@
         {
           "titol": "Entrar",
           "text": [
-            "Obriu **institutjoanmiro.netlify.app/gestio** i entreu amb el compte **@institutjoanmiro.cat**. El mòdul **Treball de recerca** és al grup **Alumnat**.",
+            "Obriu **institutjoanmiro.cat/gestio** i entreu amb el compte **@institutjoanmiro.cat**. El mòdul **Treball de recerca** és al grup **Alumnat**.",
             "N'hi ha prou amb el permís de **consulta** del mòdul: el que us deixa associar és constar com a **cap** del departament/àmbit a GESTIO (si no és així, aviseu la coordinació)."
           ]
         },

@@ -176,7 +176,7 @@ def contingut():
         return [KeepTogether(bloc)] + cua + [Spacer(1, 6)]
 
     E += fase(1, "Entrar", [
-        'Obriu <link href="https://institutjoanmiro.netlify.app/programacions" color="#1C0CBC"><u>institutjoanmiro.netlify.app/programacions</u></link> amb Chrome.',
+        'Obriu <link href="https://institutjoanmiro.cat/programacions" color="#1C0CBC"><u>institutjoanmiro.cat/programacions</u></link> amb Chrome.',
         "Premeu <b>Inicia la sessió amb Google</b> i trieu el compte @institutjoanmiro.cat.",
         "A la portada PROGRAMACIONS, premeu la targeta <b>Gestió Criteris de Qualificació</b>."],
         [caixa("La web recorda les dades 10 minuts: podeu canviar d’apartat sense esperar. Si no veieu un canvi fet per algú altre, premeu "
