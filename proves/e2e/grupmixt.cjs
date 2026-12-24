@@ -57,5 +57,19 @@ const exporta = async (p, nivs) => {
     ok(J.itineraris.filter((i) => i.mixt).length === 2, 'i l’itinerari del grup mixt de cada nivell');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
+  // PAS 192 · Distribució matèries: les matèries ESO-BAT també (el grup mixt s'exporta amb la seva distribució)
+  await prova('3 · Distribució matèries: nivell ESO-BAT', async () => {
+    const x = await obre({ srv: srvMixt() }); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
+    await p.click('[data-h2="fase"][data-n="0"]'); await p.waitForSelector('[data-h2f="matniv"]');
+    ok((await p.$$eval('[data-h2f="matniv"] option', (o) => o.map((e) => e.textContent))).indexOf('ESO-BAT') >= 0, 'el desplegable de nivell té ESO-BAT');
+    await p.selectOption('[data-h2f="matniv"]', 'ESO-BAT'); await p.waitForTimeout(150);
+    const fila = p.locator('tr[data-fila]', { hasText: 'Socials (grup mixt)' });
+    ok(await fila.count() === 1 && /GM 1A-2B/.test(await fila.textContent()) && /grup mixt/.test(await p.textContent('#gsTaula')), 'surten les matèries del grup mixt, amb l’explicació');
+    await fila.locator('[data-d="2"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(200);
+    await p.click('[data-h2="fase"][data-n="1"]'); await p.waitForTimeout(150);
+    const J = await exporta(p, ['1r ESO', '2n ESO']), s0 = J.s0.filter((q) => q.mixt && /Socials/.test(q.sessions[0].materia))[0];
+    ok(s0 && JSON.stringify(s0.sessions[0].permeses) === '["2"]', 'exportació: la Socials del grup mixt només permet «2» (' + (s0 ? JSON.stringify(s0.sessions[0].permeses) : '—') + ')');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
   resum();
 })();

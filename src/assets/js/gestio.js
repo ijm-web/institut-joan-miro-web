@@ -7690,12 +7690,18 @@
   // a tots els nivells dels seus grups-classe, dins de l'itinerari automàtic «mx-<subgrup>»: al primer nivell (mixt.propi), on
   // s'editen (espai, tisores, relacions) i s'exporten; als altres, com a còpia de consulta (no s'exporten ni s'editen).
   function itemsMixtH2(niv) {
-    var C = S.c2; if (!C || !C.agr || !C.agr.some(esMixtC2)) return [];
-    var E2 = {}, P = {}; ec2sC2().forEach(function (x) { E2[x.id] = x; }); (C.ec4real || []).forEach(function (x) { P[x.ec3] = x.prof; }); (C.ec4 || []).forEach(function (x) { if (x.prof) P[x.ec3] = x.prof; });
-    return C.ec3.map(function (y) { var e2 = E2[y.ec2], e1 = e2 && ec1C2(e2.ec1), m = e1 && matC2(e1.ec0), a = e1 && agrC2(e1.agr); if (!m || !a || m.nivell !== 'ESO-BAT' || !esMixtC2(a)) return null;
-      var nv = nivsMixtC2(a); if (nv.indexOf(niv) < 0) return null;
-      var k = y.ec2 + '|' + (y.sub || ''); return { k: k, y: y, e2: e2, e1: e1, m: m, a: a, esp: y.especialitat || ESP_CAP_C2, prof: P[k] || '', mixt: { agr: a.id, niv: niv, de: nv[0], propi: nv[0] === niv, nivs: nv } }; }).filter(Boolean).sort(ordreEc3C2);
+    if (!S.c2 || !S.c2.agr || !S.c2.agr.some(esMixtC2)) return [];
+    return itemsEsoBatH2().map(function (x) { if (!esMixtC2(x.a)) return null; var nv = nivsMixtC2(x.a); if (nv.indexOf(niv) < 0) return null;
+      return Object.assign({}, x, { mixt: { agr: x.a.id, niv: niv, de: nv[0], propi: nv[0] === niv, nivs: nv } }); }).filter(Boolean);
   }
+  // PAS 192 · les EC3 de les matèries ESO-BAT (multinivell: grup mixt, Acollida, Atenció individual…), per a la Distribució matèries
+  function itemsEsoBatH2() {
+    var C = S.c2; if (!C || !C.ec3) return [];
+    var E2 = {}, P = {}; ec2sC2().forEach(function (x) { E2[x.id] = x; }); (C.ec4real || []).forEach(function (x) { P[x.ec3] = x.prof; }); (C.ec4 || []).forEach(function (x) { if (x.prof) P[x.ec3] = x.prof; });
+    return C.ec3.map(function (y) { var e2 = E2[y.ec2], e1 = e2 && ec1C2(e2.ec1), m = e1 && matC2(e1.ec0), a = e1 && agrC2(e1.agr); if (!m || !a || m.nivell !== 'ESO-BAT') return null;
+      var k = y.ec2 + '|' + (y.sub || ''); return { k: k, y: y, e2: e2, e1: e1, m: m, a: a, esp: y.especialitat || ESP_CAP_C2, prof: P[k] || '' }; }).filter(Boolean).sort(ordreEc3C2);
+  }
+  function nivsDistH2() { return itemsEsoBatH2().length ? NIVS_H2.concat(['ESO-BAT']) : NIVS_H2; }   // PAS 192: + ESO-BAT
   function mixtH2(id) { var I = infoH2(id); return I && I.xs.some(function (x) { return !!x.mixt; }) ? I.xs[0].mixt : null; }
   function mirallH2(id) { var q = mixtH2(id); return !!q && !q.propi; }
   function avisMixtH2(id) { var q = mixtH2(id); return toast(q && !q.propi ? 'Targeta del grup mixt: s’edita a ' + q.de + ' (aquí només es consulta)' : 'Les targetes del grup mixt queden al seu itinerari (no es poden moure ni ajuntar en blocs)', true); }
@@ -8095,10 +8101,10 @@
   // DISTRIBUCIONS PERMESES. Clau: la de l'EC3 (la de la 1a EC2 en una codocència). Config › h2_mat i h2_dist.
   function clauDistH2(x) { return x.e2.codo ? x.e2.ec1 + '|' + (x.y.sub || '') : x.k; }
   function filesDistH2(niv) { var o = [], P = {};
-    itemsG7C2(niv).forEach(function (x) { var k = clauDistH2(x), f = P[k]; if (!f) { f = P[k] = { k: k, xs: [], m: x.m, x: x, h: Number(x.y.hores || 0), profs: [], codo: !!x.e2.codo }; o.push(f); }
+    (niv === 'ESO-BAT' ? itemsEsoBatH2() : itemsG7C2(niv)).forEach(function (x) { var k = clauDistH2(x), f = P[k]; if (!f) { f = P[k] = { k: k, xs: [], m: x.m, x: x, h: Number(x.y.hores || 0), profs: [], codo: !!x.e2.codo }; o.push(f); }
       f.xs.push(x); if (x.prof && f.profs.indexOf(x.prof) < 0) f.profs.push(x.prof); });
     return o.sort(function (a, b) { return ordreEc3C2(a.x, b.x); }); }
-  function filaDistH2(k) { var f = null; NIVS_H2.some(function (n) { f = filesDistH2(n).filter(function (q) { return q.k === k; })[0] || null; return !!f; }); return f; }
+  function filaDistH2(k) { var f = null; nivsDistH2().some(function (n) { f = filesDistH2(n).filter(function (q) { return q.k === k; })[0] || null; return !!f; }); return f; }
   function nomFilaH2(f) { return f.m.materia + ' · ' + nomAgrC2(agrActG7(f.x)) + (f.codo ? ' (codocència)' : ''); }
   // abans del PAS 160 la graella era per matèria (clau: l'id de la matèria) i les codocències tenien dues distribucions: es
   // passen a cada EC4 (es desarà en el format nou el primer cop que es desi)
@@ -8114,9 +8120,10 @@
     return ds.length > 1 ? ds.map(function (d) { var on = dd.indexOf(d) >= 0; return '<button type="button" class="gs-h2__dist' + (on ? ' is-on' : '') + '" ' + attr + ' data-k="' + esc(k) + '" data-d="' + d + '" aria-pressed="' + on + '">' + d + '</button>'; }).join('') + (dd.length ? '' : ' <span class="gs-gris">qualsevol</span>') : '<span class="gs-gris">' + esc(ds[0] || '—') + '</span>';
   }
   function htmlMatH2() {
-    var niv = S.h2.matNiv || S.h2.niv, M = S.h2.matE || {}, D = S.h2.distE || {}, nivs = NIVS_H2, ant = '';
+    var nivs = nivsDistH2(), niv = nivs.indexOf(S.h2.matNiv) >= 0 ? S.h2.matNiv : S.h2.niv, M = S.h2.matE || {}, D = S.h2.distE || {}, ant = '';   // PAS 192: + ESO-BAT
     return '<div class="gs-form-fila"><label>Nivell <select data-h2f="matniv">' + nivs.map(function (n) { return '<option' + (n === niv ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label></div>' +
       '<p class="gs-ajuda">Cada fila és una <b>EC4</b> (el grup o subgrup concret: el que fa l’alumnat; una codocència, una sola fila). <b>Graella d’ocupació</b> de la fila (📌 fixa · ⛔ prohibida · ◌ no preferent) i <b>distribucions permeses</b> de les seves hores (3 h → 3 · 2+1 · 1+1+1; sense cap de marcada, qualsevol). En desar, es comprova que tot sigui coherent amb les Sessions lectives (parts, blocs i blocs entre nivells) i amb les graelles del professorat. També s’hi arriba amb doble clic a una targeta del Taulell.</p>' +
+      (niv === 'ESO-BAT' ? '<p class="gs-ajuda"><b>ESO-BAT</b> (matèries multinivell): les del <b>grup mixt</b> surten al Taulell del seu primer nivell i s’exporten amb aquesta distribució i aquesta graella. Les altres (Acollida, Atenció individual…) no surten al Taulell.</p>' : '') +   // PAS 192
       '<table class="gs-form-taula gs-informe__taula gs-h2__mat"><thead><tr><th>Matèria</th><th>Agrupament (EC4)</th><th>Docent</th><th class="gs-cen">Hores</th><th>Graella d’ocupació</th><th>Distribucions permeses</th></tr></thead><tbody>' +
       filesDistH2(niv).map(function (f) { var nova = f.m.id !== ant, x = f.x; ant = f.m.id;
         return '<tr' + (nova ? ' class="gs-h2__matn"' : '') + ((S.h2.distBrut && S.h2.distBrut[f.k]) || (S.h2.matBrut && S.h2.matBrut[f.k]) ? ' data-brut="1"' : '') + ' data-fila="' + esc(f.k) + '"><td>' + (nova ? '<b>' + esc(f.m.materia) + '</b>' : '') + '</td>' +

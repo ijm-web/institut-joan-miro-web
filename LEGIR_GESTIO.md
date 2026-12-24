@@ -1965,6 +1965,12 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - En carregar, les targetes ja surten bé; en desar la fase 5 queden bé al full. Code.gs línia 1 PAS 191.
 - Prova `proves/gas/c2-hores-ec3.cjs` (3). `proves/gas/gas.cjs` exporta també `ss`.
 
+## PAS 192 (24/12/2026) · pas 191 del document
+- **Planificador 2 · Distribució matèries:** el desplegable de nivell té també **ESO-BAT** (`nivsDistH2`) quan hi ha matèries multinivell amb EC3. S'hi poden definir les distribucions permeses i la graella d'ocupació, com a qualsevol altre nivell (`itemsEsoBatH2`, `filesDistH2('ESO-BAT')`). Les del **grup mixt** s'exporten amb aquesta distribució i aquesta graella (la clau és la mateixa EC4); les altres (Acollida, Atenció individual…) no van al Taulell. `itemsMixtH2` ara surt d'`itemsEsoBatH2`.
+- Guia «Planificador 2 · Grup mixt entre nivells.docx»: nou apartat 1 (Distribució matèries, nivell ESO-BAT).
+- Prova `proves/e2e/grupmixt.cjs` (+ prova 3: 18 en total).
+- Fotos i Sanity: el que encara depèn de Sanity és només la secció **Fotos** (`src/_data/fotos.js`, `fotos-data.njk`, `@sanity/client`, `@sanity/image-url`, variables SANITY_* de Netlify, el webhook de Sanity cap a Netlify i la línia de Sanity a la política de privacitat). Proposta d'un mòdul Fotos de GESTIO al resum del pas.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
