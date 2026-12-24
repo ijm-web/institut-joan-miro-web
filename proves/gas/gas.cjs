@@ -55,7 +55,7 @@ function carrega(op) {
   const cf = f.fullText_('config', ['clau', 'valor', 'descripcio']);
   cf.appendRow(['moduls_visibles', op.visibles !== undefined ? op.visibles : 'desiderata2,avisos,butlletins', '']);
   const G = {
-    f, fulls, cache, rellotge,
+    f, fulls, cache, rellotge, ss,   // PAS 191: + ss (per crear fulls des de les proves)
     // un context com el de context_(): nivell de cada mòdul (o '' si no en té), configuració i correu
     ctx: (email, nivells, extra) => Object.assign({ email, global: false, comA: null, cfg: { curs: '2026-2027', estat: 'obert' }, nivell: (m) => (nivells || {})[m] || '' }, extra || {}),
     files: (nom) => { const sh = fulls[nom]; if (!sh) return []; const [cap, ...r] = sh.v; return r.map((x) => Object.fromEntries(cap.map((k, i) => [k, x[i] ?? '']))); },

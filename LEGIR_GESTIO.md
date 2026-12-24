@@ -1959,6 +1959,12 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - **Generador** (`generador-horaris-pas190.patch`): `planificador2.py` converteix el grup mixt en una assignació amb els grups-classe dels dos nivells i un subgrup «Grup mixt · …» que només ocupa l'itinerari del grup mixt de cada grup-classe (com un subgrup amb `itineraris` del PAS 76); `_sg_itin` (un subgrup per itinerari i grup-classe). Prova `tests/test_grup_mixt.py` (4).
 - Proves: `proves/e2e/grupmixt.cjs` (14), `proves/gas/grup-mixt.cjs` (5). Esquema del Currículum 2: decisió «Grup mixt entre nivells».
 
+## PAS 191 (24/12/2026)
+- **Currículum 2 · fase 5 (Especialitats):** una EC3 sense dividir (una sola part) pren sempre les hores de l'EC2, és a dir, les de la fase 3, que surten de la fase 1 (`c2Llegeix_`). Abans conservava les hores desades: si després es canviaven les hores de la matèria, sortia «les parts sumen 2 h i l'agrupament en té 1» i s'havia de trossejar la targeta per arreglar-ho. Només les parts fetes amb ✂ conserven les seves hores.
+- Text de l'avís (`c2ValidaEc3_`): «les parts (✂) sumen X h i la matèria en té Y (fases 1 i 3)».
+- En carregar, les targetes ja surten bé; en desar la fase 5 queden bé al full. Code.gs línia 1 PAS 191.
+- Prova `proves/gas/c2-hores-ec3.cjs` (3). `proves/gas/gas.cjs` exporta també `ss`.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

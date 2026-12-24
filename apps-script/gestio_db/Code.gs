@@ -1,4 +1,4 @@
-// PAS 190 · 23/12/2026 · versió del Code.gs (grup mixt entre nivells: subgrups ESO-BAT amb grups-classe de diversos nivells)
+// PAS 191 · 24/12/2026 · versió del Code.gs (Currículum 2: les EC3 sense dividir prenen les hores de la fase 3)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1265,7 +1265,10 @@ function c2Llegeix_(ss) {
   (e3 ? llegeixFull_(e3) : []).forEach((x) => { const id = String(x.id_ec2 || x.id_ec1 || ''); (E3[id] = E3[id] || []).push({ sub: String(x.sub || ''), hores: c2Num_(x.hores), especialitat: String(x.especialitat || ''), separat: /^s[ií]$/.test(norm_(x.separat)), observacions: String(x.observacions || '') }); });
   const ec3 = [];
   ec2.forEach((x) => { const L = E3[x.id], m = M[E1[x.ec1].ec0];
-    if (L && L.length) L.forEach((y) => ec3.push(Object.assign({ ec2: x.id, nou: false }, y)));
+    // PAS 191: una EC3 sense dividir (una sola part) pren sempre les hores de l'EC2 (= les de la fase 3, que surten de la fase 1);
+    // només les parts fetes amb les tisores conserven les seves hores
+    if (L && L.length === 1) ec3.push(Object.assign({ ec2: x.id, nou: false }, L[0], { hores: x.hores }));
+    else if (L && L.length) L.forEach((y) => ec3.push(Object.assign({ ec2: x.id, nou: false }, y)));
     else ec3.push({ ec2: x.id, sub: '', hores: x.hores, especialitat: espAnt[m.id] || m.especialitat_propia, separat: false, observacions: '', nou: true }); });
   // PAS 136 · Fase 5 Professorat (EC4): les EC4 d'EC3 que ja no hi són (p. ex. s'ha tornat a dividir), fora
   const K3 = {}; ec3.forEach((x) => { K3[c2ClauEc3_(x)] = 1; });
@@ -1352,7 +1355,7 @@ function c2ValidaEc3_(ec3, D, err, complet) {
     if (complet && (!x.especialitat || x.especialitat === C2_SENSE_ESP_)) err.push(nom + ': falta l\'especialitat que la fa.');
     if (!(x.hores > 0)) err.push(nom + ': calen hores.');
     suma[x.ec2] = (suma[x.ec2] || 0) + (x.hores || 0); });
-  Object.keys(suma).forEach((id) => { const e = E[E2[id].ec1]; if (Math.abs(suma[id] - e.hores) > 0.01) err.push(M[e.ec0].materia + ' · ' + c2NomAgr_(A[e.agr]) + ': les parts sumen ' + suma[id] + ' h i l\'agrupament en té ' + e.hores + '.'); });
+  Object.keys(suma).forEach((id) => { const e = E[E2[id].ec1]; if (Math.abs(suma[id] - e.hores) > 0.01) err.push(M[e.ec0].materia + ' · ' + c2NomAgr_(A[e.agr]) + ': les parts (✂) sumen ' + suma[id] + ' h i la matèria en té ' + e.hores + ' (fases 1 i 3).'); /* PAS 191 */ });
   if (complet) D.ec2.forEach((x) => { if (!suma[x.id]) { const e = E[x.ec1]; err.push(M[e.ec0].materia + ' · ' + c2NomAgr_(A[e.agr]) + ': sense especialitat (EC3).'); } });
   return err;
 }
