@@ -29,7 +29,7 @@ function servidor() {
   // PAS 169: Avisos i Butlletins els respon el Code.gs real (simulador gas.cjs); srv.usuari = qui ha entrat (correu i nivells)
   const G = carregaGas({ ara: '2026-12-21 09:00:00' });
   { const sm = G.f.fullText_('moduls', G.f.CAP.moduls); G.f.MODULS_PER_DEFECTE.forEach((r) => sm.appendRow(r)); }   // PAS 169d: Mòduls ocults
-  const usuari = { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin', horaris_editor: 'admin', amonestacions: 'admin', revista: 'admin', destacats: 'admin', noticies: 'admin' }, comA: null };
+  const usuari = { email: 'prova@exemple.cat', nivells: { avisos: 'admin', butlletins: 'admin', horaris_editor: 'admin', amonestacions: 'admin', revista: 'admin', destacats: 'admin', fotos: 'admin', noticies: 'admin' }, comA: null };
   const ctxGas = () => G.ctx(usuari.email, usuari.nivells, { comA: usuari.comA, cfg: { curs: srv.actual, estat: 'obert' } });
   const ctxAmon = () => G.ctx(usuari.email, usuari.nivells, { comA: null, persona: { id: 'PRO-0001' }, cfg: { curs: srv.actual, estat: 'obert' } });
   const srv = { G, usuari, H, crides, actual: '2026-2027', cursos: { '2026-2027': { C2: D.c2(), conf: { h2: {} }, heretada: true, origen: '', creat: '' } } };
@@ -53,6 +53,9 @@ function servidor() {
     // PAS 181: Revista i Amonestacions, amb el Code.gs real (dades inventades: srv.amonestacions())
     if (a === 'destacatsweb_dades' || a === 'noticiesweb_dades') return G.f.webDades_(ctxGas(), G.f.webQ_(a));   // PAS 186 · 186b
     if (/^(destacats|noticies)web_(desa|esborra)$/.test(a)) return G.f.webAccio_(ctxGas(), Object.assign({}, req, { action: a }));
+    if (a === 'fotos_dades') return G.f.fotosDades_(ctxGas());   // PAS 193
+    if (a === 'fotos_album') return G.f.fotosAlbum_(ctxGas(), req);
+    if (/^fotos_(album_desa|album_esborra|puja|foto_esborra|ordre|portada|importa)$/.test(a)) return G.f.fotosAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     if (a === 'revista_dades') return G.f.revistaDades_(ctxGas());
     if (/^revista_(text_desa|desa|esborra)$/.test(a)) return G.f.revistaAccio_(ctxGas(), Object.assign({}, req, { action: a }));
     if (a === 'dades' && req.modul === 'amonestacions') { srv.amonestacions(); return G.f.dades_(ctxAmon(), 'amonestacions'); }

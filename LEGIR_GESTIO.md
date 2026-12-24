@@ -1971,6 +1971,26 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Prova `proves/e2e/grupmixt.cjs` (+ prova 3: 18 en total).
 - Fotos i Sanity: el que encara depèn de Sanity és només la secció **Fotos** (`src/_data/fotos.js`, `fotos-data.njk`, `@sanity/client`, `@sanity/image-url`, variables SANITY_* de Netlify, el webhook de Sanity cap a Netlify i la línia de Sanity a la política de privacitat). Proposta d'un mòdul Fotos de GESTIO al resum del pas.
 
+## PAS 193 (24/12/2026) · Mòdul Fotos i adeu a Sanity
+- **Mòdul Fotos** (Comunicació): àlbums amb data, títol (ca, i si voleu es/en), adreça (`slug`), portada, estat (esborrany/publicat) i fotos.
+  - Fulls `fotos_albums` (ALB-0001) i `fotos` (FOT-00001: `id_album`, `gran`, `mini`, `ordre`, `origen`). Els números no es reaprofiten (`seq_<full>` a les propietats).
+  - El navegador redueix cada foto abans de pujar-la (`reduiFot`): gran (costat llarg ≤ 1800 px, JPEG 0,85) i mini (480×480 retallada, JPEG 0,8). Una crida `fotos_puja` per foto.
+  - Les fotos es desen a Drive: config › `carpeta_fotos` (en blanc, «GESTIO · Fotos» a l'arrel). La carpeta **no** es comparteix.
+  - Accions: `fotos_dades`, `fotos_album` (miniatures en base64 per a l'editor), `fotos_album_desa`, `fotos_album_esborra`, `fotos_puja`, `fotos_foto_esborra`, `fotos_ordre`, `fotos_portada`, `fotos_importa`. Un àlbum nou sempre és esborrany; per publicar-lo cal que tingui fotos. Com a molt 300 fotos per àlbum.
+  - **Importa de Sanity** (`fotosImporta_`, una sola vegada; els ja importats porten `origen: sanity:<slug>`): llegeix l'API pública de Sanity (projecte `c2rmqj1h`, conjunt `production`) i baixa cada foto en les dues mides des del CDN de Sanity (`fm=jpg`). Un àlbum per crida.
+- **Web**:
+  - `fotos.html` i `fotos-repositori.html` (ca/es/en) llegeixen `/api/gestio-publics?quin=fotos` (`fotosPublics_`: els àlbums publicats amb data ≤ avui, els més nous primer, amb els identificadors de les fotos en ordre). Els títols, amb `textContent`.
+  - Les imatges, de la nova funció **`/api/gestio-foto?f=FOT-…&m=m|g`** (`netlify/functions/gestio-foto.mjs` → `foto_publica` → `fotoPublica_`, que només dona fotos d'àlbums publicats). 1 dia al CDN de Netlify i 1 hora al navegador.
+  - El carrusel només carrega la foto actual i les del costat.
+- **Sanity, fora del codi**: esborrats `src/_data/fotos.js`, `src/fotos-data.njk`, `LEGIR_ABANS.md` i `LEGIR_ABANS_FOTOS.md`; fora de `package.json` els paquets `@sanity/client`, `@sanity/image-url` i `@portabletext/to-html` (ja no es feia servir). A la política de privacitat (ca/es/en), Sanity → Google Workspace (emmagatzematge de notícies i fotos); data 24/12/2026.
+- **Fora del codi (ho fa Romà, després d'importar)**: a Netlify, esborrar `SANITY_PROJECT_ID` i `SANITY_DATASET`; a Sanity, treure el webhook cap a Netlify; finalment, tancar el projecte de Sanity.
+- Ajuda: mòdul `fotos` a gestioAjuda.json (versió PAS 193). Manuals PDF regenerats. `lib/gestio/manual.py`: + ★ ✕ amb DejaVu.
+- Proves:
+  - `proves/e2e/fotos.cjs` (46): GESTIO i pàgines del web;
+  - `proves/gas/fotos.cjs` (23);
+  - `gas.cjs` simula DriveApp, blobs, `Utilities.base64*` i UrlFetchApp (`G.op.fetch`).
+- Code.gs línia 1 PAS 193.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

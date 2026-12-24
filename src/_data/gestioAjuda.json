@@ -1,6 +1,6 @@
 {
   "_llegeix": "Font única de l'ajuda de GESTIO: el panell «?» de cada mòdul (src/gestio.njk + gestio.js) i el manual en PDF (python3 lib/gestio/manual.py → src/assets/docs/gestio/manual-<mòdul>.pdf). Cada tema: id, titol, claus (paraules per a la cerca) i text (paràgrafs; «- » = punt de llista; **negreta**). Quan canviï el funcionament d'un mòdul, actualitzeu aquest fitxer i torneu a generar els PDF.",
-  "versio": "23 de desembre de 2026 (PAS 187)",
+  "versio": "24 de desembre de 2026 (PAS 193)",
   "comu": {
     "titol": "Funcionament comú de les graelles",
     "temes": [
@@ -2526,6 +2526,42 @@
           "text": [
             "**Veure les notícies ↗** obre la pàgina Notícies del web. Els canvis s'hi veuen en uns minuts.",
             "A la portada surten les **quatre** més noves, amb «+INFO» que porta a la notícia sencera. Les notícies són en català (també a les pàgines en castellà i anglès)."
+          ]
+        }
+      ]
+    },
+    "fotos": {
+      "titol": "Fotos",
+      "graella": false,
+      "intro": "Els àlbums de fotos del web (Viu el Miró › Fotos). Es publiquen sols: a la pàgina Fotos surten els àlbums publicats, els més nous primer.",
+      "temes": [
+        {
+          "id": "fo-album",
+          "titol": "Crear un àlbum i pujar-hi fotos",
+          "claus": "nou àlbum crear pujar afegeix fotos portada ordre esborrany publicat",
+          "text": [
+            "**+ Nou àlbum** (nivell Edició o Administració): **data** (la de l'activitat; ordena els àlbums i, si és futura, l'àlbum surt aquell dia), **títol** en català i, si voleu, en castellà i anglès, i l'**adreça** (es fa sola a partir del títol). Es crea com a **esborrany**: encara no surt al web.",
+            "Dins de l'àlbum, **+ Afegeix fotos**: se'n poden triar moltes alhora. Abans de pujar-les, el navegador les fa més petites (1800 px) i en fa una miniatura; es desen en una carpeta de Drive del centre que no cal compartir. Com a molt 300 fotos per àlbum.",
+            "Sobre cada foto: **◀ ▶** per canviar-ne l'ordre (el del carrusel del web), **★** per fer-la la **portada** (la de la graella de la pàgina Fotos) i **✕** per esborrar-la.",
+            "Quan l'àlbum estigui a punt, **Dades de l'àlbum…** › Estat **Publicat**. Per treure'l del web sense esborrar-lo, torneu-lo a **Esborrany**."
+          ]
+        },
+        {
+          "id": "fo-web",
+          "titol": "Al web i drets d'imatge",
+          "claus": "web pàgina fotos carrusel minuts drets imatge autorització",
+          "text": [
+            "**Veure les fotos ↗** obre la pàgina Fotos del web; dins d'un àlbum publicat, **Veure l'àlbum al web ↗**. Els canvis s'hi veuen en uns minuts. Si s'esborra una foto o un àlbum, pot trigar fins a un dia a desaparèixer del tot (les fotos es guarden a la memòria del servidor del web).",
+            "**Drets d'imatge:** publiqueu només fotos de l'alumnat que té l'**autorització d'imatge** (Alumnat › Aut. imatge)."
+          ]
+        },
+        {
+          "id": "fo-sanity",
+          "titol": "Importa de Sanity",
+          "claus": "importa sanity repositoris antics",
+          "text": [
+            "**Importa de Sanity…** porta, una sola vegada, els repositoris de fotos que hi havia a Sanity (el sistema d'abans): cada àlbum amb el títol, la data i les fotos, ja publicat. Els que ja s'han importat no es repeteixen.",
+            "Quan tots els àlbums ja siguin a GESTIO i la pàgina Fotos del web els mostri bé, Sanity ja no fa falta."
           ]
         }
       ]

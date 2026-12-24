@@ -132,11 +132,17 @@ pageScript: |
       var slides = [];
       var current = 0;
 
+      // PAS 193: les fotos es carreguen quan cal (l'actual i les del costat)
+      function carrega(i){
+        var s = slides[(i + slides.length) % slides.length], im = s && s.querySelector('img');
+        if (im && !im.src && im.dataset.src) im.src = im.dataset.src;
+      }
       function goTo(index){
         if (!slides.length) return;
         slides[current].classList.remove('is-active');
         current = (index + slides.length) % slides.length;
         slides[current].classList.add('is-active');
+        carrega(current); carrega(current + 1); carrega(current - 1);
         counterEl.textContent = (current + 1) + ' / ' + slides.length;
       }
       function next(){ goTo(current + 1); }
@@ -155,29 +161,34 @@ pageScript: |
         return;
       }
 
-      fetch('/fotos-data.json')
+      // PAS 193: els àlbums es publiquen des de GESTIO › Fotos (abans, Sanity); les fotos, a /api/gestio-foto
+      var LANG = 'ca';
+      fetch('/api/gestio-publics?quin=fotos')
         .then(function(r){ return r.json(); })
-        .then(function(fotos){
-          var repo = (fotos || []).filter(function(item){ return item.slug === slug; })[0];
-          if (!repo || !repo.images || !repo.images.length){
+        .then(function(d){
+          var fotos = (d && d.ok && d.albums) || [];
+          var repo = fotos.filter(function(item){ return item.slug === slug; })[0];
+          if (!repo || !repo.fotos || !repo.fotos.length){
             messageEl.textContent = 'No hem trobat aquest repositori de fotos.';
             return;
           }
 
-          titleEl.textContent = repo.title;
-          document.title = repo.title + ' — Fotos — Institut Joan Miró';
+          var titol = (repo.titol && (repo.titol[LANG] || repo.titol.ca)) || '';
+          titleEl.textContent = titol;
+          document.title = titol + ' — Fotos — Institut Joan Miró';
 
-          repo.images.forEach(function(img, i){
+          repo.fotos.forEach(function(id, i){
             var slide = document.createElement('div');
             slide.className = 'repo-carousel__slide' + (i === 0 ? ' is-active' : '');
             var imgEl = document.createElement('img');
-            imgEl.src = img.url;
+            imgEl.dataset.src = '/api/gestio-foto?f=' + encodeURIComponent(id) + '&m=g';
             imgEl.alt = '';
             slide.appendChild(imgEl);
             track.appendChild(slide);
             slides.push(slide);
           });
           counterEl.textContent = '1 / ' + slides.length;
+          carrega(0); carrega(1); carrega(-1);
 
           messageEl.hidden = true;
           carousel.hidden = false;

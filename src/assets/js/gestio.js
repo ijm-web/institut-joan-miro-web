@@ -255,8 +255,8 @@
   }
   // PAS 72 · Frescor de les dades: quan es llegeixen les dades d'un mòdul i quan un mòdul desa. Les dades d'un mòdul són
   // fresques si cap ALTRE mòdul ha desat res després de llegir-les (els canvis propis ja s'apliquen a la memòria local).
-  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', destacatsweb_dades: 'destacats', noticiesweb_dades: 'noticies', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
-  var NOMES_LECTURA = /(^destacats_desa$|^avisos_vist$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
+  var LECTURA = { horaris_dades: 'horaris', ocupacio_dades: 'ocupacio', horari_editor_dades: 'horaris_editor', horari_consulta_dades: 'horaris_consulta', calendari_dades: 'calendari', equips: 'equips', matricula_dades: 'matricula', nou_professor: 'nou_professor', nou_alumne: 'nou_alumne', departaments_web_dades: 'departaments', sancions_dades: 'sancions', notificacions_dades: 'notificacions', avisos_dades: 'avisos', butlletins_dades: 'butlletins', revista_dades: 'revista', destacatsweb_dades: 'destacats', noticiesweb_dades: 'noticies', fotos_dades: 'fotos', fotos_album: 'fotos', llibres_dades: 'llibres', treball_recerca_dades: 'treball_recerca' };
+  var NOMES_LECTURA = /(^destacats_desa$|^fotos_album$|^avisos_vist$|^dades$|_dades$|_informe|_analisi|_pdf$|_cerca|_llista$|_historial|^versio|_exporta|_convoca$|^matricula_formulari$|^sessio|^jo$)/;
   function fresc(m) { return S.llegit[m] && S.llegit[m].t >= S.escrit; }
   // PAS 106 · «Entra com a»: el docent triat (per pestanya: sessionStorage) viatja amb cada crida; el servidor comprova
   // que qui crida és administrador i només deixa fer lectures
@@ -425,6 +425,7 @@
     avisos: ic('<path d="M8 20v8l22 9V11L8 20z"/><path d="M8 20H5v8h3"/>' + A_('M14 30l3 9h5l-2-7M36 17a7 7 0 0 1 0 14')),   // PAS 169: megàfon
     butlletins: ic('<path d="M8 9h26v30a3 3 0 0 0 3 3H11a3 3 0 0 1-3-3z"/><path d="M34 17h6v22a3 3 0 0 1-6 0"/>' + A_('M14 16h14M14 22h14M14 28h9M14 34h9')),   // PAS 169: diari
     destacats: ic('<path d="M24 7l5.2 10.6 11.6 1.7-8.4 8.2 2 11.6L24 33.6 13.6 39.1l2-11.6-8.4-8.2 11.6-1.7z"/>'),   // PAS 186
+    fotos: ic('<rect x="6" y="12" width="36" height="26" rx="3"/><path d="M17 12l3-5h8l3 5"/>' + A_('M24 31a6 6 0 1 0 0-12 6 6 0 0 0 0 12')),   // PAS 193: càmera
     noticies: ic('<path d="M8 11h26v27H12a4 4 0 0 1-4-4z"/><path d="M34 17h6v17a4 4 0 0 1-4 4h-2"/>' + A_('M13 18h16M13 24h16M13 30h10')),   // PAS 186
     revista: ic('<path d="M10 7h22l6 6v28H10z"/><path d="M32 7v6h6"/>' + A_('M15 16h10M15 22h18M15 28h18M15 34h12')),   // PAS 181: revista (full amb text)
     notificacions: ic('<path d="M14 20a10 10 0 0 1 20 0c0 11 5 14 5 14H9s5-3 5-14"/><path d="M21 39a3.4 3.4 0 0 0 6 0"/>' + A_('M38 8a12 12 0 0 1 4 9M10 8a12 12 0 0 0-4 9')),   // PAS 81: campana
@@ -640,6 +641,7 @@
     if (m.id === 'butlletins') return carregaButll();   // PAS 169
     if (m.id === 'revista') return carregaRevista();   // PAS 181
     if (m.id === 'destacats' || m.id === 'noticies') return carregaWeb(m.id);   // PAS 186
+    if (m.id === 'fotos') return carregaFotos();   // PAS 193
     if (m.ocult) return carregaDev(m);   // PAS 119: mòduls en desenvolupament (categoria «Ocult»)
     if (m.id === 'llibres') return carregaLlibres();   // PAS 88
     if (m.id === 'treball_recerca') return carregaTr();   // PAS 95
@@ -9945,6 +9947,154 @@
     });
   }
 
+  // ------------------------------------------------------------------ PAS 193 · FOTOS del web (Viu el Miró › Fotos)
+  // Àlbums (data, títol, portada, estat) i les seves fotos. El navegador redueix cada foto abans de pujar-la: «gran» (1800 px
+  // de costat llarg) i «mini» (480×480). Es publiquen soles al web quan l'àlbum està «Publicat» (i la data ja ha arribat).
+  var SANITY_PROJECTE_FOT = 'c2rmqj1h';   // el projecte de Sanity d'on venen les fotos d'abans (públic: surt a les adreces de les imatges)
+  function carregaFotos(forca) {
+    return (!forca && S.fot && fresc('fotos') ? Promise.resolve(S.fot) : api('fotos_dades', {}, 'Carregant…')).then(function (r) {
+      if (!r.ok) { $('gsAvis').innerHTML = textError(r); $('gsAvis').hidden = false; return; }
+      if (!S.modul || S.modul.id !== 'fotos') return;
+      var obert = S.fot && S.fot.obert_album; S.fot = r; S.fot.obert_album = obert && r.albums.some(function (a) { return a.id === obert; }) ? obert : '';
+      S.llegit.fotos = { t: Date.now() }; S.d = { files: [], camps: [], nivell: r.nivell, obert: r.obert }; S.brut = false;
+      lligaFotos(); if (S.fot.obert_album) obreAlbumFot(S.fot.obert_album); else pintaFotos();
+    });
+  }
+  function estatFot(a, avui) { return a.estat !== 'publicat' ? ['esb', 'Esborrany'] : a.data > avui ? ['prog', 'Programat'] : ['pub', 'Publicat']; }
+  function pintaFotos() {
+    var R = S.fot, ed = !!R.pot_editar, L = R.albums || []; R.obert_album = '';
+    $('gsEines').innerHTML = (ed ? '<button type="button" class="prog-btn" data-fot="nou">+ Nou àlbum</button><button type="button" class="prog-btn prog-btn--ghost" data-fot="importa" title="Porta una sola vegada els àlbums que hi havia a Sanity">Importa de Sanity…</button>' : '') + '<span class="gs-espai"></span>' +
+      '<a class="prog-btn prog-btn--ghost" href="/fotos.html" target="_blank" rel="noopener" title="El web públic (pestanya nova)">Veure les fotos ↗</a>' +
+      '<button type="button" class="prog-btn prog-btn--ghost gs-ic" data-accio="mod-actualitza" aria-label="Actualitza les dades" title="Actualitza les dades: torna a llegir-les">⟳</button>';
+    var t = $('gsTaula'); t.className = 'gs-ocu gs-web gs-fot';
+    var files = L.map(function (a) { var e = estatFot(a, R.avui);
+      return '<tr data-id="' + esc(a.id) + '" class="is-' + e[0] + '"><td class="gs-web__data">' + esc(dataVista(a.data)) + '</td>' +
+        '<td><button type="button" class="gs-enllac" data-fot="obre" data-id="' + esc(a.id) + '"><b>' + esc(a.titol.ca) + '</b></button>' + (a.origen ? ' <small class="gs-gris">(de Sanity)</small>' : '') + '<small class="gs-web__resum">/fotos-repositori.html?r=' + esc(a.slug) + '</small></td>' +
+        '<td class="gs-cen">' + a.n + '</td><td><span class="gs-web__est gs-web__est--' + e[0] + '">' + e[1] + '</span></td>' +
+        '<td class="gs-web__acc"><button type="button" class="gs-enllac" data-fot="obre" data-id="' + esc(a.id) + '">' + (ed ? 'Obre' : 'Mira') + '</button>' + (ed ? ' · <button type="button" class="gs-enllac gs-perill" data-fot="esborra" data-id="' + esc(a.id) + '">Esborra</button>' : '') + '</td></tr>'; }).join('');
+    t.innerHTML = '<section class="gs-rev__sec">' + (L.length ? '<table class="gs-rev__taula gs-web__taula"><thead><tr><th>Data</th><th>Àlbum</th><th class="gs-cen">Fotos</th><th>Estat</th><th></th></tr></thead><tbody>' + files + '</tbody></table>' :
+      '<div class="gs-but__buit"><span aria-hidden="true">📷</span><p>Encara no hi ha cap àlbum.' + (ed ? ' Afegiu-ne un amb <b>+ Nou àlbum</b> (o porteu els de Sanity amb <b>Importa de Sanity…</b>).' : '') + '</p></div>') +
+      '<p class="gs-ajuda">A la pàgina <b>Fotos</b> del web surten els àlbums <b>publicats</b> (els més nous primer, per la data). Els canvis es veuen al web en uns minuts. <b>Drets d’imatge:</b> publiqueu només fotos de l’alumnat que té l’autorització d’imatge.</p></section>';
+    ajustaAlcada();
+  }
+  function albumFot(id) { return (S.fot.albums || []).filter(function (a) { return a.id === id; })[0]; }
+  function obreAlbumFot(id) {
+    return api('fotos_album', { id: id }, 'Carregant les fotos…').then(function (r) {
+      if (!r.ok) return toast(text(r.error), true);
+      S.fot.obert_album = id; S.fot.alb = r; pintaAlbumFot();
+    });
+  }
+  function pintaAlbumFot() {
+    var R = S.fot, A = R.alb.album, F = R.alb.fotos || [], ed = !!R.pot_editar, e = estatFot(A, R.avui);
+    $('gsEines').innerHTML = '<button type="button" class="prog-btn prog-btn--ghost" data-fot="torna">← Àlbums</button>' + (ed ? '<button type="button" class="prog-btn" data-fot="edita" data-id="' + esc(A.id) + '">Dades de l’àlbum…</button>' +
+      '<label class="prog-btn' + (F.length ? ' prog-btn--ghost' : '') + '">+ Afegeix fotos<input type="file" id="gsFotIn" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden></label>' : '') + '<span class="gs-espai"></span>' +
+      (A.estat === 'publicat' ? '<a class="prog-btn prog-btn--ghost" href="/fotos-repositori.html?r=' + encodeURIComponent(A.slug) + '" target="_blank" rel="noopener">Veure l’àlbum al web ↗</a>' : '');
+    var t = $('gsTaula'); t.className = 'gs-ocu gs-web gs-fot';
+    t.innerHTML = '<section class="gs-rev__sec"><h3 class="gs-rev__t2">' + esc(A.titol.ca) + ' <small class="gs-gris">' + esc(dataVista(A.data)) + ' · ' + F.length + ' fotos</small> <span class="gs-web__est gs-web__est--' + e[0] + '">' + e[1] + '</span></h3>' +
+      (A.estat !== 'publicat' && ed ? '<p class="gs-ajuda">És un <b>esborrany</b>: no surt al web. Quan hi hàgiu posat les fotos, obriu <b>Dades de l’àlbum…</b> i marqueu-lo com a <b>Publicat</b>.</p>' : '') +
+      (F.length ? '<ol class="gs-fot__graella">' + F.map(function (f, i) { var por = f.id === A.portada;
+        return '<li class="gs-fot__f' + (por ? ' is-portada' : '') + '" data-id="' + esc(f.id) + '">' + (f.mini ? '<img src="data:image/jpeg;base64,' + f.mini + '" alt="Foto ' + (i + 1) + '" loading="lazy">' : '<span class="gs-gris">(no es troba)</span>') +
+          (por ? '<span class="gs-fot__por">Portada</span>' : '') +
+          (ed ? '<span class="gs-fot__eines"><button type="button" data-fot="esq" data-id="' + esc(f.id) + '" title="Abans"' + (i ? '' : ' disabled') + '>◀</button><button type="button" data-fot="dre" data-id="' + esc(f.id) + '" title="Després"' + (i < F.length - 1 ? '' : ' disabled') + '>▶</button>' +
+            (por ? '' : '<button type="button" data-fot="portada" data-id="' + esc(f.id) + '" title="Fes-la la portada de l’àlbum">★</button>') + '<button type="button" data-fot="treu" data-id="' + esc(f.id) + '" title="Esborra la foto" class="gs-perill">✕</button></span>' : '') + '</li>'; }).join('') + '</ol>' :
+        '<div class="gs-but__buit"><span aria-hidden="true">🖼️</span><p>L’àlbum encara no té fotos.' + (ed ? ' Afegiu-les amb <b>+ Afegeix fotos</b> (se’n poden triar moltes alhora).' : '') + '</p></div>') +
+      '<p class="gs-ajuda">Al web, les fotos surten en aquest ordre al carrusel; la <b>portada</b> (★) és la de la graella de la pàgina Fotos. Abans de pujar-les, el navegador les fa més petites (1800 px). Com a molt ' + R.max_fotos + ' fotos per àlbum. <b>Drets d’imatge:</b> només alumnat amb l’autorització d’imatge.</p></section>';
+    ajustaAlcada();
+  }
+  function formAlbumFot(a) {
+    var nou = !a; a = a || { data: S.fot.avui, titol: { ca: '', es: '', en: '' }, slug: '', estat: 'esborrany', n: 0 };
+    var html = '<div class="gs-web__camps"><label class="gs-web__camp">Data <input type="date" id="gsFotD" value="' + esc(a.data) + '"><small>la de l’activitat: ordena els àlbums (els més nous primer); amb una data futura, surt aquell dia</small></label>' +
+      '<label class="gs-web__camp">Títol (català) <input type="text" id="gsFotTca" maxlength="120" value="' + esc(a.titol.ca) + '"></label>' +
+      '<details class="gs-web__trad"' + (a.titol.es || a.titol.en ? ' open' : '') + '><summary>Traduccions del títol (opcional; si no n’hi ha, es mostra el català)</summary>' +
+      '<label class="gs-web__camp">Títol (castellà) <input type="text" id="gsFotTes" maxlength="120" value="' + esc(a.titol.es) + '"></label><label class="gs-web__camp">Títol (anglès) <input type="text" id="gsFotTen" maxlength="120" value="' + esc(a.titol.en) + '"></label></details>' +
+      '<label class="gs-web__camp">Adreça <input type="text" id="gsFotS" maxlength="60" value="' + esc(a.slug) + '" placeholder="es fa sola a partir del títol"><small>fotos-repositori.html?r=<b>…</b> (lletres, números i guions)</small></label>' +
+      '<fieldset class="gs-web__camp"><legend>Estat</legend><label><input type="radio" name="gsFotE" value="esborrany"' + (a.estat !== 'publicat' ? ' checked' : '') + '> Esborrany (no surt al web)</label> <label><input type="radio" name="gsFotE" value="publicat"' + (a.estat === 'publicat' ? ' checked' : '') + (a.n ? '' : ' disabled') + '> Publicat' + (a.n ? '' : ' <small class="gs-gris">(primer cal pujar-hi fotos)</small>') + '</label></fieldset>' +
+      '<p class="prog-avis" id="gsFotErr" hidden></p></div>';
+    var llegeix = function () { var e = document.querySelector('input[name="gsFotE"]:checked');
+      return { id: a.id || '', data: $('gsFotD').value, titol_ca: $('gsFotTca').value.trim(), titol_es: $('gsFotTes').value.trim(), titol_en: $('gsFotTen').value.trim(), slug: $('gsFotS').value.trim(), estat: e ? e.value : 'esborrany' }; };
+    var valida = function () { var v = llegeix(), err = !v.data ? 'Cal la data.' : !v.titol_ca ? 'Cal el títol (català).' : '';
+      if (err) { $('gsFotErr').textContent = err; $('gsFotErr').hidden = false; return false; } };
+    pregunta(nou ? 'Nou àlbum' : 'Dades de l’àlbum', html, [{ t: nou ? 'Crea l’àlbum' : 'Desa', valor: 1, abans: valida }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {
+      if (v !== 1) return;
+      api('fotos_album_desa', llegeix(), 'Desant…').then(function (r) {
+        if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+        S.fot = Object.assign(r, { obert_album: '' }); S.llegit.fotos = { t: Date.now() }; toast(nou ? 'Àlbum creat. Ara hi podeu afegir les fotos.' : 'Desat. Es veurà al web en uns minuts.'); obreAlbumFot(r.id || a.id);
+      });
+    });
+    setTimeout(function () { if ($('gsFotTca')) $('gsFotTca').focus(); }, 0);
+  }
+  // Redueix una foto (amb la rotació EXIF aplicada): gran (costat llarg ≤ 1800) i mini (480×480 retallada al centre); base64
+  function reduiFot(fitxer) {
+    var carrega = window.createImageBitmap ? createImageBitmap(fitxer, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(fitxer); }) :
+      new Promise(function (ok, ko) { var im = new Image(), u = URL.createObjectURL(fitxer); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; });
+    return carrega.then(function (im) {
+      var w = im.width, h = im.height, k = Math.min(1, 1800 / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      var gran = c.toDataURL('image/jpeg', 0.85).split(',')[1], m = document.createElement('canvas'), q = Math.min(w, h);
+      m.width = 480; m.height = 480; m.getContext('2d').drawImage(im, (w - q) / 2, (h - q) / 2, q, q, 0, 0, 480, 480);
+      return { gran: gran, mini: m.toDataURL('image/jpeg', 0.8).split(',')[1] };
+    });
+  }
+  function pujaFot(fitxers) {
+    var id = S.fot.obert_album, L = Array.prototype.slice.call(fitxers || []).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name); }), fetes = 0, errors = [];
+    if (!id || !L.length) return;
+    var seg = function (i) {
+      if (i >= L.length) { toast(fetes + ' foto' + (fetes === 1 ? '' : 's') + ' pujada' + (fetes === 1 ? '' : 'es') + (errors.length ? '. No s’han pogut pujar: ' + errors.join(', ') : '') + '.', !!errors.length); S.escrit = Date.now(); return obreAlbumFot(id); }
+      return reduiFot(L[i]).then(function (b) { return api('fotos_puja', { album: id, gran: b.gran, mini: b.mini }, 'Pujant les fotos: ' + (i + 1) + ' de ' + L.length + '…'); }, function () { return { ok: false, error: 'imatge_invalida' }; })
+        .then(function (r) { if (r && r.ok) { fetes++; S.fot.albums = r.albums; } else { errors.push(L[i].name); if (r && r.errors) { toast(r.errors.join(' '), true); return seg(L.length); } } return seg(i + 1); });
+    };
+    seg(0);
+  }
+  function accioFot(accio, cos, msg, ok) {
+    return api(accio, cos, msg).then(function (r) {
+      if (!r.ok) { toast(r.errors ? r.errors.join(' ') : text(r.error), true); return null; }
+      var ob = S.fot.obert_album, alb = S.fot.alb; S.fot = Object.assign(r, { obert_album: ob, alb: alb }); S.llegit.fotos = { t: Date.now() }; if (ok) toast(ok); return r;
+    });
+  }
+  function importaFot() {
+    var html = '<p>Porta a GESTIO els <b>repositoris de fotos</b> que hi havia a Sanity (una sola vegada: els que ja s’han importat no es repeteixen). Cada àlbum es desa amb el títol, la data i les fotos, i es publica.</p>' +
+      '<div class="gs-web__dates"><label class="gs-web__camp">Projecte de Sanity <input type="text" id="gsFotP" value="' + SANITY_PROJECTE_FOT + '" maxlength="20"></label><label class="gs-web__camp">Conjunt de dades <input type="text" id="gsFotDs" value="production" maxlength="40"></label></div>';
+    pregunta('Importa de Sanity', html, [{ t: 'Mira què hi ha', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) {
+      if (v !== 1) return; var P = { projecte: ($('gsFotP') || {}).value || SANITY_PROJECTE_FOT, dataset: ($('gsFotDs') || {}).value || 'production' };
+      api('fotos_importa', Object.assign({ pas: 'llista' }, P), 'Llegint Sanity…').then(function (r) {
+        if (!r.ok) return toast(r.errors ? r.errors.join(' ') : text(r.error), true);
+        var L = r.albums || []; if (!L.length) return toast('A Sanity no hi ha cap repositori de fotos.', true);
+        var html2 = '<p>Trieu els àlbums que voleu importar:</p><ul class="gs-fot__imp">' + L.map(function (a) { return '<li><label><input type="checkbox" data-fotimp="' + esc(a.slug) + '"' + (a.importat ? ' disabled' : ' checked') + '> <b>' + esc(a.titol) + '</b> <small class="gs-gris">' + esc(a.data ? dataVista(a.data) : '') + ' · ' + a.n + ' fotos' + (a.importat ? ' · ja importat' : '') + '</small></label></li>'; }).join('') + '</ul><p class="gs-ajuda">Pot trigar una mica (uns segons per àlbum).</p>';
+        pregunta('Importa de Sanity', html2, [{ t: 'Importa', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v2) {
+          if (v2 !== 1) return; var tria = Array.prototype.slice.call(document.querySelectorAll('[data-fotimp]:checked')).map(function (c) { return c.dataset.fotimp; }), n = 0, fotos = 0;
+          var seg = function (i) {
+            if (i >= tria.length) { toast(n ? n + ' àlbum' + (n === 1 ? '' : 's') + ' importat' + (n === 1 ? '' : 's') + ' (' + fotos + ' fotos).' : 'No s’ha importat res.', !n); S.escrit = Date.now(); return carregaFotos(true); }
+            return api('fotos_importa', Object.assign({ pas: 'album', slug: tria[i] }, P), 'Important ' + (i + 1) + ' de ' + tria.length + '…').then(function (q) {
+              if (q && q.ok && !q.ja) { n++; fotos += q.importades || 0; } else if (q && !q.ok) toast(q.errors ? q.errors.join(' ') : text(q.error), true); return seg(i + 1); });
+          };
+          seg(0);
+        });
+      });
+    });
+  }
+  function lligaFotos() {
+    if (lligaFotos.fet) return; lligaFotos.fet = true;
+    $('gsModul').addEventListener('click', function (e) {
+      var el = e.target.closest('[data-fot]'); if (!el || !S.modul || S.modul.id !== 'fotos' || !S.fot) return;
+      var a = el.dataset.fot, id = el.dataset.id;
+      if (a === 'nou') return formAlbumFot(null);
+      if (a === 'importa') return importaFot();
+      if (a === 'torna') return pintaFotos();
+      if (a === 'obre') return obreAlbumFot(id);
+      if (a === 'edita') return formAlbumFot(albumFot(id));
+      if (a === 'esborra') { var x = albumFot(id); if (!x) return;
+        return pregunta('Esborra l’àlbum', '<p>S’esborrarà l’àlbum «' + esc(x.titol.ca) + '» i les seves ' + x.n + ' fotos (van a la paperera de Drive), i deixarà de sortir al web. No es pot desfer des d’aquí.</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+          .then(function (v) { if (v === 1) accioFot('fotos_album_esborra', { id: id }, 'Esborrant…', 'Esborrat.').then(function (r) { if (r) pintaFotos(); }); }); }
+      var F = (S.fot.alb && S.fot.alb.fotos) || [], i = F.map(function (f) { return f.id; }).indexOf(id), alb = S.fot.obert_album;
+      if ((a === 'esq' || a === 'dre') && i >= 0) { var j = a === 'esq' ? i - 1 : i + 1; if (j < 0 || j >= F.length) return; var o = F.map(function (f) { return f.id; }); o[i] = F[j].id; o[j] = id;
+        return accioFot('fotos_ordre', { album: alb, ordre: o }, 'Desant l’ordre…').then(function (r) { if (r) { var t = F[i]; F[i] = F[j]; F[j] = t; pintaAlbumFot(); } }); }
+      if (a === 'portada') return accioFot('fotos_portada', { album: alb, foto: id }, 'Desant…', 'Portada canviada.').then(function (r) { if (r) { S.fot.alb.album.portada = id; pintaAlbumFot(); } });
+      if (a === 'treu') return pregunta('Esborra la foto', '<p>S’esborrarà aquesta foto de l’àlbum (va a la paperera de Drive).</p>', [{ t: 'Esborra', valor: 1, tipus: 'danger' }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }])
+        .then(function (v) { if (v === 1) accioFot('fotos_foto_esborra', { album: alb, foto: id }, 'Esborrant…', 'Foto esborrada.').then(function (r) { if (r) obreAlbumFot(alb); }); });
+    });
+    $('gsModul').addEventListener('change', function (e) { if (e.target.id === 'gsFotIn' && S.modul && S.modul.id === 'fotos') { pujaFot(e.target.files); e.target.value = ''; } });
+  }
+
   function carregaNotificacions(forca) {
     if (forca) S.notVapid = null;
     return (!forca && S.not && fresc('notificacions') ? Promise.resolve(S.not) : api('notificacions_dades', {}, 'Carregant les notificacions…')).then(function (r) {
@@ -12550,7 +12700,7 @@
       case 'mod-actualitza':   // PAS 72: ocupació i editor
         (S.brut ? pregunta('Actualitza', '<p>Hi ha canvis sense desar. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]) : Promise.resolve(1)).then(function (v) {
           if (v !== 1) return; S.brut = false; if (S.modul.id === 'ocupacio') carregaOcupacio(); else if (S.modul.id === 'horaris_editor' || S.modul.id === 'horaris_consulta') carregaEditorHoraris(S.modul.id);
-          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'revista') carregaRevista(true); else if (S.modul.id === 'destacats' || S.modul.id === 'noticies') carregaWeb(S.modul.id, true); else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
+          else if (S.modul.id === 'calendari') { carregaCalendari.forca = true; carregaCalendari(); } else if (S.modul.id === 'sistema') { carregaEquips.forca = true; carregaEquips(); } else if (S.modul.id === 'departaments') carregaDepartaments(true); else if (S.modul.id === 'sancions') carregaSancions(true); else if (S.modul.id === 'notificacions') carregaNotificacions(true); else if (S.modul.id === 'avisos') carregaAvisosGs(true); else if (S.modul.id === 'butlletins') carregaButll(S.but && S.but.curs, true); else if (S.modul.id === 'revista') carregaRevista(true); else if (S.modul.id === 'destacats' || S.modul.id === 'noticies') carregaWeb(S.modul.id, true); else if (S.modul.id === 'fotos') carregaFotos(true);   /* PAS 193 */ else if (S.modul.id === 'llibres') carregaLlibres(true); else if (S.modul.id === 'treball_recerca') carregaTr(true); });
         break;
       case 'hor-actualitza':   // PAS 68
         if (Object.keys(S.horBrut || {}).some(function (k) { return S.horBrut[k]; })) { pregunta('Actualitza', '<p>Hi ha canvis sense desar al planificador. Si actualitzeu, es perdran.</p>', [{ t: 'Actualitza igualment', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }]).then(function (v) { if (v === 1) { S.horBrut = {}; S.brut = false; carregaHoraris(); } }); }

@@ -7,7 +7,9 @@ const ACCIONS = ['inici', 'dades', 'desa', 'esborra', 'camps_desa', 'permisos', 
   'h2_dades', 'cursos_dades', 'cursos_prepara', 'cursos_treu',   // PAS 169: faltaven (PAS 160 i PAS 165)
   'avisos_dades', 'avisos_desa', 'avisos_esborra', 'avisos_vist', 'butlletins_dades', 'butlletins_desa', 'butlletins_publica', 'butlletins_esborra', 'butlletins_avis',   // PAS 169: Avisos i Butlletins   // PAS 106: «Entra com a» (el permís el comprova l'Apps Script)
   'revista_dades', 'revista_text_desa', 'revista_desa', 'revista_esborra',   // PAS 181: Revista
-  'destacatsweb_dades', 'destacatsweb_desa', 'destacatsweb_esborra', 'noticiesweb_dades', 'noticiesweb_desa', 'noticiesweb_esborra'];   // PAS 186: web
+  'destacatsweb_dades', 'destacatsweb_desa', 'destacatsweb_esborra', 'noticiesweb_dades', 'noticiesweb_desa', 'noticiesweb_esborra',   // PAS 186: web
+  // PAS 193: mòdul Fotos
+  'fotos_dades', 'fotos_album', 'fotos_album_desa', 'fotos_album_esborra', 'fotos_puja', 'fotos_foto_esborra', 'fotos_ordre', 'fotos_portada', 'fotos_importa'];
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'metode_no_permes' }, 405);

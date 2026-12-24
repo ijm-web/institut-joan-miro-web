@@ -78,9 +78,12 @@ pageScript: |
       var grid = document.getElementById('fotosGrid');
       if (!grid) return;
 
-      fetch('/fotos-data.json')
+      // PAS 193: els àlbums es publiquen des de GESTIO › Fotos (abans, Sanity); les fotos, a /api/gestio-foto
+      var LANG = 'ca';
+      fetch('/api/gestio-publics?quin=fotos')
         .then(function(r){ return r.json(); })
-        .then(function(fotos){
+        .then(function(d){
+          var fotos = (d && d.ok && d.albums) || [];
           grid.innerHTML = '';
           if (!fotos || fotos.length === 0){
             grid.innerHTML = '<p class="fotos-empty">Encara no hi ha cap repositori de fotos.</p>';
@@ -90,12 +93,21 @@ pageScript: |
             var card = document.createElement('a');
             card.className = 'foto-card';
             card.href = 'fotos-repositori.html?r=' + encodeURIComponent(repo.slug);
-            var imgHtml = repo.coverUrl
-              ? '<img class="foto-card__img" src="' + repo.coverUrl + '" alt="">'
-              : '';
-            card.innerHTML =
-              '<div class="foto-card__img-wrap">' + imgHtml + '</div>' +
-              '<h2 class="foto-card__title">' + repo.title + '</h2>';
+            var wrap = document.createElement('div');
+            wrap.className = 'foto-card__img-wrap';
+            if (repo.portada){
+              var img = document.createElement('img');
+              img.className = 'foto-card__img';
+              img.src = '/api/gestio-foto?f=' + encodeURIComponent(repo.portada) + '&m=m';
+              img.alt = '';
+              img.loading = 'lazy';
+              wrap.appendChild(img);
+            }
+            var h = document.createElement('h2');
+            h.className = 'foto-card__title';
+            h.textContent = (repo.titol && (repo.titol[LANG] || repo.titol.ca)) || '';
+            card.appendChild(wrap);
+            card.appendChild(h);
             grid.appendChild(card);
           });
         })

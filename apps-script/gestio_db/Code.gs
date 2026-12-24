@@ -1,4 +1,4 @@
-// PAS 191 · 24/12/2026 · versió del Code.gs (Currículum 2: les EC3 sense dividir prenen les hores de la fase 3)
+// PAS 193 · 24/12/2026 · versió del Code.gs (mòdul Fotos: àlbums a Drive, publicats al web; importació des de Sanity)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -118,6 +118,7 @@ const CONFIG_PER_DEFECTE = [
   ['horaris_reunions', '', 'Horaris › Reunions fixes (JSON: reunions de nivell amb els docents que hi van, a la mateixa franja cada setmana). Es canvia des del web.'],
   ['netlify_build_hook', '', 'Calendari › Publica: URL d\'un «build hook» de Netlify (Site configuration › Build & deploy › Build hooks). Si hi és, en publicar es torna a construir el web i el calendari surt al cap d\'uns minuts.'],
   ['copia_tancament_batxillerat', '', 'La posa el tancament de curs del batxillerat (per a desfesTancamentBatxillerat).'],
+  ['carpeta_fotos', '', 'Fotos: carpeta de Drive on es desen les fotos dels àlbums (en blanc = «GESTIO · Fotos» a l\'arrel). No cal compartir-la: el web les mostra a través de GESTIO.'],   // PAS 193
   ['carpeta_departaments', '', 'Departaments/àmbits: carpeta de Drive on es desen les imatges de les presentacions (en blanc = «GESTIO · Departaments» a l\'arrel).'],
   ['departaments_publicat', '', 'Departaments/àmbits › darrera publicació (data, qui i quants). La posa el botó «Publica» del web: no la canvieu a mà.'],
   ['departaments_limit', '', 'Departaments/àmbits › data límit d\'edició (AAAA-MM-DD). L\'endemà l\'edició queda bloquejada sola. Es canvia des del web (Administració).'],   // PAS 76
@@ -172,6 +173,8 @@ const MODULS_PER_DEFECTE = [
   // PAS 186: Destacats (portada) i Notícies del web, publicats automàticament (abans: un fitxer del codi i Sanity)
   ['destacats', 'Destacats', 'Destacats de la portada del web (data, títol i text, en català i, si voleu, en castellà i anglès). Es publiquen sols; a la portada surten els dos més nous.', 29, 'si', 'Comunicació'],
   ['noticies', 'Notícies', 'Notícies del web (data, títol, text i imatge opcional). Es publiquen soles a la portada i a la pàgina Notícies.', 30, 'si', 'Comunicació'],
+  // PAS 193: Fotos del web (abans, a Sanity)
+  ['fotos', 'Fotos', 'Àlbums de fotos del web (Viu el Miró › Fotos): data, títol, portada i fotos, que es pugen des del navegador. Es publiquen sols quan l\'àlbum està «Publicat».', 31, 'si', 'Comunicació'],
   ['revista', 'Revista', 'Revista MésJoanmi: text de presentació i enllaços als números (PDF). Es publica automàticament al web (Projectes › Revista MésJoanmi). Edició: alta, baixa i modificació dels enllaços i el text.', 31, 'si', 'Comunicació'],
   ['sistema', 'Administració del sistema', 'Equips i membres, permisos de cada equip a cada mòdul, mòduls ocults i correus enviats per GESTIO. Només direcció.', 99, 'si', 'Administració'],   // PAS 151: abans «Administració del sistema»
 ];
@@ -663,6 +666,7 @@ function doPost(e) {
     if (req.action === 'ping') return json_({ ok: true, missatge: 'Connexió correcta amb ijm_nucli_db' });
     // PAS 56: dades públiques (professorat en actiu i calendari publicat) per al web; només amb el secret, sense correu
     if (req.action === 'publics') return json_(publics_(req.quin));
+    if (req.action === 'foto_publica') return json_(fotoPublica_(req));   // PAS 193: una foto d'un àlbum publicat (per a /api/gestio-foto)
     // PAS 95: cua de correus per a la funció programada de Netlify (només amb el secret)
     if (req.action === 'correus_pendents') return json_(correusPendents_(req));
     if (req.action === 'correus_resultat') return json_(correusResultat_(req));
@@ -824,6 +828,9 @@ function doPost(e) {
       // PAS 186 · PAS 186b: «destacatsweb_*» (no «destacats_*»: «destacats_desa» és l'estrella de la portada de GESTIO, PAS 85)
       case 'destacatsweb_dades': case 'noticiesweb_dades': return json_(webDades_(ctx, webQ_(req.action)));
       case 'destacatsweb_desa': case 'destacatsweb_esborra': case 'noticiesweb_desa': case 'noticiesweb_esborra': return json_(webAccio_(ctx, req));
+      case 'fotos_dades': return json_(fotosDades_(ctx));   // PAS 193
+      case 'fotos_album': return json_(fotosAlbum_(ctx, req));
+      case 'fotos_album_desa': case 'fotos_album_esborra': case 'fotos_puja': case 'fotos_foto_esborra': case 'fotos_ordre': case 'fotos_portada': case 'fotos_importa': return json_(fotosAccio_(ctx, req));
       case 'revista_dades': return json_(revistaDades_(ctx));                 // PAS 181: REVISTA
       case 'revista_text_desa': case 'revista_desa': case 'revista_esborra': return json_(revistaAccio_(ctx, req));
       default:             return json_({ ok: false, error: 'accio_desconeguda' });
@@ -7543,6 +7550,7 @@ function publics_(quin) {
   if (quin === 'llibres') return llibresPublics_();       // PAS 88
   if (quin === 'revista') return revistaPublics_();       // PAS 181
   if (quin === 'destacats' || quin === 'noticies') return webPublics_(quin);   // PAS 186
+  if (quin === 'fotos') return fotosPublics_();   // PAS 193
   if (quin === 'organigrama') { let o = null; try { o = JSON.parse(llegeixConfig_().organigrama_publicat || 'null'); } catch (e) { o = null; } return o ? Object.assign({ ok: true }, o) : { ok: false, error: 'no_publicat' }; }   // PAS 128
   return { ok: false, error: 'peticio_invalida' };
 }
@@ -9396,4 +9404,176 @@ function webInicial_() {
   if (!N.files.length) N.sh.appendRow(filaText_(N, { id: 'NOT-0001', data: avui, titol: 'Inici de classes (després de Nadal)', text: 'Les classes després de Nadal comencen el divendres 8 de gener.', creat: ara, creat_per: qui, desat: ara, desat_per: qui }));
   P.setProperty('web_inicial_186', ara); P.setProperty('seq_web_destacats', '2'); P.setProperty('seq_web_noticies', '1');
   ['destacats', 'noticies'].forEach((q) => { try { CacheService.getScriptCache().remove(cauWeb_(q)); } catch (e) { /* res */ } });
+}
+
+// ------------------------------------------------------------------ PAS 193 · FOTOS del web (Viu el Miró › Fotos)
+// Àlbums (data, títol en català i, si voleu, castellà i anglès, portada, estat) i les seves fotos. Les fotos es desen a una
+// carpeta de Drive (config › carpeta_fotos; en blanc, «GESTIO · Fotos»), en dues mides que fa el navegador abans de pujar-les:
+// «gran» (1800 px de costat llarg, per al carrusel) i «mini» (480×480, per a la graella i la portada). La carpeta NO es
+// comparteix: el web les demana a la funció de Netlify /api/gestio-foto, que les llegeix d'aquí (foto_publica) només si
+// l'àlbum està publicat. Abans (fins al PAS 192) eren a Sanity: «Importa de Sanity» les porta una sola vegada.
+const FOTOS_ = {
+  alb: { full: 'fotos_albums', pre: 'ALB-', cap: ['id', 'data', 'titol_ca', 'titol_es', 'titol_en', 'slug', 'portada', 'estat', 'origen', 'creat', 'creat_per', 'desat', 'desat_per'] },
+  fot: { full: 'fotos', pre: 'FOT-', cap: ['id', 'id_album', 'gran', 'mini', 'ordre', 'origen', 'creat', 'creat_per'] },
+};
+const MAX_FOTOS_ALBUM_ = 300;
+const CAU_FOTOS_ = 'gestio_web_pub_fotos';
+function carpetaFotos_(cfg) {
+  const id = (String((cfg || llegeixConfig_()).carpeta_fotos || '').match(/[-\w]{25,}/) || [''])[0];
+  if (id) return DriveApp.getFolderById(id);
+  const it = DriveApp.getFoldersByName('GESTIO · Fotos'); return it.hasNext() ? it.next() : DriveApp.createFolder('GESTIO · Fotos');
+}
+const oblidaFotos_ = () => { try { CacheService.getScriptCache().remove(CAU_FOTOS_); } catch (e) { /* res */ } };
+function seqFotos_(F, W) {   // el número no es reaprofita encara que s'esborri el darrer
+  const PS = PropertiesService.getScriptProperties(), k = 'seq_' + W.full, n = Math.max(Number(PS.getProperty(k)) || 0, F.files.reduce((m, r) => Math.max(m, Number(String(r.id || '').slice(W.pre.length)) || 0), 0)) + 1;
+  PS.setProperty(k, String(n)); return W.pre + String(n).padStart(W === FOTOS_.fot ? 5 : 4, '0');
+}
+function fotosTot_() {
+  const A = filesText_(FOTOS_.alb.full, FOTOS_.alb.cap), F = filesText_(FOTOS_.fot.full, FOTOS_.fot.cap), per = {};
+  F.files.filter((x) => x.id).forEach((x) => { (per[x.id_album] = per[x.id_album] || []).push(x); });
+  Object.keys(per).forEach((k) => per[k].sort((a, b) => (Number(a.ordre) || 0) - (Number(b.ordre) || 0) || (a.id > b.id ? 1 : -1)));
+  return { A: A, F: F, per: per };
+}
+function vistaAlbum_(x, fotos) {
+  const L = fotos || [], p = L.filter((f) => f.id === x.portada)[0] || L[0];
+  return { id: x.id, data: ISO_.test(x.data || '') ? x.data : '', titol: { ca: x.titol_ca, es: x.titol_es, en: x.titol_en }, slug: x.slug, estat: x.estat === 'publicat' ? 'publicat' : 'esborrany',
+    portada: p ? p.id : '', n: L.length, origen: x.origen || '' };
+}
+const ordreAlbums_ = (a, b) => (a.data !== b.data ? (b.data > a.data ? 1 : -1) : (b.id > a.id ? 1 : -1));
+function fotosDades_(ctx) {
+  if (!pot_(ctx, 'fotos', 'consulta')) return { ok: false, error: 'sense_permis' };
+  const T = fotosTot_();
+  return { ok: true, nivell: ctx.nivell('fotos'), obert: obert_(ctx), pot_editar: pot_(ctx, 'fotos', 'edicio') && obert_(ctx), avui: avuiWeb_(), max_fotos: MAX_FOTOS_ALBUM_,
+    albums: T.A.files.filter((x) => x.id).map((x) => vistaAlbum_(x, T.per[x.id])).sort(ordreAlbums_) };
+}
+// Les miniatures d'un àlbum (base64) per a l'editor de GESTIO
+function fotosAlbum_(ctx, req) {
+  if (!pot_(ctx, 'fotos', 'consulta')) return { ok: false, error: 'sense_permis' };
+  const T = fotosTot_(), x = T.A.files.filter((a) => a.id === String(req.id || ''))[0]; if (!x) return { ok: false, error: 'no_trobat' };
+  const fotos = (T.per[x.id] || []).map((f) => { let b64 = ''; try { b64 = Utilities.base64Encode(DriveApp.getFileById(f.mini).getBlob().getBytes()); } catch (e) { b64 = ''; } return { id: f.id, ordre: Number(f.ordre) || 0, mini: b64 }; });
+  return { ok: true, album: vistaAlbum_(x, T.per[x.id]), fotos: fotos };
+}
+function validaAlbum_(req, T, id) {
+  const err = [], net = (v) => String(v || '').replace(/\s+/g, ' ').trim(), o = { data: String(req.data || '').trim() };
+  if (!ISO_.test(o.data)) err.push('Cal la data (AAAA-MM-DD).');
+  ['ca', 'es', 'en'].forEach((l) => { const t = net(req['titol_' + l]); if ((l === 'ca' && !t) || t.length > 120) err.push((l === 'ca' ? 'Cal el títol (català), ' : 'El títol (' + (l === 'es' ? 'castellà' : 'anglès') + ') pot tenir ') + 'com a molt 120 caràcters.'); o['titol_' + l] = t; });
+  o.estat = req.estat === 'publicat' ? 'publicat' : 'esborrany';
+  const base = slugDep_(req.slug || o.titol_ca).slice(0, 60).replace(/-+$/, '') || 'album'; let s = base, k = 2;
+  while (T.A.files.some((a) => a.id && a.id !== id && a.slug === s)) s = base + '-' + (k++);
+  o.slug = s;
+  return [err, o];
+}
+function esborraFitxersFoto_(f) { [f.gran, f.mini].forEach((id) => { if (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* ja no hi és */ } } }); }
+function fotosAccio_(ctx, req) {
+  if (!pot_(ctx, 'fotos', 'edicio')) return { ok: false, error: 'sense_permis' };
+  if (!obert_(ctx)) return { ok: false, error: 'tancat' };
+  const acc = String(req.action || '').replace(/^fotos_/, '');
+  if (acc === 'importa') return fotosImporta_(ctx, req);
+  let carpeta = null;
+  if (acc === 'puja') { try { carpeta = carpetaFotos_(ctx.cfg); } catch (e) { return { ok: false, error: 'carpeta_sense_acces' }; } }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000); let res = {};
+  try {
+    const T = fotosTot_(), idA = String(req.album || req.id || ''), x = T.A.files.filter((a) => a.id === idA)[0];
+    if (acc !== 'album_desa' || idA) { if (!x) return { ok: false, error: 'no_trobat' }; }
+    const L = x ? (T.per[x.id] || []) : [];
+    if (acc === 'album_desa') {
+      const [err, o] = validaAlbum_(req, T, x ? x.id : '');
+      if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
+      if (o.estat === 'publicat' && !L.length) { if (!x) o.estat = 'esborrany'; else return { ok: false, error: 'dades_invalides', errors: ['Per publicar l’àlbum, primer cal pujar-hi fotos.'] }; }   // un àlbum nou sempre és esborrany
+      if (x) T.A.sh.getRange(x._fila, 1, 1, T.A.cap.length).setValues([filaText_(T.A, Object.assign({}, x, o, { desat: ara_(), desat_per: ctx.email }))]);
+      else { req.id = seqFotos_(T.A, FOTOS_.alb); T.A.sh.appendRow(filaText_(T.A, Object.assign({ id: req.id, creat: ara_(), creat_per: ctx.email, desat: ara_(), desat_per: ctx.email }, o))); }
+      historial_(ctx.email, x ? 'fotos_album_edita' : 'fotos_album_nou', FOTOS_.alb.full, req.id || x.id, o.titol_ca);
+      res.id = req.id || x.id;
+    } else if (acc === 'album_esborra') {
+      L.slice().sort((a, b) => b._fila - a._fila).forEach((f) => { esborraFitxersFoto_(f); T.F.sh.deleteRow(f._fila); });
+      T.A.sh.deleteRow(x._fila); historial_(ctx.email, 'fotos_album_esborra', FOTOS_.alb.full, x.id, x.titol_ca + ' (' + L.length + ' fotos)');
+    } else if (acc === 'puja') {
+      const gran = String(req.gran || ''), mini = String(req.mini || '');
+      if (!/^[A-Za-z0-9+/=]+$/.test(gran) || gran.length > 3500000 || !/^[A-Za-z0-9+/=]+$/.test(mini) || mini.length > 200000) return { ok: false, error: 'imatge_invalida' };
+      if (L.length >= MAX_FOTOS_ALBUM_) return { ok: false, error: 'dades_invalides', errors: ['Un àlbum pot tenir com a molt ' + MAX_FOTOS_ALBUM_ + ' fotos.'] };
+      const id = seqFotos_(T.F, FOTOS_.fot), nom = (x.slug || 'album') + '-' + id.toLowerCase();
+      const fg = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(gran), 'image/jpeg', nom + '.jpg')), fm = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(mini), 'image/jpeg', nom + '-mini.jpg'));
+      const ordre = L.reduce((m, f) => Math.max(m, Number(f.ordre) || 0), 0) + 1;
+      T.F.sh.appendRow(filaText_(T.F, { id: id, id_album: x.id, gran: fg.getId(), mini: fm.getId(), ordre: ordre, origen: String(req.origen || '').slice(0, 300), creat: ara_(), creat_per: ctx.email }));
+      res = { foto: { id: id, ordre: ordre } };
+    } else if (acc === 'foto_esborra') {
+      const f = L.filter((y) => y.id === String(req.foto || ''))[0]; if (!f) return { ok: false, error: 'no_trobat' };
+      if (L.length === 1 && x.estat === 'publicat') return { ok: false, error: 'dades_invalides', errors: ['És l’única foto d’un àlbum publicat: primer passeu l’àlbum a esborrany (o esborreu l’àlbum).'] };
+      esborraFitxersFoto_(f); T.F.sh.deleteRow(f._fila); historial_(ctx.email, 'fotos_foto_esborra', FOTOS_.fot.full, f.id, x.titol_ca);
+    } else if (acc === 'ordre') {
+      const ids = Array.isArray(req.ordre) ? req.ordre.map(String) : [], ci = T.F.cap.indexOf('ordre') + 1;
+      if (ids.length !== L.length || L.some((f) => ids.indexOf(f.id) < 0)) return { ok: false, error: 'dades_invalides', errors: ['L’ordre no correspon a les fotos de l’àlbum (torneu a carregar).'] };
+      L.forEach((f) => T.F.sh.getRange(f._fila, ci).setValue(ids.indexOf(f.id) + 1));
+    } else if (acc === 'portada') {
+      if (!L.some((f) => f.id === String(req.foto || ''))) return { ok: false, error: 'no_trobat' };
+      T.A.sh.getRange(x._fila, T.A.cap.indexOf('portada') + 1).setValue(String(req.foto));
+    } else return { ok: false, error: 'accio_desconeguda' };
+    marcaVersio_('fotos', ctx.email);
+  } finally { lock.releaseLock(); }
+  oblidaFotos_();
+  return Object.assign(fotosDades_(ctx), res);
+}
+// Per al web (sense sessió): els àlbums publicats (data ≤ avui) amb els identificadors de les fotos, en ordre
+function fotosPublics_() {
+  let cache = null; const avui = avuiWeb_();
+  try { cache = CacheService.getScriptCache(); const t = cache.get(CAU_FOTOS_); if (t) { const r = JSON.parse(t); if (r.avui === avui) return r; } } catch (e) { /* sense memòria cau */ }
+  const T = fotosTot_();
+  const albums = T.A.files.filter((x) => x.id && x.estat === 'publicat' && ISO_.test(x.data || '') && x.data <= avui && (T.per[x.id] || []).length).map((x) => {
+    const v = vistaAlbum_(x, T.per[x.id]); return { slug: v.slug, data: v.data, titol: v.titol, portada: v.portada, fotos: T.per[x.id].map((f) => f.id) }; }).sort((a, b) => (a.data !== b.data ? (b.data > a.data ? 1 : -1) : 0));
+  const r = { ok: true, avui: avui, albums: albums };
+  try { const t = JSON.stringify(r); if (cache && t.length < 95000) cache.put(CAU_FOTOS_, t, 3600); } catch (e) { /* res */ }
+  return r;
+}
+// Una foto per a /api/gestio-foto (només amb el secret): només les dels àlbums publicats. m: «g» (gran) o «m» (mini)
+function fotoPublica_(req) {
+  const id = String(req.f || ''); if (!/^FOT-\d{5,}$/.test(id)) return { ok: false, error: 'peticio_invalida' };
+  const P = fotosPublics_(); if (!P.albums.some((a) => a.fotos.indexOf(id) >= 0)) return { ok: false, error: 'no_trobat' };
+  const f = filesText_(FOTOS_.fot.full, FOTOS_.fot.cap).files.filter((x) => x.id === id)[0]; if (!f) return { ok: false, error: 'no_trobat' };
+  try { return { ok: true, tipus: 'image/jpeg', b64: Utilities.base64Encode(DriveApp.getFileById(req.m === 'g' ? f.gran : f.mini).getBlob().getBytes()) }; }
+  catch (e) { return { ok: false, error: 'no_trobat' }; }
+}
+// «Importa de Sanity» (una sola vegada): els «Repositoris de fotos» del projecte de Sanity, públic (només lectura). pas «llista»:
+// els àlbums que hi ha i si ja s'han importat; pas «album»: n'importa un (publicat, amb la data i el títol), en lots de 8 fotos
+function fotosImporta_(ctx, req) {
+  const pid = String(req.projecte || '').trim(), ds = String(req.dataset || 'production').trim();
+  if (!/^[a-z0-9]{4,20}$/.test(pid) || !/^[a-z0-9_-]{1,40}$/.test(ds)) return { ok: false, error: 'dades_invalides', errors: ['El projecte i el conjunt de dades de Sanity no són vàlids.'] };
+  const q = '*[_type == "repositoriFotos"] | order(date desc){title, "slug": slug.current, date, "portada": coverImage.asset->url, "fotos": gallery[].asset->url}';
+  let L = [];
+  try {
+    const r = UrlFetchApp.fetch('https://' + pid + '.apicdn.sanity.io/v2024-01-01/data/query/' + ds + '?query=' + encodeURIComponent(q), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return { ok: false, error: 'dades_invalides', errors: ['Sanity ha respost ' + r.getResponseCode() + '.'] };
+    L = (JSON.parse(r.getContentText()).result || []).filter((a) => a && a.slug);
+  } catch (e) { return { ok: false, error: 'dades_invalides', errors: ['No es pot llegir Sanity: ' + e.message] }; }
+  const cdn = (u) => /^https:\/\/cdn\.sanity\.io\/images\/[\w/.-]+$/.test(String(u || ''));
+  const T0 = fotosTot_(), fet = (s) => T0.A.files.some((a) => a.origen === 'sanity:' + s);
+  if (req.pas !== 'album') return { ok: true, albums: L.map((a) => ({ slug: a.slug, titol: a.title || a.slug, data: a.date || '', n: (a.fotos || []).filter(cdn).length, importat: fet(a.slug) })) };
+  const a = L.filter((y) => y.slug === String(req.slug || ''))[0]; if (!a) return { ok: false, error: 'no_trobat' };
+  if (fet(a.slug)) return { ok: true, ja: true };
+  const urls = (a.fotos || []).filter(cdn); if (cdn(a.portada) && urls.indexOf(a.portada) < 0) urls.unshift(a.portada);
+  if (!urls.length) return { ok: false, error: 'dades_invalides', errors: ['L’àlbum «' + (a.title || a.slug) + '» no té fotos.'] };
+  let carpeta; try { carpeta = carpetaFotos_(ctx.cfg); } catch (e) { return { ok: false, error: 'carpeta_sense_acces' }; }
+  const fitxers = [];
+  for (let i = 0; i < urls.length && i < MAX_FOTOS_ALBUM_; i += 8) {
+    const lot = urls.slice(i, i + 8), peticions = [];
+    lot.forEach((u) => { peticions.push({ url: u + '?w=1800&h=1800&fit=max&fm=jpg&q=85', muteHttpExceptions: true }); peticions.push({ url: u + '?w=480&h=480&fit=crop&fm=jpg&q=80', muteHttpExceptions: true }); });
+    const R = UrlFetchApp.fetchAll(peticions);
+    lot.forEach((u, j) => { const g = R[2 * j], m = R[2 * j + 1]; if (g.getResponseCode() === 200 && m.getResponseCode() === 200) fitxers.push({ u: u, g: g.getBlob(), m: m.getBlob() }); });
+  }
+  if (!fitxers.length) return { ok: false, error: 'dades_invalides', errors: ['No s’ha pogut baixar cap foto de l’àlbum «' + (a.title || a.slug) + '».'] };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000); let idA = '';
+  try {
+    const T = fotosTot_(); if (T.A.files.some((y) => y.origen === 'sanity:' + a.slug)) return { ok: true, ja: true };
+    const [err, o] = validaAlbum_({ data: ISO_.test(a.date || '') ? a.date : avuiWeb_(), titol_ca: (a.title || a.slug).slice(0, 120), slug: a.slug, estat: 'publicat' }, T, '');
+    if (err.length) return { ok: false, error: 'dades_invalides', errors: err };
+    idA = seqFotos_(T.A, FOTOS_.alb); let portada = '';
+    fitxers.forEach((x, k) => { const id = seqFotos_(T.F, FOTOS_.fot), nom = o.slug + '-' + id.toLowerCase();
+      const fg = carpeta.createFile(x.g.setName(nom + '.jpg')), fm = carpeta.createFile(x.m.setName(nom + '-mini.jpg'));
+      T.F.sh.appendRow(filaText_(T.F, { id: id, id_album: idA, gran: fg.getId(), mini: fm.getId(), ordre: k + 1, origen: x.u, creat: ara_(), creat_per: ctx.email }));
+      T.F.files.push({ id: id }); if (x.u === a.portada) portada = id; });
+    T.A.sh.appendRow(filaText_(T.A, Object.assign({ id: idA, portada: portada, origen: 'sanity:' + a.slug, creat: ara_(), creat_per: ctx.email, desat: ara_(), desat_per: ctx.email }, o)));
+    historial_(ctx.email, 'fotos_importa', FOTOS_.alb.full, idA, o.titol_ca + ' (' + fitxers.length + ' fotos, de Sanity)');
+    marcaVersio_('fotos', ctx.email);
+  } finally { lock.releaseLock(); }
+  oblidaFotos_();
+  return Object.assign(fotosDades_(ctx), { id: idA, importades: fitxers.length, de: urls.length });
 }
