@@ -1,4 +1,4 @@
-// PAS 193 · 24/12/2026 · versió del Code.gs (mòdul Fotos: àlbums a Drive, publicats al web; importació des de Sanity)
+// PAS 194 · 24/12/2026 · versió del Code.gs (regles de forats i permanència de 0,5 en 0,5)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -6848,10 +6848,11 @@ function horarisReglesDesa_(ctx, req) {
     b.materies.forEach((m) => { if (!(mats[b.nivell] || {})[m]) err.push('Bloc «' + b.nom + '»: la matèria «' + m + '» no és de ' + b.nivell + '.'); });
   });
   const t = r.toves || {}, n = (x, a, b, d) => { const v = Math.round(Number(x)); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
+  const n2 = (x, a, b, d) => { const v = Math.round(Number(x) * 2) / 2; return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };   // PAS 194
   const toves = { max_hores_seguides_materia: n(t.max_hores_seguides_materia, 1, 6, 2), repartir_en_dies_diferents: !!t.repartir_en_dies_diferents, minimitzar_forats_docents: !!t.minimitzar_forats_docents,
     respectar_desiderata: !!t.respectar_desiderata, pati_lliure: !!t.pati_lliure, max_ocupacio_diaria: n(t.max_ocupacio_diaria, 0, 12, 6), max_permanencia_setmanal: n(t.max_permanencia_setmanal, 0, 50, 30),
     mates_pati: !!t.mates_pati, mates_pati_ultima: !!t.mates_pati && !!t.mates_pati_ultima,   // PAS 94
-    max_forats_actiu: !!t.max_forats_actiu, max_forats: n(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n(t.max_permanencia, 21, 27, 25),   // PAS 102
+    max_forats_actiu: !!t.max_forats_actiu, max_forats: n2(t.max_forats, 0, 5, 2), max_permanencia_actiu: !!t.max_permanencia_actiu, max_permanencia: n2(t.max_permanencia, 21, 27, 25),   // PAS 102 · PAS 194: de 0,5 en 0,5
     mitja_hora_descans_actiu: !!t.mitja_hora_descans_actiu,   // PAS 176
     classe_cada_dia_sencera: t.classe_cada_dia_sencera !== false, classe_cada_dia_tots: t.classe_cada_dia_tots !== false,   // PAS 177
     evitar_no_preferents: t.evitar_no_preferents === undefined ? true : !!t.evitar_no_preferents, pesos: {} };   // PAS 104

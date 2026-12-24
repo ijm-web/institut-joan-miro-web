@@ -1991,6 +1991,22 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - `gas.cjs` simula DriveApp, blobs, `Utilities.base64*` i UrlFetchApp (`G.op.fetch`).
 - Code.gs línia 1 PAS 193.
 
+## PAS 194 (24/12/2026) · pas 193 del document: Planificador 2 i eficiència del Generador
+- **Distribució matèries**: botons de nivell (`data-h2="matniv"`) com a Espais, en lloc del desplegable.
+- **Regles**: «Màxim de forats» (0–5) i «Màxim de permanència setmanal» (21–27) van de 0,5 en 0,5 (`step="0.5"`). Code.gs `n2` arrodoneix a mitges.
+- **Hores comodí** (Currículum 2 · ESO-BAT, EC4 amb professor i sense grup mixt: Acollida, Atenció individual):
+  - `comodinsH2()` les envia a l'exportació (`comodins`);
+  - no cal gestionar-les al Planificador 2;
+  - el Generador les posa a l'horari del docent sense grup ni aula.
+- **Generador** (`generador-horaris`):
+  - mode flexible per defecte: les regles obligatòries opcionals passen a penalització de 100.000 per unitat i el resultat diu què s'incompleix i per a qui;
+  - `--estricte` torna al mode d'abans;
+  - botó «Diagnosi…» / `--diagnosi`: quina regla bloqueja;
+  - 0,5 a forats i permanència;
+  - Matemàtiques i pati: el motor agrupa la codocència («@») i la comprovació reconeix «Matemàtiques» amb accent.
+- Amb les dades reals d'ESO, la regla que impedeix trobar horari és **«màxim de forats 2»**. Sense ella, o en mode flexible, hi ha primera solució en uns 5 s.
+- Proves: e2e `grupmixt.cjs` (comodins i botons), `planificador2.cjs` (botons); generador `tests/test_flexible.py` (7).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

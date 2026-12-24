@@ -13,6 +13,11 @@ function srvMixt() {
     C.ec1.push({ id: 'EX' + i, ec0: q[0], agr: 'GMX', part: 'A', hores: 2 });
     C.ec3.push({ ec2: 'EX' + i, sub: '', hores: 2, especialitat: q[2], separat: false, observacions: '', nou: false });
     C.ec4.push({ ec3: 'EX' + i + '|', prof: q[3], observacions: '' }); });
+  // PAS 194: hores comodí (Acollida: subgrup ESO-BAT sense grups-classe)
+  C.agrupaments.push({ id: 'ACO', nivell: 'ESO-BAT', tipus: 'altres', nom: 'AAcollida', clau: '', grups: [], itineraris: [] });
+  C.materies.push({ id: 'MX3', nivell: 'ESO-BAT', materia: 'Acollida', tipus: 'diversitat', hores_a: 3, hores_b: 0, clau: '', especialitat_propia: 'Orientació', origen: '', observacions: '' });
+  C.ec1.push({ id: 'EXA', ec0: 'MX3', agr: 'ACO', part: 'A', hores: 3 }); C.ec3.push({ ec2: 'EXA', sub: '', hores: 3, especialitat: 'Orientació', separat: false, observacions: '', nou: false });
+  C.ec4.push({ ec3: 'EXA|', prof: 'P10', observacions: '' });
   return srv;
 }
 const exporta = async (p, nivs) => {
@@ -60,15 +65,19 @@ const exporta = async (p, nivs) => {
   // PAS 192 · Distribució matèries: les matèries ESO-BAT també (el grup mixt s'exporta amb la seva distribució)
   await prova('3 · Distribució matèries: nivell ESO-BAT', async () => {
     const x = await obre({ srv: srvMixt() }); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
-    await p.click('[data-h2="fase"][data-n="0"]'); await p.waitForSelector('[data-h2f="matniv"]');
-    ok((await p.$$eval('[data-h2f="matniv"] option', (o) => o.map((e) => e.textContent))).indexOf('ESO-BAT') >= 0, 'el desplegable de nivell té ESO-BAT');
-    await p.selectOption('[data-h2f="matniv"]', 'ESO-BAT'); await p.waitForTimeout(150);
+    await p.click('[data-h2="fase"][data-n="0"]'); await p.waitForSelector('[data-h2="matniv"]');
+    ok((await p.$$eval('[data-h2="matniv"]', (o) => o.map((e) => e.textContent))).indexOf('ESO-BAT') >= 0 && await p.locator('select[data-h2f="matniv"]').count() === 0, 'botons de nivell (com a les altres fases), amb ESO-BAT');
+    await p.click('[data-h2="matniv"][data-n="ESO-BAT"]'); await p.waitForTimeout(150);
+    ok(await p.locator('[data-h2="matniv"][data-n="ESO-BAT"].is-on').count() === 1, 'ESO-BAT, marcat');
     const fila = p.locator('tr[data-fila]', { hasText: 'Socials (grup mixt)' });
     ok(await fila.count() === 1 && /GM 1A-2B/.test(await fila.textContent()) && /grup mixt/.test(await p.textContent('#gsTaula')), 'surten les matèries del grup mixt, amb l’explicació');
     await fila.locator('[data-d="2"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(200);
     await p.click('[data-h2="fase"][data-n="1"]'); await p.waitForTimeout(150);
     const J = await exporta(p, ['1r ESO', '2n ESO']), s0 = J.s0.filter((q) => q.mixt && /Socials/.test(q.sessions[0].materia))[0];
     ok(s0 && JSON.stringify(s0.sessions[0].permeses) === '["2"]', 'exportació: la Socials del grup mixt només permet «2» (' + (s0 ? JSON.stringify(s0.sessions[0].permeses) : '—') + ')');
+    // PAS 194 · hores comodí: Acollida (subgrup ESO-BAT sense grups-classe) no surt al Taulell però s'exporta
+    ok(J.comodins.length === 1 && J.comodins[0].materia === 'Acollida' && J.comodins[0].hores === 3 && J.comodins[0].docent === 'P10' && J.docents.P10, 'exportació: les hores comodí (Acollida, 3 h, amb el seu docent)');
+    ok(!J.s0.some((q) => /Acollida/.test(q.sessions[0].materia)), 'i no surten com a S0 (no són al Taulell)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   resum();

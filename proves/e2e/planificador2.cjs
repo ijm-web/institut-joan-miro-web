@@ -178,7 +178,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await BTN(p, 'D’acord').click(); await p.waitForTimeout(200); ok(!(await p.isVisible('#gsModal')), 'corregit, es desa');
     // bloc entre nivells: Català 1r ESO B (3) i Català 2n ESO A (2+1): cap distribució comuna
     await tab(p, 'materies'); await fila('Bernat Beta', '1r ESO B').locator('[data-d="3"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(150);
-    await p.selectOption('[data-h2f="matniv"]', '2n ESO'); await fila('Català', '2n ESO A').locator('[data-d="2+1"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(150);
+    await p.click('[data-h2="matniv"][data-n="2n ESO"]'); await p.waitForTimeout(100); await fila('Català', '2n ESO A').locator('[data-d="2+1"]').click(); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(150);
     ok(!(await p.isVisible('#gsModal')), 'encara sense bloc entre nivells, es desa');
     await tab(p, 'ses'); await card(p, 'Català', '1r ESO B').click({ modifiers: ['Control'] }); await p.click('[data-h2="niv"][data-n="2n ESO"]');
     await p.click('[data-h2="buida"]'); await p.click('[data-h2="desa"]'); await p.waitForTimeout(150); if (await p.isVisible('#gsModal')) await BTN(p, 'Desa igualment').click();
