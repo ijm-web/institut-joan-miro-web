@@ -241,31 +241,29 @@ const totAlTaulell = async (p) => { for (let i = 0; i < 200; i++) { const b = p.
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
 
-  await prova('13 · Regles (PAS 176): «Mitja hora de descans»', async () => {
+  // PAS 196: les regles del Planificador 2 són un taulell (proves/e2e/taulellregles.cjs); aquí, les dues d'abans hi són
+  const rgT = (T, id) => T.taulell.regles.filter((r) => r.id === id)[0];
+  await prova('13 · Regles (PAS 176 · PAS 196): «Mitja hora de descans» al taulell', async () => {
     const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
-    await p.click('[data-h2="tab"][data-t="regles"]'); await p.waitForSelector('input[data-t="mitja_hora_descans_actiu"]');
-    ok(!(await p.isChecked('input[data-t="mitja_hora_descans_actiu"]')), 'per defecte, desactivada');
-    await p.click('input[data-t="mitja_hora_descans_actiu"]'); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(250);
+    await p.click('[data-h2="tab"][data-t="regles"]'); await p.waitForSelector('[data-rg="mitja_hora_descans"]');
+    ok(await p.inputValue('[data-rg="mitja_hora_descans"] select[data-rgc="col"]') === '', 'per defecte, al repositori (desactivada)');
+    await p.selectOption('[data-rg="mitja_hora_descans"] select[data-rgc="col"]', 'obligatoria'); await p.waitForTimeout(150); await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(250);
     const d = x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.regles).pop();
-    ok(d && d.cos.regles.toves.mitja_hora_descans_actiu === true, 'es desa a regles.toves.mitja_hora_descans_actiu');
+    ok(d && rgT(d.cos.regles.toves, 'mitja_hora_descans').col === 'obligatoria', 'es desa al taulell, a Obligatòries');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
-  await prova('14 · Regles (PAS 177): «classe cada dia» (jornada sencera i tot el professorat) i PDF de les regles', async () => {
+  await prova('14 · Regles (PAS 177 · PAS 196): «classe cada dia» (tot el professorat o jornada sencera) i PDF de les regles', async () => {
     const x = await obre(); const p = x.page; await p.waitForSelector('[data-h2="buida"]');
-    await p.click('[data-h2="tab"][data-t="regles"]'); await p.waitForSelector('input[data-t="classe_cada_dia_sencera"]');
-    ok(await p.isChecked('input[data-t="classe_cada_dia_sencera"]') && await p.isChecked('input[data-t="classe_cada_dia_tots"]'), 'per defecte, totes dues actives');
-    const llista = () => p.textContent('.gs-hor__regles');
-    ok(/Tot el professorat fa alguna classe/.test(await llista()), 'a la llista d’obligatòries: tot el professorat');
-    await p.click('input[data-t="classe_cada_dia_tots"]'); await p.waitForTimeout(150);
-    ok(/Cap docent amb jornada sencera/.test(await llista()) && !/Tot el professorat fa alguna classe/.test(await llista()), 'sense «tot el professorat», hi surt la de jornada sencera (abans de desar)');
-    await p.click('input[data-t="mitja_hora_descans_actiu"]'); await p.waitForTimeout(150);
-    ok(/Mitja hora de descans/.test(await llista()), 'les opcionals actives també hi surten');
+    await p.click('[data-h2="tab"][data-t="regles"]'); await p.waitForSelector('[data-rg="classe_cada_dia"]');
+    ok(await p.inputValue('[data-rg="classe_cada_dia"] select[data-rgc="col"]') === 'obligatoria' && await p.inputValue('[data-rg="classe_cada_dia"] select[data-rgc="qui"]') === 'tots', 'per defecte, obligatòria per a tot el professorat');
+    ok(/Cap docent a dos llocs alhora/.test(await p.textContent('.gs-hor__regles')), 'les regles bàsiques, a sota');
+    await p.selectOption('[data-rg="classe_cada_dia"] select[data-rgc="qui"]', 'sencera'); await p.waitForTimeout(150);
     await p.evaluate(() => { window.__obert = []; window.open = (u) => { window.__obert.push(String(u)); return {}; }; });
     await p.click('[data-a="regles-pdf"]'); await p.waitForFunction(() => window.__obert.length > 0, null, { timeout: 20000 });
     ok(/^blob:/.test(await p.evaluate(() => window.__obert[0])), 'el PDF de les regles s’obre en una pestanya nova');
     await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(250);
     const d = x.srv.crides.filter((c) => c.accio === 'h2_desa' && c.cos.regles).pop();
-    ok(d && d.cos.regles.toves.classe_cada_dia_tots === false && d.cos.regles.toves.classe_cada_dia_sencera !== false, 'es desa (classe_cada_dia_tots = false)');
+    ok(d && rgT(d.cos.regles.toves, 'classe_cada_dia').qui === 'sencera', 'es desa (només jornada sencera)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | '));
   });
   await prova('15 · Avisos dins la pantalla i comprovació prèvia (PAS 178)', async () => {

@@ -227,10 +227,12 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await tab(p, 'regles'); ok(await p.isVisible('#gsModal'), 'canviar de secció amb canvis: avís'); await BTN(p, /^Desa$/).click(); await p.waitForTimeout(200);
     const dr = desats(x, 'reunions').pop(); ok(dr && dr.cos.reunions.reunions.length === 1 && dr.cos.reunions.reunions[0].franja === 'dimecres F6', 'reunions desades (h2_reunions), amb la franja');
     await tab(p, 'regles');
-    ok(await p.locator('input[data-t="minimitzar_forats_docents"]').isChecked() && /Cap docent a dos llocs alhora/.test(await p.textContent('#gsHorCos')), 'Regles: les del Planificador i les obligatòries');
-    await p.click('input[data-t="pati_lliure"]'); await p.selectOption('select[data-pes="forats"]', '5'); await p.waitForTimeout(100);
+    // PAS 196: el taulell de regles (convertit de les del Planificador) i les regles bàsiques
+    ok(await p.locator('.gs-rg__col[data-rgcol="flexible"] [data-rg="forats"]').count() === 1 && /Cap docent a dos llocs alhora/.test(await p.textContent('#gsHorCos')), 'Regles: el taulell (convertit) i les bàsiques');
+    await p.selectOption('[data-rg="pati"] select[data-rgc="col"]', 'tova'); await p.waitForTimeout(150); await p.selectOption('[data-rg="forats"] select[data-rgc="pes"]', '7'); await p.waitForTimeout(150);
     await p.click('[data-h2="desa-hor"]'); await p.waitForTimeout(200);
-    const dg = desats(x, 'regles').pop(); ok(dg && dg.cos.regles.toves.pati_lliure === true && dg.cos.regles.toves.pesos.forats === 5, 'regles desades (h2_regles)');
+    const rgT = (J0, id) => J0.taulell.regles.filter((r) => r.id === id)[0];
+    const dg = desats(x, 'regles').pop(); ok(dg && rgT(dg.cos.regles.toves, 'pati').col === 'tova' && rgT(dg.cos.regles.toves, 'forats').pes === 7, 'regles desades (h2_regles), amb el taulell');
     ok(x.srv.conf.h2_regles && x.srv.conf.h2_reunions, 'al servidor: config › h2_regles i h2_reunions');
     // es tornen a llegir (les pròpies)
     await p.click('[data-h2="actualitza"]'); await p.waitForTimeout(300); await tab(p, 'reunions');
@@ -238,7 +240,7 @@ const foto = (p, nom) => { fs.mkdirSync(SORTIDA, { recursive: true }); return p.
     await tab(p, 'ses');
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(150); if (await p.isVisible('[data-h2exp]')) { await BTN(p, /^Exporta$/).click(); await p.waitForTimeout(200); } if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
     const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    ok(J.versio === 5 && J.regles.pati_lliure === true && J.reunions.length === 1 && J.reunions[0].franja === 'dimecres F6', 'exportació v4 amb les regles i les reunions');
+    ok(J.versio === 5 && rgT(J.regles, 'pati').col === 'tova' && J.reunions.length === 1 && J.reunions[0].franja === 'dimecres F6', 'exportació v4 amb les regles i les reunions');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   resum();

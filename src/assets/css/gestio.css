@@ -1932,3 +1932,24 @@ body:has(.gs-h2__repo.is-obert) .gs-h2 .gs-h2__fila2 { margin-right: 330px; }
 .gs-fot__imp { list-style: none; padding: 0; margin: .4rem 0; max-height: 40vh; overflow: auto; }
 .gs-fot__imp li { padding: .25rem 0; border-bottom: 1px solid #eee; }
 @media (hover: none) { .gs-fot__eines { opacity: 1; } }
+/* PAS 196 · Taulell de regles del Planificador 2: tres columnes i el repositori (a la dreta, com al Currículum 2) */
+.gs-rg__taulell{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 14px; }
+@media (max-width: 900px){ .gs-rg__taulell{ grid-template-columns: 1fr; } }
+.gs-rg__col{ min-height: 160px; padding: 10px; border-radius: 12px; background: #F6F7FB; border: 1px solid #E1E5EE; transition: background .15s, opacity .15s; }
+.gs-rg__col[data-rgcol="obligatoria"]{ border-top: 4px solid #A32D2D; } .gs-rg__col[data-rgcol="flexible"]{ border-top: 4px solid #BA7517; } .gs-rg__col[data-rgcol="tova"]{ border-top: 4px solid #0F6E56; }
+.gs-rg__col h4{ margin: 0 0 2px; color: #1C0CBC; } .gs-rg__col h4 small{ font-weight: 400; color: #5B6275; } .gs-rg__col > .gs-gris{ margin: 0 0 8px; font-size: 12px; }
+.gs-rg__col.is-sobre, .gs-rg__repo.is-sobre .gs-c2__repoc{ background: #DCD9FF; box-shadow: inset 0 0 0 2px #534AB7; }
+.gs-rg__col.no-perm{ opacity: .45; }
+.gs-rg{ background: #fff; border: 1px solid #D5D9E6; border-left: 4px solid #B8BED0; border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; font-size: 13px; cursor: grab; }
+.gs-rg--obligatoria{ border-left-color: #A32D2D; } .gs-rg--flexible{ border-left-color: #BA7517; } .gs-rg--tova{ border-left-color: #0F6E56; } .gs-rg--repo{ border-style: dashed; }
+.gs-rg.is-arrossega{ opacity: .5; }
+.gs-rg__cap{ display: flex; align-items: center; gap: 6px; } .gs-rg__cap b{ color: #26215C; }
+.gs-rg__uni{ margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #EEEDFE; color: #3C3489; }
+.gs-rg__txt{ margin: 4px 0 6px; color: #5B6275; font-size: 12px; line-height: 1.35; }
+.gs-rg__camps{ display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
+.gs-rg__f{ display: inline-flex; align-items: center; gap: 4px; font-size: 12px; } .gs-rg__f span{ font-weight: 600; color: #3C3489; }
+.gs-rg__f input[type="number"]{ width: 62px; } .gs-rg__f small{ color: #5B6275; }
+.gs-rg__mou{ font-size: 12px; max-width: 100%; }
+.gs-rg__buit{ color: #8A90A2; font-size: 12px; font-style: italic; }
+.gs-rg__taulell.amb-repo{ margin-right: 330px; }   /* el repositori obert no tapa la columna de les toves */
+@media (max-width: 1100px){ .gs-rg__taulell.amb-repo{ margin-right: 0; } }

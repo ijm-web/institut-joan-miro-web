@@ -1,4 +1,4 @@
-// PAS 194 · 24/12/2026 · versió del Code.gs (regles de forats i permanència de 0,5 en 0,5)
+// PAS 196 · 25/12/2026 · versió del Code.gs (taulell de regles del Planificador 2)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1648,6 +1648,25 @@ function d2Cap_(ctx, req) {
     nivells: C2_NIVELLS_, tipus: C2_TIPUS_, tipus_agr: C2_TIPUS_AGR_, especialitats: ESPECIALITATS, sense_especialitat: C2_SENSE_ESP_, balanc_posicions: {}, origen: ss.getId() === SpreadsheetApp.getActive().getId() ? 'real' : 'copia' };
 }
 // PAS 154 · Planificador 2: estat del Taulell per nivell ({nivell: {n, pos, rel, itin, vinc, seq}}), a config › h2_s0
+// PAS 196 · Taulell de regles del Planificador 2: cada regla (id del catàleg) en una columna permesa o al repositori (null),
+// amb els valors dins del rang (límit, marge 0–100 %, mitjana o buit, pes 1–10). Com horaris/taulell.py del Generador.
+const TAU_CAT_ = { forats: { cols: ['obligatoria', 'flexible', 'tova'], lim: [0, 5, 0.5, 2.5] }, permanencia: { cols: ['obligatoria', 'flexible', 'tova'], lim: [20, 35, 0.5, 25.5] },
+  classe_cada_dia: { cols: ['obligatoria', 'flexible'] }, mitja_hora_descans: { cols: ['obligatoria', 'flexible'] }, mates_pati: { cols: ['obligatoria', 'flexible'] },
+  max_diaria: { cols: ['tova'], lim: [1, 12, 1, 6] }, pati: { cols: ['tova'] }, no_preferent: { cols: ['tova'] }, aula: { cols: ['flexible', 'tova'] } };
+function c2TauNet_(t) {
+  const n = (x, a, b, pas, d) => { const v = Math.round(Number(x) / pas) * pas; return x === '' || x == null || isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
+  const vistes = {}, regles = [];
+  ((t && t.regles) || []).forEach((r) => {
+    const c = TAU_CAT_[String((r && r.id) || '')]; if (!c || vistes[r.id]) return; vistes[r.id] = 1;
+    const x = { id: r.id, col: c.cols.indexOf(r.col) >= 0 ? r.col : null, limit: c.lim ? n(r.limit, c.lim[0], c.lim[1], c.lim[2], c.lim[3]) : null, marge: n(r.marge, 0, 100, 1, 20),
+      mitjana: c.lim && r.mitjana !== '' && r.mitjana != null ? n(r.mitjana, c.lim[0], c.lim[1], c.lim[2], '') : '', pes: n(r.pes, 1, 10, 1, 3) };
+    if (r.id === 'classe_cada_dia') x.qui = r.qui === 'sencera' ? 'sencera' : 'tots';
+    if (r.id === 'mates_pati') x.ultima = !!r.ultima;
+    regles.push(x);
+  });
+  Object.keys(TAU_CAT_).forEach((id) => { if (!vistes[id]) regles.push({ id: id, col: null, limit: TAU_CAT_[id].lim ? TAU_CAT_[id].lim[3] : null, marge: 20, mitjana: '', pes: 3 }); });
+  return { versio: 1, regles: regles };
+}
 function c2H2Conf_(ss, k) { try { const v = String(c2Conf_(ss)[k] || ''); return v ? JSON.parse(v) : null; } catch (e) { return null; } }   // PAS 155
 function c2H2_(ss) { try { const o = JSON.parse(String(c2Conf_(ss).h2_s0 || '{}')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function c2_(ctx, req) {
@@ -1792,6 +1811,7 @@ function c2_(ctx, req) {
         const k = req.prof ? 'prof' : req.guardies ? 'guardies' : req.mat ? 'mat' : req.dist ? 'dist' : req.regles ? 'regles' : 'reunions', v = req[k];
         if (k === 'reunions' && (!Array.isArray(v.reunions) || v.reunions.length > 40)) return { ok: false, error: 'peticio_invalida' };
         if (!v || typeof v !== 'object' || Array.isArray(v)) return { ok: false, error: 'peticio_invalida' };
+        if (k === 'regles' && v.toves && v.toves.taulell) v.toves.taulell = c2TauNet_(v.toves.taulell);   /* PAS 196: el taulell de regles, net */
         const txt = JSON.stringify(v); if (txt.length > 45000) return { ok: false, error: 'c2_comprovacio', detalls: ['Massa dades per desar-les (' + txt.length + ' caràcters).'], n: 1 };
         c2PosaConf_(ss, 'h2_' + k, txt); historial_(email, 'h2_desa', 'h2', k, '');
         const o = { ok: true }; o['h2_' + k] = v; return o;

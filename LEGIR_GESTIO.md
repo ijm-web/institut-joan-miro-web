@@ -2007,6 +2007,33 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Amb les dades reals d'ESO, la regla que impedeix trobar horari és **«màxim de forats 2»**. Sense ella, o en mode flexible, hi ha primera solució en uns 5 s.
 - Proves: e2e `grupmixt.cjs` (comodins i botons), `planificador2.cjs` (botons); generador `tests/test_flexible.py` (7).
 
+## PAS 196 (25/12/2026) · pas 195 del document: taulell de regles del Planificador 2
+- **Planificador 2 › Regles**:
+  - és un taulell de tres columnes (Obligatòries, Flexibles, Toves) amb un repositori plegable a la dreta per a les regles desactivades;
+  - les targetes s'arrosseguen pel títol o es mouen amb el desplegable;
+  - cada regla només pot anar a les columnes que té permeses.
+- **Regles (9)**: Forats, Permanència setmanal, Classe cada dia, Mitja hora de descans, Matemàtiques i pati, Ocupació diària, Costats de la guàrdia de pati, Caselles no preferents i Aula.
+  - Fusions: forats (evitar i màxim), permanència (tova i màxim), aula (alternativa, qualsevol i no preferent) i Matemàtiques i pati (i 13:45).
+- **Camps**:
+
+  | Camp | Què és | Columnes |
+  |---|---|---|
+  | límit | el valor de la regla | totes (si la regla en té) |
+  | marge | % de la població | flexibles |
+  | mitjana | màxim; buit = sense | flexibles i toves |
+  | pes | 1–10 | flexibles i toves |
+
+- **Conversió automàtica** (`migraTauH2`):
+  - en obrir la pestanya Regles es crea el taulell amb les regles d'abans i s'ha de desar;
+  - Forats arrenca a flexible (2,5 · 20 % · mitjana 2,5 · pes 5) i Aula a flexible (20 % · pes 3).
+- Desat: `h2_regles` › `toves.taulell`. Code.gs `c2TauNet_` el neteja: columnes permeses, rangs i les 9 regles.
+- Exportació: `regles.taulell`. El Generador el compila (`horaris/taulell.py`) i el resultat diu com s'ha complert cada regla.
+- PDF de les regles: el taulell i les regles bàsiques, amb el logo, en pestanya nova.
+- Proves:
+  - e2e `taulellregles.cjs` (23) i `planificador2.cjs` (prova 12);
+  - gas `taulell-regles.cjs` (6);
+  - generador `tests/test_taulell.py` (11).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

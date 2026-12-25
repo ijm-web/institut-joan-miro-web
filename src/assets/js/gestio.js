@@ -8071,6 +8071,7 @@
   }
   function brutTotH2() { return !!S.h2 && (brutH2() || ['marc', 'aules', 'professorat', 'guardies', 'reunions', 'regles', 'materies'].some(function (k) { return !!S.horBrut[k]; })); }
   function pintaH2Hor() {   // PAS 155 · PAS 158: Marc horari, Aules, Professorat i Guàrdies (els editors del Planificador sobre una còpia pròpia) i Matèries (nova)
+    if (S.h2.tab === 'regles' && tauH2()) { S.horBrut.regles = true; S.brut = true; }   // PAS 196: el taulell nou, creat de les regles d'abans
     var t = S.h2.tab, ed = true, propi = !!S.h2[CLAU_H2[t]], br = !!S.horBrut[t];
     var NOM = NOMS_TAB_H2[t];
     var barra = '<div class="gs-c2__barra"><span class="gs-gris">' + (t === 'materies' ? 'Graella d’ocupació i distribució horària de cada EC4 (des del punt de vista de l’alumnat; pròpies del Planificador 2).' : propi ? 'Còpia pròpia del Planificador 2.' : 'Encara no s’ha desat: són les dades del Planificador (importades).') + '</span><span class="gs-espai"></span>' +
@@ -8750,7 +8751,7 @@
       Object.keys(hP).forEach(function (pr) { var x = PR[pr]; if (!x) return; var disp = L0 - (x.prohibides || []).length; if (x.hores_assignades > disp) av.push(x.nom + ': ' + fh(x.hores_assignades) + ' h assignades i només ' + disp + ' franges disponibles a la seva graella'); });
       var dades = function () {
         var docents = {}; Object.keys(hP).forEach(function (pr) { var x = PR[pr] || {}; docents[pr] = { nom: profDeC2(pr).nom, especialitat: x.especialitat || profDeC2(pr).especialitat || '', jornada: x.jornada || '', hores_assignades: x.hores_assignades || 0, fixes: x.fixes || [], prohibides: x.prohibides || [], no_preferents: x.no_preferents || [], guardies: x.guardies || {}, clau_clickedu: x.clau_clickedu || '' }; });   // PAS 167: + especialitat, jornada, guàrdies i clau de Clickedu
-        return { format: 'planificador2-motor', versio: 5, curs: cursPla(), guardies: { demanda: JSON.parse(JSON.stringify((S.guard || {}).demanda || {})) }, regles: JSON.parse(JSON.stringify((S.regles || {}).toves || {})), reunions: (S.reun || []).map(function (r) { return { id: r.id, nom: r.nom, nivell: r.nivell || '', hores: Number(r.hores) || 1, franja: r.franja || '', docents: (r.docents || []).slice() }; }), generat: new Date().toISOString(),
+        return { format: 'planificador2-motor', versio: 5, curs: cursPla(), guardies: { demanda: JSON.parse(JSON.stringify((S.guard || {}).demanda || {})) }, regles: (tauH2(), JSON.parse(JSON.stringify((S.regles || {}).toves || {}))), reunions: (S.reun || []).map(function (r) { return { id: r.id, nom: r.nom, nivell: r.nivell || '', hores: Number(r.hores) || 1, franja: r.franja || '', docents: (r.docents || []).slice() }; }), generat: new Date().toISOString(),
           filtre: { nivell: tots ? '' : nivs.join(', '), nivells: nivs.slice(), tots: tots, especialitat: H.esp || '' }, marc: S.marc, aules: aulesH2(), conjunts: conjuntsH2(), s0: O.s0,
           dies_diferents: O.dies_diferents, mateix_dia: O.mateix_dia, itineraris: O.itineraris, vincles: O.vincles, blocs_entre_nivells: O.blocs_entre_nivells, comodins: O.comodins, docents: docents };   // PAS 194: + comodins
       };
@@ -10981,7 +10982,118 @@
     });
     return pr.then(function (v) { return v ? { fixes: F, prohibides: P, no_preferents: NP } : null; });
   }
+  // PAS 196 · TAULELL DE REGLES del Planificador 2: tres columnes (obligatòries, flexibles, toves) i un repositori (regles
+  // desactivades). Cada regla té límit, marge (% de la població que la pot incomplir; només les flexibles), mitjana (màxim de
+  // la mitjana de la població) i pes (1–10, cost de cada unitat d'excés). Va a l'exportació dins de regles.taulell; el
+  // Generador el compila (horaris/taulell.py). Les regles d'abans es converteixen automàticament (migraTauH2).
+  var COLS_TAU = [['obligatoria', 'Obligatòries', 'No es poden incomplir.'], ['flexible', 'Flexibles', 'Un marge (%) de la població les pot incomplir; cada incompliment costa el pes.'], ['tova', 'Toves', 'Preferències: es poden incomplir sempre i cada incompliment costa el pes.']];
+  var OFT = ['obligatoria', 'flexible', 'tova'], OF = ['obligatoria', 'flexible'];
+  var TAU_H2 = [
+    { id: 'forats', nom: 'Forats', uni: 'docents', cols: OFT, lim: [0, 5, 0.5, 2.5], u: 'forats/setmana', mj: true, txt: 'Forats setmanals de cada docent (franges lectives lliures entre dues ocupacions del mateix dia; al costat d’una guàrdia d’esbarjo, la mitja hora de descans resta mig forat). El pes és per cada mig forat de més.' },
+    { id: 'permanencia', nom: 'Permanència setmanal', uni: 'docents', cols: OFT, lim: [20, 35, 0.5, 25.5], u: 'h/setmana', mj: true, txt: 'Hores de cada dia de la primera a la darrera ocupació, més les guàrdies d’esbarjo, sumades a tota la setmana. El pes és per cada mitja hora de més.' },
+    { id: 'classe_cada_dia', nom: 'Classe cada dia', uni: 'docents', cols: OF, txt: 'Cada docent fa alguna classe amb alumnat cada dia (les guàrdies, reunions i reduccions no compten). La jornada reduïda (½ o ⅔) pot tenir fins a dos dies del tot lliures.' },
+    { id: 'mitja_hora_descans', nom: 'Mitja hora de descans', uni: 'docents', cols: OF, txt: 'Qui fa guàrdia de pati o de biblioteca no té ocupació real (classe, guàrdia o reunió) just abans i just després de l’esbarjo alhora.' },
+    { id: 'mates_pati', nom: 'Matemàtiques i pati', uni: 'grups', cols: OF, txt: 'A les matèries de Matemàtiques (no les optatives), com a molt la meitat de les hores (arrodonida a la baixa) després del pati.' },
+    { id: 'max_diaria', nom: 'Ocupació diària', uni: 'docents', cols: ['tova'], lim: [1, 12, 1, 6], u: 'h/dia', txt: 'Hores ocupades d’un docent en un dia. El pes és per cada hora de més.' },
+    { id: 'pati', nom: 'Costats de la guàrdia de pati', uni: 'docents', cols: ['tova'], txt: 'Qui fa guàrdia de pati o de biblioteca, millor sense cap ocupació just abans ni just després de l’esbarjo. El pes és per cada costat ocupat.' },
+    { id: 'no_preferent', nom: 'Caselles no preferents', uni: 'docents', cols: ['tova'], txt: 'Les caselles no preferents del professorat (Professorat › Graella) es poden fer servir, però cada hora ocupada costa el pes.' },
+    { id: 'aula', nom: 'Aula', uni: 'sessions', cols: ['flexible', 'tova'], txt: 'Hores de classe a qualsevol aula ordinària (fora de l’aula preferent i de les alternatives). El Generador tria les aules després de fer l’horari; el resultat diu si s’ha complert el marge.' }
+  ];
+  var tauCat = function (id) { return TAU_H2.filter(function (c) { return c.id === id; })[0]; };
+  var fmTau = function (v) { return String(v).replace('.', ','); };
+  function migraTauH2(T) {   // les regles d'abans (caselles i pesos) → taulell; Forats i Aula, amb els valors acordats (PAS 195)
+    T = T || {}; var P = T.pesos || {}, R = {}, cl = function (v, a, b, d) { v = Number(v); return isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
+    TAU_H2.forEach(function (c) { R[c.id] = { id: c.id, col: null, limit: c.lim ? c.lim[3] : null, marge: 20, mitjana: '', pes: 3 }; });
+    Object.assign(R.forats, { col: 'flexible', limit: 2.5, marge: 20, mitjana: 2.5, pes: 5 });
+    if (T.max_permanencia_actiu) Object.assign(R.permanencia, { col: 'obligatoria', limit: cl(T.max_permanencia, 20, 35, 25) });
+    else if (Number(T.max_permanencia_setmanal) > 0) Object.assign(R.permanencia, { col: 'tova', limit: cl(T.max_permanencia_setmanal, 20, 35, 25.5), pes: P.permanencia || 3 });
+    if (T.classe_cada_dia_tots !== false) Object.assign(R.classe_cada_dia, { col: 'obligatoria', qui: 'tots' });
+    else if (T.classe_cada_dia_sencera !== false) Object.assign(R.classe_cada_dia, { col: 'obligatoria', qui: 'sencera' });
+    if (T.mitja_hora_descans_actiu) R.mitja_hora_descans.col = 'obligatoria';
+    if (T.mates_pati) Object.assign(R.mates_pati, { col: 'obligatoria', ultima: !!T.mates_pati_ultima });
+    if (Number(T.max_ocupacio_diaria) > 0) Object.assign(R.max_diaria, { col: 'tova', limit: cl(T.max_ocupacio_diaria, 1, 12, 6), pes: P.max_diaria || 3 });
+    if (T.pati_lliure) Object.assign(R.pati, { col: 'tova', pes: P.pati || 3 });
+    if (T.evitar_no_preferents !== false) Object.assign(R.no_preferent, { col: 'tova', pes: P.no_preferent || 3 });
+    Object.assign(R.aula, { col: 'flexible', marge: 20, pes: 3 });
+    return { versio: 1, migrat: true, regles: TAU_H2.map(function (c) { return R[c.id]; }) };
+  }
+  function tauH2() {   // el taulell de les regles del Planificador 2 (el crea si encara no n'hi ha); torna true si l'ha creat ara
+    if (!S.regles) return false; var T = S.regles.toves = S.regles.toves || {};
+    if (T.taulell && Array.isArray(T.taulell.regles)) { TAU_H2.forEach(function (c) { if (!T.taulell.regles.some(function (r) { return r.id === c.id; })) T.taulell.regles.push({ id: c.id, col: null, limit: c.lim ? c.lim[3] : null, marge: 20, mitjana: '', pes: 3 }); }); return false; }
+    T.taulell = migraTauH2(T); return true;
+  }
+  var reglaTau = function (id) { return S.regles.toves.taulell.regles.filter(function (r) { return r.id === id; })[0]; };
+  function mouTauH2(id, col) {   // col: 'obligatoria' | 'flexible' | 'tova' | '' (repositori); torna un error o ''
+    var c = tauCat(id), r = reglaTau(id); if (!c || !r) return 'Regla desconeguda';
+    if (col && c.cols.indexOf(col) < 0) return '«' + c.nom + '» no pot anar a ' + (col === 'obligatoria' ? 'Obligatòries' : col === 'flexible' ? 'Flexibles' : 'Toves') + ' (només a ' + c.cols.map(function (x) { return x === 'obligatoria' ? 'Obligatòries' : x === 'flexible' ? 'Flexibles' : 'Toves'; }).join(' o ') + ').';
+    r.col = col || null; delete S.regles.toves.taulell.migrat; return '';
+  }
+  function targetaTauH2(r, ed) {
+    var c = tauCat(r.id), dis = ed ? '' : ' disabled', col = r.col, f = [];
+    var num = function (k, a, b, pas, v, et, suf, buit) { return '<label class="gs-rg__f"><span>' + et + '</span><input type="number" data-rgc="' + k + '" min="' + a + '" max="' + b + '" step="' + pas + '" value="' + (v === '' || v == null ? '' : v) + '"' + (buit ? ' placeholder="—"' : '') + dis + '>' + (suf ? '<small>' + suf + '</small>' : '') + '</label>'; };
+    if (col && c.lim) f.push(num('limit', c.lim[0], c.lim[1], c.lim[2], r.limit, 'Límit', c.u));
+    if (col === 'flexible') f.push(num('marge', 0, 100, 1, r.marge, 'Marge', '% ' + c.uni));
+    if (col && col !== 'obligatoria' && c.mj) f.push(num('mitjana', c.lim[0], c.lim[1], c.lim[2], r.mitjana, 'Mitjana', 'màx. (buit = sense)', true));
+    if (col && col !== 'obligatoria') f.push('<label class="gs-rg__f"><span>Pes</span><select data-rgc="pes"' + dis + '>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (v) { return '<option' + (v === Number(r.pes || 3) ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>');
+    if (col && r.id === 'classe_cada_dia') f.push('<label class="gs-rg__f"><span>Qui</span><select data-rgc="qui"' + dis + '><option value="tots"' + (r.qui !== 'sencera' ? ' selected' : '') + '>Tot el professorat</option><option value="sencera"' + (r.qui === 'sencera' ? ' selected' : '') + '>Només jornada sencera</option></select></label>');
+    if (col && r.id === 'mates_pati') f.push('<label class="gs-check gs-rg__f"><input type="checkbox" data-rgc="ultima"' + (r.ultima ? ' checked' : '') + dis + '> Cap a les 13:45</label>');
+    var mou = '<select class="gs-rg__mou" data-rgc="col" aria-label="Columna de «' + esc(c.nom) + '»"' + dis + '><option value="">Repositori (desactivada)</option>' + c.cols.map(function (k) { return '<option value="' + k + '"' + (k === col ? ' selected' : '') + '>' + (k === 'obligatoria' ? 'Obligatòria' : k === 'flexible' ? 'Flexible' : 'Tova') + '</option>'; }).join('') + '</select>';
+    return '<div class="gs-rg gs-rg--' + (col || 'repo') + '" data-rg="' + r.id + '"' + (ed ? ' draggable="true"' : '') + '><div class="gs-rg__cap"><b>' + esc(c.nom) + '</b><span class="gs-rg__uni" title="Població de la regla (el marge i la mitjana es compten sobre aquesta població)">' + c.uni + '</span></div>' +
+      (col ? '<p class="gs-rg__txt">' + esc(c.txt) + '</p>' + (f.length ? '<div class="gs-rg__camps">' + f.join('') + '</div>' : '') : '') + mou + '</div>';
+  }
+  function htmlTaulellH2(ed) {
+    tauH2(); var TT = S.regles.toves.taulell, RR = TT.regles;
+    var col = function (k) { var ll = RR.filter(function (r) { return r.col === k[0]; });
+      return '<div class="gs-rg__col" data-rgcol="' + k[0] + '"><h4>' + k[1] + ' <small>' + ll.length + '</small></h4><p class="gs-gris">' + k[2] + '</p>' + ll.map(function (r) { return targetaTauH2(r, ed); }).join('') + (ll.length ? '' : '<p class="gs-rg__buit">Arrossegueu-hi una regla del repositori.</p>') + '</div>'; };
+    var repo = RR.filter(function (r) { return !r.col; }), obert = S.h2.rgRepo === true;   // el repositori, plegat fins que s'obre
+    var RM = S.hor && S.hor.regles_motor || { obligatories: [] }, bas = (RM.obligatories || []).filter(function (r) { return OPC_OBL_HOR.indexOf(r.id) < 0; });
+    return (TT.migrat ? '<p class="prog-avis">El taulell s’ha creat a partir de les regles d’abans (Forats i Aula, amb els valors per defecte). Reviseu-lo i deseu-lo.</p>' : '') +
+      '<p class="gs-ajuda">Arrossegueu cada regla a la columna que vulgueu (o trieu-la al desplegable de la targeta). Al <strong>repositori</strong> (la pestanya « de la dreta) hi ha les desactivades. <strong>Límit</strong>: el valor de la regla. <strong>Marge</strong>: el % de la població que la pot incomplir. <strong>Mitjana</strong>: el màxim de la mitjana de la població. <strong>Pes</strong>: el cost de cada incompliment (1–10).</p>' +
+      '<div class="gs-rg__taulell' + (obert ? ' amb-repo' : '') + '">' + COLS_TAU.map(col).join('') + '</div>' +
+      '<aside class="gs-c2__repo gs-rg__repo' + (obert ? ' is-obert' : '') + '" data-rgcol="" aria-label="Repositori de regles"><button type="button" class="gs-c2__repot" data-a="rg-repo" aria-expanded="' + obert + '" title="' + (obert ? 'Amaga' : 'Mostra') + ' el repositori de regles">' + (obert ? '»' : '«') + '</button>' +
+        '<div class="gs-c2__repoc"><h4>Repositori <small>' + repo.length + '</small></h4><p class="gs-ajuda">Regles desactivades. Arrossegueu-les al taulell; una regla del taulell arrossegada aquí es desactiva.</p>' + (repo.length ? repo.map(function (r) { return targetaTauH2(r, ed); }).join('') : '<p class="gs-rg__buit">Totes les regles són al taulell.</p>') + '</div></aside>' +
+      '<section class="gs-hor__sec"><h3 class="gs-amon__tit">Regles bàsiques (sempre obligatòries) <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" data-a="regles-pdf" title="El taulell i les regles bàsiques, en PDF">PDF de les regles</button></h3><p class="gs-gris">Són l’horari mateix: no van al taulell.</p><ol class="gs-hor__regles">' + bas.map(function (r) { return '<li>' + esc(r.text) + '</li>'; }).join('') + '</ol></section>';
+  }
+  function canviTauH2(x, canvia) {   // canvis dels camps d'una targeta; torna true si era del taulell
+    var t = x.closest && x.closest('[data-rg]'); if (!t || !x.dataset.rgc) return false;
+    var r = reglaTau(t.dataset.rg), c = tauCat(t.dataset.rg), k = x.dataset.rgc; if (!r) return true;
+    if (k === 'col') { var er = mouTauH2(r.id, x.value); if (er) toast(er, true); canvia(true); return true; }
+    if (k === 'ultima') r.ultima = x.checked; else if (k === 'qui') r.qui = x.value; else if (k === 'pes') r.pes = Number(x.value) || 3;
+    else if (k === 'mitjana' && x.value === '') r.mitjana = '';
+    else { var a = Number(x.min), b = Number(x.max), pas = Number(x.step) || 1, v = Math.round(Number(x.value) / pas) * pas; r[k] = isNaN(v) ? (k === 'marge' ? 20 : c.lim[3]) : Math.min(b, Math.max(a, v)); }
+    delete S.regles.toves.taulell.migrat; canvia(true); return true;
+  }
+  function lligaTauH2(cos, canvia) {   // arrossegar targetes entre columnes i el repositori
+    cos.addEventListener('dragstart', function (e) { var t = e.target.closest && e.target.closest('[data-rg][draggable]'); if (!t) return; e.dataTransfer.setData('text/plain', 'rg:' + t.dataset.rg); t.classList.add('is-arrossega');
+      var c = tauCat(t.dataset.rg); [].forEach.call(cos.querySelectorAll('.gs-rg__col'), function (k) { k.classList.toggle('no-perm', c.cols.indexOf(k.dataset.rgcol) < 0); }); });
+    cos.addEventListener('dragend', function () { [].forEach.call(cos.querySelectorAll('.no-perm, .is-sobre, .is-arrossega'), function (k) { k.classList.remove('no-perm', 'is-sobre', 'is-arrossega'); }); });
+    cos.addEventListener('dragover', function (e) { var z = e.target.closest && e.target.closest('[data-rgcol]'); if (!z || z.classList.contains('no-perm')) return; e.preventDefault(); z.classList.add('is-sobre'); });
+    cos.addEventListener('dragleave', function (e) { var z = e.target.closest && e.target.closest('[data-rgcol]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('is-sobre'); });
+    cos.addEventListener('drop', function (e) { var z = e.target.closest && e.target.closest('[data-rgcol]'); if (!z) return; e.preventDefault(); var v = e.dataTransfer.getData('text/plain'); if (v.slice(0, 3) !== 'rg:') return;
+      var r = reglaTau(v.slice(3)); if (!r || (r.col || '') === z.dataset.rgcol) return; var er = mouTauH2(r.id, z.dataset.rgcol); if (er) return toast(er, true); canvia(true); });
+  }
+  function pdfTauH2() {
+    tauH2(); var RR = S.regles.toves.taulell.regles, RM = S.hor && S.hor.regles_motor || { obligatories: [] }, bas = (RM.obligatories || []).filter(function (r) { return OPC_OBL_HOR.indexOf(r.id) < 0; });
+    var net = function (t) { return String(t).replace(/½/g, '1/2').replace(/⅔/g, '2/3').replace(/→/g, '->').replace(/[’‘]/g, '\'').replace(/≤/g, '<='); };
+    var crida = logoPdf().then(function (logo) {
+      var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth(), M = 12;
+      var cap = function () { capPdf(doc, logo, net('REGLES DEL GENERADOR D’HORARIS · PLANIFICADOR 2'), net('Taulell de regles · ') + new Date().toLocaleDateString('ca-ES'), M, W); };
+      cap();
+      var est = { font: 'helvetica', fontSize: 8.5, cellPadding: 1.6, lineColor: [225, 229, 238], lineWidth: 0.1, valign: 'top' }, hs = { fillColor: [28, 12, 188], textColor: 255, fontStyle: 'bold' };
+      var fila = function (r) { var c = tauCat(r.id); return [{ obligatoria: 'Obligatòria', flexible: 'Flexible', tova: 'Tova' }[r.col], net(c.nom + (r.id === 'classe_cada_dia' ? (r.qui === 'sencera' ? ' (jornada sencera)' : ' (tot el professorat)') : r.id === 'mates_pati' && r.ultima ? ' (i cap a les 13:45)' : '')), c.lim ? fmTau(r.limit) + ' ' + c.u : '—', r.col === 'flexible' ? fmTau(r.marge) + ' % ' + c.uni : '—', r.col !== 'obligatoria' && c.mj && r.mitjana !== '' && r.mitjana != null ? fmTau(r.mitjana) : '—', r.col === 'obligatoria' ? '—' : String(r.pes)]; };
+      var act = []; OFT.forEach(function (k) { RR.forEach(function (r) { if (r.col === k) act.push(fila(r)); }); });
+      doc.autoTable({ head: [['Columna', 'Regla', 'Límit', 'Marge', 'Mitjana', 'Pes']], body: act, startY: 25, margin: { top: 25, left: M, right: M, bottom: 12 }, styles: est, headStyles: hs, didDrawPage: cap });
+      var des = RR.filter(function (r) { return !r.col; }).map(function (r) { return net(tauCat(r.id).nom); });
+      var y = doc.lastAutoTable.finalY + 5; doc.setFontSize(8.5); doc.setTextColor(60, 60, 80); doc.text(doc.splitTextToSize('Desactivades (repositori): ' + (des.length ? des.join(', ') : 'cap') + '.', W - 2 * M), M, y);
+      doc.autoTable({ head: [['#', 'Regla bàsica (sempre obligatòria)']], body: bas.map(function (r, i) { return [String(i + 1), net(r.text)]; }), startY: y + 6, margin: { top: 25, left: M, right: M, bottom: 12 }, styles: est, headStyles: hs, columnStyles: { 0: { cellWidth: 9, halign: 'center' } }, didDrawPage: cap });
+      doc.setFontSize(8); doc.setTextColor(90, 96, 120); doc.text(doc.splitTextToSize(net('Marge: el % de la població (docents, grups o hores de classe) que pot incomplir una regla flexible. Mitjana: el màxim de la mitjana de la població. Pes: el cost de cada unitat d’incompliment. El Generador busca l’horari que compleix les obligatòries i els marges amb el cost més baix.'), W - 2 * M), M, doc.lastAutoTable.finalY + 6);
+      var nom = 'regles-planificador2-' + new Date().toISOString().slice(0, 10) + '.pdf';
+      try { var u = doc.output('bloburl'), w = window.open(u, '_blank'); if (!w) doc.save(nom); } catch (e) { doc.save(nom); }   // pestanya nova
+    });
+    return window.Progres ? window.Progres.amb(crida, 'Generant el PDF…') : crida;
+  }
     function htmlRegles(ed) {
+    if (S.horMode === 'h2') return htmlTaulellH2(ed);   // PAS 196: el Planificador 2 té el taulell de regles
     var RG = S.regles, T = RG.toves, dis = ed ? '' : ' disabled';
     var pesSel = function (k) { return '<select data-pes="' + k + '"' + dis + '>' + [1, 2, 3, 4, 5].map(function (v) { return '<option' + (v === (T.pesos[k] || 3) ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>'; };
     var regla = function (k, txt, pk) { return '<tr><td><label class="gs-check"><input type="checkbox" data-t="' + k + '"' + (T[k] ? ' checked' : '') + dis + '> ' + txt + '</label></td><td class="gs-cen">' + pesSel(pk) + '</td></tr>'; };
@@ -11579,6 +11691,7 @@
   function lligaHoraris(ed) {
     var cos = $('gsHorCos'), M = S.marc, A = S.aules, RG = S.regles, tab = S.horTab;
     var canvia = function (repinta, clau) { S.horBrut[clau || tab] = true; S.brut = true; if (repinta) setTimeout(pintaHoraris, 0); else { var b = document.querySelector('[data-accio="hor-desa"]'); if (b) b.textContent = 'Desa *'; } };
+    if (S.horMode === 'h2' && tab === 'regles' && ed) lligaTauH2(cos, canvia);   // PAS 196
     cos.addEventListener('change', function (e) {
       var x = e.target;
       if (tab === 'marc') {
@@ -11599,6 +11712,7 @@
       } else if (tab === 'subgrups') {
         if (canviSubSes(x, canvia)) return;
       } else {
+        if (S.horMode === 'h2' && canviTauH2(x, canvia)) return;   // PAS 196
         if (x.dataset.t === 'mates_pati' && !x.checked) RG.toves.mates_pati_ultima = false;   // PAS 94: la subregla va amb la regla
         // PAS 102: els camps amb min/max (p. ex. màxim de forats 0–5, permanència 21–27) es limiten al rang
         if (x.dataset.t && x.type === 'number' && x.min !== '' && x.max !== '' && x.dataset.t !== 'max_hores_seguides_materia') { var vn = /^max_(forats|permanencia)$/.test(x.dataset.t) ? Math.round(Number(x.value) * 2) / 2 : Math.round(Number(x.value));   /* PAS 194: forats i permanència, de 0,5 en 0,5 */ RG.toves[x.dataset.t] = isNaN(vn) ? Number(x.min) : Math.min(Number(x.max), Math.max(Number(x.min), vn)); return canvia(true); }
@@ -11608,7 +11722,8 @@
     });
     cos.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return;
-      if (b.dataset.a === 'regles-pdf') return pdfReglesHor();   // PAS 177
+      if (b.dataset.a === 'regles-pdf') return S.horMode === 'h2' ? pdfTauH2() : pdfReglesHor();   // PAS 177 · PAS 196: el taulell
+      if (b.dataset.a === 'rg-repo') { S.h2.rgRepo = S.h2.rgRepo !== true; return pintaHoraris(); }
       // PAS 57 · reunions
       if (b.dataset.a === 'nova-reunio') { S.reun.push({ id: '', nom: 'Reunió ' + (S.reun.length + 1), nivell: '', hores: 1, franja: '', docents: [] }); return canvia(true, 'reunions'); }
       if (b.dataset.a === 'treu-reunio') { S.reun.splice(Number(b.closest('tr').dataset.re), 1); return canvia(true, 'reunions'); }
