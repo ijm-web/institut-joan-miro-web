@@ -2034,6 +2034,13 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - gas `taulell-regles.cjs` (6);
   - generador `tests/test_taulell.py` (11).
 
+## PAS 197 (25/12/2026) · Guàrdies a l'exportació d'uns quants nivells
+- «Exporta per al motor» del Planificador 2 només hi posava els docents que fan classe als nivells exportats.
+  - En una exportació d'ESO, el professorat només de Batxillerat no hi era i les seves guàrdies tampoc.
+  - Per això el Generador deia «Guàrdies ordinàries: 102 demanades i 99 del professorat» i «de pati: 38 i 37», mentre que el Planificador les donava per quadrades.
+- Ara hi va **tot docent amb guàrdies**, encara que no faci classe als nivells exportats. Amb el filtre d'especialitat, no.
+- Prova e2e `guardiesexport.cjs` (4).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

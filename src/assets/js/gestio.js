@@ -8747,6 +8747,10 @@
       // PAS 194 · HORES COMODÍ: les matèries ESO-BAT d'un subgrup sense grups-classe (Acollida, Atenció individual…), amb docent.
       // No passen pel Taulell: el motor les col·loca on li va bé (només ocupen el docent), sobretot per omplir forats.
       O.comodins = comodinsH2(); O.comodins.forEach(function (c) { hP[c.docent] = 1; });
+      // PAS 197 · GUÀRDIES: tot docent amb guàrdies va a l'exportació, encara que no faci classe als nivells exportats (p. ex. el
+      // professorat només de Batxillerat en una exportació d'ESO). Si no, les seves guàrdies no hi eren i el Generador en
+      // comptava menys que el Planificador (99 de 102). Amb el filtre d'especialitat, no (només és una prova parcial).
+      if (!H.esp) Object.keys(PR).forEach(function (pr) { var g = PR[pr].guardies || {}; if ((Number(g.o) || 0) + (Number(g.b) || 0) + (Number(g.p) || 0) > 0) hP[pr] = 1; });
       // docents: hores assignades (Currículum 2) respecte a les franges disponibles de la seva graella
       Object.keys(hP).forEach(function (pr) { var x = PR[pr]; if (!x) return; var disp = L0 - (x.prohibides || []).length; if (x.hores_assignades > disp) av.push(x.nom + ': ' + fh(x.hores_assignades) + ' h assignades i només ' + disp + ' franges disponibles a la seva graella'); });
       var dades = function () {
