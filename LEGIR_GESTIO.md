@@ -2041,6 +2041,12 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Ara hi va **tot docent amb guàrdies**, encara que no faci classe als nivells exportats. Amb el filtre d'especialitat, no.
 - Prova e2e `guardiesexport.cjs` (4).
 
+## PAS 200 (25/12/2026) · Guàrdies: «Omple totes les caselles» i repàs al Generador
+- Planificador 2 › Guàrdies: «Omple totes les caselles» és una fila compacta (`.gs-hor__omple`). Abans, amb `.gs-form-fila`, cada camp ocupava una columna amplíssima.
+- Generador (pedaç a part):
+  - etapa 3, «repàs de les guàrdies»: amb les classes fixes, les guàrdies es tornen a col·locar perquè omplin forats i els repartexin;
+  - icona nova de l'executable.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
