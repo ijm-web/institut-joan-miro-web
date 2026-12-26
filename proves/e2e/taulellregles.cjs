@@ -18,6 +18,7 @@ const regles = async (p) => { await p.waitForSelector('[data-h2="buida"]'); awai
       await p.inputValue('[data-rg="forats"] [data-rgc="mitjana"]') === '2.5' && await p.inputValue('[data-rg="forats"] [data-rgc="pes"]') === '5', 'Forats: flexible · 2,5 · 20 % · 2,5 · 5');
     ok(await col(p, 'aula') === 'flexible' && await p.inputValue('[data-rg="aula"] [data-rgc="marge"]') === '20' && await p.inputValue('[data-rg="aula"] [data-rgc="pes"]') === '3', 'Aula: flexible · 20 % · 3');
     ok(await col(p, 'classe_cada_dia') === 'obligatoria' && await col(p, 'no_preferent') === 'tova' && await col(p, 'pati') === '', 'classe cada dia obligatòria, caselles no preferents tova, pati al repositori');
+    ok(await col(p, 'ultima_hora') === 'obligatoria' && /Cap matèria amb totes les hores a les 13:45/.test(await p.textContent('.gs-rg__col[data-rgcol="obligatoria"]')), 'PAS 201: «Cap matèria amb totes les hores a les 13:45», a Obligatòries');
     ok(await p.locator('.gs-rg__col[data-rgcol="obligatoria"] [data-rgc="pes"]').count() === 0 && await p.locator('.gs-rg__col[data-rgcol="obligatoria"] [data-rgc="marge"]').count() === 0, 'a les obligatòries no hi ha pes ni marge');
     ok(await p.locator('.gs-rg__col[data-rgcol="tova"] [data-rgc="marge"]').count() === 0, 'a les toves no hi ha marge');
     await foto(p, 'taulell-regles');
@@ -49,7 +50,15 @@ const regles = async (p) => { await p.waitForSelector('[data-h2="buida"]'); awai
     await p.click('[data-h2="tab"][data-t="ses"]'); await p.waitForTimeout(150);
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await p.click('[data-h2="exporta"]'); await p.waitForTimeout(150); if (await p.isVisible('[data-h2exp]')) { await BTN(p, /^Exporta$/).click(); await p.waitForTimeout(200); } if (await p.isVisible('#gsModal')) await BTN(p, 'Exporta igualment').click(); })()]);
     const J = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    ok(regla(J.regles, 'pati').col === 'tova' && regla(J.regles, 'forats').limit === 2.5 && J.regles.taulell.regles.length === 9, 'l’exportació per al motor porta el taulell (9 regles)');
+    ok(regla(J.regles, 'pati').col === 'tova' && regla(J.regles, 'forats').limit === 2.5 && J.regles.taulell.regles.length === 10, 'l’exportació per al motor porta el taulell (10 regles)');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
+  await prova('2b · Un taulell desat abans (sense la regla nova) la rep a Obligatòries (PAS 201)', async () => {
+    const { servidor } = require('./entorn.cjs'); const srv = servidor();
+    const vell = { versio: 1, regles: ['forats', 'permanencia', 'classe_cada_dia', 'mitja_hora_descans', 'mates_pati', 'max_diaria', 'pati', 'no_preferent', 'aula'].map((id) => ({ id, col: id === 'forats' ? 'flexible' : null, limit: id === 'forats' ? 2.5 : null, marge: 20, mitjana: '', pes: 3 })) };
+    srv.conf.h2_regles = { blocs_parallels: [], toves: { taulell: vell } };
+    const x = await obre({ srv, amplada: 1700, alcada: 1000 }); const p = x.page; await regles(p);
+    ok(await col(p, 'ultima_hora') === 'obligatoria' && await col(p, 'forats') === 'flexible', 'la regla nova és a Obligatòries i la resta es manté');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
   await prova('3 · PDF de les regles', async () => {

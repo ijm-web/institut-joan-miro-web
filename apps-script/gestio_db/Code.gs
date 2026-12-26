@@ -1,4 +1,4 @@
-// PAS 196 · 25/12/2026 · versió del Code.gs (taulell de regles del Planificador 2)
+// PAS 201 · 26/12/2026 · versió del Code.gs (regla «cap matèria amb totes les hores a les 13:45» al taulell)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1652,7 +1652,7 @@ function d2Cap_(ctx, req) {
 // amb els valors dins del rang (límit, marge 0–100 %, mitjana o buit, pes 1–10). Com horaris/taulell.py del Generador.
 const TAU_CAT_ = { forats: { cols: ['obligatoria', 'flexible', 'tova'], lim: [0, 5, 0.5, 2.5] }, permanencia: { cols: ['obligatoria', 'flexible', 'tova'], lim: [20, 35, 0.5, 25.5] },
   classe_cada_dia: { cols: ['obligatoria', 'flexible'] }, mitja_hora_descans: { cols: ['obligatoria', 'flexible'] }, mates_pati: { cols: ['obligatoria', 'flexible'] },
-  max_diaria: { cols: ['tova'], lim: [1, 12, 1, 6] }, pati: { cols: ['tova'] }, no_preferent: { cols: ['tova'] }, aula: { cols: ['flexible', 'tova'] } };
+  ultima_hora: { cols: ['obligatoria', 'flexible'], nova: 'obligatoria' }, max_diaria: { cols: ['tova'], lim: [1, 12, 1, 6] }, pati: { cols: ['tova'] }, no_preferent: { cols: ['tova'] }, aula: { cols: ['flexible', 'tova'] } };
 function c2TauNet_(t) {
   const n = (x, a, b, pas, d) => { const v = Math.round(Number(x) / pas) * pas; return x === '' || x == null || isNaN(v) ? d : Math.min(b, Math.max(a, v)); };
   const vistes = {}, regles = [];
@@ -1664,7 +1664,7 @@ function c2TauNet_(t) {
     if (r.id === 'mates_pati') x.ultima = !!r.ultima;
     regles.push(x);
   });
-  Object.keys(TAU_CAT_).forEach((id) => { if (!vistes[id]) regles.push({ id: id, col: null, limit: TAU_CAT_[id].lim ? TAU_CAT_[id].lim[3] : null, marge: 20, mitjana: '', pes: 3 }); });
+  Object.keys(TAU_CAT_).forEach((id) => { if (!vistes[id]) regles.push({ id: id, col: TAU_CAT_[id].nova || null, limit: TAU_CAT_[id].lim ? TAU_CAT_[id].lim[3] : null, marge: 20, mitjana: '', pes: 3 }); });
   return { versio: 1, regles: regles };
 }
 function c2H2Conf_(ss, k) { try { const v = String(c2Conf_(ss)[k] || ''); return v ? JSON.parse(v) : null; } catch (e) { return null; } }   // PAS 155

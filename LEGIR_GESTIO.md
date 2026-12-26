@@ -2047,6 +2047,14 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - etapa 3, «repàs de les guàrdies»: amb les classes fixes, les guàrdies es tornen a col·locar perquè omplin forats i els repartexin;
   - icona nova de l'executable.
 
+## PAS 201 (26/12/2026) · Regla «Cap matèria amb totes les hores a les 13:45»
+- Taulell de regles del Planificador 2: regla nova `ultima_hora`, a Obligatòries per defecte (també pot anar a Flexibles). La població són les matèries de cada grup.
+- Els taulells desats abans la reben a Obligatòries: `TAU_NOVES` a gestio.js i `nova` a `TAU_CAT_` del Code.gs. Code.gs línia 1: PAS 201.
+- Generador: `_ultima_hora` (pedaç a part).
+- Proves:
+  - e2e `taulellregles.cjs` (26);
+  - gas `taulell-regles.cjs` (7).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

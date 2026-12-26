@@ -17,7 +17,8 @@ ok(r('forats').col === 'flexible' && r('forats').limit === 2.5 && r('forats').ma
 ok(r('max_diaria').col === null, 'Ocupació diària no pot ser obligatòria: al repositori');
 ok(r('classe_cada_dia').qui === 'tots' && r('mates_pati').ultima === true, 'opcions: «qui» i «13:45»');
 console.log('• Regles');
-ok(T.regles.length === 9 && !T.regles.some((x) => x.id === 'inventada') && T.regles.filter((x) => x.id === 'forats').length === 1, 'les 9 del catàleg, sense desconegudes ni repetides');
+ok(T.regles.length === 10 && !T.regles.some((x) => x.id === 'inventada') && T.regles.filter((x) => x.id === 'forats').length === 1, 'les 10 del catàleg, sense desconegudes ni repetides');
 ok(r('aula').col === null && r('aula').pes === 3, 'les que no hi eren, al repositori amb els valors per defecte');
 ok(T.migrat === undefined && T.versio === 1, 'sense la marca de conversió');
+ok(r('ultima_hora').col === 'obligatoria', 'PAS 201: la regla nova «cap matèria amb totes les hores a les 13:45» entra a Obligatòries');
 console.log('\n' + (n - ko) + ' correctes, ' + ko + ' errors'); process.exit(ko ? 1 : 0);

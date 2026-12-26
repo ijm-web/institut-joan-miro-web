@@ -10998,11 +10998,13 @@
     { id: 'classe_cada_dia', nom: 'Classe cada dia', uni: 'docents', cols: OF, txt: 'Cada docent fa alguna classe amb alumnat cada dia (les guàrdies, reunions i reduccions no compten). La jornada reduïda (½ o ⅔) pot tenir fins a dos dies del tot lliures.' },
     { id: 'mitja_hora_descans', nom: 'Mitja hora de descans', uni: 'docents', cols: OF, txt: 'Qui fa guàrdia de pati o de biblioteca no té ocupació real (classe, guàrdia o reunió) just abans i just després de l’esbarjo alhora.' },
     { id: 'mates_pati', nom: 'Matemàtiques i pati', uni: 'grups', cols: OF, txt: 'A les matèries de Matemàtiques (no les optatives), com a molt la meitat de les hores (arrodonida a la baixa) després del pati.' },
+    { id: 'ultima_hora', nom: 'Cap matèria amb totes les hores a les 13:45', uni: 'matèries', cols: OF, txt: 'Cap matèria d’un grup té totes les seves hores a la darrera franja del matí (13:45). Les parts d’una mateixa matèria compten juntes; també val per a les matèries d’1 h.' },   // PAS 201
     { id: 'max_diaria', nom: 'Ocupació diària', uni: 'docents', cols: ['tova'], lim: [1, 12, 1, 6], u: 'h/dia', txt: 'Hores ocupades d’un docent en un dia. El pes és per cada hora de més.' },
     { id: 'pati', nom: 'Costats de la guàrdia de pati', uni: 'docents', cols: ['tova'], txt: 'Qui fa guàrdia de pati o de biblioteca, millor sense cap ocupació just abans ni just després de l’esbarjo. El pes és per cada costat ocupat.' },
     { id: 'no_preferent', nom: 'Caselles no preferents', uni: 'docents', cols: ['tova'], txt: 'Les caselles no preferents del professorat (Professorat › Graella) es poden fer servir, però cada hora ocupada costa el pes.' },
     { id: 'aula', nom: 'Aula', uni: 'sessions', cols: ['flexible', 'tova'], txt: 'Hores de classe a qualsevol aula ordinària (fora de l’aula preferent i de les alternatives). El Generador tria les aules després de fer l’horari; el resultat diu si s’ha complert el marge.' }
   ];
+  var TAU_NOVES = { ultima_hora: 'obligatoria' };   // regles afegides després (PAS 201): columna on entren als taulells ja desats
   var tauCat = function (id) { return TAU_H2.filter(function (c) { return c.id === id; })[0]; };
   var fmTau = function (v) { return String(v).replace('.', ','); };
   function migraTauH2(T) {   // les regles d'abans (caselles i pesos) → taulell; Forats i Aula, amb els valors acordats (PAS 195)
@@ -11019,11 +11021,12 @@
     if (T.pati_lliure) Object.assign(R.pati, { col: 'tova', pes: P.pati || 3 });
     if (T.evitar_no_preferents !== false) Object.assign(R.no_preferent, { col: 'tova', pes: P.no_preferent || 3 });
     Object.assign(R.aula, { col: 'flexible', marge: 20, pes: 3 });
+    R.ultima_hora.col = 'obligatoria';   // PAS 201: regla nova, obligatòria per defecte
     return { versio: 1, migrat: true, regles: TAU_H2.map(function (c) { return R[c.id]; }) };
   }
   function tauH2() {   // el taulell de les regles del Planificador 2 (el crea si encara no n'hi ha); torna true si l'ha creat ara
     if (!S.regles) return false; var T = S.regles.toves = S.regles.toves || {};
-    if (T.taulell && Array.isArray(T.taulell.regles)) { TAU_H2.forEach(function (c) { if (!T.taulell.regles.some(function (r) { return r.id === c.id; })) T.taulell.regles.push({ id: c.id, col: null, limit: c.lim ? c.lim[3] : null, marge: 20, mitjana: '', pes: 3 }); }); return false; }
+    if (T.taulell && Array.isArray(T.taulell.regles)) { TAU_H2.forEach(function (c) { if (!T.taulell.regles.some(function (r) { return r.id === c.id; })) T.taulell.regles.push({ id: c.id, col: TAU_NOVES[c.id] || null, limit: c.lim ? c.lim[3] : null, marge: 20, mitjana: '', pes: 3 }); }); return false; }
     T.taulell = migraTauH2(T); return true;
   }
   var reglaTau = function (id) { return S.regles.toves.taulell.regles.filter(function (r) { return r.id === id; })[0]; };
