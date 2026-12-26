@@ -2082,6 +2082,17 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - gas `c2-hores-ec1.cjs` (5);
   - e2e `c2horesec1.cjs` (8).
 
+## PAS 203b (26/12/2026) · Currículum 2 › fase 5: tantes parts com hores
+- «Divideix en parts» (✂):
+  - fins a una part per hora (abans, com a molt 10 i triades d'entrada);
+  - «+ Afegeix una part» crea una SX nova i pren 1 h de la part més gran;
+  - «×» treu una part, i les seves hores passen a la primera;
+  - «Reparteix a parts iguals».
+- Una EC3 ja dividida té l'opció nova de les tisores «Canvia les parts (afegeix o treu subtargetes)», amb les parts que ja té.
+- En treure una part, les següents es tornen a numerar; el docent que tingués assignat una part que canvia de número s'ha de tornar a posar a la fase 7.
+- Sense canvis al Code.gs: ja accepta fins a S99.
+- Prova e2e `c2parts.cjs` (9).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -7224,6 +7224,7 @@
     var ops = [];
     if (c.bundle) ops.push(['separa', 'Separa per agrupament', 'N agrupaments es queden a l’especialitat pròpia (' + esc(propia) + ') i M se separen, cadascun en una targeta sense especialitat (N + M = ' + c.n + '). P. ex. les tutories: 0 + ' + c.n + '.']);
     if (!c.bundle && c.e2 && parts.length === 1 && c.hores > 1) ops.push(['divideix', 'Divideix en parts (subagrupaments)', 'Parteix ' + esc(nomAgrC2(agrC2(c.e1.agr))) + ' (' + fh(c.hores) + ' h) en parts ' + esc(nomAgrC2(agrC2(c.e1.agr))) + '_S1, S2… amb les seves hores: el mateix alumnat les fa totes, cadascuna amb el seu docent.']);
+    if (!c.bundle && c.e2 && parts.length > 1 && c.e1) ops.push(['parts', 'Canvia les parts (afegeix o treu subtargetes)', 'Les ' + parts.length + ' parts de ' + esc(nomAgrC2(agrC2(c.e1.agr))) + ': afegiu-ne (com a molt una per hora, ' + Math.floor(c.e1.hores) + '), traieu-ne o canvieu-ne les hores i l’especialitat.']);   // PAS 203b
     if (!c.bundle && c.e2 && parts.length > 1) ops.push(['ajunta-parts', 'Torna a ajuntar les parts', 'Les ' + parts.length + ' parts de ' + esc(nomAgrC2(agrC2(c.e1.agr))) + ' tornen a ser una sola EC3.']);
     if (!/^p:/.test(c.k) && germanes.length) ops.push(['ajunta', 'Torna a ajuntar la matèria', 'Totes les targetes de ' + esc(c.m.materia) + (c.kc === 2 ? ' (2n docent de codocència)' : '') + ' tornen a anar juntes, amb l’especialitat d’aquesta targeta (' + esc(c.esp) + ').']);
     if (!ops.length) return toast('Aquesta targeta no es pot separar ni dividir (un sol agrupament d’1 h).', true);
@@ -7235,6 +7236,7 @@
       if (op === 'ajunta-parts') { var p0 = parts[0]; C.ec3 = C.ec3.filter(function (y) { return y.ec2 !== c.e2.id; }).concat([{ ec2: c.e2.id, sub: '', hores: c.e1.hores, especialitat: p0.especialitat, separat: true, observacions: p0.observacions }]);
         S.c2.brutE = true; S.brut = true; pintaEspC2(); return toast('Parts tornades a ajuntar.'); }
       if (op === 'divideix') setTimeout(function () { divideixEc1C2(c, c.e1, parts[0]); }, 30);
+      if (op === 'parts') setTimeout(function () { divideixEc1C2(c, c.e1, parts[0], parts.slice().sort(function (p, q) { return String(p.sub).localeCompare(String(q.sub), 'ca', { numeric: true }); })); }, 30);   // PAS 203b
     });
   }
   // Separa per agrupament (PAS 135): N agrupaments es queden a l'especialitat pròpia (junts) i els M altres se separen, cadascun
@@ -7255,19 +7257,33 @@
       c.rows.forEach(function (y, i) { if (tria[i]) { y.separat = true; y.especialitat = ESP_CAP_C2; ns++; } else { y.separat = false; y.especialitat = propia; } });
       S.c2.brutE = true; S.brut = true; pintaEspC2(); toast('Separada: ' + (tria.length - ns) + ' + ' + ns + '. Cliqueu cada targeta separada per triar-ne l’especialitat.'); });
   }
-  function divideixEc1C2(c, e1, y) {
-    var max = Math.min(10, Math.floor(e1.hores)), reparteix = function (n) { var b = Math.floor(e1.hores / n), r = e1.hores - b * n, o = []; for (var i = 0; i < n; i++) o.push(b + (i < r ? 1 : 0)); return o; };
-    var files = function (n) { return reparteix(n).map(function (h, i) { return '<tr><td>S' + (i + 1) + '</td><td><input type="text" inputmode="decimal" class="c2DivH" value="' + fh(h) + '" size="4"></td><td><select class="c2DivE">' + [ESP_CAP_C2].concat(S.c2.r.especialitats).map(function (e) { return '<option' + (y.especialitat === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></td></tr>'; }).join(''); };
-    var html = '<p class="gs-ajuda">' + esc(nomAgrC2(agrC2(e1.agr))) + (c.kc === 2 ? ' (2n docent de codocència)' : '') + ' · ' + fh(e1.hores) + ' h. El mateix alumnat fa totes les parts, cadascuna amb el seu docent; han de sumar ' + fh(e1.hores) + ' h.</p><label class="gs-check">Parts <select id="c2DivN">' + (function () { var o = ''; for (var n = 2; n <= max; n++) o += '<option>' + n + '</option>'; return o; })() + '</select></label>' +
-      '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Part</th><th>Hores</th><th>Especialitat</th></tr></thead><tbody id="c2DivT">' + files(2) + '</tbody></table><p class="gs-ajuda" id="c2DivS"></p>';
-    var obre = pregunta('Divideix ' + c.m.materia, html, [{ t: 'Divideix', valor: 1, abans: function () { var s = [].reduce.call(document.querySelectorAll('.c2DivH'), function (t, x) { return t + (Number(String(x.value).replace(',', '.')) || 0); }, 0);
+  // PAS 203b · Divideix (o torna a dividir) una EC2 en parts S1…Sn: tantes com hores té (com a màxim). «+ Afegeix una part» crea una
+  // SX nova (pren 1 h de la part més gran) i «×» en treu una (les hores passen a la primera). Si ja estava dividida, surten les
+  // parts que té, amb les seves hores i especialitats.
+  function divideixEc1C2(c, e1, y, ja) {
+    var max = Math.max(2, Math.floor(e1.hores)), esps = [ESP_CAP_C2].concat(S.c2.r.especialitats);
+    var reparteix = function (n) { var b = Math.floor(e1.hores / n), r = e1.hores - b * n, o = []; for (var i = 0; i < n; i++) o.push(b + (i < r ? 1 : 0)); return o; };
+    var P = ja && ja.length > 1 ? ja.map(function (z) { return { h: Number(z.hores) || 0, e: z.especialitat || y.especialitat }; }) : reparteix(2).map(function (h) { return { h: h, e: y.especialitat }; });
+    var llegeixFiles = function () { var H = document.querySelectorAll('.c2DivH'), Es = document.querySelectorAll('.c2DivE'); P = [].map.call(H, function (x, i) { return { h: Number(String(x.value).replace(',', '.')) || 0, e: Es[i].value }; }); };
+    var files = function () { return P.map(function (p, i) { return '<tr><td>S' + (i + 1) + '</td><td><input type="text" inputmode="decimal" class="c2DivH" value="' + fh(p.h) + '" size="4"></td><td><select class="c2DivE">' + esps.map(function (e) { return '<option' + (p.e === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></td>' +
+      '<td>' + (P.length > 2 ? '<button type="button" class="gs-enllac c2DivX" data-i="' + i + '" title="Treu la part S' + (i + 1) + ' (les seves hores passen a la primera)" aria-label="Treu la part S' + (i + 1) + '">×</button>' : '') + '</td></tr>'; }).join(''); };
+    var pinta = function () { $('c2DivT').innerHTML = files(); $('c2DivN').textContent = P.length + ' parts'; $('c2DivMes').disabled = P.length >= max; $('c2DivMes').title = P.length >= max ? 'Com a molt una part per hora (' + max + ')' : 'Afegeix una part S' + (P.length + 1); };
+    var html = '<p class="gs-ajuda">' + esc(nomAgrC2(agrC2(e1.agr))) + (c.kc === 2 ? ' (2n docent de codocència)' : '') + ' · ' + fh(e1.hores) + ' h. El mateix alumnat fa totes les parts, cadascuna amb el seu docent; han de sumar ' + fh(e1.hores) + ' h (com a molt ' + max + ' parts, una per hora).</p>' +
+      '<p class="gs-c2__divbar"><b id="c2DivN"></b> <button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="c2DivMes">+ Afegeix una part</button> <button type="button" class="gs-enllac" id="c2DivRep" title="Reparteix les hores a parts iguals">Reparteix a parts iguals</button></p>' +
+      '<table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Part</th><th>Hores</th><th>Especialitat</th><th></th></tr></thead><tbody id="c2DivT"></tbody></table><p class="gs-ajuda" id="c2DivS"></p>';
+    var obre = pregunta((ja && ja.length > 1 ? 'Parts de ' : 'Divideix ') + c.m.materia, html, [{ t: ja && ja.length > 1 ? 'Desa les parts' : 'Divideix', valor: 1, abans: function () { var s = [].reduce.call(document.querySelectorAll('.c2DivH'), function (t, x) { return t + (Number(String(x.value).replace(',', '.')) || 0); }, 0);
       if (Math.abs(s - e1.hores) > 0.01 || [].some.call(document.querySelectorAll('.c2DivH'), function (x) { return !(Number(String(x.value).replace(',', '.')) > 0); })) { $('c2DivS').textContent = 'Les parts sumen ' + fh(s) + ' h: n’han de sumar ' + fh(e1.hores) + ' i cap no pot ser 0.'; return false; } } }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false);
-    $('c2DivN').addEventListener('change', function () { $('c2DivT').innerHTML = files(Number(this.value)); });
+    pinta();
+    $('c2DivMes').addEventListener('click', function () { llegeixFiles(); if (P.length >= max) return;
+      var g = 0; P.forEach(function (p, i) { if (p.h > P[g].h) g = i; }); var treu = P[g].h > 1 ? 1 : 0; P[g].h -= treu; P.push({ h: treu, e: P[P.length - 1].e }); pinta();
+      if (!treu) $('c2DivS').textContent = 'Poseu les hores de la part nova (cap part no pot ser 0).'; });
+    $('c2DivRep').addEventListener('click', function () { llegeixFiles(); var r = reparteix(P.length); P.forEach(function (p, i) { p.h = r[i]; }); pinta(); });
+    $('c2DivT').addEventListener('click', function (ev) { var b = ev.target.closest('.c2DivX'); if (!b) return; llegeixFiles(); var i = Number(b.dataset.i), h = P[i].h; P.splice(i, 1); P[0].h += h; pinta(); });
     var llegeix = null;
     obre.then(function (v) { if (!v) return; S.c2.ec3 = S.c2.ec3.filter(function (z) { return z.ec2 !== c.e2.id; }).concat(llegeix || []); S.c2.brutE = true; S.brut = true; pintaEspC2(); toast('Dividida en ' + (llegeix || []).length + ' parts.'); });
     // es llegeixen abans que la finestra es tanqui
     $('gsModalBtns').firstElementChild.addEventListener('click', function () { var H = document.querySelectorAll('.c2DivH'), Es = document.querySelectorAll('.c2DivE');
-      llegeix = [].map.call(H, function (x, i) { return { ec2: c.e2.id, sub: 'S' + (i + 1), hores: Number(String(x.value).replace(',', '.')) || 0, especialitat: Es[i].value, separat: true, observacions: y.observacions || '' }; }); }, true);
+      llegeix = [].map.call(H, function (x, i) { var ant = (ja || [])[i]; return { ec2: c.e2.id, sub: 'S' + (i + 1), hores: Number(String(x.value).replace(',', '.')) || 0, especialitat: Es[i].value, separat: true, observacions: (ant ? ant.observacions : y.observacions) || '' }; }); }, true);
   }
   // ================================================================== PAS 136–137 · FASE 5 PROFESSORAT (EC4 = EC3 + professor/a)
   // Cada EC3 (agrupament + codocència + part, amb l'especialitat que la fa) rep un docent; de moment a mà (més endavant, des de
