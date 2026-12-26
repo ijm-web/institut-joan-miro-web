@@ -2097,6 +2097,25 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Dins de cada nivell, les matèries surten per ordre alfabètic, i també els agrupaments (EC1) de cada matèria.
 - Codocència parcial (p. ex. 4t ESO LC3 AB-DIV: 3 h, 1 h amb codocència): proposta pendent de confirmar (vegeu el pas al document de canvis).
 
+## PAS 205 (26/12/2026) · Codocència parcial (2n docent en només unes quantes hores)
+- Cas: 4t ESO LC3 AB-DIV, 3 h; 1 h amb dos docents i 2 h amb un de sol.
+- **Currículum 2 › fase 4**:
+  - a cada codocència, el desplegable «②» tria si el 2n docent hi és totes les hores o només N (1…H−1);
+  - `S.c2.codoH`, enviat a `c2_codo_desa` com a `codo_h`;
+  - Code.gs: columna `hores` de `c2_ec2_codo`; `c2Llegeix_` dona a l'EC2 ② aquestes hores (`parcial: true`) i `codo_h`; la ① continua amb totes.
+- Fases 5 i 7: la ② té les seves hores (1 h). Les parts (✂) de la ② es comparen amb aquestes hores (Code.gs `c2ValidaEc3_`, avís de la fase 5).
+- **Planificador 2**:
+  - la ② parcial no és cap S0 (`basesH2`);
+  - surt a la targeta de la ① («② docent · 1 de 3 h») i, si la ① està partida, a la part amb més hores (`suportsH2`);
+  - a l'exportació, la sessió de la ① porta `suport: [{ec3, docent, hores, especialitat}]` i el docent entra a la llista;
+  - si la ② no té docent, surt un avís.
+- **Generador** (pedaç a part): `suport` → assignació amb `suport_de` (no ocupa el grup; coincideix amb sessions de la ①).
+- Code.gs línia 1: PAS 205.
+- Proves:
+  - e2e `codoparcial.cjs` (9);
+  - gas `c2-codo-parcial.cjs` (5);
+  - generador `tests/test_codo_parcial.py` (3).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
