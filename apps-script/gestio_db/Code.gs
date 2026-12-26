@@ -1,4 +1,4 @@
-// PAS 205 · 26/12/2026 · versió del Code.gs (codocència parcial: el 2n docent només en unes quantes hores)
+// PAS 206 · 26/12/2026 · versió del Code.gs (Desiderata 2: si el cap la torna a obrir, cal tornar-la a validar)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1898,7 +1898,7 @@ function c2_(ctx, req) {
       if (esps.indexOf(esp) < 0) return { ok: false, error: 'peticio_invalida' };
       const X = de(esp), E = X.estat;
       if (req.action === 'd2_forca') {   // la direcció: amb la desiderata bloquejada, la tanca (fases 2 i 3)
-        if (!E.bloquejat) return { ok: false, error: 'd2_no_bloquejada' };
+        if (!E.bloquejat) return { ok: false, error: 'd2_no_bloquejada' };   // PAS 206: la direcció només tanca les que ha bloquejat (en té el control)
         E.revisat = E.tancada2 = E.tancada3 = E.forcada = true; c2D2Escriu_(ss, M, email); historial_(email, 'd2_forca', 'c2', esp, ''); return torna();
       }
       if (req.action === 'd2_aplica') {   // la direcció · PAS 142 «Valida»: l'esborrany del cap passa a les EC4 de la fase 6 i les hores, a Càrrecs i Ocupació (només amb la desiderata tancada)
@@ -1931,9 +1931,9 @@ function c2_(ctx, req) {
         const a = String(req.pas || '');   // («accio» és el nom de l'acció a Netlify)
         if (a === 'revisat') E.revisat = true;
         else if (a === 'tanca2') E.tancada2 = true;   // (PAS 170: ja no es fa servir; es manté per compatibilitat)
-        else if (a === 'obre2') { E.tancada2 = false; E.tancada3 = false; E.forcada = false; }   // reobrir el repartiment reobre el resum
+        else if (a === 'obre2') { E.tancada2 = false; E.tancada3 = false; E.forcada = false; X.aplicada = ''; }   // reobrir el repartiment reobre el resum
         else if (a === 'tanca3') E.tancada3 = true;   // PAS 170: sense fases tancades: es pot tancar encara que el repartiment no sigui complet
-        else if (a === 'obre3') { E.tancada3 = false; E.forcada = false; }
+        else if (a === 'obre3') { E.tancada3 = false; E.forcada = false; X.aplicada = ''; }   // PAS 206: si el cap la torna a obrir, la validació ja no val (cal tornar-la a tancar i validar)
         else return { ok: false, error: 'peticio_invalida' };
         c2D2Escriu_(ss, M, email); historial_(email, 'd2_fase', 'c2', esp, a); return torna();
       }

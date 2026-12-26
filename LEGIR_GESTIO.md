@@ -2116,6 +2116,25 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - gas `c2-codo-parcial.cjs` (5);
   - generador `tests/test_codo_parcial.py` (3).
 
+## PAS 206 (26/12/2026) · Currículum 2: fase 4 per ordre alfabètic, flux de la fase 7 i fase 8 amb Batxillerat
+- **Fase 4**: les matèries de cada nivell, per ordre alfabètic.
+- **Fase 7 (Desiderata 2), revisat**: el flux ja es complia al servidor (ara amb prova gas `d2-flux.cjs`, 8):
+  - oberta: el cap edita tantes vegades com vulgui;
+  - el cap la tanca quan ho ha revisat tot;
+  - bloquejada: la direcció en pren el control (pot editar des del Tauler i tancar-la) i el cap no hi pot canviar res;
+  - només es validen les tancades;
+  - es tanca de dues maneres: la tanca el cap, o la tanca la direcció (abans la bloqueja).
+- **Canvis de la fase 7**:
+  - si el cap torna a obrir una desiderata validada, la validació ja no val (`aplicada` = ''), i cal tornar-la a tancar i validar;
+  - Tauler de la direcció: estats «Oberta · …», «🔒 Bloquejada: la direcció en té el control», «Encara no oberta al cap», «Tancada pel cap / per la direcció»;
+  - commutador «Oberta / No oberta» (abans «Tancada», que es confonia amb el tancament del cap);
+  - «Tanca-les totes» passa a «🔒 Bloqueja-les totes»;
+  - «Força el tancament» passa a «Tanca-la (direcció)»;
+  - text d'ajuda nou.
+- **Fase 8**: 1r i 2n BAT (`NIVS_G7`). El servidor no tenia cap límit per nivell.
+- `gas.cjs` exposa `vm`, per substituir funcions en una prova.
+- Code.gs línia 1: PAS 206.
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

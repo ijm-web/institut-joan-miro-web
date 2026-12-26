@@ -52,5 +52,17 @@ const fila = (p, agr, part) => p.$$eval('#gsModalText tr', (trs, q) => { const t
     ok(per.length > 1 && ord, 'cada nivell, per ordre alfabètic (' + per.map((ll) => ll.length).join(', ') + ' matèries)');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
+  await prova('4 · Fase 4 per ordre alfabètic i fase 8 amb Batxillerat (PAS 206)', async () => {
+    const x = await obre({ modul: 'curriculum2', srv: srv() }); const p = x.page;
+    await p.waitForSelector('[data-c2="fase"][data-n="4"]'); await p.click('[data-c2="fase"][data-n="4"]'); await p.waitForTimeout(400);
+    const per = await p.$$eval('#gsTaula tbody', (tb) => tb.map((t) => [...t.querySelectorAll('tr > th[scope="row"], tr > td:first-child b, tr > th:first-child')].map((e) => e.textContent.trim()).filter(Boolean)));
+    const ord = per.filter((ll) => ll.length > 1).every((ll) => ll.join('|') === ll.slice().sort((a, b) => a.localeCompare(b, 'ca', { sensitivity: 'base', numeric: true })).join('|'));
+    ok(per.some((ll) => ll.length > 1) && ord, 'fase 4: cada nivell per ordre alfabètic (' + per.map((ll) => ll.length).join(', ') + ')');
+    await p.click('[data-c2="fase"][data-n="8"]'); await p.waitForSelector('[data-c2="g7-niv"]');
+    ok(!(await p.isDisabled('[data-c2="g7-niv"][data-n="1r BAT"]')) && !(await p.isDisabled('[data-c2="g7-niv"][data-n="2n BAT"]')), 'fase 8: 1r i 2n BAT es poden triar');
+    await p.click('[data-c2="g7-niv"][data-n="1r BAT"]'); await p.waitForTimeout(300);
+    ok(await p.locator('[data-c2="g7-niv"][data-n="1r BAT"].is-on').count() === 1, 'fase 8: 1r BAT seleccionat');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
   resum();
 })();
