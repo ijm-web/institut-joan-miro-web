@@ -6878,10 +6878,16 @@
   function avisEsperaC2(n, que) {
     return '<div class="gs-c2__espera"><b>La fase ' + (n + 1) + ' espera que es tanqui la fase ' + n + '.</b> ' + que + ' <button type="button" class="prog-btn prog-btn--sm" data-c2="fase" data-n="' + n + '">Ves a la fase ' + n + '</button></div>';
   }
-  // PAS 202 · EC1 amb hores que ja no són les de la matèria (p. ex. s'han canviat les hores a la fase 1 després de fer les EC1)
-  function horesEc1C2(m, part) { return part === 'B' ? (m.hores_b || m.hores_a) : (m.hores_a || m.hores_b); }
-  function desfasadesEc1C2() { var C = S.c2, M = {}; C.mat.forEach(function (m) { M[m.id] = m; });
-    return C.ec1.map(function (x) { var m = M[x.ec0], a = agrC2(x.agr); if (!m || !a || a.tipus === 'buit') return null; var h = horesEc1C2(m, x.part); return h > 0 && Math.abs(Number(x.hores) - h) > 0.01 ? { x: x, m: m, h: h } : null; }).filter(Boolean); }
+  // PAS 203 · Les hores de cada EC1 surten SEMPRE de la fase 1 (com c2HoresEc1_ del Code.gs): part A = hores A; part B en un subgrup
+  // d'hores B = les hores B repartides entre els subgrups d'hores B del grup-classe (2 h B, G1 i G2 → 1 h cadascun); part B en un
+  // grup-classe o un altre subgrup = les hores B; el Buit = les hores de la matèria. No s'editen.
+  function horesEc1C2(m, a, part) {
+    if (!m || !a) return 0; var r2 = function (x) { return Math.round(x * 100) / 100; };
+    if (a.tipus === 'buit') return m.hores_a || m.hores_b || 1;
+    if (part !== 'B') return m.hores_a || m.hores_b || 0;
+    if (a.tipus === 'hores_b') { var n = S.c2.agr.filter(function (x) { return x.tipus === 'hores_b' && x.nivell === a.nivell && (x.grups || []).some(function (g) { return (a.grups || []).indexOf(g) >= 0; }); }).length || 1; return r2((m.hores_b || m.hores_a || 0) / n); }
+    return m.hores_b || m.hores_a || 0;
+  }
   function pintaEc1C2() {
     var C = S.c2, tanc = c2Tancada(), espera = C.r.fases[2] !== 'tancada' ? 2 : 0, q = plega(C.fa.q || '');   // PAS 188: fase 3, espera la 2
     var est = {}, mal = 0; C.mat.forEach(function (m) { est[m.id] = estatEc1C2(m); if (!est[m.id].ok) mal++; });
@@ -6902,11 +6908,7 @@
               return '<span class="gs-c2__e1 gs-c2s--' + esc(a ? a.tipus : 'cap') + '" data-c2x="' + esc(x.id) + '">' + esc(nomAgrC2(a)) + ' <small>' + x.part + ' ' + fh(x.hores) + ' h</small></span>'; }).join('') : '<span class="gs-c2__falta">cap</span>') + '</td>' +
             '<td class="gs-c2__ae">' + (e.ok && e.buida ? '<span class="gs-c2__buida" title="' + esc(e.t) + '">∅ Buida</span>' : e.ok ? '<span class="gs-c2__ok">✓</span>' : '<span class="gs-c2__av" title="' + esc(e.t) + '">⚠ ' + esc(e.t) + '</span>') + '</td></tr>'; }).join('') + '</tbody></table></section>';
     }).join('');
-    var desf = desfasadesEc1C2();   // PAS 202: hores de l'EC1 ≠ hores de la matèria (fase 1)
     $('gsTaula').innerHTML = barra + (espera ? avisEsperaC2(2, 'Les associacions matèria-agrupament (EC1) es fan quan els agrupaments (grups-classe i subgrups) són definitius.') : '') +
-      (desf.length ? '<div class="prog-avis gs-c2__desf"><b>' + desf.length + (desf.length === 1 ? ' associació té' : ' associacions tenen') + ' unes hores diferents de les de la matèria (fase 1):</b> ' +
-        desf.slice(0, 8).map(function (d) { return esc(d.m.materia + ' · ' + d.m.nivell + ' · ' + nomAgrC2(agrC2(d.x.agr)) + ': ' + fh(d.x.hores) + ' h → ' + fh(d.h) + ' h'); }).join('; ') + (desf.length > 8 ? '…' : '') +
-        '. Les hores de cada associació són les que passen a Especialitats i al repartiment.' + (tanc || espera ? ' Reobriu aquesta fase per igualar-les.' : ' <button type="button" class="prog-btn prog-btn--sm" data-c2="ec1-iguala">Iguala-les a la matèria</button> (si alguna és diferent a propòsit, ajusteu-la després).') + '</div>' : '') +
       (C.ec1.length || tanc ? '' : '<div class="gs-c2__buit"><h3>Encara no hi ha cap EC1</h3><p>Premeu <b>Genera agrupaments</b>: es proposarà un agrupament per a cada matèria, que després podeu revisar i confirmar.</p></div>') +
       '<div class="gs-c2__ags">' + (seccions || '<p class="gs-gris">Cap matèria amb aquests filtres.</p>') + '</div>' + htmlRepoC2();
     lligaRepoC2();
@@ -6967,9 +6969,9 @@
     if (buidaC2(m)) return toast(m.materia + ' té el Buit: traieu-lo (arrossegueu-lo al repositori) abans d’associar-hi un altre agrupament.', true);
     var part = a.tipus === 'hores_b' ? 'B' : 'A';
     if (S.c2.ec1.some(function (x) { return x.ec0 === ec0 && x.agr === agrId && x.part === part; })) return toast(m.materia + ' ja té ' + nomAgrC2(a) + '.', true);
-    var h = part === 'B' ? (m.hores_b || m.hores_a) : (m.hores_a || m.hores_b);
+    var h = horesEc1C2(m, a, part);   // PAS 203: de la fase 1
     S.c2.ec1.push({ id: 'n' + (++nouC2), ec0: ec0, agr: agrId, part: part, hores: h || 1 }); S.c2.brutE1 = true; S.brut = true;
-    var sc = $('gsTaula').scrollTop; pintaEc1C2(); $('gsTaula').scrollTop = sc; toast(m.materia + ' · ' + nomAgrC2(a) + ' (' + part + ', ' + fh(h || 1) + ' h). Ajusteu les hores amb un clic a la matèria si cal.');
+    var sc = $('gsTaula').scrollTop; pintaEc1C2(); $('gsTaula').scrollTop = sc; toast(m.materia + ' · ' + nomAgrC2(a) + ' (' + part + ', ' + fh(h || 1) + ' h, de la fase 1).');
   }
   function editaEc1AgrC2(m) {
     var tanc = c2Tancada(), dis = tanc ? ' disabled' : '', L = S.c2.ec1.filter(function (x) { return x.ec0 === m.id; });
@@ -6978,19 +6980,18 @@
     var opcions = S.c2.agr.filter(function (a) { return m.nivell === 'ESO-BAT' || a.nivell === m.nivell; }).sort(function (a, b) { return ordO(a) - ordO(b) || nomAgrC2(a).localeCompare(nomAgrC2(b), 'ca'); });
     var fila = function (a, part) { var x = L.filter(function (y) { return y.agr === a.id && y.part === part; })[0];
       return '<tr><td><label class="gs-check"><input type="checkbox" class="c2E1Sel" data-agr="' + esc(a.id) + '" data-part="' + part + '"' + (x ? ' checked' : '') + dis + '> ' + esc(nomAgrC2(a)) + '</label></td><td><span class="gs-c2__xip gs-c2s--' + esc(a.tipus) + '">' + esc(NOM_TIPUS_SG[a.tipus] || a.tipus) + '</span></td><td>' + part + '</td>' +
-        '<td><input type="text" inputmode="decimal" class="c2E1H" data-agr="' + esc(a.id) + '" data-part="' + part + '" value="' + (x ? fh(x.hores) : fh(part === 'B' ? m.hores_b : m.hores_a)) + '" size="4"' + dis + '></td></tr>'; };
-    var html = '<p class="gs-ajuda">' + esc(m.nivell) + ' · ' + esc(NOM_TIPUS_C2[m.tipus] || m.tipus) + ' · ' + (m.hores_a ? 'A ' + fh(m.hores_a) + ' h ' : '') + (m.hores_b ? 'B ' + fh(m.hores_b) + ' h' : '') + '. Marqueu els agrupaments on es fa (EC1) i les hores de cadascun.</p>' +
+        '<td class="gs-cen" title="Les hores surten de la fase 1 (matèries)">' + fh(horesEc1C2(m, a, part)) + ' h</td></tr>'; };   // PAS 203: no s'editen
+    var html = '<p class="gs-ajuda">' + esc(m.nivell) + ' · ' + esc(NOM_TIPUS_C2[m.tipus] || m.tipus) + ' · ' + (m.hores_a ? 'A ' + fh(m.hores_a) + ' h ' : '') + (m.hores_b ? 'B ' + fh(m.hores_b) + ' h' : '') + '. Marqueu els agrupaments on es fa (EC1). Les hores surten de la fase 1 (les hores B es reparteixen entre els subgrups d’hores B del grup-classe).</p>' +
       '<div class="gs-c2__e1t"><table class="gs-form-taula gs-informe__taula gs-informe__taula--compacta"><thead><tr><th>Agrupament</th><th>Tipus</th><th>Part</th><th>Hores</th></tr></thead><tbody>' +
       opcions.map(function (a) { return fila(a, 'A') + (m.hores_b && a.tipus !== 'buit' ? fila(a, 'B') : ''); }).join('') + '</tbody></table></div>' +
       (tanc ? '' : '<p><button type="button" class="prog-btn prog-btn--ghost prog-btn--sm" id="c2E1Prop">Proposta automàtica</button></p>');
     var obre = pregunta(m.materia, html, tanc ? [{ t: 'Tanca', valor: 0 }] : [{ t: 'D’acord', valor: 1 }, { t: 'Cancel·la', valor: 0, tipus: 'ghost' }], false);
     var caixa = $('gsModalText').closest('.prog-modal__box'); caixa.classList.add('gs-modal--c2');
     if ($('c2E1Prop')) $('c2E1Prop').addEventListener('click', function () { var P = proposaEc1C2(m);
-      [].forEach.call(document.querySelectorAll('.c2E1Sel'), function (c) { var x = P.filter(function (y) { return y.agr === c.dataset.agr && y.part === c.dataset.part; })[0]; c.checked = !!x;
-        if (x) document.querySelector('.c2E1H[data-agr="' + c.dataset.agr + '"][data-part="' + c.dataset.part + '"]').value = fh(x.hores); }); });
+      [].forEach.call(document.querySelectorAll('.c2E1Sel'), function (c) { var x = P.filter(function (y) { return y.agr === c.dataset.agr && y.part === c.dataset.part; })[0]; c.checked = !!x; }); });
     obre.then(function (v) { caixa.classList.remove('gs-modal--c2'); if (!v) return;
       var nous = [].filter.call(document.querySelectorAll('.c2E1Sel'), function (c) { return c.checked; }).map(function (c) {
-        var h = Number(String(document.querySelector('.c2E1H[data-agr="' + c.dataset.agr + '"][data-part="' + c.dataset.part + '"]').value).replace(',', '.')) || 0;
+        var h = horesEc1C2(m, agrC2(c.dataset.agr), c.dataset.part);   // PAS 203: de la fase 1
         var ant = L.filter(function (y) { return y.agr === c.dataset.agr && y.part === c.dataset.part; })[0];
         return { id: ant ? ant.id : 'n' + (++nouC2), ec0: m.id, agr: c.dataset.agr, part: c.dataset.part, hores: h }; });
       if (nous.some(function (x) { return !(x.hores > 0); })) return toast('Cada agrupament marcat necessita hores.', true);
@@ -7132,6 +7133,13 @@
       XLSX.utils.book_append_sheet(wb, ws, 'Especialitats'); XLSX.writeFile(wb, nom + '.xlsx');
     }, function () { toast('No s’ha pogut carregar la llibreria d’Excel.', true); });
   }
+  // PAS 203 · Matèries dividides en parts (✂, fase 5) que ja no sumen les hores de la fase 1 (les úniques hores que, a partir de
+  // la fase 3, poden no quadrar: les EC1, EC2 i EC3 sense dividir surten sempre de la fase 1)
+  function partsNoQuadrenC2() { var C = S.c2, E1 = {}, M = {}, suma = {}, n = {};
+    C.ec1.forEach(function (x) { E1[x.id] = x; }); C.mat.forEach(function (m) { M[m.id] = m; });
+    C.ec3.forEach(function (y) { suma[y.ec2] = (suma[y.ec2] || 0) + (Number(y.hores) || 0); n[y.ec2] = (n[y.ec2] || 0) + 1; });
+    return Object.keys(suma).filter(function (k) { return n[k] > 1; }).map(function (k) { var e = E1[k.split('~')[0]], m = e && M[e.ec0]; if (!e || !m) return null;
+      return Math.abs(suma[k] - e.hores) > 0.01 ? { t: m.materia + ' · ' + nomAgrC2(agrC2(e.agr)) + (/~2$/.test(k) ? ' (②)' : ''), s: suma[k], h: e.hores } : null; }).filter(Boolean); }
   function pintaEspC2() {
     var C = S.c2, tanc = c2Tancada(), espera = C.r.fases[4] !== 'tancada' ? 4 : 0, fe = C.fe;
     var totes = cartesEc2C2();
@@ -7154,7 +7162,10 @@
       '<label class="gs-c2__nv' + (fe.canv ? ' is-on' : '') + '"><input type="checkbox" data-c2f="canv"' + (fe.canv ? ' checked' : '') + '> Només les canviades</label>' +
       '<label class="gs-c2__nv' + (fe.buides ? ' is-on' : '') + '" title="Mostra també les especialitats sense cap EC3 (per poder-hi deixar una targeta)"><input type="checkbox" data-c2f="buides"' + (fe.buides ? ' checked' : '') + '> Especialitats buides</label><span class="gs-c2__pista">Clic: canvia l’especialitat · arrossegueu una targeta a una altra especialitat · ✂ separa o divideix</span>' +
       dretaBarraC2(C.brutE, 'desa-ec3', espera) + '</div>';
+    var noq = partsNoQuadrenC2();   // PAS 203
     $('gsTaula').innerHTML = barra + (espera ? avisEsperaC2(4, 'Les especialitats s’assignen a les EC2 (agrupament + codocència): primer cal tancar les codocències.') : '') +
+      (noq.length ? '<div class="prog-avis gs-c2__noq"><b>' + noq.length + (noq.length === 1 ? ' matèria dividida' : ' matèries dividides') + ' en parts (✂) no ' + (noq.length === 1 ? 'suma' : 'sumen') + ' les hores de la fase 1:</b> ' +
+        noq.slice(0, 10).map(function (q) { return esc(q.t + ': parts ' + fh(q.s) + ' h, fase 1 ' + fh(q.h) + ' h'); }).join('; ') + (noq.length > 10 ? '…' : '') + '. Ajusteu les parts (o torneu-les a ajuntar amb ✂).</div>' : '') +
       (!C.ec1.length ? '<p class="prog-avis">Encara no hi ha cap EC1: genereu i confirmeu les associacions matèria-agrupament a la fase 3.</p>' : '') +
       '<div class="gs-c2__tauler gs-c2__tauler--esp">' + (cols || '<p class="gs-gris">Cap EC3 amb aquests filtres.</p>') + '</div>' +
       htmlEinesC2([['Informes', [['e-hores', 'Hores per especialitat', 'Hores de les EC3 de cada especialitat i nivell (PDF i Excel)']]],   // PAS 143: el Document per especialitat i el Balanç i transferències passen a la fase 5
@@ -9423,7 +9434,7 @@
         if (a === 'desfes' && S.c2.fase === 8) { var g0 = {}; (S.c2.r.grups7 || []).forEach(function (x) { g0[x.ec3] = x.agr; }); S.c2.g7 = g0; S.c2.brutG = false; S.brut = false; toast('Canvis desfets'); return pintaG7C2(); }   // PAS 152: sense tornar a llegir les dades
         if (a === 'desfes') { S.brut = false; return carregaC2(); }
         if (a === 'desa-mat') return api('c2_materies_desa', { materies: S.c2.mat }, 'Desant les matèries…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false;
-          toast('Matèries desades' + (r.ec1_actualitzades ? ' · ' + r.ec1_actualitzades + (r.ec1_actualitzades === 1 ? ' associació' : ' associacions') + ' matèria-agrupament (fase 3) amb les hores noves' : '') + (r.ec1_diferents ? ' · ' + r.ec1_diferents + ' amb unes hores diferents: reviseu-les a la fase 3' : '')); posaC2(r); });   // PAS 202
+          toast('Matèries desades'); posaC2(r); });
         if (a === 'g7-niv') { S.c2.f7.niv = b.dataset.n; return pintaG7C2(); }   // PAS 145
         if (a === 'desa-g7') return api('c2_grups_desa', { grups: Object.keys(S.c2.g7).map(function (k) { return { ec3: k, agr: S.c2.g7[k] }; }) }, 'Desant els grups concrets…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Grups concrets desats'); posaC2(r); });
         if (a === 'desa-agr') return api('c2_agrupaments_desa', { agrupaments: S.c2.agr }, 'Desant els agrupaments…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Agrupaments desats'); posaC2(r); });
@@ -9440,7 +9451,6 @@
         // PAS 123 · Càrrecs (PAS 126: mòdul Càrrecs i Ocupació)
         if (a === 'car-nou') return editaCarC2({ id: 'n' + (++nouC2), tipus: b.dataset.tipus || 'coordinacio', nom: '', ambit: '', id_professor: '', reduccio: 0, observacions: '' }, true);
         // PAS 127b · Agrupaments (EC1) i Especialitats (EC2)
-        if (a === 'ec1-iguala') { var dq = desfasadesEc1C2(); dq.forEach(function (d) { d.x.hores = d.h; }); S.c2.brutE1 = true; S.brut = true; pintaEc1C2(); return toast(dq.length + ' associacions amb les hores de la matèria. Deseu per aplicar-ho.'); }   // PAS 202
         if (a === 'desa-ec1') return api('c2_ec1_desa', { ec1: S.c2.ec1 }, 'Desant els agrupaments…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Agrupaments desats'); posaC2(r); });
         if (a === 'desa-ec3') return api('c2_ec3_desa', { ec3: S.c2.ec3 }, 'Desant les especialitats…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Especialitats desades'); posaC2(r); });   // PAS 134
         if (a === 'desa-codo') return api('c2_codo_desa', { codo: S.c2.codo }, 'Desant les codocències…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Codocències desades'); posaC2(r); });
@@ -11008,7 +11018,7 @@
     { id: 'classe_cada_dia', nom: 'Classe cada dia', uni: 'docents', cols: OF, txt: 'Cada docent fa alguna classe amb alumnat cada dia (les guàrdies, reunions i reduccions no compten). La jornada reduïda (½ o ⅔) pot tenir fins a dos dies del tot lliures.' },
     { id: 'mitja_hora_descans', nom: 'Mitja hora de descans', uni: 'docents', cols: OF, txt: 'Qui fa guàrdia de pati o de biblioteca no té ocupació real (classe, guàrdia o reunió) just abans i just després de l’esbarjo alhora.' },
     { id: 'mates_pati', nom: 'Matemàtiques i pati', uni: 'grups', cols: OF, txt: 'A les matèries de Matemàtiques (no les optatives), com a molt la meitat de les hores (arrodonida a la baixa) després del pati.' },
-    { id: 'ultima_hora', nom: 'Cap matèria amb totes les hores a les 13:45', uni: 'matèries', cols: OF, txt: 'Cap matèria d’un grup té totes les seves hores a la darrera franja del matí (13:45). Les parts d’una mateixa matèria compten juntes; també val per a les matèries d’1 h.' },   // PAS 201
+    { id: 'ultima_hora', nom: 'Cap matèria amb totes les hores a les 13:45', uni: 'matèries', cols: OF, txt: 'Cap matèria d’un grup té totes les seves hores a la darrera franja del matí (13:45). Les parts d’una mateixa matèria compten juntes. No hi compten les matèries d’1 h.' },   // PAS 201 · PAS 203
     { id: 'max_diaria', nom: 'Ocupació diària', uni: 'docents', cols: ['tova'], lim: [1, 12, 1, 6], u: 'h/dia', txt: 'Hores ocupades d’un docent en un dia. El pes és per cada hora de més.' },
     { id: 'pati', nom: 'Costats de la guàrdia de pati', uni: 'docents', cols: ['tova'], txt: 'Qui fa guàrdia de pati o de biblioteca, millor sense cap ocupació just abans ni just després de l’esbarjo. El pes és per cada costat ocupat.' },
     { id: 'no_preferent', nom: 'Caselles no preferents', uni: 'docents', cols: ['tova'], txt: 'Les caselles no preferents del professorat (Professorat › Graella) es poden fer servir, però cada hora ocupada costa el pes.' },

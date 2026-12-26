@@ -2063,6 +2063,25 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - gas `c2-hores-ec1.cjs` (4); `gas.cjs` té `clearContent`;
   - e2e `c2horesec1.cjs` (4).
 
+## PAS 203 (26/12/2026) · Hores de les EC1 sempre de la fase 1; regla de les 13:45 sense les matèries d'1 h
+- **Currículum 2 › fase 3**: les hores de cada associació matèria-agrupament (EC1) ja no s'editen ni es desen; surten sempre de la fase 1 (`c2HoresEc1_` al Code.gs, `horesEc1C2` a gestio.js):
+
+  | Associació | Hores |
+  |---|---|
+  | Part A | les hores A |
+  | Part B en un subgrup d'hores B | les hores B repartides entre els subgrups d'hores B del grup-classe (2 h B amb G1 i G2 → 1 h cadascun) |
+  | Part B en un grup-classe o un altre subgrup | les hores B |
+  | El Buit | les hores de la matèria |
+
+  - `c2Llegeix_` les calcula en llegir, i les EC2 i EC3 sense dividir les hereten.
+  - S'han tret la sincronització, l'avís i el botó «Iguala-les a la matèria» del PAS 202 (l'avís comparava malament les parts B).
+- **Fase 5**: avís «N matèries dividides en parts (✂) no sumen les hores de la fase 1». Són les úniques hores que, a partir de la fase 3, poden no quadrar.
+- **Taulell**: «Cap matèria amb totes les hores a les 13:45» no s'aplica a les matèries d'1 h.
+- Code.gs línia 1: PAS 203.
+- Proves:
+  - gas `c2-hores-ec1.cjs` (5);
+  - e2e `c2horesec1.cjs` (8).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 
