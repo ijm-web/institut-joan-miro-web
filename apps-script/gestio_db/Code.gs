@@ -1,4 +1,4 @@
-// PAS 201 · 26/12/2026 · versió del Code.gs (regla «cap matèria amb totes les hores a les 13:45» al taulell)
+// PAS 202 · 26/12/2026 · versió del Code.gs (en canviar les hores d'una matèria, les seves EC1 també canvien)
 /**
  * GESTIO · pont entre Netlify (web de l'institut) i els fulls de càlcul ijm_nucli_db i ijm_alumnat_db
  *
@@ -1223,6 +1223,22 @@ function c2Escriu_(ss, nom, cap, files, email) {
 }
 const c2Num_ = (x) => { const n = numCur_(x); return n > 0 ? Math.round(n * 10) / 10 : 0; };
 const c2Num0_ = (x) => { const n = Number(String(x == null ? '' : x).replace(',', '.')); return isNaN(n) || n < 0 ? 0 : Math.round(n * 100) / 100; };
+// PAS 202 · En desar les matèries (fase 1), si les hores A o B d'una matèria canvien, les seves associacions matèria-agrupament
+// (EC1, fase 3) que tenien les hores d'abans passen a tenir les noves (abans es quedaven amb les velles i Especialitats i el
+// repartiment no veien el canvi). Les que tenien unes hores diferents a propòsit no es toquen: es comptabilitzen (diferents).
+function c2SincEc1_(ss, D0, nous, email) {
+  const V = {}, N = {}, A = {}; D0.materies.forEach((m) => { V[m.id] = m; }); nous.forEach((m) => { N[m.id] = m; }); D0.agrupaments.forEach((a) => { A[a.id] = a; });
+  const h = (m, part) => (part === 'B' ? (m.hores_b || m.hores_a) : (m.hores_a || m.hores_b)) || 0;
+  let fetes = 0, diferents = 0;
+  const ec1 = D0.ec1.map((x) => { const o = V[x.ec0], n = N[x.ec0];
+    if (!o || !n || (A[x.agr] && A[x.agr].tipus === C2_BUIT_)) return x;
+    const vell = h(o, x.part), nou = h(n, x.part);
+    if (Math.abs(vell - nou) < 0.01 || !(nou > 0)) return x;
+    if (Math.abs(x.hores - vell) < 0.01) { fetes++; return Object.assign({}, x, { hores: nou }); }
+    diferents++; return x; });
+  if (fetes) c2Escriu_(ss, C2_EC1_, CAP_C2_EC1_, ec1.map((x) => ({ id: x.id, id_ec0: x.ec0, id_agr: x.agr, part: x.part, hores: x.hores })), email);
+  return { fetes: fetes, diferents: diferents };
+}
 function c2Llegeix_(ss) {
   const m = ss.getSheetByName(C2_MAT_), a = ss.getSheetByName(C2_AGR_);
   // PAS 122: la codocència es crea a la fase 4 (sobre els agrupaments); a la fase 1 només queda «prevista». Les segones parts
@@ -1745,8 +1761,10 @@ function c2_(ctx, req) {
         tipus: String(x.tipus || ''), hores_a: c2Num_(x.hores_a), hores_b: c2Num_(x.hores_b), especialitat_propia: String(x.especialitat_propia || ''), clau: String(x.clau || '').trim().slice(0, 20),
         origen: String(x.origen || '').slice(0, 20), observacions: String(x.observacions || '').slice(0, 300) }; });
       const err = c2ValidaMat_(ll, []); if (err.length) return { ok: false, error: 'c2_comprovacio', detalls: err.slice(0, 60), n: err.length };
+      const D0 = c2Llegeix_(ss);   /* PAS 202: abans d'escriure, per saber quines hores han canviat */
       c2Escriu_(ss, C2_MAT_, CAP_C2_MAT_, ll.map((x) => Object.assign({}, x, { clau_clickedu: x.clau })), email); historial_(email, 'c2_materies_desa', 'c2', '', ll.length + ' matèries');
-      return Object.assign(c2_(ctx, { action: 'c2_dades' }), { ids: mapa });
+      const e1 = c2SincEc1_(ss, D0, ll, email);
+      return Object.assign(c2_(ctx, { action: 'c2_dades' }), { ids: mapa, ec1_actualitzades: e1.fetes, ec1_diferents: e1.diferents });
     }
     if (req.action === 'c2_agrupaments_desa') {
       const nouG = codiSeg_((req.agrupaments || []).filter((x) => x.tipus === 'grup_classe'), 'G'), nouS = codiSeg_((req.agrupaments || []).filter((x) => x.tipus !== 'grup_classe'), 'S'), mapa = {};

@@ -2055,6 +2055,14 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
   - e2e `taulellregles.cjs` (26);
   - gas `taulell-regles.cjs` (7).
 
+## PAS 202 (26/12/2026) · Currículum 2: les hores de la matèria arriben a les EC1 (i a Especialitats)
+- **Error**: les hores de cada associació matèria-agrupament (EC1, fase 3) són una còpia de les de la matèria, feta quan es crea l'associació. Si després es canviaven les hores a la fase 1, l'EC1 es quedava amb les velles, i Especialitats (EC3) i el repartiment també (p. ex. Acollida: 18 h en lloc de 14 h).
+- **Code.gs** `c2SincEc1_`: en desar les matèries, les EC1 que tenien les hores d'abans passen a les noves. Les que tenien unes hores diferents a propòsit no es toquen i es comptabilitzen. El client ho diu al missatge de «Matèries desades». Code.gs línia 1: PAS 202.
+- **Fase 3**: avís «N associacions tenen unes hores diferents de les de la matèria» i botó «Iguala-les a la matèria». Serveix per a les dades que ja estaven desfasades abans d'aquest pas.
+- Proves:
+  - gas `c2-hores-ec1.cjs` (4); `gas.cjs` té `clearContent`;
+  - e2e `c2horesec1.cjs` (4).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

@@ -6878,6 +6878,10 @@
   function avisEsperaC2(n, que) {
     return '<div class="gs-c2__espera"><b>La fase ' + (n + 1) + ' espera que es tanqui la fase ' + n + '.</b> ' + que + ' <button type="button" class="prog-btn prog-btn--sm" data-c2="fase" data-n="' + n + '">Ves a la fase ' + n + '</button></div>';
   }
+  // PAS 202 · EC1 amb hores que ja no són les de la matèria (p. ex. s'han canviat les hores a la fase 1 després de fer les EC1)
+  function horesEc1C2(m, part) { return part === 'B' ? (m.hores_b || m.hores_a) : (m.hores_a || m.hores_b); }
+  function desfasadesEc1C2() { var C = S.c2, M = {}; C.mat.forEach(function (m) { M[m.id] = m; });
+    return C.ec1.map(function (x) { var m = M[x.ec0], a = agrC2(x.agr); if (!m || !a || a.tipus === 'buit') return null; var h = horesEc1C2(m, x.part); return h > 0 && Math.abs(Number(x.hores) - h) > 0.01 ? { x: x, m: m, h: h } : null; }).filter(Boolean); }
   function pintaEc1C2() {
     var C = S.c2, tanc = c2Tancada(), espera = C.r.fases[2] !== 'tancada' ? 2 : 0, q = plega(C.fa.q || '');   // PAS 188: fase 3, espera la 2
     var est = {}, mal = 0; C.mat.forEach(function (m) { est[m.id] = estatEc1C2(m); if (!est[m.id].ok) mal++; });
@@ -6898,7 +6902,11 @@
               return '<span class="gs-c2__e1 gs-c2s--' + esc(a ? a.tipus : 'cap') + '" data-c2x="' + esc(x.id) + '">' + esc(nomAgrC2(a)) + ' <small>' + x.part + ' ' + fh(x.hores) + ' h</small></span>'; }).join('') : '<span class="gs-c2__falta">cap</span>') + '</td>' +
             '<td class="gs-c2__ae">' + (e.ok && e.buida ? '<span class="gs-c2__buida" title="' + esc(e.t) + '">∅ Buida</span>' : e.ok ? '<span class="gs-c2__ok">✓</span>' : '<span class="gs-c2__av" title="' + esc(e.t) + '">⚠ ' + esc(e.t) + '</span>') + '</td></tr>'; }).join('') + '</tbody></table></section>';
     }).join('');
+    var desf = desfasadesEc1C2();   // PAS 202: hores de l'EC1 ≠ hores de la matèria (fase 1)
     $('gsTaula').innerHTML = barra + (espera ? avisEsperaC2(2, 'Les associacions matèria-agrupament (EC1) es fan quan els agrupaments (grups-classe i subgrups) són definitius.') : '') +
+      (desf.length ? '<div class="prog-avis gs-c2__desf"><b>' + desf.length + (desf.length === 1 ? ' associació té' : ' associacions tenen') + ' unes hores diferents de les de la matèria (fase 1):</b> ' +
+        desf.slice(0, 8).map(function (d) { return esc(d.m.materia + ' · ' + d.m.nivell + ' · ' + nomAgrC2(agrC2(d.x.agr)) + ': ' + fh(d.x.hores) + ' h → ' + fh(d.h) + ' h'); }).join('; ') + (desf.length > 8 ? '…' : '') +
+        '. Les hores de cada associació són les que passen a Especialitats i al repartiment.' + (tanc || espera ? ' Reobriu aquesta fase per igualar-les.' : ' <button type="button" class="prog-btn prog-btn--sm" data-c2="ec1-iguala">Iguala-les a la matèria</button> (si alguna és diferent a propòsit, ajusteu-la després).') + '</div>' : '') +
       (C.ec1.length || tanc ? '' : '<div class="gs-c2__buit"><h3>Encara no hi ha cap EC1</h3><p>Premeu <b>Genera agrupaments</b>: es proposarà un agrupament per a cada matèria, que després podeu revisar i confirmar.</p></div>') +
       '<div class="gs-c2__ags">' + (seccions || '<p class="gs-gris">Cap matèria amb aquests filtres.</p>') + '</div>' + htmlRepoC2();
     lligaRepoC2();
@@ -9414,7 +9422,8 @@
         if (a === 'nou-sg') return editaAgrC2({ id: 'n' + (++nouC2), nivell: b.dataset.niv, tipus: 'optativa', nom: '', clau: '', grups: [], itineraris: [] }, true);
         if (a === 'desfes' && S.c2.fase === 8) { var g0 = {}; (S.c2.r.grups7 || []).forEach(function (x) { g0[x.ec3] = x.agr; }); S.c2.g7 = g0; S.c2.brutG = false; S.brut = false; toast('Canvis desfets'); return pintaG7C2(); }   // PAS 152: sense tornar a llegir les dades
         if (a === 'desfes') { S.brut = false; return carregaC2(); }
-        if (a === 'desa-mat') return api('c2_materies_desa', { materies: S.c2.mat }, 'Desant les matèries…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Matèries desades'); posaC2(r); });
+        if (a === 'desa-mat') return api('c2_materies_desa', { materies: S.c2.mat }, 'Desant les matèries…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false;
+          toast('Matèries desades' + (r.ec1_actualitzades ? ' · ' + r.ec1_actualitzades + (r.ec1_actualitzades === 1 ? ' associació' : ' associacions') + ' matèria-agrupament (fase 3) amb les hores noves' : '') + (r.ec1_diferents ? ' · ' + r.ec1_diferents + ' amb unes hores diferents: reviseu-les a la fase 3' : '')); posaC2(r); });   // PAS 202
         if (a === 'g7-niv') { S.c2.f7.niv = b.dataset.n; return pintaG7C2(); }   // PAS 145
         if (a === 'desa-g7') return api('c2_grups_desa', { grups: Object.keys(S.c2.g7).map(function (k) { return { ec3: k, agr: S.c2.g7[k] }; }) }, 'Desant els grups concrets…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Grups concrets desats'); posaC2(r); });
         if (a === 'desa-agr') return api('c2_agrupaments_desa', { agrupaments: S.c2.agr }, 'Desant els agrupaments…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Agrupaments desats'); posaC2(r); });
@@ -9431,6 +9440,7 @@
         // PAS 123 · Càrrecs (PAS 126: mòdul Càrrecs i Ocupació)
         if (a === 'car-nou') return editaCarC2({ id: 'n' + (++nouC2), tipus: b.dataset.tipus || 'coordinacio', nom: '', ambit: '', id_professor: '', reduccio: 0, observacions: '' }, true);
         // PAS 127b · Agrupaments (EC1) i Especialitats (EC2)
+        if (a === 'ec1-iguala') { var dq = desfasadesEc1C2(); dq.forEach(function (d) { d.x.hores = d.h; }); S.c2.brutE1 = true; S.brut = true; pintaEc1C2(); return toast(dq.length + ' associacions amb les hores de la matèria. Deseu per aplicar-ho.'); }   // PAS 202
         if (a === 'desa-ec1') return api('c2_ec1_desa', { ec1: S.c2.ec1 }, 'Desant els agrupaments…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Agrupaments desats'); posaC2(r); });
         if (a === 'desa-ec3') return api('c2_ec3_desa', { ec3: S.c2.ec3 }, 'Desant les especialitats…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Especialitats desades'); posaC2(r); });   // PAS 134
         if (a === 'desa-codo') return api('c2_codo_desa', { codo: S.c2.codo }, 'Desant les codocències…').then(function (r) { if (!r.ok) return errorsC2(r); S.brut = false; toast('Codocències desades'); posaC2(r); });

@@ -25,6 +25,7 @@ function full(nom) {
         getDisplayValues: () => rg.getValues().map((r) => r.map((x) => String(x))),
         setValues: (m) => { m.forEach((r, i) => { while (v.length < f + i) v.push([]); const row = v[f - 1 + i]; r.forEach((x, j) => { while (row.length < c - 1 + j) row.push(''); row[c - 1 + j] = x == null ? '' : x; }); }); return rg; },
         setValue: (x) => rg.setValues([[x]]), setFontWeight: () => rg, setNumberFormat: () => rg,
+        clearContent: () => rg.setValues(Array.from({ length: nf }, () => Array.from({ length: nc }, () => ''))),   // PAS 202
       };
       return rg;
     },
