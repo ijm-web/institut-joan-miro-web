@@ -6899,10 +6899,11 @@
       dretaBarraC2(C.brutE1, 'desa-ec1', espera) + '</div>';   // PAS 128b
     var seccions = C.r.nivells.filter(visibleC2).map(function (niv) {
       var ll = C.mat.filter(function (m) { if (m.nivell !== niv) return false; if (C.fa.mal && est[m.id].ok) return false;
-        if (!q) return true; var e1 = C.ec1.filter(function (x) { return x.ec0 === m.id; }).map(function (x) { return nomAgrC2(agrC2(x.agr)); }).join(' '); return plega(m.materia + ' ' + e1).indexOf(q) >= 0; });
+        if (!q) return true; var e1 = C.ec1.filter(function (x) { return x.ec0 === m.id; }).map(function (x) { return nomAgrC2(agrC2(x.agr)); }).join(' '); return plega(m.materia + ' ' + e1).indexOf(q) >= 0; })
+        .sort(function (a, b) { return a.materia.localeCompare(b.materia, 'ca', { sensitivity: 'base', numeric: true }); });   // PAS 204: per ordre alfabètic
       if (!ll.length) return '';
       return '<section class="gs-c2__ag"><h4>' + esc(niv) + '<small>' + ll.length + ' matèries · ' + grupsClasseC2(niv).length + ' grups-classe</small></h4><table><thead><tr><th>Matèria (EC0)</th><th>Tipus</th><th>Hores</th><th>Agrupaments (EC1)</th><th>Estat</th></tr></thead><tbody>' +
-        ll.map(function (m) { var L = C.ec1.filter(function (x) { return x.ec0 === m.id; }), e = est[m.id];
+        ll.map(function (m) { var L = C.ec1.filter(function (x) { return x.ec0 === m.id; }).sort(function (x, y) { return nomAgrC2(agrC2(x.agr)).localeCompare(nomAgrC2(agrC2(y.agr)), 'ca', { numeric: true }) || (x.part < y.part ? -1 : x.part > y.part ? 1 : 0); }), e = est[m.id];   // PAS 204: els agrupaments, també
           return '<tr data-c2e1="' + esc(m.id) + '" tabindex="0" class="' + (e.ok ? '' : 'is-mal') + '"><th scope="row">' + esc(m.materia) + '</th><td><span class="gs-c2__tipus gs-c2t--' + esc(m.tipus) + '">' + esc(NOM_TIPUS_C2[m.tipus] || m.tipus) + '</span></td>' +
             '<td class="gs-nw">' + (m.hores_a ? 'A ' + fh(m.hores_a) : '') + (m.hores_b ? ' · B ' + fh(m.hores_b) : '') + '</td><td>' + (L.length ? L.map(function (x) { var a = agrC2(x.agr);
               return '<span class="gs-c2__e1 gs-c2s--' + esc(a ? a.tipus : 'cap') + '" data-c2x="' + esc(x.id) + '">' + esc(nomAgrC2(a)) + ' <small>' + x.part + ' ' + fh(x.hores) + ' h</small></span>'; }).join('') : '<span class="gs-c2__falta">cap</span>') + '</td>' +

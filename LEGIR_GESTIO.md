@@ -2093,6 +2093,10 @@ Planificador 2 · Sessions lectives · capçalera compacta (el Taulell comença 
 - Sense canvis al Code.gs: ja accepta fins a S99.
 - Prova e2e `c2parts.cjs` (9).
 
+## PAS 204 (26/12/2026) · Currículum 2 › fase 3 per ordre alfabètic
+- Dins de cada nivell, les matèries surten per ordre alfabètic, i també els agrupaments (EC1) de cada matèria.
+- Codocència parcial (p. ex. 4t ESO LC3 AB-DIV: 3 h, 1 h amb codocència): proposta pendent de confirmar (vegeu el pas al document de canvis).
+
 ## PDF
 - Tots els PDF que genera GESTIO (graella, informes, anàlisis, llistat per signar, alta de professorat) porten el **logo del centre** a la part superior (PAS 30).
 

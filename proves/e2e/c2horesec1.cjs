@@ -44,5 +44,13 @@ const fila = (p, agr, part) => p.$$eval('#gsModalText tr', (trs, q) => { const t
     ok(/Anglès prova · 1r ESO Z_G1: parts 2 h, fase 1 1 h/.test(t), 'Anglès Z_G1 dividit en 1 h + 1 h quan la fase 1 en dona 1 (' + t.slice(0, 140) + ')');
     ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
   });
+  await prova('3 · Fase 3: matèries per ordre alfabètic (PAS 204)', async () => {
+    const x = await obre({ modul: 'curriculum2', srv: srv() }); const p = x.page;
+    await p.waitForSelector('[data-c2="fase"][data-n="3"]'); await p.click('[data-c2="fase"][data-n="3"]'); await p.waitForSelector('[data-c2e1]');
+    const per = await p.$$eval('.gs-c2__ag', (ss) => ss.map((sec) => [...sec.querySelectorAll('tbody th[scope="row"]')].map((t) => t.textContent.trim())));
+    const ord = per.every((ll) => ll.join('|') === ll.slice().sort((a, b) => a.localeCompare(b, 'ca', { sensitivity: 'base', numeric: true })).join('|'));
+    ok(per.length > 1 && ord, 'cada nivell, per ordre alfabètic (' + per.map((ll) => ll.length).join(', ') + ' matèries)');
+    ok(!x.errors.length, 'sense errors de JavaScript ' + x.errors.join(' | ')); await x.tanca();
+  });
   resum();
 })();
